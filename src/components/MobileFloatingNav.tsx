@@ -4,7 +4,9 @@ import { Layers, CreditCard, Sparkles, Zap, ShieldCheck, ChevronRight } from 'lu
 import { OfficialCertificationBadge } from './OfficialCertificationBadge.js';
 
 export const MobileFloatingNav: React.FC = () => {
-  const { module, setModule, marketPhase, ctrBalance, usdBalance, setPayTab } = useApp();
+  const { module, setModule, marketPhase, balances } = useApp();
+
+  const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_formatted || '12,450';
 
   const phaseLabels: Record<number, string> = {
     1: '01. DISCOVERY',

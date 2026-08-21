@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cross-environment synchronization documents
+    match /certified_sync/{docId} {
+      allow read, write: if true;
+    }
+
+    match /certified_shared_companies/{companyId} {
+      allow read, write: if true;
+    }
+
+    match /certified_shared_briefs/{briefId} {
+      allow read, write: if true;
+    }
+
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}

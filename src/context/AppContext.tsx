@@ -1,5 +1,15 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode, useRef } from 'react';
 import confetti from 'canvas-confetti';
+import {
+  db,
+  doc,
+  setDoc,
+  onSnapshot,
+  SHARED_APP_STATE_DOC_ID,
+  SHARED_PAY_STATE_DOC_ID,
+  SHARED_COMPANIES_COLLECTION,
+  collection
+} from '../lib/firebase.js';
 import {
   ModuleType,
   MarketPhase,
@@ -142,6 +152,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [selectedReceipt, setSelectedReceipt] = useState<Receipt | null>(null);
 
+  // Cross-environment synchronization control refs
+  const isSyncingFromRemote = useRef(false);
+  const [isCrossEnvConnected, setIsCrossEnvConnected] = useState(true);
+  const [lastSyncTime, setLastSyncTime] = useState<string | null>(null);
+
   // Translations dictionary
   const translations: Record<string, Record<LanguageCode, string>> = {
     app_name: { en: 'CERTIFIED', fr: 'CERTIFIED', es: 'CERTIFIED' },
@@ -184,7 +199,163 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   useEffect(() => {
     fetchMarketData();
     fetchPayData();
+    handleDeepUrlParams();
   }, []);
+
+  // Deep Link and URL Parameter Handler (?module=pay&tab=transfer&opportunityId=...&companyId=...)
+  const handleDeepUrlParams = () => {
+    try {
+      if (typeof window === 'undefined') return;
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlModule = urlParams.get('module') as ModuleType | null;
+      const urlPayTab = urlParams.get('tab') as any;
+      const urlPhase = urlParams.get('phase');
+      const action = urlParams.get('action');
+
+      if (urlModule === 'market' || urlModule === 'pay') {
+        setModule(urlModule);
+      }
+      if (urlPayTab) {
+        setPayTab(urlPayTab);
+      }
+      if (urlPhase && !isNaN(Number(urlPhase))) {
+        setMarketPhase(Number(urlPhase) as MarketPhase);
+      }
+
+      if (action === 'confirm' || action === 'verified') {
+        addToast('success', 'Lien Certifié Confirmé', 'Lien profond chargé avec succès depuis la source centrale.');
+        // Clean URL cleanly without triggering page reload or duplicate submissions
+        const cleanUrl = window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    } catch (e) {
+      console.warn('URL parsing notice:', e);
+    }
+  };
+
+  // Firestore Real-time Snapshot Listener for Shared App State (Google AI Studio <-> Netlify Mirroring)
+  useEffect(() => {
+    try {
+      const stateDocRef = doc(db, 'certified_sync', SHARED_APP_STATE_DOC_ID);
+      const unsubscribe = onSnapshot(
+        stateDocRef,
+        (snapshot) => {
+          if (snapshot.exists()) {
+            const data = snapshot.data();
+            isSyncingFromRemote.current = true;
+
+            if (data.module && data.module !== module) {
+              setModule(data.module);
+            }
+            if (data.marketPhase && data.marketPhase !== marketPhase) {
+              setMarketPhase(data.marketPhase);
+            }
+            if (data.payTab && data.payTab !== payTab) {
+              setPayTab(data.payTab);
+            }
+            if (data.selectedCompany && (!selectedCompany || selectedCompany.id !== data.selectedCompany.id)) {
+              setSelectedCompany(data.selectedCompany);
+            }
+            if (data.selectedSkill && (!selectedSkill || selectedSkill.id !== data.selectedSkill.id)) {
+              setSelectedSkill(data.selectedSkill);
+            }
+            if (data.selectedOpportunity && (!selectedOpportunity || selectedOpportunity.id !== data.selectedOpportunity.id)) {
+              setSelectedOpportunity(data.selectedOpportunity);
+            }
+            if (data.projectBrief && (!projectBrief || projectBrief.id !== data.projectBrief.id)) {
+              setProjectBrief(data.projectBrief);
+            }
+            if (data.postStudioAsset) {
+              setPostStudioAsset(data.postStudioAsset);
+            }
+
+            setLastSyncTime(new Date().toLocaleTimeString());
+            setIsCrossEnvConnected(true);
+
+            setTimeout(() => {
+              isSyncingFromRemote.current = false;
+            }, 300);
+          }
+        },
+        (error) => {
+          console.warn('Firestore snapshot notice:', error);
+          setIsCrossEnvConnected(false);
+        }
+      );
+
+      return () => unsubscribe();
+    } catch (err) {
+      console.warn('Firestore initialization notice:', err);
+    }
+  }, [module, marketPhase, payTab, selectedCompany?.id, selectedSkill?.id, selectedOpportunity?.id, projectBrief?.id]);
+
+  // Firestore Real-time Snapshot Listener for Shared Pay & Ledger Data
+  useEffect(() => {
+    try {
+      const payDocRef = doc(db, 'certified_sync', SHARED_PAY_STATE_DOC_ID);
+      const unsubscribe = onSnapshot(
+        payDocRef,
+        (snapshot) => {
+          if (snapshot.exists()) {
+            const data = snapshot.data();
+            if (data.balances) {
+              setBalances(data.balances);
+            }
+            if (data.transactions) {
+              setTransactions(data.transactions);
+            }
+            if (data.latestReceipt) {
+              setSelectedReceipt(data.latestReceipt);
+            }
+          }
+        },
+        (err) => console.warn('Firestore pay listener notice:', err)
+      );
+
+      return () => unsubscribe();
+    } catch (err) {
+      console.warn('Firestore pay listener error:', err);
+    }
+  }, []);
+
+  // Broadcast State Changes to Firestore (State Mirroring)
+  const broadcastAppState = async (partialState: Record<string, any>) => {
+    if (isSyncingFromRemote.current) return;
+    try {
+      const stateDocRef = doc(db, 'certified_sync', SHARED_APP_STATE_DOC_ID);
+      await setDoc(
+        stateDocRef,
+        {
+          ...partialState,
+          updated_at: new Date().toISOString(),
+          source_host: typeof window !== 'undefined' ? window.location.hostname : 'cloud'
+        },
+        { merge: true }
+      );
+    } catch (err) {
+      console.warn('Failed to broadcast app state to Firestore:', err);
+    }
+  };
+
+  // Broadcast Pay State to Firestore
+  const broadcastPayState = async (updatedBalances: UserBalance[], newTransaction?: Transaction, receipt?: Receipt) => {
+    try {
+      const payDocRef = doc(db, 'certified_sync', SHARED_PAY_STATE_DOC_ID);
+      await setDoc(
+        payDocRef,
+        {
+          balances: updatedBalances,
+          ...(newTransaction ? { latestTransaction: newTransaction } : {}),
+          ...(receipt ? { latestReceipt: receipt } : {}),
+          updated_at: new Date().toISOString(),
+          source_host: typeof window !== 'undefined' ? window.location.hostname : 'cloud'
+        },
+        { merge: true }
+      );
+    } catch (err) {
+      console.warn('Failed to broadcast pay state to Firestore:', err);
+    }
+  };
 
   const fetchMarketData = async () => {
     try {
@@ -245,6 +416,37 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const refreshPayData = async () => {
     await fetchPayData();
+  };
+
+  // Synchronized State Setters with Firestore Broadcasting
+  const setModuleAndBroadcast = (m: ModuleType) => {
+    setModule(m);
+    broadcastAppState({ module: m });
+  };
+
+  const setMarketPhaseAndBroadcast = (p: MarketPhase) => {
+    setMarketPhase(p);
+    broadcastAppState({ marketPhase: p });
+  };
+
+  const setPayTabAndBroadcast = (tab: 'swap' | 'transfer' | 'receive' | 'history' | 'profile' | 'guarantee') => {
+    setPayTab(tab);
+    broadcastAppState({ payTab: tab });
+  };
+
+  const setSelectedCompanyAndBroadcast = (c: Company | null) => {
+    setSelectedCompany(c);
+    if (c) broadcastAppState({ selectedCompany: c });
+  };
+
+  const setSelectedSkillAndBroadcast = (s: CreativeSkill | null) => {
+    setSelectedSkill(s);
+    if (s) broadcastAppState({ selectedSkill: s });
+  };
+
+  const setSelectedOpportunityAndBroadcast = (opp: GeneratedOpportunity | null) => {
+    setSelectedOpportunity(opp);
+    if (opp) broadcastAppState({ selectedOpportunity: opp });
   };
 
   // Google Login SSO Flow
@@ -385,7 +587,17 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       if (data.success && data.company) {
         setCompanies(prev => [data.company, ...prev]);
         setSelectedCompany(data.company);
-        addToast('success', 'Company Created', `${data.company.name} successfully registered in PostgreSQL.`);
+
+        // Persist directly to Firestore shared collection for cross-env mirror
+        try {
+          const compDocRef = doc(db, SHARED_COMPANIES_COLLECTION, data.company.id);
+          await setDoc(compDocRef, { ...data.company, synced_at: new Date().toISOString() });
+        } catch (fErr) {
+          console.warn('Firestore company sync notice:', fErr);
+        }
+
+        broadcastAppState({ selectedCompany: data.company });
+        addToast('success', 'Company Created', `${data.company.name} successfully registered.`);
         return data.company;
       } else {
         addToast('error', 'Creation Failed', data.error || 'Could not register custom enterprise.');
@@ -414,6 +626,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       if (data.success && data.brief) {
         setProjectBrief(data.brief);
         setMarketPhase(3);
+        broadcastAppState({
+          selectedOpportunity: opp,
+          projectBrief: data.brief,
+          marketPhase: 3
+        });
       }
     } catch (err: any) {
       addToast('error', 'Error Loading Brief', err.message);
@@ -447,6 +664,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       const data = await res.json();
       if (data.success) {
         setPostStudioAsset(data.asset);
+        broadcastAppState({ postStudioAsset: data.asset });
         addToast('success', 'Asset Sealed in Post Studio', 'Visual identity assets and brief ready for final Get Paid phase.');
       }
     } catch (err: any) {
@@ -454,7 +672,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }
   };
 
-  // Swap Currency Atomic ACID
+  // Swap Currency Atomic ACID with Cross-Environment Broadcast
   const executeSwap = async (fromCurr: string, toCurr: string, amount: number) => {
     try {
       const res = await fetch('/api/pay/swap', {
@@ -476,6 +694,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         if (data.receipt) {
           setSelectedReceipt(data.receipt);
         }
+        await broadcastPayState(data.updated_balances || [], data.transaction, data.receipt);
         try {
           confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } });
         } catch (_) {}
@@ -491,7 +710,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }
   };
 
-  // P2P Transfer Atomic ACID
+  // P2P Transfer Atomic ACID with Cross-Environment Broadcast
   const executeTransfer = async (recipientId: string, curr: string, amount: number, memo?: string) => {
     try {
       const res = await fetch('/api/pay/transfer', {
@@ -514,6 +733,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         if (data.receipt) {
           setSelectedReceipt(data.receipt);
         }
+        await broadcastPayState(data.updated_balances || [], data.transaction, data.receipt);
         try {
           confetti({ particleCount: 75, spread: 80, origin: { y: 0.6 } });
         } catch (_) {}
@@ -553,6 +773,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         if (data.receipt) {
           setSelectedReceipt(data.receipt);
         }
+        await broadcastPayState(data.updated_balances || [], data.transaction, data.receipt);
         try {
           confetti({ particleCount: 120, spread: 90, origin: { y: 0.5 } });
         } catch (_) {}
@@ -572,7 +793,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     <AppContext.Provider
       value={{
         module,
-        setModule,
+        setModule: setModuleAndBroadcast,
         language,
         setLanguage,
         t,
@@ -591,7 +812,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         loginWithGoogle,
         switchUser,
         marketPhase,
-        setMarketPhase,
+        setMarketPhase: setMarketPhaseAndBroadcast,
         companies,
         sectors,
         countries,
@@ -601,15 +822,15 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         problems,
         missions,
         selectedCompany,
-        setSelectedCompany,
+        setSelectedCompany: setSelectedCompanyAndBroadcast,
         selectedSkill,
-        setSelectedSkill,
+        setSelectedSkill: setSelectedSkillAndBroadcast,
         customDiscipline,
         setCustomDiscipline,
         generatedOpportunities,
         setGeneratedOpportunities,
         selectedOpportunity,
-        setSelectedOpportunity,
+        setSelectedOpportunity: setSelectedOpportunityAndBroadcast,
         projectBrief,
         setProjectBrief,
         postStudioAsset,
@@ -620,7 +841,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         loadProjectBrief,
         savePostStudioAsset,
         payTab,
-        setPayTab,
+        setPayTab: setPayTabAndBroadcast,
         currentUser,
         balances,
         currencies,
@@ -630,8 +851,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         refreshPayData,
         executeSwap,
         executeTransfer,
-        depositMarketPayout
-      }}
+        depositMarketPayout,
+        isCrossEnvConnected,
+        lastSyncTime
+      } as any}
     >
       {children}
     </AppContext.Provider>

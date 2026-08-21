@@ -13,7 +13,10 @@ import {
   CheckCircle2,
   ArrowRight,
   UserCheck,
-  LogIn
+  LogIn,
+  Twitter,
+  Instagram,
+  ExternalLink
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -31,8 +34,10 @@ export const Header: React.FC = () => {
     setShowDataModal,
     setShowGoogleAuthModal,
     generateOpportunityChain,
-    isGeneratingChain
-  } = useApp();
+    isGeneratingChain,
+    isCrossEnvConnected,
+    lastSyncTime
+  } = useApp() as any;
 
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showLangMenu, setShowLangMenu] = useState(false);
@@ -60,6 +65,11 @@ export const Header: React.FC = () => {
           <span className="text-[#CBD5E1]">|</span>
           <span className="text-[#64748B] hidden sm:inline uppercase text-[10px] tracking-wider font-semibold">
             MOTEUR DE RÈGLEMENT ACID • 0.00% FRAIS
+          </span>
+          <span className="text-[#CBD5E1] hidden md:inline">|</span>
+          <span className="hidden md:flex items-center space-x-1.5 text-[10px] font-mono font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 border border-emerald-200">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
+            <span>SYNC CLOUD EN TEMPS RÉEL (AI STUDIO ↔ NETLIFY)</span>
           </span>
         </div>
 
@@ -258,6 +268,30 @@ export const Header: React.FC = () => {
                       <span className="text-[#64748B]">US Dollar:</span>
                       <span className="font-black text-[#0F172A]">${usdBalance}</span>
                     </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-[#E2E8F0] pt-3 mb-3">
+                  <div className="text-[10px] text-[#64748B] uppercase font-bold mb-2">Canaux Officiels</div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <a
+                      href="https://x.com/certified_ply"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center space-x-1.5 p-1.5 bg-[#F8FAFC] hover:bg-[#2563EB] text-[#0F172A] hover:text-white border border-[#E2E8F0] hover:border-[#2563EB] transition-colors text-[10px] font-bold"
+                    >
+                      <Twitter className="w-3 h-3 text-[#2563EB] group-hover:text-white" />
+                      <span>X / Twitter</span>
+                    </a>
+                    <a
+                      href="https://www.instagram.com/certified.ply/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center space-x-1.5 p-1.5 bg-[#F8FAFC] hover:bg-[#2563EB] text-[#0F172A] hover:text-white border border-[#E2E8F0] hover:border-[#2563EB] transition-colors text-[10px] font-bold"
+                    >
+                      <Instagram className="w-3 h-3 text-[#2563EB] group-hover:text-white" />
+                      <span>Instagram</span>
+                    </a>
                   </div>
                 </div>
 

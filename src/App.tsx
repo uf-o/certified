@@ -20,7 +20,10 @@ import {
   Layers,
   Sparkles,
   ChevronRight,
-  ShieldCheck
+  ShieldCheck,
+  Twitter,
+  Instagram,
+  ExternalLink
 } from 'lucide-react';
 
 const ToastContainer: React.FC = () => {
@@ -165,20 +168,53 @@ export const App: React.FC = () => {
 
         {/* Clean White & Royal Blue Typography Footer */}
         <footer className="border-t border-[#E2E8F0] bg-white py-8 text-xs font-mono text-[#64748B] mt-16 shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center space-x-3">
-              <OfficialCertificationBadge size="xs" />
-              <span className="font-display font-black text-sm tracking-tight text-[#0F172A] uppercase">CERTIFIED</span>
-              <span className="text-[#CBD5E1]">•</span>
+          <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-3 text-center sm:text-left">
+              <div className="flex items-center space-x-2">
+                <OfficialCertificationBadge size="xs" />
+                <span className="font-display font-black text-sm tracking-tight text-[#0F172A] uppercase">CERTIFIED</span>
+              </div>
+              <span className="text-[#CBD5E1] hidden sm:inline">•</span>
               <span className="text-[#64748B] tracking-wider uppercase text-[11px]">Plateforme Officielle ICC & Fintech Settlement</span>
             </div>
-            <div className="flex items-center space-x-5 text-[10px] uppercase tracking-widest">
+
+            {/* Official Social Media Links */}
+            <div className="flex items-center space-x-3">
+              <span className="text-[10px] uppercase font-bold text-[#64748B] tracking-wider hidden sm:inline">Réseaux Officiels :</span>
+              <a
+                id="link-social-x"
+                href="https://x.com/certified_ply"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center space-x-1.5 px-3 py-1.5 bg-[#F8FAFC] hover:bg-[#2563EB] text-[#0F172A] hover:text-white border border-[#E2E8F0] hover:border-[#2563EB] transition-all font-mono font-bold text-xs uppercase tracking-wider group cursor-pointer shadow-2xs"
+                title="Suivre @certified_ply sur X (Twitter)"
+              >
+                <Twitter className="w-3.5 h-3.5 text-[#2563EB] group-hover:text-white transition-colors" />
+                <span>X (@certified_ply)</span>
+                <ExternalLink className="w-2.5 h-2.5 opacity-60 group-hover:opacity-100" />
+              </a>
+
+              <a
+                id="link-social-instagram"
+                href="https://www.instagram.com/certified.ply/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center space-x-1.5 px-3 py-1.5 bg-[#F8FAFC] hover:bg-[#2563EB] text-[#0F172A] hover:text-white border border-[#E2E8F0] hover:border-[#2563EB] transition-all font-mono font-bold text-xs uppercase tracking-wider group cursor-pointer shadow-2xs"
+                title="Suivre @certified.ply sur Instagram"
+              >
+                <Instagram className="w-3.5 h-3.5 text-[#2563EB] group-hover:text-white transition-colors" />
+                <span>Instagram (@certified.ply)</span>
+                <ExternalLink className="w-2.5 h-2.5 opacity-60 group-hover:opacity-100" />
+              </a>
+            </div>
+
+            <div className="flex items-center space-x-4 text-[10px] uppercase tracking-widest">
               <span className="text-[#2563EB] font-black flex items-center space-x-1.5">
                 <span className="w-1.5 h-1.5 bg-[#2563EB] animate-pulse" />
                 <span>Protocole 0.00% Zero-Fee</span>
               </span>
               <span className="text-[#CBD5E1]">•</span>
-              <span className="text-[#475569] font-bold">195 PAYS & 91 SKILLS ICC</span>
+              <span className="text-[#475569] font-bold">195 PAYS & 91 SKILLS</span>
               <span className="text-[#CBD5E1]">•</span>
               <span className="text-[#94A3B8]">SYS.VER 3.0.0</span>
             </div>

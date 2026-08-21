@@ -1,0 +1,38 @@
+{
+  "entities": {
+    "SyncState": {
+      "title": "SyncState",
+      "description": "Cross-environment state synchronization document",
+      "type": "object",
+      "properties": {
+        "module": { "type": "string" },
+        "marketPhase": { "type": "number" },
+        "payTab": { "type": "string" },
+        "updated_at": { "type": "string" },
+        "source_host": { "type": "string" }
+      }
+    },
+    "SharedCompany": {
+      "title": "SharedCompany",
+      "description": "Shared enterprise entity created across environments",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "country_id": { "type": "string" },
+        "sector_id": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    }
+  },
+  "firestore": {
+    "/certified_sync/{docId}": {
+      "schema": "SyncState",
+      "description": "Cross-environment real-time shared state documents"
+    },
+    "/certified_shared_companies/{companyId}": {
+      "schema": "SharedCompany",
+      "description": "Synchronized corporate records across deployments"
+    }
+  }
+}

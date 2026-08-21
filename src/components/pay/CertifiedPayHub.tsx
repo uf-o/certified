@@ -20,7 +20,9 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   RefreshCw,
-  Coins
+  Coins,
+  Twitter,
+  Instagram
 } from 'lucide-react';
 import { Transaction } from '../../types.js';
 
@@ -403,6 +405,37 @@ export const CertifiedPayHub: React.FC = () => {
               <div className="flex items-center space-x-2 text-[#2563EB] font-bold">
                 <OfficialCertificationBadge size="xs" />
                 <span>Zero-Fee ACID Settlement Protocol (0% Platform Fee)</span>
+              </div>
+            </div>
+
+            <div className="bg-[#F8FAFC] p-4 border border-[#E2E8F0] space-y-3">
+              <span className="text-[10px] text-[#64748B] uppercase font-bold">Réseaux Sociaux Officiels</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <a
+                  href="https://x.com/certified_ply"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between p-2.5 bg-white hover:bg-[#2563EB] text-[#0F172A] hover:text-white border border-[#CBD5E1] hover:border-[#2563EB] transition-all font-bold group"
+                >
+                  <div className="flex items-center space-x-2">
+                    <Twitter className="w-3.5 h-3.5 text-[#2563EB] group-hover:text-white" />
+                    <span>X : @certified_ply</span>
+                  </div>
+                  <ExternalLink className="w-3 h-3 opacity-60" />
+                </a>
+
+                <a
+                  href="https://www.instagram.com/certified.ply/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between p-2.5 bg-white hover:bg-[#2563EB] text-[#0F172A] hover:text-white border border-[#CBD5E1] hover:border-[#2563EB] transition-all font-bold group"
+                >
+                  <div className="flex items-center space-x-2">
+                    <Instagram className="w-3.5 h-3.5 text-[#2563EB] group-hover:text-white" />
+                    <span>Instagram : @certified.ply</span>
+                  </div>
+                  <ExternalLink className="w-3 h-3 opacity-60" />
+                </a>
               </div>
             </div>
           </div>
