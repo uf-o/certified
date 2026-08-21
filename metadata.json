@@ -1,0 +1,8 @@
+{
+  "name": "CERTIFIED",
+  "description": "official web app of the creative brand Certified.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
