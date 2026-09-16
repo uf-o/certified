@@ -15,8 +15,10 @@ import {
   Layers,
   ArrowRight,
   FileSpreadsheet,
-  Check
+  Check,
+  Link2
 } from 'lucide-react';
+import { PaymentLinkCard } from '../pay/PaymentLinkCard.js';
 
 export const DataManagementModal: React.FC = () => {
   const {
@@ -24,15 +26,23 @@ export const DataManagementModal: React.FC = () => {
     setShowDataModal,
     addToast,
     generateOpportunityChain,
+    generateAllSkillsTasks,
     exportChainExcel,
     isGeneratingChain,
-    chainResult
+    chainResult,
+    skills,
+    tasks,
+    language
   } = useApp();
-  const [activeTab, setActiveTab] = useState<'generator' | 'export' | 'import' | 'audit'>('generator');
+
+  const isFr = language === 'fr';
+
+  const [activeTab, setActiveTab] = useState<'generator' | 'export' | 'import' | 'audit' | 'payment_link'>('generator');
   const [selectedDataset, setSelectedDataset] = useState('companies');
   const [importJson, setImportJson] = useState('');
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [isLoadingLogs, setIsLoadingLogs] = useState(false);
+  const [isGeneratingAllTasks, setIsGeneratingAllTasks] = useState(false);
 
   useEffect(() => {
     if (showDataModal && activeTab === 'audit') {
@@ -72,9 +82,9 @@ export const DataManagementModal: React.FC = () => {
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
-      addToast('success', 'Export Terminé', `${data.count} enregistrements exportés depuis ${dataset}.`);
+      addToast('success', isFr ? 'Export Terminé' : 'Export Completed', isFr ? `${data.count} enregistrements exportés depuis ${dataset}.` : `${data.count} records exported from ${dataset}.`);
     } catch (err: any) {
-      addToast('error', 'Échec de l\'exportation', err.message);
+      addToast('error', isFr ? "Échec de l'exportation" : "Export Failed", err.message);
     }
   };
 
@@ -82,7 +92,7 @@ export const DataManagementModal: React.FC = () => {
     try {
       const parsed = JSON.parse(importJson);
       if (!Array.isArray(parsed)) {
-        addToast('error', 'JSON Invalide', 'Le corps doit être un tableau JSON d\'objets.');
+        addToast('error', isFr ? 'JSON Invalide' : 'Invalid JSON', isFr ? "Le corps doit être un tableau JSON d'objets." : "Body must be a JSON array of objects.");
         return;
       }
 
@@ -93,13 +103,13 @@ export const DataManagementModal: React.FC = () => {
       });
       const data = await res.json();
       if (data.success) {
-        addToast('success', 'Importation Réussie', `${data.imported_count} enregistrements importés dans ${selectedDataset}.`);
+        addToast('success', isFr ? 'Importation Réussie' : 'Import Successful', isFr ? `${data.imported_count} enregistrements importés dans ${selectedDataset}.` : `${data.imported_count} records imported into ${selectedDataset}.`);
         setImportJson('');
       } else {
-        addToast('error', 'Erreur d\'Importation', data.error || 'Échec de l\'importation des enregistrements.');
+        addToast('error', isFr ? "Erreur d'Importation" : "Import Error", data.error || (isFr ? "Échec de l'importation." : "Import failed."));
       }
     } catch (err: any) {
-      addToast('error', 'Erreur de Syntaxe', `Erreur JSON : ${err.message}`);
+      addToast('error', isFr ? 'Erreur de Syntaxe' : 'Syntax Error', `JSON: ${err.message}`);
     }
   };
 
@@ -112,9 +122,9 @@ export const DataManagementModal: React.FC = () => {
             <OfficialCertificationBadge size="sm" />
             <div>
               <h3 className="font-display font-black text-base text-[#0F172A] uppercase tracking-tight">
-                Générateur de Données & Administration du Catalogue
+                {isFr ? "Générateur de Données & Administration du Catalogue" : "Data Generator & Catalog Administration"}
               </h3>
-              <p className="text-[11px] font-mono text-[#2563EB] font-bold uppercase tracking-wider">
+              <p className="text-[11px] text-[#2563EB] font-bold uppercase tracking-wider">
                 OPPORTUNITY CHAIN GENERATOR • EXCEL EXPORT • CATALOG VALIDATION REPORT
               </p>
             </div>
@@ -129,7 +139,7 @@ export const DataManagementModal: React.FC = () => {
         </div>
 
         {/* Tab switcher */}
-        <div className="flex border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 pt-2 text-xs font-mono overflow-x-auto">
+        <div className="flex border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 pt-2 text-xs overflow-x-auto">
           <button
             onClick={() => setActiveTab('generator')}
             className={`px-4 py-2 border-b-2 font-black uppercase cursor-pointer tracking-wider flex items-center space-x-1.5 shrink-0 ${
@@ -139,7 +149,7 @@ export const DataManagementModal: React.FC = () => {
             }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
-            <span>Générateur Chaîne (100 Lignes)</span>
+            <span>{isFr ? "Générateur Chaîne (100 Lignes)" : "Chain Generator (100 Rows)"}</span>
           </button>
           <button
             onClick={() => setActiveTab('export')}
@@ -149,7 +159,7 @@ export const DataManagementModal: React.FC = () => {
                 : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
-            Export JSON
+            {isFr ? "Export JSON" : "JSON Export"}
           </button>
           <button
             onClick={() => setActiveTab('import')}
@@ -159,7 +169,7 @@ export const DataManagementModal: React.FC = () => {
                 : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
-            JSON Import
+            {isFr ? "Import JSON" : "JSON Import"}
           </button>
           <button
             onClick={() => setActiveTab('audit')}
@@ -169,12 +179,23 @@ export const DataManagementModal: React.FC = () => {
                 : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
-            Logs d'Audit ACID
+            {isFr ? "Logs d'Audit ACID" : "ACID Audit Logs"}
+          </button>
+          <button
+            onClick={() => setActiveTab('payment_link')}
+            className={`px-4 py-2 border-b-2 font-black uppercase cursor-pointer tracking-wider flex items-center space-x-1.5 shrink-0 ${
+              activeTab === 'payment_link'
+                ? 'border-[#CA8A04] text-[#713F12] bg-[#FEF08A] shadow-xs'
+                : 'border-yellow-400/60 bg-[#FEF9C3] text-[#854D0E] hover:bg-[#FEF08A]'
+            }`}
+          >
+            <Link2 className="w-3.5 h-3.5 text-[#A16207]" />
+            <span>{isFr ? "Lien de Paiement" : "Payment Link"}</span>
           </button>
         </div>
 
         {/* Modal content */}
-        <div className="p-6 overflow-y-auto flex-1 space-y-6 text-xs font-mono text-[#0F172A]">
+        <div className="p-6 overflow-y-auto flex-1 space-y-6 text-xs text-[#0F172A]">
           {activeTab === 'generator' && (
             <div className="space-y-6">
               {/* Main Generation Banner */}
@@ -183,25 +204,56 @@ export const DataManagementModal: React.FC = () => {
                   <div>
                     <h4 className="font-display font-black text-sm text-[#0F172A] uppercase tracking-tight flex items-center space-x-2">
                       <Layers className="w-4 h-4 text-[#2563EB]" />
-                      <span>Générateur Automatisé de Chaîne d'Opportunités</span>
+                      <span>{isFr ? "Générateur Automatisé de Chaîne d'Opportunités" : "Automated Opportunity Chain Generator"}</span>
                     </h4>
                     <p className="text-[11px] text-[#475569] mt-1">
-                      Génère <strong>100 lignes de données cohérentes</strong> pour chaque table selon la hiérarchie stricte :
+                      {isFr
+                        ? "Génère 100 lignes de données cohérentes pour chaque table selon la hiérarchie stricte :"
+                        : "Generates 100 coherent rows across tables following strict hierarchy:"}
                     </p>
-                    <div className="mt-2 text-[10px] text-[#2563EB] font-bold font-mono tracking-wider">
+                    <div className="mt-2 text-[10px] text-[#2563EB] font-bold tracking-wider">
                       SECTORS → COUNTRIES → COMPANIES → MISSIONS → PROBLEMS → CREATIVE_SKILLS → CREATIVE_TASKS → SERVICES → OPPORTUNITIES → PROJECTS → GET PAID → CERTIFIED-PAY
                     </div>
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-2 shrink-0">
                     <button
-                      id="btn-generate-opportunity-chain"
+                      id="btn-generate-opportunity-chain-1000"
                       onClick={handleGenerateChain}
                       disabled={isGeneratingChain}
                       className="px-5 py-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-display font-black uppercase text-xs tracking-wider flex items-center justify-center space-x-2 cursor-pointer shadow-sm active:scale-98 disabled:opacity-50"
+                      title={isFr ? "Générer 1000 lignes complètes d'opportunités et entreprises" : "Generate 1000 full rows of opportunities and enterprises"}
                     >
                       <Sparkles className={`w-4 h-4 text-white ${isGeneratingChain ? 'animate-spin' : ''}`} />
-                      <span>{isGeneratingChain ? 'Génération en cours...' : 'Générer la Chaîne (100 Lignes)'}</span>
+                      <span>
+                        {isGeneratingChain
+                          ? (isFr ? 'Génération en cours...' : 'Generating...')
+                          : (isFr ? 'Générer 1000 Lignes (Base Globale)' : 'Generate 1000 Rows (Global)')}
+                      </span>
+                    </button>
+
+                    <button
+                      id="btn-generate-opportunity-chain-100"
+                      onClick={handleGenerateChain}
+                      disabled={isGeneratingChain}
+                      className="px-4 py-3 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] font-bold uppercase text-xs tracking-wider border border-[#CBD5E1] flex items-center justify-center space-x-2 cursor-pointer transition-colors disabled:opacity-50"
+                    >
+                      <Sparkles className={`w-4 h-4 text-[#2563EB] ${isGeneratingChain ? 'animate-spin' : ''}`} />
+                      <span>{isFr ? "Générer Chaîne (100 Lignes)" : "Generate Chain (100 Rows)"}</span>
+                    </button>
+
+                    <button
+                      id="btn-generate-all-skills-tasks"
+                      onClick={async () => {
+                        setIsGeneratingAllTasks(true);
+                        await generateAllSkillsTasks();
+                        setIsGeneratingAllTasks(false);
+                      }}
+                      disabled={isGeneratingAllTasks}
+                      className="px-4 py-3 bg-white hover:bg-[#F1F5F9] text-[#2563EB] font-bold uppercase text-xs tracking-wider border border-[#2563EB] flex items-center justify-center space-x-2 cursor-pointer transition-colors disabled:opacity-50"
+                    >
+                      <Sparkles className={`w-4 h-4 text-[#2563EB] ${isGeneratingAllTasks ? 'animate-spin' : ''}`} />
+                      <span>{isGeneratingAllTasks ? (isFr ? 'Génération...' : 'Generating...') : (isFr ? 'Générer Tâches 91 Métiers' : 'Generate 91 Skills Tasks')}</span>
                     </button>
 
                     <button
@@ -210,9 +262,25 @@ export const DataManagementModal: React.FC = () => {
                       className="px-4 py-3 bg-white hover:bg-[#F1F5F9] text-[#0F172A] font-bold uppercase text-xs tracking-wider border border-[#CBD5E1] flex items-center justify-center space-x-2 cursor-pointer transition-colors"
                     >
                       <FileSpreadsheet className="w-4 h-4 text-[#2563EB]" />
-                      <span>Télécharger Excel (.xlsx)</span>
+                      <span>{isFr ? "Télécharger Excel (.xlsx)" : "Download Excel (.xlsx)"}</span>
                     </button>
                   </div>
+                </div>
+
+                {/* Skill Coverage Banner */}
+                <div className="p-3 bg-white border border-[#2563EB]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0" />
+                    <div>
+                      <span className="font-black text-[#0F172A] uppercase">{isFr ? "Couverture Métiers Créatifs : " : "Creative Skills Coverage: "}</span>
+                      <span className="text-[#2563EB] font-bold">
+                        {new Set(tasks.map(t => t.skill_id)).size} / {skills.length} {isFr ? "Métiers Couverts" : "Skills Covered"} ({Math.min(100, Math.round((new Set(tasks.map(t => t.skill_id)).size / Math.max(1, skills.length)) * 100))}%)
+                      </span>
+                    </div>
+                  </div>
+                  <span className="text-[10px] text-[#64748B]">
+                    {isFr ? "Chaque génération produit une nouvelle tâche créative unique pour chacun des 91 métiers existants." : "Each generation produces a unique creative task for each of the 91 existing skills."}
+                  </span>
                 </div>
 
                 {/* Live Chain Status & Verification */}
@@ -221,9 +289,9 @@ export const DataManagementModal: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2 text-[#2563EB] font-black uppercase text-xs">
                         <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />
-                        <span>Validation du Catalogue : 100% Intègre & Conforme</span>
+                        <span>{isFr ? "Validation du Catalogue : 100% Intègre & Conforme" : "Catalog Validation: 100% Valid & Compliant"}</span>
                       </div>
-                      <span className="text-[10px] text-[#64748B] font-mono">
+                      <span className="text-[10px] text-[#64748B]">
                         {chainResult.validation?.validatedAt || new Date().toISOString()}
                       </span>
                     </div>
@@ -231,49 +299,49 @@ export const DataManagementModal: React.FC = () => {
                     {/* Stats Grid */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-[11px]">
                       <div className="p-2 bg-[#F8FAFC] border border-[#E2E8F0]">
-                        <div className="text-[#64748B] uppercase text-[9px]">Secteurs</div>
+                        <div className="text-[#64748B] uppercase text-[9px]">{isFr ? "Secteurs" : "Sectors"}</div>
                         <div className="font-black text-[#2563EB]">{chainResult.counts?.sectors || 100}</div>
                       </div>
                       <div className="p-2 bg-[#F8FAFC] border border-[#E2E8F0]">
-                        <div className="text-[#64748B] uppercase text-[9px]">Pays</div>
+                        <div className="text-[#64748B] uppercase text-[9px]">{isFr ? "Pays" : "Countries"}</div>
                         <div className="font-black text-[#2563EB]">{chainResult.counts?.countries || 100}</div>
                       </div>
                       <div className="p-2 bg-[#F8FAFC] border border-[#E2E8F0]">
-                        <div className="text-[#64748B] uppercase text-[9px]">Entreprises</div>
+                        <div className="text-[#64748B] uppercase text-[9px]">{isFr ? "Entreprises" : "Companies"}</div>
                         <div className="font-black text-[#2563EB]">{chainResult.counts?.companies || 100}</div>
                       </div>
                       <div className="p-2 bg-[#F8FAFC] border border-[#E2E8F0]">
-                        <div className="text-[#64748B] uppercase text-[9px]">Compétences</div>
+                        <div className="text-[#64748B] uppercase text-[9px]">{isFr ? "Compétences" : "Skills"}</div>
                         <div className="font-black text-[#2563EB]">{chainResult.counts?.skills || 100}</div>
                       </div>
                       <div className="p-2 bg-[#F8FAFC] border border-[#E2E8F0]">
-                        <div className="text-[#64748B] uppercase text-[9px]">Problèmes</div>
+                        <div className="text-[#64748B] uppercase text-[9px]">{isFr ? "Problèmes" : "Problems"}</div>
                         <div className="font-black text-[#2563EB]">{chainResult.counts?.problems || 100}</div>
                       </div>
                       <div className="p-2 bg-[#F8FAFC] border border-[#E2E8F0]">
-                        <div className="text-[#64748B] uppercase text-[9px]">Missions</div>
+                        <div className="text-[#64748B] uppercase text-[9px]">{isFr ? "Missions" : "Missions"}</div>
                         <div className="font-black text-[#2563EB]">{chainResult.counts?.missions || 100}</div>
                       </div>
                       <div className="p-2 bg-[#F8FAFC] border border-[#E2E8F0]">
-                        <div className="text-[#64748B] uppercase text-[9px]">Tâches Créatives</div>
+                        <div className="text-[#64748B] uppercase text-[9px]">{isFr ? "Tâches Créatives" : "Creative Tasks"}</div>
                         <div className="font-black text-[#2563EB]">{chainResult.counts?.creativeTasks || 100}</div>
                       </div>
                       <div className="p-2 bg-[#F8FAFC] border border-[#E2E8F0]">
-                        <div className="text-[#64748B] uppercase text-[9px]">Opportunités</div>
+                        <div className="text-[#64748B] uppercase text-[9px]">{isFr ? "Opportunités" : "Opportunities"}</div>
                         <div className="font-black text-[#2563EB]">{chainResult.counts?.opportunities || 100}</div>
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between pt-2 border-t border-[#E2E8F0] text-[10px]">
                       <span className="text-[#64748B]">
-                        Zéro clé dupliquée • Zéro référence orpheline • 100% cohérence sémantique
+                        {isFr ? "Zéro clé dupliquée • Zéro référence orpheline • 100% cohérence" : "Zero duplicate keys • Zero orphaned references • 100% semantic coherence"}
                       </span>
                       <button
                         onClick={exportChainExcel}
                         className="text-[#2563EB] font-black uppercase hover:underline flex items-center space-x-1 cursor-pointer"
                       >
                         <Download className="w-3 h-3" />
-                        <span>Télécharger CATALOG_VALIDATION_REPORT.xlsx</span>
+                        <span>{isFr ? "Télécharger CATALOG_VALIDATION_REPORT.xlsx" : "Download CATALOG_VALIDATION_REPORT.xlsx"}</span>
                       </button>
                     </div>
                   </div>
@@ -283,7 +351,7 @@ export const DataManagementModal: React.FC = () => {
               {/* Hierarchy Architecture Explainer */}
               <div className="space-y-3">
                 <h5 className="font-bold text-[#0F172A] uppercase text-xs tracking-wider">
-                  Structure des Feuilles du Classeur Excel Multi-Onglets :
+                  {isFr ? "Structure des Feuilles du Classeur Excel Multi-Onglets :" : "Excel Multi-Sheet Workbook Structure:"}
                 </h5>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
                   <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
@@ -324,7 +392,7 @@ export const DataManagementModal: React.FC = () => {
                   </div>
                   <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
                     <span className="font-black text-[#2563EB]">10. VALIDATION_REPORT</span>
-                    <p className="text-[#64748B]">Contrôle de validation et d'intégrité référentielle</p>
+                    <p className="text-[#64748B]">{isFr ? "Contrôle de validation et d'intégrité" : "Validation & integrity verification"}</p>
                   </div>
                 </div>
               </div>
@@ -334,19 +402,19 @@ export const DataManagementModal: React.FC = () => {
           {activeTab === 'export' && (
             <div className="space-y-4">
               <p className="text-[#64748B] uppercase">
-                Sélectionnez une table à exporter en format JSON relationnel :
+                {isFr ? "Sélectionnez une table à exporter en format JSON relationnel :" : "Select a table to export as relational JSON:"}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
-                  { id: 'companies', name: 'Companies & Enterprises Catalog', count: '100+ Lignes' },
-                  { id: 'sectors', name: 'Industry Sectors Matrix', count: '100+ Lignes' },
-                  { id: 'countries', name: 'Global Sovereign Countries', count: '100+ Lignes' },
-                  { id: 'creative_skills', name: 'Creative Skills & Capabilities', count: '100+ Lignes' },
-                  { id: 'problems', name: 'Structured Enterprise Problems', count: '100+ Lignes' },
-                  { id: 'missions', name: 'Strategic Enterprise Missions', count: '100+ Lignes' },
-                  { id: 'creative_tasks', name: 'Creative Tasks & Deliverables', count: '100+ Lignes' },
-                  { id: 'transactions', name: 'Certified-Pay Financial Transactions', count: 'Ledger Records' }
+                  { id: 'companies', name: isFr ? 'Catalogue Entreprises' : 'Companies & Enterprises Catalog', count: isFr ? '100+ Lignes' : '100+ Rows' },
+                  { id: 'sectors', name: isFr ? 'Matrice des Secteurs' : 'Industry Sectors Matrix', count: isFr ? '100+ Lignes' : '100+ Rows' },
+                  { id: 'countries', name: isFr ? 'Pays Souverains' : 'Global Sovereign Countries', count: isFr ? '100+ Lignes' : '100+ Rows' },
+                  { id: 'creative_skills', name: isFr ? 'Métiers Créatifs & ICC' : 'Creative Skills & Capabilities', count: isFr ? '100+ Lignes' : '100+ Rows' },
+                  { id: 'problems', name: isFr ? 'Problèmes Entreprises' : 'Structured Enterprise Problems', count: isFr ? '100+ Lignes' : '100+ Rows' },
+                  { id: 'missions', name: isFr ? 'Missions Stratégiques' : 'Strategic Enterprise Missions', count: isFr ? '100+ Lignes' : '100+ Rows' },
+                  { id: 'creative_tasks', name: isFr ? 'Tâches & Livrables' : 'Creative Tasks & Deliverables', count: isFr ? '100+ Lignes' : '100+ Rows' },
+                  { id: 'transactions', name: isFr ? 'Transactions Certified-Pay' : 'Certified-Pay Financial Transactions', count: isFr ? 'Grand Livre' : 'Ledger Records' }
                 ].map(ds => (
                   <div
                     key={ds.id}
@@ -362,7 +430,7 @@ export const DataManagementModal: React.FC = () => {
                       className="flex items-center space-x-1 px-3 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-[11px] uppercase cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Export</span>
+                      <span>{isFr ? "Exporter" : "Export"}</span>
                     </button>
                   </div>
                 ))}
@@ -373,7 +441,7 @@ export const DataManagementModal: React.FC = () => {
           {activeTab === 'import' && (
             <div className="space-y-4">
               <div className="flex items-center space-x-3">
-                <label className="text-[#475569] font-black uppercase">Table Cible :</label>
+                <label className="text-[#475569] font-black uppercase">{isFr ? "Table Cible :" : "Target Table:"}</label>
                 <select
                   value={selectedDataset}
                   onChange={e => setSelectedDataset(e.target.value)}
@@ -388,14 +456,14 @@ export const DataManagementModal: React.FC = () => {
 
               <div>
                 <label className="block text-[#475569] font-black uppercase mb-1">
-                  Collez le tableau JSON d'objets :
+                  {isFr ? "Collez le tableau JSON d'objets :" : "Paste JSON array of objects:"}
                 </label>
                 <textarea
                   rows={8}
                   value={importJson}
                   onChange={e => setImportJson(e.target.value)}
                   placeholder={`[\n  {\n    "name": "Acme Spatial Dynamics",\n    "country_id": "DE",\n    "sector_id": "sec_space",\n    "description": "Satellite constellation design...",\n    "problem_title": "Orbital latency bottlenecks",\n    "mission_title": "Interstellar connectivity"\n  }\n]`}
-                  className="w-full p-3 bg-[#F8FAFC] border border-[#CBD5E1] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+                  className="w-full p-3 bg-[#F8FAFC] border border-[#CBD5E1] text-xs text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
                 />
               </div>
 
@@ -406,7 +474,7 @@ export const DataManagementModal: React.FC = () => {
                   className="px-5 py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black uppercase flex items-center space-x-1.5 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                 >
                   <Upload className="w-3.5 h-3.5 text-white" />
-                  <span>Exécuter l'Importation</span>
+                  <span>{isFr ? "Exécuter l'Importation" : "Execute Import"}</span>
                 </button>
               </div>
             </div>
@@ -415,19 +483,19 @@ export const DataManagementModal: React.FC = () => {
           {activeTab === 'audit' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[#64748B] uppercase">Journal d'audit des mutations ACID :</span>
+                <span className="text-[#64748B] uppercase">{isFr ? "Journal d'audit des mutations ACID :" : "ACID mutations audit log:"}</span>
                 <button
                   onClick={fetchAuditLogs}
                   className="flex items-center space-x-1 text-[#2563EB] hover:underline cursor-pointer uppercase font-black"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isLoadingLogs ? 'animate-spin' : ''}`} />
-                  <span>Actualiser</span>
+                  <span>{isFr ? "Actualiser" : "Refresh"}</span>
                 </button>
               </div>
 
               <div className="divide-y divide-[#E2E8F0] border border-[#E2E8F0] max-h-80 overflow-y-auto">
                 {auditLogs.length === 0 ? (
-                  <div className="p-4 text-center text-[#64748B] uppercase">Aucun log enregistré pour l'instant.</div>
+                  <div className="p-4 text-center text-[#64748B] uppercase">{isFr ? "Aucun log enregistré pour l'instant." : "No logs recorded yet."}</div>
                 ) : (
                   auditLogs.map(log => (
                     <div key={log.id} className="p-3 text-[11px] space-y-1 hover:bg-[#F8FAFC]">
@@ -440,6 +508,12 @@ export const DataManagementModal: React.FC = () => {
                   ))
                 )}
               </div>
+            </div>
+          )}
+
+          {activeTab === 'payment_link' && (
+            <div className="space-y-4">
+              <PaymentLinkCard />
             </div>
           )}
         </div>

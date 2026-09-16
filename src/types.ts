@@ -1,6 +1,6 @@
-export type ModuleType = 'market' | 'pay';
+export type ModuleType = 'market' | 'pay' | 'tutorial';
 
-export type MarketPhase = 1 | 2 | 3 | 4 | 5;
+export type MarketPhase = 0 | 1 | 2 | 3 | 4 | 5;
 
 export type LanguageCode = 'en' | 'fr' | 'es';
 
@@ -123,6 +123,7 @@ export interface Company {
   description: string;
   mission_id: string;
   mission_title?: string;
+  mission_key_title?: string;
   problem_id: string;
   problem_title?: string;
   problem_solved?: string;
@@ -133,12 +134,26 @@ export interface Company {
   website?: string;
   annual_revenue?: string;
   headquarters?: string;
+  owner_name?: string;
+  owner_email?: string;
+  owner_code?: string;
+  owner_title?: string;
   status: 'verified' | 'pending' | 'custom';
   created_at: string;
   updated_at: string;
 }
 
 export type OpportunityClassification = 'TECH PRODUCT' | 'PHYSICAL PRODUCT' | 'SPECIALIZED SERVICE';
+
+export interface OpportunityCreativeTask {
+  id?: string;
+  task_name: string;
+  deliverable: string;
+  format: string;
+  estimated_scope?: string;
+  estimated_hours?: number;
+  trade_rationale: string;
+}
 
 export interface GeneratedOpportunity {
   id: string;
@@ -156,6 +171,7 @@ export interface GeneratedOpportunity {
   how_it_solves_problem: string;
   how_it_supports_mission: string;
   key_features: string[];
+  creative_tasks?: OpportunityCreativeTask[];
   target_audience: string;
   visual_concept_description: string;
   innovation_score: number; // 0 - 100
@@ -166,18 +182,57 @@ export interface GeneratedOpportunity {
   created_at: string;
 }
 
+export interface UserDossier {
+  id: string;
+  user_id: string;
+  opportunity_id: string;
+  opportunity_name: string;
+  opportunity: GeneratedOpportunity;
+  company_id: string;
+  company_name: string;
+  company_sector?: string;
+  company_country?: string;
+  company_logo?: string;
+  creative_skill_id: string;
+  creative_skill_name: string;
+  product_classification: OpportunityClassification;
+  tagline: string;
+  creative_tasks: OpportunityCreativeTask[];
+  key_features: string[];
+  impact_potential: number;
+  innovation_score: number;
+  feasibility_score: number;
+  recommended_visual_vibe: string;
+  status: 'saved' | 'in_review' | 'active_brief' | 'completed' | 'BRIEF_IN_PROGRESS';
+  notes?: string;
+  dossier_code?: string;
+  country_id?: string;
+  sector_name?: string;
+  skill_name?: string;
+  mission_alignment?: string;
+  problem_addressed?: string;
+  opportunity_payload?: any;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface ProjectBrief {
   id: string;
   project_title: string;
+  title?: string;
   company: Company;
   problem: Problem;
+  problem_statement?: string;
   mission: Mission;
+  mission_statement?: string;
   creative_skill: CreativeSkill;
   creative_task?: CreativeTask;
   opportunity: GeneratedOpportunity;
   solution_statement: string;
   creator_name: string;
   creator_handle: string;
+  estimated_rate_per_hour?: number;
+  total_estimated_hours?: number;
   deliverables: Array<{
     id: string;
     title: string;
@@ -199,6 +254,7 @@ export interface ProjectBrief {
   created_at: string;
   updated_at: string;
 }
+
 
 export interface PostStudioAsset {
   id: string;
@@ -225,9 +281,11 @@ export interface CertifiedUser {
   username: string;
   display_name: string;
   email: string;
-  code: string; // e.g. "CR-8842"
+  code: string; // e.g. "CR-8842" or "CR-9901"
   avatar_url?: string;
   is_verified: boolean;
+  is_superadmin?: boolean;
+  role?: 'SUPERADMIN' | 'CREATOR' | 'ENTERPRISE';
   status: 'active' | 'suspended';
   created_at: string;
   updated_at: string;
@@ -273,39 +331,77 @@ export interface Transaction {
   sender_username?: string;
   sender_display_name?: string;
   sender_code?: string;
+  sender_email?: string;
   recipient_user_id?: string;
   recipient_username?: string;
   recipient_display_name?: string;
   recipient_code?: string;
+  recipient_email?: string;
+  recipient_id?: string;
+  recipient_identifier?: string;
   source_currency: string;
   destination_currency: string;
   source_amount: number;
   destination_amount: number;
+  amount?: number;
+  currency_code?: string;
   exchange_rate: number;
   fee_amount: number;
   fee_currency: string;
   memo?: string;
+  description?: string;
   receipt_hash: string;
+  receipt_id?: string;
+  receipt_number?: string;
+  invoice_number?: string;
+  ip_transfer_clause?: string;
   metadata?: Record<string, any>;
+  created_at: string;
+}
+
+
+export interface PaymentLink {
+  id: string;
+  token: string;
+  sender_id: string;
+  sender_name: string;
+  sender_code: string;
+  sender_email?: string;
+  amount: number;
+  currency: string;
+  memo?: string;
+  status: 'active' | 'claimed' | 'cancelled';
+  claimed_by_user_id?: string;
+  claimed_by_name?: string;
+  claimed_at?: string;
   created_at: string;
 }
 
 export interface Receipt {
   receipt_id: string;
   transaction_id: string;
+  invoice_number?: string;
   issued_at: string;
   receipt_hash: string;
   type: TransactionType;
   sender_label: string;
   sender_code: string;
+  sender_email?: string;
   recipient_label: string;
   recipient_code: string;
+  recipient_email?: string;
   source_amount_str: string;
   destination_amount_str: string;
   exchange_rate_str: string;
   fee_str: string;
   status: TransactionStatus;
   guarantee_seal: string;
+  ip_transfer_clause?: string;
+  ip_assignee?: string;
+  ip_assignee_code?: string;
+  ip_assignee_email?: string;
+  company_name?: string;
+  project_title?: string;
   memo?: string;
 }
 

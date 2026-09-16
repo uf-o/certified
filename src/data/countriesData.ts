@@ -4,6 +4,7 @@ export const CURRENCIES_DATA: Currency[] = [
   { id: 'CTR', code: 'CTR', name: 'certified Points (CTR)', symbol: 'CTR', decimals: 0, is_native_points: true, is_fiat: false, flag_emoji: '⚡', status: 'active' },
   { id: 'USD', code: 'USD', name: 'US Dollar', symbol: '$', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🇺🇸', status: 'active' },
   { id: 'EUR', code: 'EUR', name: 'Euro', symbol: '€', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🇪🇺', status: 'active' },
+  { id: 'FCFA', code: 'FCFA', name: 'Franc CFA (FCFA)', symbol: 'FCFA', decimals: 0, is_native_points: false, is_fiat: true, flag_emoji: '🌍', status: 'active' },
   { id: 'XOF', code: 'XOF', name: 'Franc CFA (BCEAO - UEMOA)', symbol: 'CFA', decimals: 0, is_native_points: false, is_fiat: true, flag_emoji: '🌍', status: 'active' },
   { id: 'XAF', code: 'XAF', name: 'Franc CFA (BEAC - CEMAC)', symbol: 'FCFA', decimals: 0, is_native_points: false, is_fiat: true, flag_emoji: '🌍', status: 'active' },
   { id: 'GBP', code: 'GBP', name: 'British Pound', symbol: '£', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🇬🇧', status: 'active' },

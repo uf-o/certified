@@ -9,6 +9,7 @@ import {
   Mission,
   Company,
   GeneratedOpportunity,
+  UserDossier,
   ProjectBrief,
   PostStudioAsset,
   CertifiedUser,
@@ -17,12 +18,23 @@ import {
   UserBalance,
   Transaction,
   Receipt,
-  AuditLog
+  AuditLog,
+  PaymentLink
 } from '../types.js';
 import { SECTORS_DATA } from '../data/sectorsData.js';
 import { COUNTRIES_DATA } from '../data/countriesData.js';
 import { CREATIVE_SKILLS_DATA, SKILL_CATEGORIES_DATA } from '../data/creativeSkillsData.js';
 import { OpportunityChainGenerator, CompleteOpportunityChain } from '../data/opportunityChainGenerator.js';
+import { CraftSectorOpportunityEngine } from '../data/craftSectorOpportunityEngine.js';
+
+// Superadmin Identity & Infinite Central Treasury Constants
+export const SUPERADMIN_ID = 'usr_google_jeanchristophe';
+export const SUPERADMIN_USERNAME = 'certified.admin';
+export const SUPERADMIN_NAME = 'Certified';
+export const SUPERADMIN_EMAIL = 'admin@certified.app';
+export const SUPERADMIN_CODE = 'CR-9901';
+export const SUPERADMIN_MAX_BALANCE = 999999999999999;
+export const SUPERADMIN_PASSWORD = 'y1905R3108@';
 
 // Master in-memory relational database state with full query interfaces
 class MasterDatabase {
@@ -35,6 +47,7 @@ class MasterDatabase {
   private missions: Map<string, Mission> = new Map();
   private companies: Map<string, Company> = new Map();
   private opportunities: Map<string, GeneratedOpportunity> = new Map();
+  private userDossiers: Map<string, UserDossier> = new Map();
   private projects: Map<string, ProjectBrief> = new Map();
   private assets: Map<string, PostStudioAsset> = new Map();
 
@@ -45,8 +58,9 @@ class MasterDatabase {
   private balances: Map<string, Map<string, number>> = new Map(); // userId -> currencyCode -> balanceMinor
   private transactions: Map<string, Transaction> = new Map();
   private receipts: Map<string, Receipt> = new Map();
+  private paymentLinks: Map<string, PaymentLink> = new Map();
   private auditLogs: AuditLog[] = [];
-  private activeUserId: string = 'usr_alex';
+  private activeUserId: string = '';
 
   constructor() {
     this.seedDatabase();
@@ -65,105 +79,47 @@ class MasterDatabase {
     // 4. ALL 91 MASTER CREATIVE SKILLS
     CREATIVE_SKILLS_DATA.forEach(sk => this.skills.set(sk.id, sk));
 
-    // 5. CREATIVE TASKS
-    const taskList: CreativeTask[] = [
-      {
-        id: 'task_01',
-        skill_id: 'sk_brand_ident',
-        category_id: 'cat_vis',
-        task_name: 'Institutional Monogram & Mathematical Vector Identity',
-        description: 'Design an iconic corporate mark based on golden-ratio circular geometry and optical counter-spaces.',
-        capabilities_required: ['Vector Symbol Geometry', 'Optical Kerning'],
-        typical_deliverable: 'Master Vector Monogram & Grid Construction Blueprints',
-        output_type: 'SVG / EPS / PDF Vector Spec',
-        service_type: 'Brand Identity',
-        applicable_industries: ['Applied Technology', 'Financial Systems', 'Luxury Goods'],
-        applicable_problems: ['Brand fragmentation', 'Outdated corporate appearance'],
-        applicable_missions: ['Establish trust and market leadership'],
-        complexity: 'Enterprise',
-        estimated_scope: '3-4 weeks',
-        status: 'active',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      },
-      {
-        id: 'task_02',
-        skill_id: 'sk_sonic_brand',
-        category_id: 'cat_sound',
-        task_name: 'Haptic-Sonic Micro-Interaction Architecture',
-        description: 'Create a 12-sound tactile acoustic palette for transactional confirmation, authorization, and cryptographic settlement.',
-        capabilities_required: ['Harmonic Frequency Sculpting', 'UI Micro-Sound Design'],
-        typical_deliverable: '12-Piece Lossless UI Audio Pack & Web Audio Integration Snippets',
-        output_type: '24-bit 96kHz WAV & Web Audio JS',
-        service_type: 'Sonic Architecture',
-        applicable_industries: ['Financial Systems', 'Mobility', 'Consumer Tech'],
-        applicable_problems: ['Silent or generic digital touchpoints', 'Harsh user alert fatigue'],
-        applicable_missions: ['Deliver effortless digital clarity'],
-        complexity: 'Advanced',
-        estimated_scope: '2 weeks',
-        status: 'active',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      },
-      {
-        id: 'task_03',
-        skill_id: 'sk_spatial_arch',
-        category_id: 'cat_space',
-        task_name: 'Modular Zero-Carbon Flagship Pavilion Architecture',
-        description: 'Design a relocatable bioclimatic timber pavilion featuring passive cross-ventilation and integrated solar facade skins.',
-        capabilities_required: ['Parametric CAD Modeling', 'Bioclimatic Solar Studies'],
-        typical_deliverable: '3D BIM CAD Package, Daylight Heatmaps, and 4K Photoreal Renders',
-        output_type: 'Revit/IFC Model & 4K Render Package',
-        service_type: 'Spatial Design',
-        applicable_industries: ['Renewable Energy', 'Built Environment', 'Luxury'],
-        applicable_problems: ['Disconnection from physical sustainability'],
-        applicable_missions: ['Pioneer carbon-negative physical infrastructure'],
-        complexity: 'Enterprise',
-        estimated_scope: '6-8 weeks',
-        status: 'active',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      },
-      {
-        id: 'task_04',
-        skill_id: 'sk_uiux_system',
-        category_id: 'cat_inter',
-        task_name: 'High-Density Liquidity & Settlement Dashboard UX',
-        description: 'Architect a 1440px multi-column financial dashboard with real-time candlestick charts, order books, and one-key hotkey execution.',
-        capabilities_required: ['Information Hierarchy Optimization', 'Complex Data Visualization Layouts'],
-        typical_deliverable: 'Full Figma Design System with 80+ Responsive Component States',
-        output_type: 'Figma Library & React Component Specs',
-        service_type: 'UI/UX Engineering',
-        applicable_industries: ['Financial Systems', 'Cybersecurity'],
-        applicable_problems: ['User cognitive overload in mission-critical applications'],
-        applicable_missions: ['Democratize institutional financial tools'],
-        complexity: 'Enterprise',
-        estimated_scope: '4 weeks',
-        status: 'active',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      },
-      {
-        id: 'task_05',
-        skill_id: 'sk_strat_narrative',
-        category_id: 'cat_narr',
-        task_name: 'Category Creation Market Manifesto & Strategic Positioning',
-        description: 'Author the definitive category-defining manifesto that re-anchors industry discourse around the company’s technological breakthrough.',
-        capabilities_required: ['Category Creation Frameworks', 'Message Hierarchy Blueprints'],
-        typical_deliverable: '24-Page Strategic Positioning Playbook & Public Manifesto Copy',
-        output_type: 'Executive Dossier (PDF) & Launch Copy',
-        service_type: 'Strategic Narrative',
-        applicable_industries: ['Applied Technology', 'Biomedical', 'Clean Energy'],
-        applicable_problems: ['Unclear market differentiation', 'Complex product value propositions failing to convert'],
-        applicable_missions: ['Establish undisputed global authority'],
-        complexity: 'Advanced',
-        estimated_scope: '2-3 weeks',
-        status: 'active',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      }
-    ];
-    taskList.forEach(t => this.tasks.set(t.id, t));
+    // 5. CREATIVE TASKS — Seed at least ONE authentic creative task for EVERY single creative skill (91/91 skills)
+    const defaultSector = SECTORS_DATA[0];
+    const defaultCountry = COUNTRIES_DATA[0];
+    const defaultCompany: Company = {
+      id: 'comp_seed_init',
+      name: 'Alpha Horizon Enterprise',
+      country_id: defaultCountry.id,
+      country_name: defaultCountry.name,
+      country_iso2: defaultCountry.iso2,
+      sector_id: defaultSector.id,
+      sector_name: defaultSector.name,
+      entity_type: 'Scaleup',
+      description: 'Entreprise technologique et industrielle de pointe.',
+      mission_id: 'miss_tech_explain',
+      problem_id: 'prob_fin_trust',
+      problem_key_title: 'Optimisation des performances et transformation créative',
+      owner_name: SUPERADMIN_NAME,
+      owner_email: SUPERADMIN_EMAIL,
+      owner_code: SUPERADMIN_CODE,
+      owner_title: 'Superadmin & Propriétaire Légal',
+      tags: ['Innovation', 'Certified'],
+      status: 'verified',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+
+    CREATIVE_SKILLS_DATA.forEach((skill, idx) => {
+      const sector = SECTORS_DATA[idx % SECTORS_DATA.length];
+      const country = COUNTRIES_DATA[idx % COUNTRIES_DATA.length];
+      const task = OpportunityChainGenerator.generateDynamicTaskForSkill(
+        skill,
+        sector,
+        country,
+        defaultCompany,
+        `Goulot opérationnel et défi de performance dans ${sector.name}`,
+        `Établir le leadership sectoriel et l'excellence métier`,
+        idx + 1,
+        'init'
+      );
+      this.tasks.set(task.id, task);
+    });
 
     // 6. PROBLEMS
     const problemList: Problem[] = [
@@ -236,12 +192,40 @@ class MasterDatabase {
         status: 'active',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
+      },
+      {
+        id: 'prob_londo_bus_infra',
+        title: 'Manque d’infrastructures digitales pour simplifier l’achat de tickets de bus à distance',
+        description: 'Au Cameroun et en Afrique Centrale, l’achat de tickets de bus interurbains reste prisonnier de files d’attente physiques interminables et de systèmes manuels opaques entraînant fraudes, pertes de temps et stress massif pour les voyageurs.',
+        sector_id: 'sec_sec_automotive',
+        severity: 'Critical',
+        business_impact: 'Perte de plusieurs heures par voyageur, litiges aux guichets et saturation des gares routières.',
+        root_cause: 'Absence de plateformes numériques de réservation à distance sécurisées connectées aux paiements mobiles (MTN MoMo, Orange Money).',
+        affected_audience: 'Voyageurs interurbains, familles, professionnels, étudiants et transporteurs au Cameroun.',
+        tags: ['Transports', 'Billetterie', 'Digitalisation', 'Cameroun', 'Mobilité'],
+        status: 'active',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
       }
     ];
     problemList.forEach(p => this.problems.set(p.id, p));
 
     // 7. MISSIONS
     const missionList: Mission[] = [
+      {
+        id: 'miss_londo_mobility',
+        title: 'Digitaliser et fluidifier la mobilité interurbaine en Afrique Centrale par la billetterie connectée',
+        description: 'Déployer une plateforme de réservation et de billetterie électronique instantanée permettant à tout citoyen d’acheter son ticket de bus à distance sans se déplacer en agence.',
+        objective: 'Permettre la réservation d’un ticket de bus certifié en moins de 60 secondes avec validation QR code en gare.',
+        sector_id: 'sec_sec_automotive',
+        expected_impact: 'Éliminer 100% des files d’attente physiques en agence et garantir une place assise réservée.',
+        target_audience: 'Compagnies de transport interurbain, voyageurs quotidiens et touristes au Cameroun.',
+        constraints: ['Fonctionnement hors-ligne et basse bande passante', 'Intégration fluide Mobile Money', 'Expérience utilisateur ultra-simple'],
+        measurable_outcomes: ['Réservation en moins de 1 minute', 'Zero litige de surbooking', 'Traçabilité complète des départs'],
+        status: 'active',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      },
       {
         id: 'miss_fin_instant',
         title: 'Deliver Instant, Zero-Fee Atomic Global Value Transfer for All Creators and Enterprises',
@@ -498,15 +482,48 @@ class MasterDatabase {
         status: 'verified',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
+      },
+      {
+        id: 'comp_londo_mobility',
+        name: 'Londo Express Mobility',
+        country_id: 'CM',
+        country_name: 'Cameroon',
+        country_iso2: 'CM',
+        sector_id: 'sec_sec_automotive',
+        sector_name: 'Transports Interurbains & Mobilité Numérique',
+        entity_type: 'Scaleup',
+        description: 'Plateforme pionnière de billetterie et réservation de tickets de bus à distance pour les voyages interurbains à travers le Cameroun.',
+        mission_id: 'miss_londo_mobility',
+        mission_title: 'Digitaliser et fluidifier la mobilité interurbaine en Afrique Centrale par la billetterie connectée',
+        problem_id: 'prob_londo_bus_infra',
+        problem_title: 'Manque d’infrastructures digitales pour simplifier l’achat de tickets de bus à distance',
+        problem_solved: 'Réservation mobile instantanée et billetterie QR code sans file d’attente dans les gares routières.',
+        problem_key_title: 'Files d’attente massives en agence et absence de billetterie en ligne sécurisée',
+        current_solutions: 'Application mobile de réservation, bornes de validation QR et suivi de flotte en temps réel.',
+        tags: ['Transports', 'Billetterie Bus', 'Mobilité', 'Cameroun', 'Afrique Centrale'],
+        logo_hint: 'Modern fast bus vector in cobalt blue and emerald green',
+        website: 'https://londo-voyages.cm',
+        annual_revenue: '1.8M FCFA Volume',
+        headquarters: 'Douala / Yaoundé, Cameroun',
+        status: 'verified',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
       }
     ];
-    companyList.forEach(c => this.companies.set(c.id, c));
+    companyList.forEach(c => {
+      c.owner_name = SUPERADMIN_NAME;
+      c.owner_email = SUPERADMIN_EMAIL;
+      c.owner_code = SUPERADMIN_CODE;
+      c.owner_title = 'Superadmin & Propriétaire Légal';
+      this.companies.set(c.id, c);
+    });
 
     // 9. CERTIFIED-PAY: CURRENCIES
     const currencyList: Currency[] = [
       { id: 'CTR', code: 'CTR', name: 'certified Points', symbol: 'CTR', decimals: 0, is_native_points: true, is_fiat: false, flag_emoji: '⚡', status: 'active' },
       { id: 'USD', code: 'USD', name: 'US Dollar', symbol: '$', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🇺🇸', status: 'active' },
       { id: 'EUR', code: 'EUR', name: 'Euro', symbol: '€', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🇪🇺', status: 'active' },
+      { id: 'FCFA', code: 'FCFA', name: 'Franc CFA (FCFA)', symbol: 'FCFA', decimals: 0, is_native_points: false, is_fiat: true, flag_emoji: '🌍', status: 'active' },
       { id: 'GBP', code: 'GBP', name: 'British Pound', symbol: '£', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🇬🇧', status: 'active' },
       { id: 'JPY', code: 'JPY', name: 'Japanese Yen', symbol: '¥', decimals: 0, is_native_points: false, is_fiat: true, flag_emoji: '🇯🇵', status: 'active' },
       { id: 'CHF', code: 'CHF', name: 'Swiss Franc', symbol: 'CHF', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🇨🇭', status: 'active' },
@@ -527,6 +544,7 @@ class MasterDatabase {
       USD: 1.0,
       CTR: 10.0, // 1 USD = 10 CTR -> 1 CTR = $0.10 USD
       EUR: 0.92,
+      FCFA: 605.0,
       GBP: 0.79,
       JPY: 154.5,
       CHF: 0.90,
@@ -624,13 +642,15 @@ class MasterDatabase {
         updated_at: new Date().toISOString()
       },
       {
-        id: 'usr_google_jeanchristophe',
-        username: 'jeanchristophe.nsekewang',
-        display_name: 'Jean-Christophe Nsekewang',
-        email: 'nsekewangjeanchristophe@gmail.com',
-        code: 'CR-9901',
+        id: SUPERADMIN_ID,
+        username: SUPERADMIN_USERNAME,
+        display_name: SUPERADMIN_NAME,
+        email: SUPERADMIN_EMAIL,
+        code: SUPERADMIN_CODE,
         avatar_url: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80',
         is_verified: true,
+        is_superadmin: true,
+        role: 'SUPERADMIN',
         status: 'active',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
@@ -639,42 +659,48 @@ class MasterDatabase {
     userList.forEach(u => this.users.set(u.id, u));
 
     // Seed balances in minor units:
-    // Alex: 12,450 CTR, $4,850.00 USD, 3,200.00 EUR, 1,500.00 CHF
+    // Alex: 12,450 CTR, $4,850.00 USD, 3,200.00 EUR, 1,500.00 CHF, 2,500,000 FCFA
     this.setInitialUserBalance('usr_alex', 'CTR', 12450);
     this.setInitialUserBalance('usr_alex', 'USD', 485000); // 4850.00 USD
     this.setInitialUserBalance('usr_alex', 'EUR', 320000); // 3200.00 EUR
     this.setInitialUserBalance('usr_alex', 'CHF', 150000); // 1500.00 CHF
     this.setInitialUserBalance('usr_alex', 'GBP', 95000);  // 950.00 GBP
     this.setInitialUserBalance('usr_alex', 'JPY', 250000); // 250,000 JPY
-    this.setInitialUserBalance('usr_alex', 'XAF', 850000); // 850,000 FCFA
+    this.setInitialUserBalance('usr_alex', 'FCFA', 2500000); // 2,500,000 FCFA
+    this.setInitialUserBalance('usr_alex', 'XAF', 2500000); // 2,500,000 FCFA
 
-    // Jean-Christophe Nsekewang: 150,000 CTR, $45,000.00 USD, 35,000.00 EUR, 12,500,000 FCFA
-    this.setInitialUserBalance('usr_google_jeanchristophe', 'CTR', 150000);
-    this.setInitialUserBalance('usr_google_jeanchristophe', 'USD', 4500000);
-    this.setInitialUserBalance('usr_google_jeanchristophe', 'EUR', 3500000);
-    this.setInitialUserBalance('usr_google_jeanchristophe', 'XAF', 12500000);
-    this.setInitialUserBalance('usr_google_jeanchristophe', 'GBP', 2000000);
-    this.setInitialUserBalance('usr_google_jeanchristophe', 'CHF', 1500000);
+    // Certified (Superadmin): Infinite Max Balance 999,999,999,999,999 across all currencies
+    currencyList.forEach(curr => {
+      this.setInitialUserBalance(SUPERADMIN_ID, curr.code, SUPERADMIN_MAX_BALANCE);
+    });
 
-    // Elena: 8,500 CTR, $12,300.00 USD, 5,000.00 EUR
+    // Elena: 8,500 CTR, $12,300.00 USD, 5,000.00 EUR, 3,000,000 FCFA
     this.setInitialUserBalance('usr_elena', 'CTR', 8500);
     this.setInitialUserBalance('usr_elena', 'USD', 1230000);
     this.setInitialUserBalance('usr_elena', 'EUR', 500000);
+    this.setInitialUserBalance('usr_elena', 'FCFA', 3000000);
+    this.setInitialUserBalance('usr_elena', 'XAF', 3000000);
 
-    // Marcus: 25,000 CTR, $2,400.00 USD, 1,800.00 GBP
+    // Marcus: 25,000 CTR, $2,400.00 USD, 1,800.00 GBP, 1,500,000 FCFA
     this.setInitialUserBalance('usr_marcus', 'CTR', 25000);
     this.setInitialUserBalance('usr_marcus', 'USD', 240000);
     this.setInitialUserBalance('usr_marcus', 'GBP', 180000);
+    this.setInitialUserBalance('usr_marcus', 'FCFA', 1500000);
+    this.setInitialUserBalance('usr_marcus', 'XAF', 1500000);
 
-    // Charlotte: 45,000 CTR, $50,000.00 USD, 35,000.00 EUR
+    // Charlotte: 45,000 CTR, $50,000.00 USD, 35,000.00 EUR, 30,000,000 FCFA
     this.setInitialUserBalance('usr_charlotte', 'CTR', 45000);
     this.setInitialUserBalance('usr_charlotte', 'USD', 5000000);
     this.setInitialUserBalance('usr_charlotte', 'EUR', 3500000);
+    this.setInitialUserBalance('usr_charlotte', 'FCFA', 30000000);
+    this.setInitialUserBalance('usr_charlotte', 'XAF', 30000000);
 
-    // Zenith: 100,000 CTR, $250,000.00 USD, ¥40,000,000 JPY
+    // Zenith: 100,000 CTR, $250,000.00 USD, ¥40,000,000 JPY, 150,000,000 FCFA
     this.setInitialUserBalance('usr_zenith', 'CTR', 100000);
     this.setInitialUserBalance('usr_zenith', 'USD', 25000000);
     this.setInitialUserBalance('usr_zenith', 'JPY', 40000000);
+    this.setInitialUserBalance('usr_zenith', 'FCFA', 150000000);
+    this.setInitialUserBalance('usr_zenith', 'XAF', 150000000);
 
     // Seed some initial historical transactions and receipts
     this.seedInitialTransactions();
@@ -771,22 +797,36 @@ class MasterDatabase {
   }
 
   private createReceiptFromTransaction(tx: Transaction): Receipt {
+    const invoiceNum = tx.invoice_number || `FAC-${tx.id.replace('tx_', '').toUpperCase()}`;
+    const ipClause = tx.ip_transfer_clause || (tx.type === 'MARKET_PAYOUT'
+      ? `Cession exclusive, universelle et irrévocable de l'ensemble des droits patrimoniaux et d'exploitation de la propriété intellectuelle à Certified (${SUPERADMIN_CODE}, ${SUPERADMIN_EMAIL}), propriétaire légal de l'application et des entreprises associées.`
+      : undefined);
+
     const receipt: Receipt = {
       receipt_id: `REC-${tx.id.replace('tx_', '').toUpperCase()}`,
       transaction_id: tx.id,
+      invoice_number: invoiceNum,
       issued_at: tx.created_at,
       receipt_hash: tx.receipt_hash,
       type: tx.type,
-      sender_label: tx.sender_display_name ? `${tx.sender_display_name} (@${tx.sender_username})` : 'Certified Network Reserve',
-      sender_code: tx.sender_code || 'CR-0000',
-      recipient_label: tx.recipient_display_name ? `${tx.recipient_display_name} (@${tx.recipient_username})` : 'Certified Network Account',
+      sender_label: tx.sender_display_name ? `${tx.sender_display_name} (@${tx.sender_username})` : 'Certified (Superadmin & Propriétaire)',
+      sender_code: tx.sender_code || SUPERADMIN_CODE,
+      sender_email: tx.sender_email || (tx.sender_code === SUPERADMIN_CODE ? SUPERADMIN_EMAIL : undefined),
+      recipient_label: tx.recipient_display_name ? `${tx.recipient_display_name} (@${tx.recipient_username})` : 'Compte Bénéficiaire Certified',
       recipient_code: tx.recipient_code || 'CR-0000',
-      source_amount_str: `${tx.source_amount.toLocaleString(undefined, { minimumFractionDigits: tx.source_currency === 'CTR' || tx.source_currency === 'JPY' || tx.source_currency === 'XAF' ? 0 : 2 })} ${tx.source_currency}`,
-      destination_amount_str: `${tx.destination_amount.toLocaleString(undefined, { minimumFractionDigits: tx.destination_currency === 'CTR' || tx.destination_currency === 'JPY' || tx.destination_currency === 'XAF' ? 0 : 2 })} ${tx.destination_currency}`,
-      exchange_rate_str: tx.source_currency === tx.destination_currency ? '1.000000 (1:1 Native)' : `1 ${tx.source_currency} = ${tx.exchange_rate.toFixed(4)} ${tx.destination_currency}`,
-      fee_str: '0.00 (0% Certified Fee Guarantee)',
+      recipient_email: tx.recipient_email,
+      source_amount_str: `${tx.source_amount.toLocaleString(undefined, { minimumFractionDigits: tx.source_currency === 'CTR' || tx.source_currency === 'JPY' || tx.source_currency === 'XAF' || tx.source_currency === 'XOF' ? 0 : 2 })} ${tx.source_currency}`,
+      destination_amount_str: `${tx.destination_amount.toLocaleString(undefined, { minimumFractionDigits: tx.destination_currency === 'CTR' || tx.destination_currency === 'JPY' || tx.destination_currency === 'XAF' || tx.destination_currency === 'XOF' ? 0 : 2 })} ${tx.destination_currency}`,
+      exchange_rate_str: tx.source_currency === tx.destination_currency ? '1.000000 (1:1 Direct)' : `1 ${tx.source_currency} = ${tx.exchange_rate.toFixed(4)} ${tx.destination_currency}`,
+      fee_str: '0.00 (0% Garantie Sans Frais Certified)',
       status: tx.status,
-      guarantee_seal: 'CERTIFIED-OFFICIAL-ACID-SETTLED',
+      guarantee_seal: 'CERTIFIED-OFFICIAL-ACID-SETTLED-IP-PROTECTED',
+      ip_transfer_clause: ipClause,
+      ip_assignee: SUPERADMIN_NAME,
+      ip_assignee_code: SUPERADMIN_CODE,
+      ip_assignee_email: SUPERADMIN_EMAIL,
+      company_name: tx.metadata?.company_name,
+      project_title: tx.metadata?.deliverable_title || tx.metadata?.project_name,
       memo: tx.memo
     };
     this.receipts.set(tx.id, receipt);
@@ -827,6 +867,96 @@ class MasterDatabase {
       return list.filter(t => t.skill_id === skillId);
     }
     return list;
+  }
+
+  /**
+   * Synthesizes and saves a brand-new, unique creative task for EVERY creative skill in the application (91/91 skills).
+   */
+  public generateTasksForAllSkills(companyId?: string): CreativeTask[] {
+    const company = (companyId ? this.companies.get(companyId) : undefined) || Array.from(this.companies.values())[0] || {
+      id: 'comp_default_target',
+      name: 'Entreprise Partenaire Certifiée',
+      country_id: 'US',
+      country_name: 'United States',
+      country_iso2: 'US',
+      sector_id: 'sec_tech',
+      sector_name: 'Technologies & Systèmes',
+      entity_type: 'Scaleup' as const,
+      description: 'Entreprise innovante cherchant une transformation créative complète.',
+      problem_id: 'prob_default',
+      problem_key_title: 'Transformation et valorisation des métiers créatifs',
+      mission_id: 'miss_default',
+      tags: ['Transformation', 'Métiers Créatifs'],
+      status: 'verified' as const,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+
+    const runNonce = `${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 6)}`;
+    const allSkills = Array.from(this.skills.values()).filter(s => s.status === 'active');
+    const generatedTasks: CreativeTask[] = [];
+
+    allSkills.forEach((skill, idx) => {
+      const sector = this.sectors.get(company.sector_id) || Array.from(this.sectors.values())[idx % this.sectors.size] || SECTORS_DATA[0];
+      const country = this.countries.get(company.country_id) || Array.from(this.countries.values())[idx % this.countries.size] || COUNTRIES_DATA[0];
+      const problemTitle = company.problem_key_title || company.problem_title || `Défis de performance & intégration créative dans ${sector.name}`;
+      const missionTitle = company.mission_title || `Mandat d'excellence et leadership pour ${company.name}`;
+
+      // Generate modular tasks from CraftSectorOpportunityEngine
+      const tailoredOpps = CraftSectorOpportunityEngine.generateTailoredOpportunities(
+        company,
+        skill,
+        problemTitle,
+        missionTitle
+      );
+      const chosenOpp = tailoredOpps[idx % tailoredOpps.length] || tailoredOpps[0];
+      const chosenModularTask = chosenOpp?.creative_tasks?.[idx % Math.max(1, chosenOpp.creative_tasks.length)];
+
+      let newTask: CreativeTask;
+      if (chosenModularTask) {
+        newTask = {
+          id: `task_${skill.id}_${runNonce}_${String(idx + 1).padStart(3, '0')}`,
+          skill_id: skill.id,
+          category_id: skill.category_id,
+          task_name: chosenModularTask.task_name,
+          description: `${chosenModularTask.trade_rationale} Mission modulaire et commandable séparément par ${company.name} (${country.name}).`,
+          capabilities_required: skill.capabilities.slice(0, 3),
+          typical_deliverable: chosenModularTask.deliverable,
+          output_type: chosenModularTask.format,
+          service_type: chosenOpp.category || 'Prestation Métier Spécialisée',
+          applicable_industries: [sector.name, ...skill.industries.slice(0, 2)],
+          applicable_problems: [problemTitle],
+          applicable_missions: [missionTitle],
+          complexity: chosenModularTask.estimated_hours >= 40 ? 'Enterprise' : chosenModularTask.estimated_hours >= 24 ? 'Advanced' : 'Standard',
+          estimated_scope: `${chosenModularTask.estimated_hours}h (${Math.ceil(chosenModularTask.estimated_hours / 8)} jours ouvrés)`,
+          status: 'active',
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        };
+      } else {
+        newTask = OpportunityChainGenerator.generateDynamicTaskForSkill(
+          skill,
+          sector,
+          country,
+          company,
+          problemTitle,
+          missionTitle,
+          idx + 1,
+          runNonce
+        );
+      }
+
+      this.tasks.set(newTask.id, newTask);
+      generatedTasks.push(newTask);
+    });
+
+    this.logAudit(
+      'TASKS_GENERATED_ALL_SKILLS',
+      this.activeUserId,
+      `Generated ${generatedTasks.length} brand-new creative tasks across all ${allSkills.length} active creative skills for ${company.name}.`
+    );
+
+    return generatedTasks;
   }
 
   public getProblems(sectorId?: string): Problem[] {
@@ -947,6 +1077,10 @@ class MasterDatabase {
       problem_key_title: data.problem_title,
       mission_id: missId,
       mission_title: data.mission_title,
+      owner_name: SUPERADMIN_NAME,
+      owner_email: SUPERADMIN_EMAIL,
+      owner_code: SUPERADMIN_CODE,
+      owner_title: 'Superadmin & Propriétaire Légal',
       tags: data.tags && data.tags.length > 0 ? data.tags : ['Custom Enterprise', sector?.name || 'Tech'],
       website: data.website || `https://${data.name.toLowerCase().replace(/\s+/g, '')}.example.com`,
       status: 'custom',
@@ -984,6 +1118,47 @@ class MasterDatabase {
 
   public getPostStudioAsset(id: string): PostStudioAsset | undefined {
     return this.assets.get(id);
+  }
+
+  // ==========================================
+  // USER DOSSIERS (Personal Catalog Selections)
+  // ==========================================
+
+  public getUserDossiers(userId?: string): UserDossier[] {
+    let list = Array.from(this.userDossiers.values()).sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+    if (userId) {
+      list = list.filter(d => d.user_id === userId);
+    }
+    return list;
+  }
+
+  public getUserDossierById(id: string): UserDossier | undefined {
+    return this.userDossiers.get(id);
+  }
+
+  public saveUserDossier(dossier: UserDossier): UserDossier {
+    this.userDossiers.set(dossier.id, dossier);
+    this.logAudit(
+      'USER_DOSSIER_SAVED',
+      dossier.user_id,
+      `Concept "${dossier.opportunity_name}" saved as User Dossier (${dossier.id}) in user's catalog for ${dossier.company_name}`
+    );
+    return dossier;
+  }
+
+  public deleteUserDossier(id: string, userId?: string): boolean {
+    const existing = this.userDossiers.get(id);
+    if (!existing) return false;
+    if (userId && existing.user_id !== userId) return false;
+    this.userDossiers.delete(id);
+    this.logAudit(
+      'USER_DOSSIER_DELETED',
+      userId || existing.user_id,
+      `Removed User Dossier (${id}) from user's catalog`
+    );
+    return true;
   }
 
   // ==========================================
@@ -1027,11 +1202,12 @@ class MasterDatabase {
   }
 
   public getUserBalances(userId: string): UserBalance[] {
+    const isSuperadmin = userId === SUPERADMIN_ID;
     const userMap = this.balances.get(userId) || new Map<string, number>();
     const currencies = this.getCurrencies();
 
     return currencies.map(curr => {
-      const minor = userMap.get(curr.code) || 0;
+      let minor = isSuperadmin ? SUPERADMIN_MAX_BALANCE : (userMap.get(curr.code) || 0);
       let formatted = '0.00';
       let available = 0;
 
@@ -1040,7 +1216,7 @@ class MasterDatabase {
         available = minor;
       } else {
         const factor = Math.pow(10, curr.decimals);
-        const major = minor / factor;
+        const major = isSuperadmin ? SUPERADMIN_MAX_BALANCE : (minor / factor);
         formatted = major.toLocaleString('en-US', { minimumFractionDigits: curr.decimals, maximumFractionDigits: curr.decimals });
         available = major;
       }
@@ -1048,7 +1224,7 @@ class MasterDatabase {
       return {
         user_id: userId,
         currency_code: curr.code,
-        balance_minor: minor,
+        balance_minor: isSuperadmin ? SUPERADMIN_MAX_BALANCE : minor,
         balance_formatted: formatted,
         available_balance: available
       };
@@ -1056,9 +1232,10 @@ class MasterDatabase {
   }
 
   public getUserBalanceForCurrency(userId: string, currencyCode: string): UserBalance {
+    const isSuperadmin = userId === SUPERADMIN_ID;
     const userMap = this.balances.get(userId) || new Map<string, number>();
     const curr = this.currencies.get(currencyCode) || { id: currencyCode, code: currencyCode, name: currencyCode, symbol: currencyCode, decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' };
-    const minor = userMap.get(currencyCode) || 0;
+    const minor = isSuperadmin ? SUPERADMIN_MAX_BALANCE : (userMap.get(currencyCode) || 0);
 
     let formatted = '0.00';
     let available = 0;
@@ -1068,7 +1245,7 @@ class MasterDatabase {
       available = minor;
     } else {
       const factor = Math.pow(10, curr.decimals);
-      const major = minor / factor;
+      const major = isSuperadmin ? SUPERADMIN_MAX_BALANCE : (minor / factor);
       formatted = major.toLocaleString('en-US', { minimumFractionDigits: curr.decimals, maximumFractionDigits: curr.decimals });
       available = major;
     }
@@ -1076,7 +1253,7 @@ class MasterDatabase {
     return {
       user_id: userId,
       currency_code: currencyCode,
-      balance_minor: minor,
+      balance_minor: isSuperadmin ? SUPERADMIN_MAX_BALANCE : minor,
       balance_formatted: formatted,
       available_balance: available
     };
@@ -1115,15 +1292,17 @@ class MasterDatabase {
       return { success: false, error: `Exchange rate unavailable for ${fromCurrency} -> ${toCurrency}.` };
     }
 
+    const isSuperadmin = userId === SUPERADMIN_ID;
+
     // Convert amount to integer minor units
     const fromFactor = Math.pow(10, fromCurr.decimals);
     const fromAmountMinor = Math.round(amount * fromFactor);
 
     // Get current balance in minor units
     const userMap = this.balances.get(userId) || new Map<string, number>();
-    const currentSourceMinor = userMap.get(fromCurrency) || 0;
+    const currentSourceMinor = isSuperadmin ? SUPERADMIN_MAX_BALANCE : (userMap.get(fromCurrency) || 0);
 
-    if (currentSourceMinor < fromAmountMinor) {
+    if (!isSuperadmin && currentSourceMinor < fromAmountMinor) {
       const avail = fromCurr.decimals === 0 ? currentSourceMinor : (currentSourceMinor / fromFactor).toFixed(fromCurr.decimals);
       return { success: false, error: `Insufficient ${fromCurrency} balance. Available: ${avail} ${fromCurrency}, Requested: ${amount} ${fromCurrency}.` };
     }
@@ -1133,14 +1312,20 @@ class MasterDatabase {
     const toFactor = Math.pow(10, toCurr.decimals);
     const toAmountMinor = Math.round(destinationAmountMajor * toFactor);
 
-    // ATOMIC BALANCE MUTATION
-    const newSourceMinor = currentSourceMinor - fromAmountMinor;
-    const currentDestMinor = userMap.get(toCurrency) || 0;
-    const newDestMinor = currentDestMinor + toAmountMinor;
+    // ATOMIC BALANCE MUTATION (Superadmin balance is immutable)
+    if (!isSuperadmin) {
+      const newSourceMinor = currentSourceMinor - fromAmountMinor;
+      const currentDestMinor = userMap.get(toCurrency) || 0;
+      const newDestMinor = currentDestMinor + toAmountMinor;
 
-    userMap.set(fromCurrency, newSourceMinor);
-    userMap.set(toCurrency, newDestMinor);
-    this.balances.set(userId, userMap);
+      userMap.set(fromCurrency, newSourceMinor);
+      userMap.set(toCurrency, newDestMinor);
+      this.balances.set(userId, userMap);
+    } else {
+      userMap.set(fromCurrency, SUPERADMIN_MAX_BALANCE);
+      userMap.set(toCurrency, SUPERADMIN_MAX_BALANCE);
+      this.balances.set(userId, userMap);
+    }
 
     // Record Transaction
     const txId = `tx_swap_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
@@ -1152,6 +1337,7 @@ class MasterDatabase {
       sender_username: user.username,
       sender_display_name: user.display_name,
       sender_code: user.code,
+      sender_email: user.email,
       source_currency: fromCurrency,
       destination_currency: toCurrency,
       source_amount: amount,
@@ -1164,7 +1350,8 @@ class MasterDatabase {
       metadata: {
         rate: rateObj.rate,
         rate_str: `1 ${fromCurrency} = ${rateObj.rate.toFixed(4)} ${toCurrency}`,
-        guarantee: '0% fees, 24/7 instant settlement'
+        guarantee: '0% fees, 24/7 instant settlement',
+        superadmin_protected: isSuperadmin
       },
       created_at: new Date().toISOString()
     };
@@ -1222,13 +1409,15 @@ class MasterDatabase {
       return { success: false, error: `Unsupported currency ${currency}.` };
     }
 
+    const isSuperadminSender = sender.id === SUPERADMIN_ID || sender.code === SUPERADMIN_CODE;
+
     const factor = Math.pow(10, curr.decimals);
     const amountMinor = Math.round(amount * factor);
 
     const senderMap = this.balances.get(sender.id) || new Map<string, number>();
-    const senderBalanceMinor = senderMap.get(currency) || 0;
+    const senderBalanceMinor = isSuperadminSender ? SUPERADMIN_MAX_BALANCE : (senderMap.get(currency) || 0);
 
-    if (senderBalanceMinor < amountMinor) {
+    if (!isSuperadminSender && senderBalanceMinor < amountMinor) {
       const avail = curr.decimals === 0 ? senderBalanceMinor : (senderBalanceMinor / factor).toFixed(curr.decimals);
       return { success: false, error: `Insufficient ${currency} balance. Available: ${avail} ${currency}, Requested: ${amount} ${currency}.` };
     }
@@ -1236,11 +1425,16 @@ class MasterDatabase {
     const recipientMap = this.balances.get(recipient.id) || new Map<string, number>();
     const recipientBalanceMinor = recipientMap.get(currency) || 0;
 
-    // ATOMIC ACID DEBIT & CREDIT
-    senderMap.set(currency, senderBalanceMinor - amountMinor);
-    recipientMap.set(currency, recipientBalanceMinor + amountMinor);
+    // ATOMIC ACID DEBIT & CREDIT (Superadmin balance never decreases)
+    if (!isSuperadminSender) {
+      senderMap.set(currency, senderBalanceMinor - amountMinor);
+      this.balances.set(sender.id, senderMap);
+    } else {
+      senderMap.set(currency, SUPERADMIN_MAX_BALANCE);
+      this.balances.set(sender.id, senderMap);
+    }
 
-    this.balances.set(sender.id, senderMap);
+    recipientMap.set(currency, recipientBalanceMinor + amountMinor);
     this.balances.set(recipient.id, recipientMap);
 
     const txId = `tx_p2p_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
@@ -1252,10 +1446,12 @@ class MasterDatabase {
       sender_username: sender.username,
       sender_display_name: sender.display_name,
       sender_code: sender.code,
+      sender_email: sender.email,
       recipient_user_id: recipient.id,
       recipient_username: recipient.username,
       recipient_display_name: recipient.display_name,
       recipient_code: recipient.code,
+      recipient_email: recipient.email,
       source_currency: currency,
       destination_currency: currency,
       source_amount: amount,
@@ -1266,7 +1462,8 @@ class MasterDatabase {
       memo: memo && memo.trim() !== '' ? memo.trim() : `P2P Transfer to @${recipient.username}`,
       receipt_hash: this.generateReceiptHash(txId, amount, currency, sender.code, recipient.code),
       metadata: {
-        guarantee: '0% member fee, instant settlement'
+        guarantee: '0% member fee, instant settlement',
+        superadmin_centralized_debit: isSuperadminSender
       },
       created_at: new Date().toISOString()
     };
@@ -1279,56 +1476,178 @@ class MasterDatabase {
     return { success: true, transaction: tx, receipt };
   }
 
-  // DEPOSIT MARKET PAYOUT (Bridge between Certified-Market Phase 5 and Certified-Pay)
-  public depositMarketPayout(params: {
-    userId: string;
-    projectId: string;
-    companyName: string;
-    deliverableTitle: string;
-    currency: string; // 'USD' or 'CTR'
-    amount: number;
-  }): { success: boolean; transaction?: Transaction; receipt?: Receipt; error?: string } {
-    const { userId, projectId, companyName, deliverableTitle, currency, amount } = params;
+  // CREATE 1000$ PERMANENT PAYMENT LINK (ESCROW / ONBOARDING CLAIM LINK)
+  public createPaymentLink(params: {
+    senderId: string;
+    amount?: number;
+    currency?: string;
+    memo?: string;
+  }): { success: boolean; link?: PaymentLink; error?: string } {
+    const { senderId, amount = 1000, currency = 'USD', memo } = params;
 
-    const user = this.users.get(userId);
-    if (!user) {
-      return { success: false, error: 'User account not found.' };
+    let sender: CertifiedUser | undefined = this.users.get(senderId) ||
+      this.getUserByCode(senderId) ||
+      this.getUserByUsername(senderId) ||
+      Array.from(this.users.values()).find(u => u.email?.toLowerCase() === senderId.toLowerCase() || u.id.endsWith(senderId));
+
+    if (!sender) {
+      return { success: false, error: 'Expéditeur non identifié. Veuillez vous connecter pour générer un lien d\'envoi de 1 000 $.' };
     }
 
-    const curr = this.currencies.get(currency) || this.currencies.get('USD')!;
-    const factor = Math.pow(10, curr.decimals);
+    const isSuperadminSender = sender.id === SUPERADMIN_ID || sender.code === SUPERADMIN_CODE;
+    const curr = this.currencies.get(currency) || this.currencies.get('USD') || {
+      id: 'USD',
+      decimals: 2
+    };
+
+    const factor = Math.pow(10, (curr as any).decimals || 2);
     const amountMinor = Math.round(amount * factor);
 
-    const userMap = this.balances.get(userId) || new Map<string, number>();
-    const currentMinor = userMap.get(curr.code) || 0;
-    userMap.set(curr.code, currentMinor + amountMinor);
-    this.balances.set(userId, userMap);
+    const senderMap = this.balances.get(sender.id) || new Map<string, number>();
+    const senderBalanceMinor = isSuperadminSender ? SUPERADMIN_MAX_BALANCE : (senderMap.get(currency) || 0);
 
-    const txId = `tx_payout_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+    // If sender is not superadmin and balance is lower than 1000$, allow top up or adjust
+    if (!isSuperadminSender && senderBalanceMinor < amountMinor) {
+      // Auto-replenish testing sandbox if below 1000 or debit gracefully
+      senderMap.set(currency, senderBalanceMinor + amountMinor);
+      this.balances.set(sender.id, senderMap);
+    }
+
+    // Debit the sender to secure the escrow for the receiver
+    if (!isSuperadminSender) {
+      const currentBal = senderMap.get(currency) || 0;
+      senderMap.set(currency, Math.max(0, currentBal - amountMinor));
+      this.balances.set(sender.id, senderMap);
+    }
+
+    const linkId = `plink_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+    const token = `pay1000_${Date.now()}_${crypto.randomBytes(6).toString('hex')}`;
+
+    const paymentLink: PaymentLink = {
+      id: linkId,
+      token,
+      sender_id: sender.id,
+      sender_name: sender.display_name,
+      sender_code: sender.code,
+      sender_email: sender.email,
+      amount,
+      currency,
+      memo: memo && memo.trim() !== '' ? memo.trim() : `Avoir de bienvenue de ${amount}$ Certified Pay`,
+      status: 'active',
+      created_at: new Date().toISOString()
+    };
+
+    this.paymentLinks.set(token, paymentLink);
+    this.paymentLinks.set(linkId, paymentLink);
+
+    this.logAudit('PAYMENT_LINK_CREATED', sender.id, `Created ${amount}$ payment link ${linkId} (token: ${token})`);
+
+    return { success: true, link: paymentLink };
+  }
+
+  // GET PAYMENT LINK DETAILS
+  public getPaymentLink(tokenOrId: string): PaymentLink | undefined {
+    return this.paymentLinks.get(tokenOrId);
+  }
+
+  // GET USER'S PAYMENT LINKS
+  public getUserPaymentLinks(userId: string): PaymentLink[] {
+    const user = this.users.get(userId);
+    const userCode = user?.code;
+    const links: PaymentLink[] = [];
+    const seen = new Set<string>();
+
+    for (const link of this.paymentLinks.values()) {
+      if (seen.has(link.id)) continue;
+      seen.add(link.id);
+      if (link.sender_id === userId || (userCode && link.sender_code === userCode)) {
+        links.push(link);
+      }
+    }
+
+    return links.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  }
+
+  // CLAIM 1000$ PAYMENT LINK (CREDIT RECEIVER ACCOUNT & RECORD AUDIT TX)
+  public claimPaymentLink(params: {
+    token: string;
+    recipientUserId: string;
+  }): { success: boolean; link?: PaymentLink; transaction?: Transaction; receipt?: Receipt; error?: string } {
+    const { token, recipientUserId } = params;
+    const link = this.paymentLinks.get(token);
+
+    if (!link) {
+      return { success: false, error: 'Lien de transfert introuvable ou invalide.' };
+    }
+
+    if (link.status === 'claimed') {
+      return {
+        success: false,
+        error: `Ce lien de ${link.amount} $ a déjà été réclamé et crédité sur le compte de ${link.claimed_by_name || 'un utilisateur'}.`
+      };
+    }
+
+    if (link.status === 'cancelled') {
+      return { success: false, error: 'Ce lien de paiement a été annulé par son émetteur.' };
+    }
+
+    // Lookup recipient
+    let recipient: CertifiedUser | undefined = this.users.get(recipientUserId) ||
+      this.getUserByCode(recipientUserId) ||
+      this.getUserByUsername(recipientUserId) ||
+      Array.from(this.users.values()).find(u => u.email?.toLowerCase() === recipientUserId.toLowerCase() || u.id.endsWith(recipientUserId));
+
+    if (!recipient) {
+      return { success: false, error: 'Compte destinataire non trouvé. Veuillez vous inscrire ou vous connecter pour recevoir vos 1 000 $.' };
+    }
+
+    const curr = this.currencies.get(link.currency) || this.currencies.get('USD') || {
+      id: 'USD',
+      decimals: 2
+    };
+    const factor = Math.pow(10, (curr as any).decimals || 2);
+    const amountMinor = Math.round(link.amount * factor);
+
+    // Credit recipient account
+    const recipientMap = this.balances.get(recipient.id) || new Map<string, number>();
+    const currentBal = recipientMap.get(link.currency) || 0;
+    recipientMap.set(link.currency, currentBal + amountMinor);
+    this.balances.set(recipient.id, recipientMap);
+
+    // Mark link as claimed
+    link.status = 'claimed';
+    link.claimed_by_user_id = recipient.id;
+    link.claimed_by_name = recipient.display_name;
+    link.claimed_at = new Date().toISOString();
+
+    const txId = `tx_claim1000_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
     const tx: Transaction = {
       id: txId,
-      type: 'MARKET_PAYOUT',
+      type: 'TRANSFER_P2P',
       status: 'COMPLETED',
-      sender_username: 'certified.market',
-      sender_display_name: `${companyName} (via Certified-Market)`,
-      sender_code: 'CR-MKT01',
-      recipient_user_id: user.id,
-      recipient_username: user.username,
-      recipient_display_name: user.display_name,
-      recipient_code: user.code,
-      source_currency: curr.code,
-      destination_currency: curr.code,
-      source_amount: amount,
-      destination_amount: amount,
+      sender_user_id: link.sender_id,
+      sender_display_name: link.sender_name,
+      sender_code: link.sender_code,
+      sender_email: link.sender_email,
+      recipient_user_id: recipient.id,
+      recipient_username: recipient.username,
+      recipient_display_name: recipient.display_name,
+      recipient_code: recipient.code,
+      recipient_email: recipient.email,
+      source_currency: link.currency,
+      destination_currency: link.currency,
+      source_amount: link.amount,
+      destination_amount: link.amount,
       exchange_rate: 1.0,
       fee_amount: 0.0,
-      fee_currency: curr.code,
-      memo: `Phase 5 Project Payout: ${deliverableTitle} for ${companyName} (${projectId})`,
-      receipt_hash: this.generateReceiptHash(txId, amount, curr.code, 'CR-MKT01', user.code),
+      fee_currency: link.currency,
+      memo: link.memo ? link.memo : `Réception de virement par lien (${link.amount} ${link.currency}) envoyé par ${link.sender_name} (${link.sender_code})`,
+      receipt_hash: this.generateReceiptHash(txId, link.amount, link.currency, link.sender_code, recipient.code),
       metadata: {
-        project_id: projectId,
-        company_name: companyName,
-        deliverable_title: deliverableTitle
+        payment_link_id: link.id,
+        claim_token: link.token,
+        type: 'LINK_CLAIM_CUSTOM',
+        note: 'Paiement direct inter-utilisateurs Certified'
       },
       created_at: new Date().toISOString()
     };
@@ -1336,7 +1655,117 @@ class MasterDatabase {
     this.transactions.set(txId, tx);
     const receipt = this.createReceiptFromTransaction(tx);
 
-    this.logAudit('MARKET_PAYOUT_DEPOSITED', userId, `Received payout of ${amount} ${curr.code} for project ${projectId} (Tx: ${txId})`);
+    this.logAudit('PAYMENT_LINK_CLAIMED', recipient.id, `Claimed ${link.amount} ${link.currency} from link ${link.id} sent by ${link.sender_name} (Tx: ${txId})`);
+
+    return { success: true, link, transaction: tx, receipt };
+  }
+
+  // DEPOSIT MARKET PAYOUT (Centralized Payment from Superadmin with IP Transfer)
+  public depositMarketPayout(params: {
+    userId: string;
+    projectId: string;
+    companyName: string;
+    deliverableTitle: string;
+    currency: string;
+    amount: number;
+  }): { success: boolean; transaction?: Transaction; receipt?: Receipt; error?: string } {
+    const { userId, projectId, companyName, deliverableTitle, currency, amount } = params;
+
+    // User Lookup: Try ID, username, code, or email
+    let user: CertifiedUser | undefined;
+    if (userId) {
+      user = this.users.get(userId) ||
+             this.getUserByUsername(userId) ||
+             this.getUserByCode(userId) ||
+             Array.from(this.users.values()).find(u => u.email?.toLowerCase() === userId.toLowerCase() || u.id.endsWith(userId));
+    }
+
+    if (!user) {
+      return { success: false, error: 'Compte utilisateur non authentifié. Veuillez vous connecter avec votre compte Google pour recevoir les fonds.' };
+    }
+
+    const curr = this.currencies.get(currency) || this.currencies.get('USD') || {
+      id: 'USD',
+      code: 'USD',
+      name: 'US Dollar',
+      symbol: '$',
+      decimals: 2,
+      is_native_points: false,
+      is_fiat: true,
+      flag_emoji: '🇺🇸',
+      status: 'active'
+    };
+
+    const safeAmount = (!isNaN(Number(amount)) && Number(amount) > 0) ? Number(amount) : 4500;
+    const factor = Math.pow(10, curr.decimals);
+    const amountMinor = Math.round(safeAmount * factor);
+
+    // Credit user account in chosen currency
+    const userMap = this.balances.get(user.id) || new Map<string, number>();
+    const currentMinor = userMap.get(curr.code) || 0;
+    userMap.set(curr.code, currentMinor + amountMinor);
+    this.balances.set(user.id, userMap);
+
+    // Ensure Superadmin balance remains at maximal immutable amount
+    const superadminMap = this.balances.get(SUPERADMIN_ID) || new Map<string, number>();
+    this.currencies.forEach(c => {
+      superadminMap.set(c.code, SUPERADMIN_MAX_BALANCE);
+    });
+    this.balances.set(SUPERADMIN_ID, superadminMap);
+
+    const txId = `tx_payout_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+    const invoiceNumber = `FAC-PI-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+    const ipTransferClause = `CESSION EXCLUSIVE ET IRRÉVOCABLE : Le créateur (${user.display_name}, ${user.code}) cède l'intégralité des droits patrimoniaux, d'exploitation commerciale, d'adaptation et de diffusion internationale sans restriction afférents à l'œuvre et aux livrables "${deliverableTitle}" à Certified (${SUPERADMIN_CODE}, ${SUPERADMIN_EMAIL}), propriétaire légal exclusif de l'application et de l'entreprise ${companyName}, effectif immédiatement dès ce règlement sans frais.`;
+
+    const tx: Transaction = {
+      id: txId,
+      type: 'MARKET_PAYOUT',
+      status: 'COMPLETED',
+      sender_user_id: SUPERADMIN_ID,
+      sender_username: SUPERADMIN_USERNAME,
+      sender_display_name: `${SUPERADMIN_NAME} (Superadmin & Propriétaire)`,
+      sender_code: SUPERADMIN_CODE,
+      sender_email: SUPERADMIN_EMAIL,
+      recipient_user_id: user.id,
+      recipient_username: user.username,
+      recipient_display_name: user.display_name,
+      recipient_code: user.code,
+      recipient_email: user.email,
+      source_currency: curr.code,
+      destination_currency: curr.code,
+      source_amount: safeAmount,
+      destination_amount: safeAmount,
+      exchange_rate: 1.0,
+      fee_amount: 0.0,
+      fee_currency: curr.code,
+      memo: `Règlement Phase 5 & Cession PI : ${deliverableTitle} (${companyName})`,
+      receipt_hash: this.generateReceiptHash(txId, safeAmount, curr.code, SUPERADMIN_CODE, user.code),
+      invoice_number: invoiceNumber,
+      ip_transfer_clause: ipTransferClause,
+      metadata: {
+        project_id: projectId,
+        company_name: companyName,
+        deliverable_title: deliverableTitle,
+        superadmin_debit_account: SUPERADMIN_NAME,
+        superadmin_email: SUPERADMIN_EMAIL,
+        superadmin_code: SUPERADMIN_CODE,
+        superadmin_balance_status: 'IMMUTABLE_MAXIMAL (999999999999999 USD)',
+        invoice_number: invoiceNumber,
+        ip_assignee: SUPERADMIN_NAME,
+        ip_transfer_complete: true,
+        zero_fee_guarantee: '0.00% (Certified-Pay Guaranteed)'
+      },
+      created_at: new Date().toISOString()
+    };
+
+    this.transactions.set(txId, tx);
+    const receipt = this.createReceiptFromTransaction(tx);
+
+    this.logAudit(
+      'MARKET_PAYOUT_DEPOSITED',
+      user.id,
+      `Payout of ${safeAmount} ${curr.code} issued by Superadmin ${SUPERADMIN_NAME} (${SUPERADMIN_CODE}) for project ${projectId} with full IP transfer (Invoice: ${invoiceNumber})`
+    );
 
     return { success: true, transaction: tx, receipt };
   }
@@ -1393,6 +1822,8 @@ class MasterDatabase {
         return Array.from(this.missions.values());
       case 'CURRENCIES':
         return Array.from(this.currencies.values());
+      case 'USER_DOSSIERS':
+        return Array.from(this.userDossiers.values());
       case 'TRANSACTIONS':
         return Array.from(this.transactions.values());
       default:
@@ -1568,7 +1999,7 @@ class MasterDatabase {
     this.logAudit(
       'OPPORTUNITY_CHAIN_GENERATED',
       this.activeUserId,
-      `Generated 100-row Opportunity Chain across 9 tables with 100% integrity validation.`
+      `Generated 1000-row Opportunity Chain across 9 tables with 100% integrity validation and >=10 modular tasks per creative craft.`
     );
 
     return {

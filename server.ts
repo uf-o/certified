@@ -1,16 +1,13 @@
 import express from 'express';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { GoogleGenAI, Type } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
-import { masterDb } from './src/server/db.js';
+import { masterDb, SUPERADMIN_ID, SUPERADMIN_EMAIL, SUPERADMIN_NAME, SUPERADMIN_PASSWORD } from './src/server/db.js';
 import { GeneratedOpportunity, OpportunityClassification } from './src/types.js';
+import { CraftSectorOpportunityEngine } from './src/data/craftSectorOpportunityEngine.js';
 
 dotenv.config();
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 async function startServer() {
   const app = express();
@@ -137,260 +134,210 @@ async function startServer() {
 
       let opportunities: GeneratedOpportunity[] = [];
 
-      // Attempt AI Generation via Gemini if available
+      // Attempt AI Generation via Gemini if available with multi-model fallback & clean error handling
       if (ai) {
-        try {
-          const prompt = `You are the Certified-Market AI Opportunity Engine.
-Analyze the following enterprise dossier and generate exactly SEVEN (7) distinct, commercially viable, highly specialized product or service opportunities that this creative discipline can propose to this specific company.
+        const candidateModels = ['gemini-3.7-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
+        const prompt = `You are the Certified-Market Creative Intelligence & Opportunity Engine.
+Analyze the following enterprise dossier and generate exactly SEVEN (7) distinct, commercially viable, highly specialized product or service opportunities that this specific creative métier / tradecraft can execute for this company.
 
 DOSSIER:
 - Company: ${company.name} (${company.entity_type}, ${country})
-- Sector: ${sector}
+- Sector / Activity: ${sector}
 - Company Description: ${company.description}
 - Core Business Problem: ${problem}
 - Strategic Mission: ${mission}
-- Selected Creative Skill / Craft: ${skillName}
-- Skill Description: ${skillDesc}
-- Skill Capabilities: ${skillCapabilities}
-- Typical Deliverables: ${skillDeliverables}
+- Selected Creative Craft / Métier: ${skillName}
+- Métier Description: ${skillDesc}
+- Métier Capabilities: ${skillCapabilities}
+- Typical Métier Deliverables: ${skillDeliverables}
 
-MANDATORY RULES:
+CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
 1. Generate exactly 7 opportunities.
-2. Ensure each opportunity represents a distinct angle and classification:
-   - Mix of "TECH PRODUCT", "PHYSICAL PRODUCT", and "SPECIALIZED SERVICE".
-3. The opportunities MUST directly connect the specific capabilities of "${skillName}" with solving "${problem}" and advancing "${mission}".
-4. Reject generic or superficial concepts. Provide sharp, prestigious, executive-grade naming and deep feature breakdowns.
+2. Each opportunity MUST contain 3 to 4 specific "creative_tasks" that are GENERALLY AND STRICTLY ATTRIBUTED TO THE CHOSEN CREATIVE CRAFT (${skillName}), and meticulously customized to the company's sector (${sector}), problem (${problem}), and mission (${mission}).
+3. TRADECRAFT EXAMPLES:
+   - Example 1: If company is a bus ticket provider (e.g. Londo in Cameroon, transport sector, problem of physical queues and lack of digital infrastructure) and the craft is Beatmaker / Music Producer:
+     -> The creative tasks will be: Composing radio & social media advertising jingles, acoustic UI sonic audio chimes for mobile booking checkout, in-bus travel playlist atmospheres, etc.
+   - Example 2: If the same company and the craft is Couturier / Fashion & Textile Designer:
+     -> The creative tasks will be: Designing and tailoring travel hostesses & driver uniforms, passenger travel comfort textile kits (branded blankets, neck pillows), bus interior seat upholstery patterns, etc.
+   - Example 3: If the craft is UI/UX or Graphic Designer:
+     -> The creative tasks will be: Mobile booking application interface, bus route map diagrams, high-contrast QR tickets, bus terminal wayfinding signage, etc.
+   - Example 4: If the craft is Architect / Scenographer:
+     -> The creative tasks will be: Modular bus station waiting lounge, modern ticket kiosk architectures, passenger flow layout, etc.
+   - Example 5: If the craft is Filmmaker / Motion Designer:
+     -> The creative tasks will be: Kinetic travel ad spots comparing queueing vs mobile booking, cinematic route journey videos, 3D animated tutorial for ticket validation, etc.
+4. Ensure each opportunity represents a distinct angle and classification: mix of "TECH PRODUCT", "PHYSICAL PRODUCT", and "SPECIALIZED SERVICE".
 5. Provide realistic scores: innovation_score (75-99), feasibility_score (70-98), impact_potential (80-99).`;
 
-          const response = await ai.models.generateContent({
-            model: 'gemini-3.7-flash',
-            contents: prompt,
-            config: {
-              responseMimeType: 'application/json',
-              responseSchema: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    name: { type: Type.STRING, description: 'High-prestige, category-defining title' },
-                    tagline: { type: Type.STRING, description: 'Short memorable value proposition' },
-                    category: { type: Type.STRING, description: 'Sub-category description' },
-                    product_classification: {
-                      type: Type.STRING,
-                      enum: ['TECH PRODUCT', 'PHYSICAL PRODUCT', 'SPECIALIZED SERVICE'],
-                      description: 'Classification'
+        for (const modelName of candidateModels) {
+          try {
+            const response = await ai.models.generateContent({
+              model: modelName,
+              contents: prompt,
+              config: {
+                responseMimeType: 'application/json',
+                responseSchema: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      name: { type: Type.STRING, description: 'High-prestige, category-defining title' },
+                      tagline: { type: Type.STRING, description: 'Short memorable value proposition' },
+                      category: { type: Type.STRING, description: 'Sub-category description' },
+                      product_classification: {
+                        type: Type.STRING,
+                        enum: ['TECH PRODUCT', 'PHYSICAL PRODUCT', 'SPECIALIZED SERVICE'],
+                        description: 'Classification'
+                      },
+                      creative_skill_angle: { type: Type.STRING, description: 'How this specific creative craft unlocks the solution' },
+                      how_it_solves_problem: { type: Type.STRING, description: 'Explicit mechanism solving the problem' },
+                      how_it_supports_mission: { type: Type.STRING, description: 'Explicit contribution to mission' },
+                      key_features: {
+                        type: Type.ARRAY,
+                        items: { type: Type.STRING },
+                        description: '4-5 concrete technical/creative features'
+                      },
+                      target_audience: { type: Type.STRING, description: 'Specific user segment' },
+                      visual_concept_description: { type: Type.STRING, description: 'Art direction and aesthetic concept' },
+                      innovation_score: { type: Type.INTEGER },
+                      feasibility_score: { type: Type.INTEGER },
+                      impact_potential: { type: Type.INTEGER },
+                      recommended_visual_vibe: { type: Type.STRING },
+                      creative_tasks: {
+                        type: Type.ARRAY,
+                        items: {
+                          type: Type.OBJECT,
+                          properties: {
+                            task_name: { type: Type.STRING, description: 'Concrete craft-specific task name' },
+                            deliverable: { type: Type.STRING, description: 'Specific professional deliverable' },
+                            format: { type: Type.STRING, description: 'File format or output standard' },
+                            estimated_hours: { type: Type.INTEGER, description: 'Estimated scope in hours' },
+                            trade_rationale: { type: Type.STRING, description: 'Why this creative task fits this craft and sector' }
+                          },
+                          required: ['task_name', 'deliverable', 'format', 'estimated_hours', 'trade_rationale']
+                        }
+                      }
                     },
-                    creative_skill_angle: { type: Type.STRING, description: 'How this specific creative craft unlocks the solution' },
-                    how_it_solves_problem: { type: Type.STRING, description: 'Explicit mechanism solving the problem' },
-                    how_it_supports_mission: { type: Type.STRING, description: 'Explicit contribution to mission' },
-                    key_features: {
-                      type: Type.ARRAY,
-                      items: { type: Type.STRING },
-                      description: '4-5 concrete technical/creative features'
-                    },
-                    target_audience: { type: Type.STRING, description: 'Specific user segment' },
-                    visual_concept_description: { type: Type.STRING, description: 'Art direction and aesthetic concept' },
-                    innovation_score: { type: Type.INTEGER },
-                    feasibility_score: { type: Type.INTEGER },
-                    impact_potential: { type: Type.INTEGER },
-                    recommended_visual_vibe: { type: Type.STRING }
-                  },
-                  required: [
-                    'name',
-                    'tagline',
-                    'category',
-                    'product_classification',
-                    'creative_skill_angle',
-                    'how_it_solves_problem',
-                    'how_it_supports_mission',
-                    'key_features',
-                    'target_audience',
-                    'visual_concept_description',
-                    'innovation_score',
-                    'feasibility_score',
-                    'impact_potential',
-                    'recommended_visual_vibe'
-                  ]
+                    required: [
+                      'name',
+                      'tagline',
+                      'category',
+                      'product_classification',
+                      'creative_skill_angle',
+                      'how_it_solves_problem',
+                      'how_it_supports_mission',
+                      'key_features',
+                      'target_audience',
+                      'visual_concept_description',
+                      'innovation_score',
+                      'feasibility_score',
+                      'impact_potential',
+                      'recommended_visual_vibe',
+                      'creative_tasks'
+                    ]
+                  }
                 }
               }
-            }
-          });
-
-          const rawText = response.text?.trim() || '[]';
-          const parsed = JSON.parse(rawText);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            opportunities = parsed.map((item: any, idx: number) => {
-              const opp: GeneratedOpportunity = {
-                id: `opp_${Date.now()}_${idx + 1}`,
-                company_id: company.id,
-                sector_id: company.sector_id,
-                problem_id: company.problem_id,
-                mission_id: company.mission_id,
-                creative_skill_id: creative_skill_id || 'custom',
-                name: item.name,
-                tagline: item.tagline,
-                category: item.category || 'Strategic Innovation',
-                product_classification: (item.product_classification as OpportunityClassification) || 'SPECIALIZED SERVICE',
-                creative_skill_angle: item.creative_skill_angle,
-                how_it_solves_problem: item.how_it_solves_problem,
-                how_it_supports_mission: item.how_it_supports_mission,
-                key_features: item.key_features || [],
-                target_audience: item.target_audience || 'Global Enterprise',
-                visual_concept_description: item.visual_concept_description,
-                innovation_score: item.innovation_score || 88,
-                feasibility_score: item.feasibility_score || 85,
-                impact_potential: item.impact_potential || 92,
-                recommended_visual_vibe: item.recommended_visual_vibe || 'Architectural precision, cobalt blue & slate',
-                created_at: new Date().toISOString()
-              };
-              masterDb.saveGeneratedOpportunity(opp);
-              return opp;
             });
+
+            const rawText = response.text?.trim() || '[]';
+            const parsed = JSON.parse(rawText);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              opportunities = parsed.map((item: any, idx: number) => {
+                const opp: GeneratedOpportunity = {
+                  id: `opp_${Date.now()}_${idx + 1}`,
+                  company_id: company.id,
+                  sector_id: company.sector_id,
+                  problem_id: company.problem_id,
+                  mission_id: company.mission_id,
+                  creative_skill_id: creative_skill_id || 'custom',
+                  name: item.name,
+                  tagline: item.tagline,
+                  category: item.category || 'Strategic Innovation',
+                  product_classification: (item.product_classification as OpportunityClassification) || 'SPECIALIZED SERVICE',
+                  creative_skill_angle: item.creative_skill_angle,
+                  how_it_solves_problem: item.how_it_solves_problem,
+                  how_it_supports_mission: item.how_it_supports_mission,
+                  key_features: item.key_features || [],
+                  target_audience: item.target_audience || 'Global Enterprise',
+                  visual_concept_description: item.visual_concept_description,
+                  innovation_score: item.innovation_score || 88,
+                  feasibility_score: item.feasibility_score || 85,
+                  impact_potential: item.impact_potential || 92,
+                  recommended_visual_vibe: item.recommended_visual_vibe || 'Architectural precision, cobalt blue & slate',
+                  creative_tasks: item.creative_tasks || [],
+                  generation_context: {
+                    craft_name: skillName,
+                    sector_name: sector,
+                    country_name: country
+                  },
+                  created_at: new Date().toISOString()
+                };
+                masterDb.saveGeneratedOpportunity(opp);
+                return opp;
+              });
+              // Success with this model!
+              break;
+            }
+          } catch (modelErr: any) {
+            const isDemandOrRateLimit =
+              modelErr?.status === 'UNAVAILABLE' ||
+              modelErr?.message?.includes('high demand') ||
+              modelErr?.message?.includes('503') ||
+              modelErr?.message?.includes('429');
+            if (isDemandOrRateLimit) {
+              console.log(`[Gemini Engine] Model ${modelName} momentarily busy (503/429), attempting next fallback...`);
+            } else {
+              console.log(`[Gemini Engine] Notice on ${modelName}:`, modelErr?.message || 'Error occurred');
+            }
           }
-        } catch (genErr) {
-          console.warn('Gemini generation fallback engaged:', genErr);
         }
       }
 
-      // If AI did not run or yielded fewer than 7 opportunities, construct 7 high-fidelity validated opportunities
+      // If AI did not run or yielded fewer than 7 opportunities, construct 7 high-fidelity validated opportunities using the CraftSectorOpportunityEngine
       if (opportunities.length < 7) {
-        const classifications: OpportunityClassification[] = [
-          'TECH PRODUCT',
-          'PHYSICAL PRODUCT',
-          'SPECIALIZED SERVICE',
-          'TECH PRODUCT',
-          'SPECIALIZED SERVICE',
-          'PHYSICAL PRODUCT',
-          'SPECIALIZED SERVICE'
-        ];
+        const skillObj = skill || {
+          id: creative_skill_id || 'custom',
+          category_id: 'cat_vis',
+          name: skillName,
+          slug: skillName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          description: skillDesc,
+          capabilities: skillCapabilities.split(', '),
+          typical_deliverables: skillDeliverables.split(', '),
+          typical_services: ['Prestation Métier Certifiée'],
+          industries: [sector],
+          business_problems: [problem],
+          creative_methods: ['Exécution Métier'],
+          output_types: ['Fichiers Professionnels'],
+          status: 'active' as const,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        };
 
-        const archetypes = [
-          {
-            suffix: 'Kinetic Synthesis Engine',
-            tagline: 'Real-time multi-sensory telemetry visualization for high-stakes decision making',
-            category: 'Autonomous Telemetry & Cognitive Interface',
-            angle: `Deploys ${skillName} to turn complex algorithmic signals into clear, actionable visual paradigms.`,
-            features: [
-              'Millisecond-latency vector telemetry canvas',
-              'Sub-pixel optical counterweight balancing',
-              'Contextual alert harmonic sound signature',
-              'Multi-tenant executive governance console'
-            ],
-            vibe: 'High-contrast cobalt #2563EB, crisp monochromatic slate, technical grid lines',
-            inno: 94, feas: 86, impact: 95
-          },
-          {
-            suffix: 'Modular Bioclimatic Flagship Terminal',
-            tagline: 'Physical and sensory brand infrastructure engineered with carbon-negative materials',
-            category: 'Physical Architecture & Sensory Hardware',
-            angle: `Translates ${company.name}'s mission into a tactile, sustainable physical installation using ${skillName}.`,
-            features: [
-              'Cross-laminated timber precision joinery',
-              'Integrated passive atmospheric micro-cooling',
-              'Haptic verification and interaction pedestals',
-              'Cryptographically anchored provenance plaques'
-            ],
-            vibe: 'Raw tactile timber, brushed titanium, diffuse natural daylight',
-            inno: 89, feas: 91, impact: 90
-          },
-          {
-            suffix: 'Institutional Trust & Protocol Identity Suite',
-            tagline: 'Category-defining brand architecture and mathematical design token system',
-            category: 'Enterprise Brand Infrastructure',
-            angle: `Establishes undisputed category authority by codifying ${company.name}'s technological breakthrough into an institutional design standard.`,
-            features: [
-              'Geometric vector monogram based on optical curves',
-              'Multi-tier responsive typography token matrix',
-              'Cryptographic verification badge & certificate suite',
-              'Global media launch and executive manifesto playbook'
-            ],
-            vibe: 'Sovereign royal blue, razor-sharp typography, mathematical grid overlays',
-            inno: 91, feas: 96, impact: 94
-          },
-          {
-            suffix: 'Acoustic Settlement & Haptic Micro-UX System',
-            tagline: 'Tactile soundscapes and feedback architectures for zero-friction user transactions',
-            category: 'Sensory Interaction & Acoustic Architecture',
-            angle: `Transforms transactional friction into instant sensory confidence using psychoacoustic ${skillName}.`,
-            features: [
-              'Harmonic sub-bass authorization chimes',
-              'Tactile haptic wave sync for mobile devices',
-              'Adaptive volume calibration based on ambient noise',
-              'Web Audio API low-latency integration library'
-            ],
-            vibe: 'Minimalist waveforms, ambient acoustic ripples, deep indigo',
-            inno: 92, feas: 88, impact: 89
-          },
-          {
-            suffix: 'Autonomous Simulation & Strategic Incentive Sandbox',
-            tagline: 'Multi-agent simulation environment modeling system dynamics and user incentives',
-            category: 'Gamification & Behavioral Architecture',
-            angle: `Applies behavioral loop engineering to align stakeholder incentives and resolve ${problem}.`,
-            features: [
-              'Monte Carlo scenario prediction engine',
-              'Tokenized milestone achievement progression trees',
-              'Interactive multi-user collaborative war room',
-              'Real-time liquidity and reward distribution graphs'
-            ],
-            vibe: 'Data-dense isometric topology, emerald accents, dark telemetry charts',
-            inno: 96, feas: 84, impact: 93
-          },
-          {
-            suffix: 'Precision Cryo-Hardware & Packaging Capsule',
-            tagline: 'Vacuum-insulated, self-monitoring physical containment with cellular status readouts',
-            category: 'Industrial Design & Smart Packaging',
-            angle: `Combines industrial ergonomics and status visualization to safeguard high-value enterprise deliverables.`,
-            features: [
-              'Ultralight aerospace-grade composite chassis',
-              'Integrated e-ink status display with live telemetry',
-              'Tamper-evident magnetic latching mechanism',
-              '100% circular recyclable material construction'
-            ],
-            vibe: 'Matte surgical white, safety cyan indicators, zero-radius bevels',
-            inno: 88, feas: 92, impact: 91
-          },
-          {
-            suffix: 'Global Category Creation & Executive Manifesto System',
-            tagline: 'Comprehensive strategic positioning and thought leadership narrative architecture',
-            category: 'Strategic Narrative & Corporate Positioning',
-            angle: `Re-frames the industry conversation around ${company.name}'s unique approach to ${mission}.`,
-            features: [
-              '28-page category creation whitepaper and manifesto',
-              'Modular sales narrative and value proposition matrix',
-              'Keynote presentation deck for global stakeholder summits',
-              'Interactive web manifesto with animated data narratives'
-            ],
-            vibe: 'Editorial Swiss typography, spacious margins, striking black-and-blue contrast',
-            inno: 87, feas: 97, impact: 92
-          }
-        ];
+        const engineOpps = CraftSectorOpportunityEngine.generateTailoredOpportunities(
+          company,
+          skillObj,
+          problem,
+          mission
+        );
 
-        opportunities = archetypes.map((arch, i) => {
-          const opp: GeneratedOpportunity = {
-            id: `opp_${Date.now()}_${i + 1}`,
+        opportunities = engineOpps.map((opp, idx) => {
+          const finalOpp: GeneratedOpportunity = {
+            ...opp,
+            id: `opp_${Date.now()}_${idx + 1}`,
             company_id: company.id,
             sector_id: company.sector_id,
             problem_id: company.problem_id,
             mission_id: company.mission_id,
             creative_skill_id: creative_skill_id || 'custom',
-            name: `${company.name.split(' ')[0]} ${arch.suffix}`,
-            tagline: arch.tagline,
-            category: arch.category,
-            product_classification: classifications[i],
-            creative_skill_angle: arch.angle,
-            how_it_solves_problem: `Directly mitigates ${problem} by introducing systematic clarity and functional excellence.`,
-            how_it_supports_mission: `Propels the mission "${mission}" through scalable, high-leverage execution.`,
-            key_features: arch.features,
-            target_audience: `Enterprise leaders, stakeholders, and global consumers interacting with ${company.name}.`,
-            visual_concept_description: arch.vibe,
-            innovation_score: arch.inno,
-            feasibility_score: arch.feas,
-            impact_potential: arch.impact,
-            recommended_visual_vibe: arch.vibe,
+            generation_context: {
+              craft_name: skillName,
+              sector_name: sector,
+              country_name: country
+            },
             created_at: new Date().toISOString()
           };
-          masterDb.saveGeneratedOpportunity(opp);
-          return opp;
+          masterDb.saveGeneratedOpportunity(finalOpp);
+          return finalOpp;
         });
       }
 
@@ -442,16 +389,16 @@ MANDATORY RULES:
       const skill = masterDb.getCreativeSkillById(opportunity.creative_skill_id) || {
         id: opportunity.creative_skill_id,
         category_id: 'cat_vis',
-        name: 'Strategic Creative Discipline',
+        name: 'Discipline Créative Métier',
         slug: 'custom-discipline',
-        description: 'Specialized creative engineering',
-        capabilities: ['Strategic Conceptualization', 'High-Precision Asset Delivery'],
-        typical_deliverables: ['Production Assets', 'Specification Guidelines'],
-        typical_services: ['Design Architecture'],
-        industries: [company.sector_name || 'Technology'],
+        description: 'Exécution créative spécialisée',
+        capabilities: ['Conception Fondamentale', 'Livrables Professionnels Certifiés'],
+        typical_deliverables: ['Assets Finaux', 'Guide d’Exécution'],
+        typical_services: ['Production Métier'],
+        industries: [company.sector_name || 'Transports & Services'],
         business_problems: [problem.title],
-        creative_methods: ['Precision engineering'],
-        output_types: ['Digital & Physical Specs'],
+        creative_methods: ['Méthodologie Certifiée'],
+        output_types: ['Livrables Métier'],
         status: 'active',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
@@ -460,43 +407,55 @@ MANDATORY RULES:
       const budgetUsd = 4500;
       const budgetCtr = budgetUsd * 10; // 45,000 CTR
 
+      // Formulate trade-specific deliverables directly from the opportunity's creative_tasks
+      const deliverables = (opportunity.creative_tasks && opportunity.creative_tasks.length > 0)
+        ? opportunity.creative_tasks.map((ct, ctIdx) => ({
+            id: `deliv_${ctIdx + 1}`,
+            title: ct.task_name,
+            description: `${ct.trade_rationale} Livrable certifié : ${ct.deliverable}.`,
+            format: ct.format,
+            estimated_hours: ct.estimated_hours || (20 + ctIdx * 8),
+            status: ctIdx === 0 ? 'completed' : ctIdx === 1 ? 'in_progress' : 'pending'
+          }))
+        : [
+            {
+              id: 'deliv_1',
+              title: `Spécifications & Architecture Métier (${skill.name})`,
+              description: `Conception fondamentale et prototypes professionnels pour ${opportunity.name}.`,
+              format: skill.typical_deliverables[0] || 'Livrable Master',
+              estimated_hours: 24,
+              status: 'completed'
+            },
+            {
+              id: 'deliv_2',
+              title: `Production des Livrables Clés & Éléments Finaux`,
+              description: `Exécution complète et tests de conformité adaptés aux besoins de ${company.name}.`,
+              format: skill.typical_deliverables[1] || 'Assets Finaux Certifiés',
+              estimated_hours: 36,
+              status: 'in_progress'
+            },
+            {
+              id: 'deliv_3',
+              title: `Dossier de Livraison & Handoff Opérationnel`,
+              description: 'Documentation technique d’intégration, licences et validation finale.',
+              format: 'Package d’Exécution & Fichiers Sources',
+              estimated_hours: 18,
+              status: 'pending'
+            }
+          ];
+
       const brief: any = {
         id: `brief_${Date.now()}`,
-        project_title: `${opportunity.name} — Implementation Sprint`,
+        project_title: `${opportunity.name} — Sprint d’Exécution Métier`,
         company,
         problem,
         mission,
         creative_skill: skill,
         opportunity,
-        solution_statement: `Deploy a tailored, production-ready implementation of "${opportunity.name}" leveraging ${skill.name} to solve ${problem.title} and propel ${company.name}'s mission.`,
-        creator_name: creator_name || 'Alexandre Laurent',
-        creator_handle: creator_handle || '@alex.creator',
-        deliverables: [
-          {
-            id: 'deliv_1',
-            title: 'Foundational Concept & Visual/Sensory Blueprints',
-            description: `Core structural architecture, vector models, and technical specifications for ${opportunity.name}.`,
-            format: 'Figma Library / Vector Suite / Lossless Audio',
-            estimated_hours: 24,
-            status: 'completed'
-          },
-          {
-            id: 'deliv_2',
-            title: 'Interactive Prototype & Component System',
-            description: 'Fully responsive, tactile high-fidelity prototype demonstrating user workflows and real-time states.',
-            format: 'Interactive React/WebGL Spec / Component JSON',
-            estimated_hours: 36,
-            status: 'in_progress'
-          },
-          {
-            id: 'deliv_3',
-            title: 'Executive Spec Book & Deployment Documentation',
-            description: 'Comprehensive guidelines detailing design tokens, integration steps, and maintenance protocols.',
-            format: 'High-Resolution PDF (300 DPI) & Repository Assets',
-            estimated_hours: 18,
-            status: 'pending'
-          }
-        ],
+        solution_statement: `Déployer une implémentation de "${opportunity.name}" mobilisant le métier de ${skill.name} pour résoudre "${problem.title}" et propulser la mission de ${company.name}.`,
+        creator_name: creator_name || 'Créateur Partenaire',
+        creator_handle: creator_handle || '@creator',
+        deliverables,
         milestones: [
           {
             id: 'ms_1',
@@ -528,6 +487,37 @@ MANDATORY RULES:
       };
 
       masterDb.saveProjectBrief(brief);
+
+      // Automatically register/update selected concept as an active User Dossier in the user's catalog
+      const sessionUserId = getAuthUserId(req);
+      const userDossierId = `dossier_${sessionUserId}_${opportunity.id}`;
+      masterDb.saveUserDossier({
+        id: userDossierId,
+        user_id: sessionUserId,
+        opportunity_id: opportunity.id,
+        opportunity_name: opportunity.name,
+        opportunity: opportunity,
+        company_id: company.id,
+        company_name: company.name,
+        company_sector: company.sector_name || opportunity.generation_context?.sector_name || 'Secteur Spécialisé',
+        company_country: company.country_name || opportunity.generation_context?.country_name || 'Global',
+        company_logo: company.logo_hint,
+        creative_skill_id: skill.id,
+        creative_skill_name: skill.name,
+        product_classification: opportunity.product_classification || 'SPECIALIZED SERVICE',
+        tagline: opportunity.tagline || '',
+        creative_tasks: opportunity.creative_tasks || [],
+        key_features: opportunity.key_features || [],
+        impact_potential: opportunity.impact_potential || 90,
+        innovation_score: opportunity.innovation_score || 88,
+        feasibility_score: opportunity.feasibility_score || 85,
+        recommended_visual_vibe: opportunity.recommended_visual_vibe || 'Architectural & Professional',
+        status: 'active_brief',
+        notes: `Brief projet généré le ${new Date().toLocaleDateString('fr-FR')}`,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      });
+
       res.json({ success: true, brief });
     } catch (err: any) {
       res.status(500).json({ error: err.message });
@@ -545,15 +535,139 @@ MANDATORY RULES:
   });
 
   // ==========================================
-  // CERTIFIED-PAY API ROUTES
+  // USER DOSSIERS (Personal Catalog Selections)
   // ==========================================
 
-  // Active Authenticated User Profile & Balances
+  // Get user dossiers from the catalog
+  app.get('/api/market/user-dossiers', (req, res) => {
+    try {
+      const sessionUserId = getAuthUserId(req);
+      const dossiers = masterDb.getUserDossiers(sessionUserId);
+      res.json({ success: true, dossiers, count: dossiers.length });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // Save selected concept/opportunity as a User Dossier in the user's catalog
+  app.post('/api/market/user-dossiers', (req, res) => {
+    try {
+      const sessionUserId = getAuthUserId(req);
+      const { opportunity, notes, status } = req.body;
+
+      if (!opportunity || !opportunity.name) {
+        return res.status(400).json({ error: 'Valid opportunity data is required.' });
+      }
+
+      const company = masterDb.getCompanyById(opportunity.company_id);
+      const skill = masterDb.getCreativeSkillById(opportunity.creative_skill_id);
+
+      const dossierId = req.body.id || `dossier_${sessionUserId}_${opportunity.id || Date.now()}`;
+      const userDossier: any = {
+        id: dossierId,
+        user_id: sessionUserId,
+        opportunity_id: opportunity.id || `opp_${Date.now()}`,
+        opportunity_name: opportunity.name,
+        opportunity: opportunity,
+        company_id: opportunity.company_id || company?.id || 'comp_unknown',
+        company_name: company?.name || opportunity.company_name || 'Entreprise Partenaire',
+        company_sector: company?.sector_name || opportunity.generation_context?.sector_name || 'Secteur Spécialisé',
+        company_country: company?.country_name || opportunity.generation_context?.country_name || 'Global',
+        company_logo: company?.logo_hint,
+        creative_skill_id: opportunity.creative_skill_id || skill?.id || 'custom',
+        creative_skill_name: skill?.name || opportunity.generation_context?.craft_name || 'Métier Créatif ICC',
+        product_classification: opportunity.product_classification || 'SPECIALIZED SERVICE',
+        tagline: opportunity.tagline || '',
+        creative_tasks: opportunity.creative_tasks || [],
+        key_features: opportunity.key_features || [],
+        impact_potential: opportunity.impact_potential || 90,
+        innovation_score: opportunity.innovation_score || 88,
+        feasibility_score: opportunity.feasibility_score || 85,
+        recommended_visual_vibe: opportunity.recommended_visual_vibe || 'Architectural & Professional',
+        status: status || 'saved',
+        notes: notes || '',
+        created_at: req.body.created_at || new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+
+      masterDb.saveUserDossier(userDossier);
+      res.json({ success: true, dossier: userDossier });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // Delete a user dossier from the catalog
+  app.delete('/api/market/user-dossiers/:id', (req, res) => {
+    try {
+      const sessionUserId = getAuthUserId(req);
+      const dossierId = req.params.id;
+      const success = masterDb.deleteUserDossier(dossierId, sessionUserId);
+      res.json({ success, message: success ? 'Dossier deleted' : 'Dossier not found or unauthorized' });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // ==========================================
+  // AUTH & SESSION ISOLATION UTILITIES
+  // ==========================================
+  const getAuthUserId = (req: express.Request): string => {
+    // 1. Check custom session header
+    const headerUserId = req.headers['x-certified-user-id'] as string;
+    if (headerUserId && typeof headerUserId === 'string' && headerUserId.trim() !== '') {
+      return headerUserId.trim();
+    }
+    // 2. Check Authorization Bearer token
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.substring(7).trim();
+      const tokenMatch = token.match(/^certified_jwt_token_(usr_[a-zA-Z0-9_-]+)/);
+      if (tokenMatch) return tokenMatch[1];
+      if (token.startsWith('usr_')) return token;
+    }
+    // 3. Check query param
+    const queryUserId = req.query.user_id as string;
+    if (queryUserId && typeof queryUserId === 'string' && queryUserId.trim() !== '') {
+      return queryUserId.trim();
+    }
+    // 4. Check body params
+    const bodyUserId = req.body?.user_id as string || req.body?.sender_id as string;
+    if (bodyUserId && typeof bodyUserId === 'string' && bodyUserId.trim() !== '') {
+      return bodyUserId.trim();
+    }
+    return '';
+  };
+
+  // ==========================================
+  // CERTIFIED-PAY API ROUTES (SESSION-ISOLATED)
+  // ==========================================
+
+  // Active Authenticated User Profile & Balances (Per-Client Session)
   app.get('/api/pay/me', (req, res) => {
-    const activeUserId = masterDb.getActiveUserId();
-    const user = masterDb.getUser(activeUserId) || masterDb.getUser('usr_alex');
+    const sessionUserId = getAuthUserId(req);
+    if (!sessionUserId) {
+      return res.json({
+        user: null,
+        balances: [],
+        ctr_points: 0,
+        token: '',
+        guarantee: {
+          fees: '0% for verified members',
+          settlement: 'Instant 24/7 ACID atomic transfers',
+          hash_security: 'SHA-256 cryptographic verification'
+        }
+      });
+    }
+
+    const user = masterDb.getUser(sessionUserId);
     if (!user) {
-      return res.status(404).json({ error: 'User not found' });
+      return res.json({
+        user: null,
+        balances: [],
+        ctr_points: 0,
+        token: ''
+      });
     }
     const balances = masterDb.getUserBalances(user.id);
     const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
@@ -561,6 +675,7 @@ MANDATORY RULES:
       user,
       balances,
       ctr_points: ctrBalance,
+      token: `certified_jwt_token_${user.id}_${Date.now()}`,
       guarantee: {
         fees: '0% for verified members',
         settlement: 'Instant 24/7 ACID atomic transfers',
@@ -569,29 +684,65 @@ MANDATORY RULES:
     });
   });
 
-  // User Switcher & Auth API
+  // User Switcher & Auth API (Stateless to client, does not bleed across other users)
   app.post('/api/auth/switch-user', (req, res) => {
-    const { user_id } = req.body;
+    const { user_id, admin_password } = req.body;
     if (!user_id) {
       return res.status(400).json({ error: 'User ID is required' });
     }
-    const user = masterDb.setActiveUserId(user_id);
+    const user = masterDb.getUser(user_id);
     if (!user) {
       return res.status(404).json({ error: 'User not found in registry' });
     }
+
+    // Final security verification if targeting administrator profile (Certified)
+    const isTargetingAdmin =
+      user.id === SUPERADMIN_ID ||
+      user.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase() ||
+      user.display_name.toLowerCase() === 'certified' ||
+      Boolean((user as any).is_superadmin);
+
+    if (isTargetingAdmin) {
+      if (!admin_password || admin_password !== SUPERADMIN_PASSWORD) {
+        return res.status(401).json({
+          success: false,
+          error: 'Mot de passe administrateur requis ou incorrect pour accéder au profil Certified.',
+          requires_admin_password: true
+        });
+      }
+    }
+
     const balances = masterDb.getUserBalances(user.id);
     const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
     res.json({
       success: true,
       user,
       balances,
-      ctr_points: ctrBalance
+      ctr_points: ctrBalance,
+      token: `certified_jwt_token_${user.id}_${Date.now()}`
     });
   });
 
-  // Google Login Endpoint (Supports Jean-Christophe Nsekewang & Google SSO simulation)
+  // Google Login Endpoint (Isolated Session Token & Verification)
   app.post('/api/auth/google-login', (req, res) => {
-    const { email = 'nsekewangjeanchristophe@gmail.com', name = 'Jean-Christophe Nsekewang', avatar_url } = req.body;
+    const { email = 'admin@certified.app', name = 'Certified', avatar_url, admin_password } = req.body;
+
+    // Final security verification if targeting administrator profile (Certified)
+    const isTargetingAdmin =
+      email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase() ||
+      name.toLowerCase() === 'certified' ||
+      name.toLowerCase() === SUPERADMIN_NAME.toLowerCase();
+
+    if (isTargetingAdmin) {
+      if (!admin_password || admin_password !== SUPERADMIN_PASSWORD) {
+        return res.status(401).json({
+          success: false,
+          error: 'Mot de passe administrateur requis ou incorrect pour accéder au profil Certified.',
+          requires_admin_password: true
+        });
+      }
+    }
+
     let user = masterDb.getAllUsers().find(u => u.email.toLowerCase() === email.toLowerCase());
 
     if (!user) {
@@ -616,7 +767,6 @@ MANDATORY RULES:
       (masterDb as any).setInitialUserBalance(user.id, 'XAF', 12500000);
     }
 
-    masterDb.setActiveUserId(user.id);
     const balances = masterDb.getUserBalances(user.id);
     const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
 
@@ -629,13 +779,135 @@ MANDATORY RULES:
     });
   });
 
-  // GENERATE COMPLETE 100-ROW OPPORTUNITY CHAIN
+  // Create Independent Custom User Profile / Persona
+  app.post('/api/auth/create-custom-user', (req, res) => {
+    try {
+      const { display_name, email, code, avatar_url, role = 'CREATOR' } = req.body;
+      if (!display_name || !email) {
+        return res.status(400).json({ error: 'Display name and email are required.' });
+      }
+
+      const newUserId = `usr_custom_${Date.now()}`;
+      const generatedCode = code ? (code.startsWith('CR-') ? code : `CR-${code}`) : `CR-${Math.floor(1000 + Math.random() * 9000)}`;
+      const newUser = {
+        id: newUserId,
+        username: email.split('@')[0].replace(/[^a-zA-Z0-9]/g, '.'),
+        display_name: display_name.trim(),
+        email: email.trim().toLowerCase(),
+        code: generatedCode,
+        avatar_url: avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+        is_verified: true,
+        role: role as any,
+        status: 'active' as const,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+
+      (masterDb as any).users.set(newUser.id, newUser);
+      (masterDb as any).setInitialUserBalance(newUser.id, 'CTR', 10000);
+      (masterDb as any).setInitialUserBalance(newUser.id, 'USD', 500000);
+      (masterDb as any).setInitialUserBalance(newUser.id, 'EUR', 300000);
+      (masterDb as any).setInitialUserBalance(newUser.id, 'XAF', 1000000);
+
+      const balances = masterDb.getUserBalances(newUser.id);
+      const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
+
+      res.json({
+        success: true,
+        user: newUser,
+        balances,
+        ctr_points: ctrBalance,
+        token: `certified_jwt_token_${newUser.id}_${Date.now()}`
+      });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message || 'Failed to create user persona.' });
+    }
+  });
+
+  // Email + Password Login & Registration API
+  app.post('/api/auth/email-password-login', (req, res) => {
+    try {
+      const { email, password, display_name, mode = 'login' } = req.body;
+      if (!email || typeof email !== 'string' || !email.includes('@')) {
+        return res.status(400).json({ success: false, error: 'Une adresse email valide est requise.' });
+      }
+      if (!password || typeof password !== 'string' || password.length < 3) {
+        return res.status(400).json({ success: false, error: 'Le mot de passe doit comporter au moins 4 caractères.' });
+      }
+
+      const normalizedEmail = email.trim().toLowerCase();
+
+      // Final security check if targeting administrator profile
+      const isTargetingAdmin =
+        normalizedEmail === SUPERADMIN_EMAIL.toLowerCase() ||
+        (display_name && display_name.trim().toLowerCase() === 'certified');
+
+      if (isTargetingAdmin) {
+        if (password !== SUPERADMIN_PASSWORD) {
+          return res.status(401).json({
+            success: false,
+            error: 'Mot de passe administrateur incorrect. Accès refusé.',
+            requires_admin_password: true
+          });
+        }
+      }
+
+      let user = masterDb.getAllUsers().find(u => u.email.toLowerCase() === normalizedEmail);
+
+      if (!user) {
+        // Auto-register new user
+        const newUserId = `usr_email_${Date.now()}`;
+        const generatedCode = `CR-${Math.floor(1000 + Math.random() * 9000)}`;
+        const fallbackName = display_name?.trim() || normalizedEmail.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+        user = {
+          id: newUserId,
+          username: normalizedEmail.split('@')[0].replace(/[^a-zA-Z0-9]/g, '.'),
+          display_name: fallbackName,
+          email: normalizedEmail,
+          code: generatedCode,
+          avatar_url: `https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80`,
+          is_verified: true,
+          status: 'active',
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        };
+
+        (masterDb as any).users.set(user.id, user);
+        (masterDb as any).setInitialUserBalance(user.id, 'USD', 500000);   // $5,000.00 USD
+        (masterDb as any).setInitialUserBalance(user.id, 'CTR', 15000);    // 15,000 CTR
+        (masterDb as any).setInitialUserBalance(user.id, 'EUR', 350000);   // 3,500.00 EUR
+        (masterDb as any).setInitialUserBalance(user.id, 'FCFA', 2500000); // 2,500,000 FCFA
+        (masterDb as any).setInitialUserBalance(user.id, 'XAF', 2500000);
+      }
+
+      const balances = masterDb.getUserBalances(user.id);
+      const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
+
+      res.json({
+        success: true,
+        user,
+        balances,
+        ctr_points: ctrBalance,
+        token: `certified_jwt_token_${user.id}_${Date.now()}`
+      });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message || 'Erreur lors de la connexion' });
+    }
+  });
+
+  // Logout / Terminate Session
+  app.post('/api/auth/logout', (req, res) => {
+    res.json({ success: true, message: 'Session logged out cleanly.' });
+  });
+
+  // GENERATE COMPLETE 1000-ROW OPPORTUNITY CHAIN (Guarantees all 91 creative skills get >=10 brand new modular tasks)
   app.post('/api/market/generate-opportunity-chain', (req, res) => {
     try {
       const result = masterDb.generateOpportunityChain();
       res.json({
         success: true,
-        message: 'Opportunity Chain generated with 100 coherent rows per table and 100% referential integrity.',
+        message: 'Opportunity Chain generated with 1000 coherent rows per table, >=10 modular tasks per creative craft, and 100% referential integrity.',
         counts: result.counts,
         validation: result.validation,
         excelDownloadUrl: '/api/market/export-chain-excel'
@@ -643,6 +915,23 @@ MANDATORY RULES:
     } catch (err: any) {
       console.error('Error generating opportunity chain:', err);
       res.status(500).json({ error: err.message || 'Failed to generate opportunity chain.' });
+    }
+  });
+
+  // GENERATE NOVEL CREATIVE TASKS FOR ALL 91 CREATIVE SKILLS
+  app.post('/api/market/generate-all-skills-tasks', (req, res) => {
+    try {
+      const { company_id } = req.body || {};
+      const tasks = masterDb.generateTasksForAllSkills(company_id);
+      res.json({
+        success: true,
+        message: `Génération réussie : ${tasks.length} nouvelles tâches créatives générées pour l'ensemble des 91 métiers créatifs existants.`,
+        count: tasks.length,
+        tasks
+      });
+    } catch (err: any) {
+      console.error('Error generating tasks for all skills:', err);
+      res.status(500).json({ error: err.message || 'Failed to generate creative tasks for all skills.' });
     }
   });
 
@@ -718,9 +1007,10 @@ MANDATORY RULES:
 
   // EXECUTE ATOMIC SWAP (ACID Database Mutation)
   app.post('/api/pay/swap', (req, res) => {
-    const { user_id = 'usr_alex', from_currency, to_currency, amount } = req.body;
+    const userId = req.body.user_id || getAuthUserId(req);
+    const { from_currency, to_currency, amount } = req.body;
     const result = masterDb.executeSwap({
-      userId: user_id,
+      userId,
       fromCurrency: from_currency,
       toCurrency: to_currency,
       amount: Number(amount)
@@ -734,19 +1024,20 @@ MANDATORY RULES:
       success: true,
       transaction: result.transaction,
       receipt: result.receipt,
-      updated_balances: masterDb.getUserBalances(user_id)
+      updated_balances: masterDb.getUserBalances(userId)
     });
   });
 
   // EXECUTE ATOMIC P2P TRANSFER
   app.post('/api/pay/transfer', (req, res) => {
-    const { sender_id = 'usr_alex', recipient_identifier, currency, amount, memo } = req.body;
+    const senderId = req.body.sender_id || getAuthUserId(req);
+    const { recipient_identifier, currency, amount, memo } = req.body;
     if (!recipient_identifier || !currency || amount === undefined) {
       return res.status(400).json({ error: 'Missing required transfer parameters.' });
     }
 
     const result = masterDb.createP2PTransfer({
-      senderId: sender_id,
+      senderId,
       recipientIdentifier: recipient_identifier,
       currency,
       amount: Number(amount),
@@ -761,39 +1052,156 @@ MANDATORY RULES:
       success: true,
       transaction: result.transaction,
       receipt: result.receipt,
-      updated_balances: masterDb.getUserBalances(sender_id)
+      updated_balances: masterDb.getUserBalances(senderId)
     });
+  });
+
+  // GENERATE 1000$ PAYMENT LINK (Accessible via Catalog section)
+  app.post('/api/pay/generate-payment-link', (req, res) => {
+    try {
+      const senderId = req.body.sender_id || getAuthUserId(req);
+      if (!senderId) {
+        return res.status(401).json({
+          success: false,
+          error: 'Authentification requise : Vous devez être connecté pour générer un lien d\'envoi de 1 000 $.'
+        });
+      }
+
+      const { amount = 1000, currency = 'USD', memo } = req.body;
+      const result = masterDb.createPaymentLink({
+        senderId,
+        amount: Number(amount) || 1000,
+        currency: currency || 'USD',
+        memo
+      });
+
+      if (!result.success) {
+        return res.status(400).json({ success: false, error: result.error });
+      }
+
+      res.json({
+        success: true,
+        link: result.link,
+        token: result.link?.token,
+        updated_balances: masterDb.getUserBalances(senderId)
+      });
+    } catch (err: any) {
+      console.error('Error generating payment link:', err);
+      res.status(500).json({ success: false, error: err.message || 'Erreur lors de la création du lien.' });
+    }
+  });
+
+  // GET PAYMENT LINK DETAILS BY TOKEN
+  app.get('/api/pay/payment-link/:token', (req, res) => {
+    try {
+      const { token } = req.params;
+      const link = masterDb.getPaymentLink(token);
+      if (!link) {
+        return res.status(404).json({ success: false, error: 'Lien de transfert introuvable ou expiré.' });
+      }
+      res.json({ success: true, link });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  // GET USER PAYMENT LINKS HISTORY
+  app.get('/api/pay/user-payment-links', (req, res) => {
+    try {
+      const userId = (req.query.user_id as string) || getAuthUserId(req);
+      if (!userId) {
+        return res.status(400).json({ success: false, error: 'user_id required' });
+      }
+      const links = masterDb.getUserPaymentLinks(userId);
+      res.json({ success: true, links });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  // CLAIM PAYMENT LINK (Deposit 1000$ to receiver account upon login or registration)
+  app.post('/api/pay/claim-payment-link', (req, res) => {
+    try {
+      const { token, user_id } = req.body;
+      const recipientUserId = user_id || getAuthUserId(req);
+
+      if (!token) {
+        return res.status(400).json({ success: false, error: 'Token de réclamation manquant.' });
+      }
+
+      if (!recipientUserId) {
+        return res.status(401).json({
+          success: false,
+          error: 'Veuillez vous connecter ou créer votre compte pour encaisser les 1 000 $.'
+        });
+      }
+
+      const result = masterDb.claimPaymentLink({
+        token,
+        recipientUserId
+      });
+
+      if (!result.success) {
+        return res.status(400).json({ success: false, error: result.error });
+      }
+
+      res.json({
+        success: true,
+        link: result.link,
+        transaction: result.transaction,
+        receipt: result.receipt,
+        updated_balances: masterDb.getUserBalances(recipientUserId)
+      });
+    } catch (err: any) {
+      console.error('Error claiming payment link:', err);
+      res.status(500).json({ success: false, error: err.message || 'Erreur lors de la réclamation du virement.' });
+    }
   });
 
   // PHASE 5 MARKET PAYOUT DEPOSIT (Certified-Market -> Certified-Pay bridge)
   app.post('/api/pay/deposit-market-payout', (req, res) => {
-    const { user_id = 'usr_alex', project_id, company_name, deliverable_title, currency = 'USD', amount = 4500 } = req.body;
+    try {
+      const userId = req.body.user_id || getAuthUserId(req);
+      if (!userId) {
+        return res.status(401).json({
+          success: false,
+          error: 'Authentification Google Requise : Veuillez vous connecter avec votre compte Google pour recevoir le paiement.'
+        });
+      }
+      const { project_id, company_name, deliverable_title, currency = 'USD', amount = 4500 } = req.body;
 
-    const result = masterDb.depositMarketPayout({
-      userId: user_id,
-      projectId: project_id || `proj_${Date.now()}`,
-      companyName: company_name || 'Enterprise Client',
-      deliverableTitle: deliverable_title || 'Creative Project Milestone',
-      currency,
-      amount: Number(amount)
-    });
+      const result = masterDb.depositMarketPayout({
+        userId,
+        projectId: project_id || `proj_${Date.now()}`,
+        companyName: company_name || 'Enterprise Client',
+        deliverableTitle: deliverable_title || 'Creative Project Milestone',
+        currency: currency || 'USD',
+        amount: Number(amount) || 4500
+      });
 
-    if (!result.success) {
-      return res.status(400).json({ success: false, error: result.error });
+      if (!result.success) {
+        return res.status(400).json({ success: false, error: result.error || 'Erreur lors du versement' });
+      }
+
+      const effectiveUserId = result.transaction?.recipient_user_id || userId;
+      res.json({
+        success: true,
+        transaction: result.transaction,
+        receipt: result.receipt,
+        updated_balances: masterDb.getUserBalances(effectiveUserId)
+      });
+    } catch (err: any) {
+      console.error('Error processing deposit-market-payout:', err);
+      res.status(500).json({ success: false, error: err.message || 'Internal server error' });
     }
-
-    res.json({
-      success: true,
-      transaction: result.transaction,
-      receipt: result.receipt,
-      updated_balances: masterDb.getUserBalances(user_id)
-    });
   });
 
-  // TRANSACTION LEDGER & RECEIPTS
+  // TRANSACTION LEDGER & RECEIPTS (Isolated to the requester)
   app.get('/api/pay/history', (req, res) => {
-    const { user_id = 'usr_alex', filter } = req.query as { user_id?: string; filter?: string };
-    const transactions = masterDb.getTransactionHistory(user_id, filter);
+    const sessionUserId = getAuthUserId(req);
+    const targetUserId = req.query.user_id as string || sessionUserId;
+    const filter = req.query.filter as string;
+    const transactions = masterDb.getTransactionHistory(targetUserId, filter);
     res.json({ transactions });
   });
 

@@ -1,19 +1,19 @@
 import React from 'react';
 import { useApp } from '../context/AppContext.js';
-import { Layers, CreditCard, Sparkles, Zap, ShieldCheck, ChevronRight } from 'lucide-react';
-import { OfficialCertificationBadge } from './OfficialCertificationBadge.js';
+import { Layers, CreditCard, BookOpen } from 'lucide-react';
 
 export const MobileFloatingNav: React.FC = () => {
-  const { module, setModule, marketPhase, balances } = useApp();
+  const { module, setModule, marketPhase, balances, t } = useApp();
 
   const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_formatted || '12,450';
 
   const phaseLabels: Record<number, string> = {
-    1: '01. DISCOVERY',
-    2: '02. IDEAS',
-    3: '03. BRIEF',
-    4: '04. POST',
-    5: '05. PAID'
+    0: t('phase_0_short', '00. GUIDE'),
+    1: t('phase_1_short', '01. DÉCOUVERTE'),
+    2: t('phase_2_short', '02. IDÉES'),
+    3: t('phase_3_short', '03. BRIEF'),
+    4: t('phase_4_short', '04. POST X'),
+    5: t('phase_5_short', '05. PAIEMENT')
   };
 
   return (
@@ -32,7 +32,6 @@ export const MobileFloatingNav: React.FC = () => {
               : 'bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A] border-[#CBD5E1] hover:bg-[#F1F5F9]'
           }`}
         >
-          {/* Top Indicator Pip for Active State */}
           {module === 'market' && (
             <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-8 h-1 bg-white shadow-xs" />
           )}
@@ -40,7 +39,7 @@ export const MobileFloatingNav: React.FC = () => {
           <div className="flex items-center space-x-1.5">
             <Layers className={`w-4 h-4 shrink-0 ${module === 'market' ? 'text-white' : 'text-[#2563EB]'}`} />
             <span className="font-display font-black text-xs tracking-wider uppercase leading-none">
-              MARKET
+              {t('market_tab', 'MARKET')}
             </span>
           </div>
 
@@ -52,7 +51,7 @@ export const MobileFloatingNav: React.FC = () => {
                   : 'bg-[#E2E8F0] text-[#475569]'
               }`}
             >
-              {phaseLabels[marketPhase] || '01. DISCOVERY'}
+              {phaseLabels[marketPhase] || '01. DÉCOUVERTE'}
             </span>
           </div>
         </button>
@@ -67,7 +66,6 @@ export const MobileFloatingNav: React.FC = () => {
               : 'bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A] border-[#CBD5E1] hover:bg-[#F1F5F9]'
           }`}
         >
-          {/* Top Indicator Pip for Active State */}
           {module === 'pay' && (
             <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-8 h-1 bg-white shadow-xs" />
           )}
@@ -75,7 +73,7 @@ export const MobileFloatingNav: React.FC = () => {
           <div className="flex items-center space-x-1.5">
             <CreditCard className={`w-4 h-4 shrink-0 ${module === 'pay' ? 'text-white' : 'text-[#2563EB]'}`} />
             <span className="font-display font-black text-xs tracking-wider uppercase leading-none">
-              PAY HUB
+              {t('pay_tab', 'PAY HUB')}
             </span>
           </div>
 
@@ -88,6 +86,40 @@ export const MobileFloatingNav: React.FC = () => {
               }`}
             >
               {ctrBalance} CTR
+            </span>
+          </div>
+        </button>
+
+        {/* TUTORIAL TAB BUTTON */}
+        <button
+          id="mobile-tab-tutorial"
+          onClick={() => setModule('tutorial')}
+          className={`flex-1 relative flex flex-col items-center justify-center py-2 px-2 transition-all cursor-pointer border ${
+            module === 'tutorial'
+              ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-[#2563EB]/20'
+              : 'bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A] border-[#CBD5E1] hover:bg-[#F1F5F9]'
+          }`}
+        >
+          {module === 'tutorial' && (
+            <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-8 h-1 bg-white shadow-xs" />
+          )}
+
+          <div className="flex items-center space-x-1.5">
+            <BookOpen className={`w-4 h-4 shrink-0 ${module === 'tutorial' ? 'text-white' : 'text-[#2563EB]'}`} />
+            <span className="font-display font-black text-xs tracking-wider uppercase leading-none">
+              TUTORIAL
+            </span>
+          </div>
+
+          <div className="mt-1 flex items-center space-x-1">
+            <span
+              className={`text-[9px] font-mono font-black uppercase px-1.5 py-0.5 tracking-wider ${
+                module === 'tutorial'
+                  ? 'bg-white text-[#2563EB]'
+                  : 'bg-[#E2E8F0] text-[#475569]'
+              }`}
+            >
+              12 STEPS
             </span>
           </div>
         </button>
