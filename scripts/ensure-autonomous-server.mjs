@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 
 const path = 'server.ts';
+const orchestratorPath = 'src/server/autonomousBotOrchestrator.ts';
 let source = fs.readFileSync(path, 'utf8');
 
 if (!source.includes("autonomousBotOrchestrator.js")) {
@@ -25,5 +26,27 @@ source = source.replace(
   "        masterDb.executeAutonomousBotCycle();",
   "        executeConceptDrivenBotCycle();"
 );
+
+// Enforce the requested cadence at build time without changing the rest of the
+// orchestrator: only bot #1000, #2000, #3000, ... may generate a new 1000-row chain.
+// Every other bot only selects a métier and an existing concept before continuing
+// through brief -> deliverables -> creative coding -> vault.
+if (fs.existsSync(orchestratorPath)) {
+  let orchestrator = fs.readFileSync(orchestratorPath, 'utf8');
+  const oldGenerationBlock = `  // The equivalent of pressing the Market "Generate 1000 Rows" control when the\n  // concept catalog is empty. The generated companies and ideas become browseable\n  // through the same application data model used by human users.\n  if (opportunities.length === 0) {\n    const chain = masterDb.generateOpportunityChain();\n    opportunities = chain.chain.opportunities;\n    generatedRows = true;\n  }`;
+  const newGenerationBlock = `  // Generate 1000 Rows only on bot milestones: #1000, #2000, #3000, ...\n  // Intermediate bots never generate the dataset; they consume the existing concept pool.\n  const allBots = masterDb.getBots();\n  const creationOrderedBots = [...allBots].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());\n  const botOrdinal = creationOrderedBots.findIndex(candidate => candidate.id === bot.id) + 1;\n  const isGenerationMilestone = botOrdinal > 0 && botOrdinal % 1000 === 0;\n  if (isGenerationMilestone) {\n    const chain = masterDb.generateOpportunityChain();\n    opportunities = chain.chain.opportunities;\n    generatedRows = true;\n    masterDb.logBotActivity({\n      bot_id: bot.id,\n      bot_name: bot.human_name,\n      event_type: 'CHAIN_GENERATED',\n      details: `Bot #${botOrdinal} milestone : Generate 1000 Rows exécuté avant la recherche de concept.`\n    });\n  }`;
+  if (orchestrator.includes(oldGenerationBlock)) {
+    orchestrator = orchestrator.replace(oldGenerationBlock, newGenerationBlock);
+  }
+
+  // Let every bot autonomously choose its métier before searching for a concept.
+  const oldSkillLine = `  // Prefer a concept generated for the bot's own creative craft. If no exact match\n  // exists, the bot can pragmatically work on any compatible concept.\n  const compatible = opportunities.filter(o => o.creative_skill_id === bot.creative_skill_id);\n  const pool = compatible.length > 0 ? compatible : opportunities;`;
+  const newSkillLine = `  // Every bot autonomously chooses a creative métier from the active skill catalog.\n  const activeSkills = masterDb.getCreativeSkills().filter(skill => skill.status === 'active');\n  if (activeSkills.length > 0) {\n    const chosenSkill = activeSkills[Math.abs(hashString(`${bot.id}:skill`)) % activeSkills.length];\n    bot.creative_skill_id = chosenSkill.id;\n    bot.creative_skill_name = chosenSkill.name;\n    bot.current_task_title = `01 • Métier choisi : ${chosenSkill.name}`;\n  }\n\n  // Then search Phase 02 / Ideas for a concept compatible with that métier.\n  const compatible = opportunities.filter(o => o.creative_skill_id === bot.creative_skill_id);\n  const pool = compatible.length > 0 ? compatible : opportunities;`;
+  if (orchestrator.includes(oldSkillLine)) {
+    orchestrator = orchestrator.replace(oldSkillLine, newSkillLine);
+  }
+
+  fs.writeFileSync(orchestratorPath, orchestrator);
+}
 
 fs.writeFileSync(path, source);
