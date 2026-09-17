@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext.js';
-import { Lock, KeyRound, X, ShieldAlert, ArrowRight, CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { Lock, KeyRound, X, ShieldAlert, ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 export const AdminPasswordModal: React.FC = () => {
   const {
     showAdminPasswordModal,
     setShowAdminPasswordModal,
     verifyAdminPasswordAction,
-    addToast
   } = useApp();
 
   const [password, setPassword] = useState('');
@@ -42,11 +41,6 @@ export const AdminPasswordModal: React.FC = () => {
     }
   };
 
-  const handleQuickFill = () => {
-    setPassword('y1905R3108#');
-    setErrorMsg(null);
-  };
-
   return (
     <div
       id="modal-admin-password-overlay"
@@ -58,7 +52,6 @@ export const AdminPasswordModal: React.FC = () => {
         className="bg-white border border-[#CBD5E1] shadow-2xl max-w-md w-full overflow-hidden text-[#0F172A] relative animate-scale-up"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Header Badge */}
         <div className="bg-[#0F172A] text-white px-6 py-4 flex items-center justify-between border-b border-[#334155]">
           <div className="flex items-center space-x-3">
             <div className="w-9 h-9 rounded-none bg-[#2563EB]/20 border border-[#2563EB] flex items-center justify-center text-[#60A5FA]">
@@ -83,7 +76,6 @@ export const AdminPasswordModal: React.FC = () => {
           </button>
         </div>
 
-        {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           <div className="bg-[#F8FAFC] border border-[#E2E8F0] p-4 text-xs font-mono text-[#475569] space-y-2">
             <div className="flex items-center space-x-2 text-[#0F172A] font-bold">
@@ -91,7 +83,7 @@ export const AdminPasswordModal: React.FC = () => {
               <span>Zone Réservée aux Administrateurs</span>
             </div>
             <p className="leading-relaxed">
-              La section Vault et les contrôles des 91 bots autonomes sont strictement isolés des comptes utilisateurs standards. Veuillez saisir la clé d’autorisation administrateur.
+              La section Vault et les contrôles des bots autonomes sont strictement isolés des comptes utilisateurs standards. Veuillez saisir la clé d’autorisation administrateur.
             </p>
           </div>
 
@@ -114,7 +106,7 @@ export const AdminPasswordModal: React.FC = () => {
                   setPassword(e.target.value);
                   if (errorMsg) setErrorMsg(null);
                 }}
-                placeholder="Entrez le mot de passe secret"
+                placeholder="Entrez votre mot de passe"
                 autoFocus
                 className="w-full pl-9 pr-10 py-2.5 bg-white border border-[#CBD5E1] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] text-sm font-mono tracking-wider outline-none transition-all placeholder-[#94A3B8]"
               />
@@ -135,19 +127,8 @@ export const AdminPasswordModal: React.FC = () => {
             )}
           </div>
 
-          {/* Quick Fill helper for authorized admin */}
-          <div className="flex items-center justify-between pt-1">
-            <button
-              type="button"
-              onClick={handleQuickFill}
-              className="text-[11px] font-mono text-[#2563EB] hover:text-[#1D4ED8] hover:underline cursor-pointer flex items-center space-x-1"
-            >
-              <span>🔑</span>
-              <span>Remplir code officiel (y1905R3108#)</span>
-            </button>
-            <span className="text-[10px] font-mono text-[#94A3B8]">
-              SHA-256 HMAC Active
-            </span>
+          <div className="flex items-center justify-end pt-1">
+            <span className="text-[10px] font-mono text-[#94A3B8]">SHA-256 HMAC Active</span>
           </div>
 
           <div className="pt-2 flex items-center justify-end space-x-3 border-t border-[#E2E8F0]">
