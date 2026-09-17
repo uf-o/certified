@@ -421,3 +421,155 @@ export interface TranslationDictionary {
     es: string;
   };
 }
+
+// ==========================================
+// AUTONOMOUS CREATIVE BOTS & VAULT TYPES
+// ==========================================
+
+export type BotExecutionStatus = 'idle' | 'executing' | 'debugging' | 'depositing' | 'completed';
+
+export type CreativeCodingFramework =
+  | 'processing_pde'
+  | 'p5js'
+  | 'threejs'
+  | 'canvas_svg'
+  | 'glsl_shader'
+  | 'tonejs'
+  | 'hydra';
+
+export interface CreativeBot {
+  id: string;
+  human_name: string;
+  role_title: string;
+  avatar_url: string;
+  creative_skill_id: string;
+  creative_skill_name: string;
+  category_id?: string;
+  category_name?: string;
+  assigned_company_id: string;
+  assigned_company_name: string;
+  assigned_sector_id: string;
+  assigned_sector_name: string;
+  status: BotExecutionStatus;
+  current_task_title: string;
+  completed_missions_count: number;
+  total_earnings_usd: number;
+  total_earnings_ctr: number;
+  reputation_score: number;
+  autonomous_loop_active: boolean;
+  specialized_libraries: string[];
+  system_prompt: string;
+  description: string;
+  created_at: string;
+  last_active_at: string;
+}
+
+export interface CreativeCodingDebugReport {
+  verified: boolean;
+  syntax_check: 'PASS' | 'WARN' | 'FAIL';
+  runtime_test: 'SUCCESS' | 'OPTIMIZED' | 'RECOVERED';
+  iterations: number;
+  error_recovered?: string;
+  notes: string;
+}
+
+export interface CreativeCodingVaultItem {
+  id: string;
+  bot_id: string;
+  bot_human_name: string;
+  bot_avatar_url: string;
+  creative_skill_id: string;
+  creative_skill_name: string;
+  company_id: string;
+  company_name: string;
+  company_sector: string;
+  mission_title: string;
+  task_description: string;
+  opportunity_id?: string;
+  opportunity_name?: string;
+  opportunity_classification?: string;
+  concept_tagline?: string;
+  brief_id?: string;
+  deliverable_id?: string;
+  deliverable_title?: string;
+  deliverable_format?: string;
+  work_packages?: string[];
+  reward_usd: number;
+  reward_ctr: number;
+  framework: CreativeCodingFramework;
+  file_name: string;
+  file_extension: string;
+  source_code: string;
+  execution_output: string;
+  debug_log: CreativeCodingDebugReport;
+  kpis: {
+    lines_of_code: number;
+    fps_simulation: number;
+    memory_kb: number;
+    complexity_score: number;
+  };
+  tags: string[];
+  created_at: string;
+  hash: string;
+  download_url?: string;
+}
+
+export interface BotActivityLog {
+  id: string;
+  bot_id: string;
+  bot_name: string;
+  event_type:
+    | 'BOT_SPAWNED'
+    | 'COMPANY_ASSIGNED'
+    | 'TASK_DISCOVERED'
+    | 'CHAIN_GENERATED'
+    | 'BRIEF_ANALYZED'
+    | 'CODE_GENERATING'
+    | 'CODE_DEBUGGED'
+    | 'VAULT_DEPOSITED'
+    | 'FUNDS_HARVESTED';
+  details: string;
+  timestamp: string;
+  amount_usd?: number;
+}
+
+export interface KpiTimelinePoint {
+  time: string;
+  timestamp: number;
+  earnings_usd: number;
+  earnings_ctr: number;
+  missions_count: number;
+  vault_items_count: number;
+  delta_revenue: number;
+}
+
+export interface AdminKpiSummary {
+  total_bots: number;
+  active_bots_count: number;
+  total_missions_completed: number;
+  total_earnings_usd: number;
+  total_earnings_ctr: number;
+  total_vault_items: number;
+  total_companies_served: number;
+  self_debug_success_rate: number;
+  skills_covered_count: number;
+  sectors_covered_count: number;
+  kpi_timeline: KpiTimelinePoint[];
+  top_earning_bots: Array<{
+    bot_id: string;
+    bot_name: string;
+    skill_name: string;
+    earnings_usd: number;
+    tasks_count: number;
+  }>;
+  sector_distribution: Array<{
+    sector_name: string;
+    missions_count: number;
+    earnings_usd: number;
+  }>;
+  framework_distribution: Array<{
+    framework: string;
+    count: number;
+  }>;
+}
+

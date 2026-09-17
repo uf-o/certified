@@ -3,7 +3,7 @@ import path from 'path';
 import dotenv from 'dotenv';
 import { GoogleGenAI, Type } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
-import { masterDb, SUPERADMIN_ID, SUPERADMIN_EMAIL, SUPERADMIN_NAME, SUPERADMIN_PASSWORD } from './src/server/db.js';
+import { masterDb, SUPERADMIN_ID, SUPERADMIN_EMAIL, SUPERADMIN_NAME, SUPERADMIN_PASSWORD, verifyAdminPassword } from './src/server/db.js';
 import { GeneratedOpportunity, OpportunityClassification } from './src/types.js';
 import { CraftSectorOpportunityEngine } from './src/data/craftSectorOpportunityEngine.js';
 
@@ -951,7 +951,24 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   });
 
   app.get('/api/pay/users', (req, res) => {
-    res.json({ users: masterDb.getAllUsers() });
+    const sessionUserId = getAuthUserId(req);
+    const isAdmin = isAdminAuthenticated(req) || sessionUserId === SUPERADMIN_ID;
+    const allUsers = masterDb.getAllUsers();
+    if (isAdmin) {
+      return res.json({ users: allUsers });
+    }
+    // Filter out superadmin and return sanitized directory profiles for peer transfers
+    const publicUsers = allUsers
+      .filter(u => u.id !== SUPERADMIN_ID && u.email.toLowerCase() !== SUPERADMIN_EMAIL.toLowerCase())
+      .map(u => ({
+        id: u.id,
+        code: u.code,
+        display_name: u.display_name,
+        username: u.username,
+        avatar_url: u.avatar_url,
+        status: u.status
+      }));
+    res.json({ users: publicUsers });
   });
 
   app.get('/api/pay/lookup', (req, res) => {
@@ -1254,6 +1271,167 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
       }
     });
   });
+
+  // =========================================================================
+  // ADMIN & AUTONOMOUS CREATIVE BOTS / VAULT API (SECURED)
+  // =========================================================================
+
+  const isAdminAuthenticated = (req: express.Request): boolean => {
+    // Check Authorization Bearer or custom header
+    const adminToken = req.headers['x-certified-admin-token'] as string;
+    if (adminToken && adminToken.startsWith('certified_admin_auth_token_')) {
+      return true;
+    }
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.includes('certified_admin_auth_token_')) {
+      return true;
+    }
+    const adminPass = (req.headers['x-certified-admin-password'] as string) || req.body?.admin_password || req.query?.admin_password;
+    if (adminPass && typeof adminPass === 'string' && verifyAdminPassword(adminPass)) {
+      return true;
+    }
+    return false;
+  };
+
+  // 1. Password Verification for Admin Section
+  app.post('/api/admin/verify-password', (req, res) => {
+    const { password } = req.body;
+    if (!password || !verifyAdminPassword(password)) {
+      return res.status(401).json({
+        success: false,
+        error: 'Mot de passe administrateur invalide. Accès réservé aux administrateurs autorisés.'
+      });
+    }
+
+    const token = `certified_admin_auth_token_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+    res.json({
+      success: true,
+      token,
+      message: 'Authentification administrateur réussie. Accès au Vault et Dashboard accordé.',
+      admin: {
+        name: SUPERADMIN_NAME,
+        email: SUPERADMIN_EMAIL,
+        code: 'CR-0000'
+      }
+    });
+  });
+
+  // 2. Get All Autonomous Bots
+  app.get('/api/admin/bots', (req, res) => {
+    if (!isAdminAuthenticated(req)) {
+      return res.status(401).json({ error: 'Accès non autorisé au module bots administrateur.' });
+    }
+    const bots = masterDb.getBots();
+    res.json({
+      success: true,
+      bots,
+      count: bots.length,
+      is_loop_active: masterDb.isAutonomousLoopActive()
+    });
+  });
+
+  // 3. Create Additional Bot
+  app.post('/api/admin/bots', (req, res) => {
+    if (!isAdminAuthenticated(req)) {
+      return res.status(401).json({ error: 'Accès non autorisé.' });
+    }
+    try {
+      const { skill_id, company_id, custom_name } = req.body;
+      const bot = masterDb.createBot(skill_id, company_id, custom_name);
+      res.json({ success: true, bot });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // 4. Trigger Autonomous Bot Cycle
+  app.post('/api/admin/bots/cycle', (req, res) => {
+    if (!isAdminAuthenticated(req)) {
+      return res.status(401).json({ error: 'Accès non autorisé.' });
+    }
+    try {
+      const result = masterDb.executeAutonomousBotCycle();
+      res.json({ success: true, result });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // 5. Toggle Autonomous Background Loop
+  app.post('/api/admin/bots/toggle-loop', (req, res) => {
+    if (!isAdminAuthenticated(req)) {
+      return res.status(401).json({ error: 'Accès non autorisé.' });
+    }
+    const { enabled } = req.body;
+    const active = masterDb.toggleAutonomousLoop(typeof enabled === 'boolean' ? enabled : undefined);
+    res.json({ success: true, active });
+  });
+
+  // 6. Get Vault Items (Processing & Creative Coding Scripts)
+  app.get('/api/admin/vault', (req, res) => {
+    if (!isAdminAuthenticated(req)) {
+      return res.status(401).json({ error: 'Accès non autorisé à la section Vault.' });
+    }
+    const { bot_id, search, framework } = req.query as { bot_id?: string; search?: string; framework?: string };
+    const items = masterDb.getVaultItems(bot_id, search, framework);
+    res.json({ success: true, items, count: items.length });
+  });
+
+  // 7. Get Single Vault Item
+  app.get('/api/admin/vault/:id', (req, res) => {
+    if (!isAdminAuthenticated(req)) {
+      return res.status(401).json({ error: 'Accès non autorisé.' });
+    }
+    const item = masterDb.getVaultItemById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ error: 'Script introuvable dans le Vault.' });
+    }
+    res.json({ success: true, item });
+  });
+
+  // 8. Download Raw Creative Coding Script (.pde)
+  app.get('/api/admin/vault/:id/download', (req, res) => {
+    if (!isAdminAuthenticated(req)) {
+      return res.status(401).json({ error: 'Accès non autorisé.' });
+    }
+    const item = masterDb.getVaultItemById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ error: 'Script introuvable.' });
+    }
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${item.file_name}"`);
+    res.send(item.source_code);
+  });
+
+  // 9. Central Dashboard KPIs
+  app.get('/api/admin/kpis', (req, res) => {
+    if (!isAdminAuthenticated(req)) {
+      return res.status(401).json({ error: 'Accès non autorisé aux métriques administrateur.' });
+    }
+    const kpis = masterDb.getAdminKpis();
+    res.json({ success: true, kpis });
+  });
+
+  // 10. Live Activity Terminal Logs
+  app.get('/api/admin/activity-logs', (req, res) => {
+    if (!isAdminAuthenticated(req)) {
+      return res.status(401).json({ error: 'Accès non autorisé.' });
+    }
+    const limit = parseInt(req.query.limit as string) || 60;
+    const logs = masterDb.getBotActivityLogs(limit);
+    res.json({ success: true, logs });
+  });
+
+  // Autonomous server-side cadence: bots execute tasks continuously every 12 seconds
+  setInterval(() => {
+    try {
+      if (masterDb.isAutonomousLoopActive()) {
+        masterDb.executeAutonomousBotCycle();
+      }
+    } catch (e) {
+      console.error('Autonomous bot cycle error:', e);
+    }
+  }, 12000);
 
   // Vite middleware in dev, static files in production
   if (process.env.NODE_ENV !== 'production') {

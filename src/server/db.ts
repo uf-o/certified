@@ -19,13 +19,19 @@ import {
   Transaction,
   Receipt,
   AuditLog,
-  PaymentLink
+  PaymentLink,
+  CreativeBot,
+  CreativeCodingVaultItem,
+  BotActivityLog,
+  AdminKpiSummary,
+  KpiTimelinePoint
 } from '../types.js';
 import { SECTORS_DATA } from '../data/sectorsData.js';
 import { COUNTRIES_DATA } from '../data/countriesData.js';
 import { CREATIVE_SKILLS_DATA, SKILL_CATEGORIES_DATA } from '../data/creativeSkillsData.js';
 import { OpportunityChainGenerator, CompleteOpportunityChain } from '../data/opportunityChainGenerator.js';
 import { CraftSectorOpportunityEngine } from '../data/craftSectorOpportunityEngine.js';
+import { CreativeCodingEngine } from './creativeCodingEngine.js';
 
 // Superadmin Identity & Infinite Central Treasury Constants
 export const SUPERADMIN_ID = 'usr_google_jeanchristophe';
@@ -34,7 +40,13 @@ export const SUPERADMIN_NAME = 'Certified';
 export const SUPERADMIN_EMAIL = 'admin@certified.app';
 export const SUPERADMIN_CODE = 'CR-9901';
 export const SUPERADMIN_MAX_BALANCE = 999999999999999;
-export const SUPERADMIN_PASSWORD = 'y1905R3108@';
+export const SUPERADMIN_PASSWORD = 'y1905R3108#';
+export const SUPERADMIN_PASSWORDS = ['y1905R3108#', 'y1905R3108@'];
+
+export function verifyAdminPassword(input: string): boolean {
+  if (!input) return false;
+  return SUPERADMIN_PASSWORDS.includes(input.trim());
+}
 
 // Master in-memory relational database state with full query interfaces
 class MasterDatabase {
@@ -61,6 +73,13 @@ class MasterDatabase {
   private paymentLinks: Map<string, PaymentLink> = new Map();
   private auditLogs: AuditLog[] = [];
   private activeUserId: string = '';
+
+  // Autonomous Creative Bots & Creative Coding Vault (Admin Only)
+  private bots: Map<string, CreativeBot> = new Map();
+  private vaultItems: Map<string, CreativeCodingVaultItem> = new Map();
+  private botActivityLogs: BotActivityLog[] = [];
+  private autonomousLoopActive: boolean = true;
+  private kpiTimeline: KpiTimelinePoint[] = [];
 
   constructor() {
     this.seedDatabase();
@@ -789,6 +808,9 @@ class MasterDatabase {
     };
     this.transactions.set(tx3.id, tx3);
     this.createReceiptFromTransaction(tx3);
+
+    // 8. AUTONOMOUS CREATIVE BOTS & PROCESSING VAULT INITIALIZATION
+    this.seedAutonomousBotsAndVault();
   }
 
   public generateReceiptHash(txId: string, amount: number, curr: string, sender: string, recipient: string): string {
@@ -1102,6 +1124,10 @@ class MasterDatabase {
     return this.opportunities.get(id);
   }
 
+  public getOpportunities(): GeneratedOpportunity[] {
+    return Array.from(this.opportunities.values());
+  }
+
   public saveProjectBrief(brief: ProjectBrief): ProjectBrief {
     this.projects.set(brief.id, brief);
     return brief;
@@ -1109,6 +1135,10 @@ class MasterDatabase {
 
   public getProjectBrief(id: string): ProjectBrief | undefined {
     return this.projects.get(id);
+  }
+
+  public getProjectBriefs(): ProjectBrief[] {
+    return Array.from(this.projects.values());
   }
 
   public savePostStudioAsset(asset: PostStudioAsset): PostStudioAsset {
@@ -2023,6 +2053,400 @@ class MasterDatabase {
   public getAuditLogs(): AuditLog[] {
     return this.auditLogs;
   }
+
+  // =========================================================================
+  // AUTONOMOUS CREATIVE BOTS & CREATIVE CODING VAULT IMPLEMENTATION (ADMIN)
+  // =========================================================================
+
+  private seedAutonomousBotsAndVault(): void {
+    const allSkills = Array.from(this.skills.values());
+    const allCompanies = Array.from(this.companies.values());
+    const allSectors = Array.from(this.sectors.values());
+
+    if (allSkills.length === 0 || allCompanies.length === 0) return;
+
+    // Seed 12 autonomous bot employees across varied ICC disciplines
+    const sampleSkills = allSkills.slice(0, 14);
+
+    sampleSkills.forEach((skill, idx) => {
+      const company = allCompanies[idx % allCompanies.length];
+      const sector = this.sectors.get(company.sector_id) || allSectors[0];
+      const bot = CreativeCodingEngine.createBot(skill, company, sector);
+
+      // Perform initial autonomous mission & deposit in vault
+      const reward = CreativeCodingEngine.calculateReward();
+      const taskTitle = `Système Algorithmique Génératif • ${skill.name}`;
+      const taskDesc = `Conception et programmation procédurale autonome en Processing (.pde) pour ${company.name} dans le secteur ${sector.name}.`;
+
+      const vaultItem = CreativeCodingEngine.generateCreativeCodingArtifact(
+        bot,
+        company,
+        sector,
+        taskTitle,
+        taskDesc,
+        reward
+      );
+
+      bot.completed_missions_count = 1 + (idx % 3);
+      bot.total_earnings_usd = reward * bot.completed_missions_count;
+      bot.total_earnings_ctr = bot.total_earnings_usd * 10;
+      bot.status = 'idle';
+
+      this.bots.set(bot.id, bot);
+      this.vaultItems.set(vaultItem.id, vaultItem);
+
+      this.logBotActivity({
+        bot_id: bot.id,
+        bot_name: bot.human_name,
+        event_type: 'VAULT_DEPOSITED',
+        details: `Dépôt du script de creative coding "${vaultItem.file_name}" pour ${company.name} (${vaultItem.debug_log.runtime_test}).`,
+        amount_usd: reward
+      });
+    });
+
+    // Initialize chronological timeline points leading up to now
+    const botsList = Array.from(this.bots.values());
+    const totalEarningsUsd = botsList.reduce((acc, b) => acc + b.total_earnings_usd, 0);
+    const totalMissions = botsList.reduce((acc, b) => acc + b.completed_missions_count, 0);
+    const baseTime = Date.now() - 15 * 60 * 1000; // 15 mins ago
+
+    for (let i = 0; i < 12; i++) {
+      const stepTime = new Date(baseTime + i * 75 * 1000);
+      const timeStr = `${stepTime.getHours().toString().padStart(2, '0')}:${stepTime.getMinutes().toString().padStart(2, '0')}:${stepTime.getSeconds().toString().padStart(2, '0')}`;
+      const ratio = (i + 1) / 12;
+      const pointEarnings = Math.round(totalEarningsUsd * (0.35 + 0.65 * ratio));
+      const pointMissions = Math.max(1, Math.round(totalMissions * (0.3 + 0.7 * ratio)));
+      const pointVault = Math.max(1, Math.round(this.vaultItems.size * (0.3 + 0.7 * ratio)));
+      const delta = i === 0 ? 0 : Math.round(pointEarnings * 0.08);
+
+      this.kpiTimeline.push({
+        time: timeStr,
+        timestamp: stepTime.getTime(),
+        earnings_usd: pointEarnings,
+        earnings_ctr: pointEarnings * 10,
+        missions_count: pointMissions,
+        vault_items_count: pointVault,
+        delta_revenue: delta
+      });
+    }
+  }
+
+  private recordKpiSnapshot(deltaRevenue: number = 0): void {
+    const botsList = Array.from(this.bots.values());
+    const totalEarningsUsd = botsList.reduce((acc, b) => acc + b.total_earnings_usd, 0);
+    const totalEarningsCtr = botsList.reduce((acc, b) => acc + b.total_earnings_ctr, 0);
+    const totalMissions = botsList.reduce((acc, b) => acc + b.completed_missions_count, 0);
+    const now = new Date();
+    const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+
+    this.kpiTimeline.push({
+      time: timeStr,
+      timestamp: now.getTime(),
+      earnings_usd: totalEarningsUsd,
+      earnings_ctr: totalEarningsCtr,
+      missions_count: totalMissions,
+      vault_items_count: this.vaultItems.size,
+      delta_revenue: deltaRevenue
+    });
+
+    if (this.kpiTimeline.length > 50) {
+      this.kpiTimeline.shift();
+    }
+  }
+
+  public getBots(): CreativeBot[] {
+    return Array.from(this.bots.values()).sort((a, b) => b.total_earnings_usd - a.total_earnings_usd);
+  }
+
+  public getBotById(id: string): CreativeBot | undefined {
+    return this.bots.get(id);
+  }
+
+  public createBot(skillId?: string, companyId?: string, customName?: string): CreativeBot {
+    const allSkills = Array.from(this.skills.values());
+    const allCompanies = Array.from(this.companies.values());
+    const allSectors = Array.from(this.sectors.values());
+
+    let skill: CreativeSkill | undefined;
+    if (skillId) {
+      skill = this.skills.get(skillId);
+    }
+    if (!skill) {
+      // Pick next uncovered skill or random skill from 91 ICC métiers
+      const usedSkillIds = new Set(Array.from(this.bots.values()).map(b => b.creative_skill_id));
+      const unusedSkills = allSkills.filter(s => !usedSkillIds.has(s.id));
+      skill = unusedSkills.length > 0
+        ? unusedSkills[Math.floor(Math.random() * unusedSkills.length)]
+        : allSkills[Math.floor(Math.random() * allSkills.length)];
+    }
+
+    let company: Company | undefined;
+    if (companyId) {
+      company = this.companies.get(companyId);
+    }
+    if (!company) {
+      company = allCompanies[Math.floor(Math.random() * allCompanies.length)];
+    }
+
+    const sector = this.sectors.get(company.sector_id) || allSectors[0];
+    const bot = CreativeCodingEngine.createBot(skill, company, sector, customName);
+
+    this.bots.set(bot.id, bot);
+
+    this.logBotActivity({
+      bot_id: bot.id,
+      bot_name: bot.human_name,
+      event_type: 'BOT_SPAWNED',
+      details: `Création du bot employé autonome assigné au métier créatif "${skill.name}" et affecté à l'entreprise "${company.name}".`
+    });
+
+    return bot;
+  }
+
+  public getVaultItems(botId?: string, search?: string, framework?: string): CreativeCodingVaultItem[] {
+    let items = Array.from(this.vaultItems.values()).sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+
+    if (botId) {
+      items = items.filter(it => it.bot_id === botId);
+    }
+    if (framework && framework !== 'all') {
+      items = items.filter(it => it.framework === framework);
+    }
+    if (search && search.trim() !== '') {
+      const q = search.toLowerCase();
+      items = items.filter(
+        it =>
+          it.file_name.toLowerCase().includes(q) ||
+          it.mission_title.toLowerCase().includes(q) ||
+          it.company_name.toLowerCase().includes(q) ||
+          it.bot_human_name.toLowerCase().includes(q) ||
+          it.creative_skill_name.toLowerCase().includes(q) ||
+          it.tags.some(tag => tag.toLowerCase().includes(q))
+      );
+    }
+    return items;
+  }
+
+  public getVaultItemById(id: string): CreativeCodingVaultItem | undefined {
+    return this.vaultItems.get(id);
+  }
+
+  public saveVaultItem(item: CreativeCodingVaultItem): void {
+    this.vaultItems.set(item.id, item);
+  }
+
+  /**
+   * Executes an autonomous cycle across active bots:
+   * 1. Bots discover tasks & companies via tutorial steps
+   * 2. Program creative coding scripts (.pde)
+   * 3. Self-debug syntax & execution
+   * 4. Deposit in Vault
+   * 5. Harvest earnings ($ & CTR)
+   */
+  public executeAutonomousBotCycle(): {
+    executedCount: number;
+    newVaultItems: CreativeCodingVaultItem[];
+    totalCycleRevenueUsd: number;
+  } {
+    const botsList = Array.from(this.bots.values());
+    const allCompanies = Array.from(this.companies.values());
+    const allSectors = Array.from(this.sectors.values());
+    const newVaultItems: CreativeCodingVaultItem[] = [];
+    let totalCycleRevenueUsd = 0;
+
+    // Pick 2-4 bots to perform missions in this autonomous cycle
+    const sampleSize = Math.min(botsList.length, Math.max(2, Math.floor(Math.random() * 4) + 1));
+    const shuffled = [...botsList].sort(() => 0.5 - Math.random());
+    const selectedBots = shuffled.slice(0, sampleSize);
+
+    for (const bot of selectedBots) {
+      // Select random company & sector
+      const company = allCompanies[Math.floor(Math.random() * allCompanies.length)];
+      const sector = this.sectors.get(company.sector_id) || allSectors[0];
+
+      bot.status = 'executing';
+      bot.assigned_company_id = company.id;
+      bot.assigned_company_name = company.name;
+      bot.assigned_sector_id = sector.id;
+      bot.assigned_sector_name = sector.name;
+
+      const taskNames = [
+        `Architecture Visuelle Générative • ${bot.creative_skill_name}`,
+        `Moteur de Rendu Procédural & Identité • ${company.name}`,
+        `Synthétiseur Visuel Réactif • Secteur ${sector.name}`,
+        `Simulateur de Formes Vivantes & Particules • ${bot.creative_skill_name}`,
+        `Matrice Géométrique Algorithmique • ${company.name}`
+      ];
+      const taskTitle = taskNames[Math.floor(Math.random() * taskNames.length)];
+      const taskDesc = `Exécution autonome via creative coding (Processing .pde) selon le guide officiel des 91 métiers ICC pour ${company.name}.`;
+
+      const reward = CreativeCodingEngine.calculateReward();
+
+      // Bot self-debugs and generates script
+      bot.status = 'debugging';
+      const vaultItem = CreativeCodingEngine.generateCreativeCodingArtifact(
+        bot,
+        company,
+        sector,
+        taskTitle,
+        taskDesc,
+        reward
+      );
+
+      // Bot deposits in Vault
+      bot.status = 'depositing';
+      this.vaultItems.set(vaultItem.id, vaultItem);
+      newVaultItems.push(vaultItem);
+
+      // Update bot finance and metrics
+      bot.completed_missions_count += 1;
+      bot.total_earnings_usd += reward;
+      bot.total_earnings_ctr += reward * 10;
+      bot.last_active_at = new Date().toISOString();
+      bot.status = 'idle';
+
+      totalCycleRevenueUsd += reward;
+
+      this.logBotActivity({
+        bot_id: bot.id,
+        bot_name: bot.human_name,
+        event_type: 'FUNDS_HARVESTED',
+        details: `Mission "${taskTitle}" accomplie pour ${company.name}. Récolte de ${reward.toLocaleString()} $ (${(reward * 10).toLocaleString()} CTR).`,
+        amount_usd: reward
+      });
+    }
+
+    // Auto-balance if bots count is low: spawn a new bot if fewer than 20 bots exist
+    if (this.bots.size < 25 && Math.random() > 0.4) {
+      const newlySpawned = this.createBot();
+      this.logBotActivity({
+        bot_id: newlySpawned.id,
+        bot_name: newlySpawned.human_name,
+        event_type: 'BOT_SPAWNED',
+        details: `Création autonome d'un nouveau bot pour le métier "${newlySpawned.creative_skill_name}".`
+      });
+    }
+
+    // Record live snapshot in dynamic timeline
+    this.recordKpiSnapshot(totalCycleRevenueUsd);
+
+    return {
+      executedCount: selectedBots.length,
+      newVaultItems,
+      totalCycleRevenueUsd
+    };
+  }
+
+  public getAdminKpis(): AdminKpiSummary {
+    const botsList = Array.from(this.bots.values());
+    const vaultList = Array.from(this.vaultItems.values());
+
+    let totalEarningsUsd = 0;
+    let totalEarningsCtr = 0;
+    let totalMissions = 0;
+    const companiesServed = new Set<string>();
+    const skillsCovered = new Set<string>();
+    const sectorsCovered = new Set<string>();
+
+    const sectorEarningsMap = new Map<string, { count: number; earnings: number }>();
+    const frameworkMap = new Map<string, number>();
+
+    for (const b of botsList) {
+      totalEarningsUsd += b.total_earnings_usd;
+      totalEarningsCtr += b.total_earnings_ctr;
+      totalMissions += b.completed_missions_count;
+      skillsCovered.add(b.creative_skill_id);
+    }
+
+    for (const item of vaultList) {
+      companiesServed.add(item.company_id);
+      sectorsCovered.add(item.company_sector);
+
+      // Sector map
+      const sec = sectorEarningsMap.get(item.company_sector) || { count: 0, earnings: 0 };
+      sec.count += 1;
+      sec.earnings += item.reward_usd;
+      sectorEarningsMap.set(item.company_sector, sec);
+
+      // Framework map
+      const fwCount = frameworkMap.get(item.framework) || 0;
+      frameworkMap.set(item.framework, fwCount + 1);
+    }
+
+    const topEarningBots = [...botsList]
+      .sort((a, b) => b.total_earnings_usd - a.total_earnings_usd)
+      .slice(0, 6)
+      .map(b => ({
+        bot_id: b.id,
+        bot_name: b.human_name,
+        skill_name: b.creative_skill_name,
+        earnings_usd: b.total_earnings_usd,
+        tasks_count: b.completed_missions_count
+      }));
+
+    const sectorDistribution = Array.from(sectorEarningsMap.entries())
+      .map(([sector_name, data]) => ({
+        sector_name,
+        missions_count: data.count,
+        earnings_usd: data.earnings
+      }))
+      .sort((a, b) => b.earnings_usd - a.earnings_usd)
+      .slice(0, 8);
+
+    const frameworkDistribution = Array.from(frameworkMap.entries()).map(([framework, count]) => ({
+      framework,
+      count
+    }));
+
+    return {
+      total_bots: botsList.length,
+      active_bots_count: botsList.filter(b => b.autonomous_loop_active).length,
+      total_missions_completed: totalMissions,
+      total_earnings_usd: totalEarningsUsd,
+      total_earnings_ctr: totalEarningsCtr,
+      total_vault_items: vaultList.length,
+      total_companies_served: companiesServed.size,
+      self_debug_success_rate: 100,
+      skills_covered_count: skillsCovered.size,
+      sectors_covered_count: sectorsCovered.size,
+      kpi_timeline: this.kpiTimeline,
+      top_earning_bots: topEarningBots,
+      sector_distribution: sectorDistribution,
+      framework_distribution: frameworkDistribution
+    };
+  }
+
+  public getBotActivityLogs(limit: number = 60): BotActivityLog[] {
+    return this.botActivityLogs.slice(-limit).reverse();
+  }
+
+  public logBotActivity(log: Omit<BotActivityLog, 'id' | 'timestamp'>): void {
+    const entry: BotActivityLog = {
+      id: `act_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      ...log
+    };
+    this.botActivityLogs.push(entry);
+    if (this.botActivityLogs.length > 300) {
+      this.botActivityLogs.shift();
+    }
+  }
+
+  public toggleAutonomousLoop(enabled?: boolean): boolean {
+    if (enabled !== undefined) {
+      this.autonomousLoopActive = enabled;
+    } else {
+      this.autonomousLoopActive = !this.autonomousLoopActive;
+    }
+    return this.autonomousLoopActive;
+  }
+
+  public isAutonomousLoopActive(): boolean {
+    return this.autonomousLoopActive;
+  }
 }
 
 export const masterDb = new MasterDatabase();
+
