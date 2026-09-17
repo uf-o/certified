@@ -70,14 +70,6 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
       description: isFr
         ? "Plateforme d'accompagnement, prévention des addictions, soutien communautaire et bien-être mental."
         : "Support platform for addiction prevention, recovery resources, community help, and mental wellness."
-    },
-    {
-      id: 'partner-france-alumni-cameroun',
-      title: 'France Alumni Cameroun',
-      url: 'https://cameroun.francealumni.fr/fr/',
-      description: isFr
-        ? "Réseau officiel des diplômés de l'enseignement supérieur français au Cameroun, opportunités professionnelles, mentorat et coopération internationale."
-        : "Official network of Cameroonian graduates from French higher education, career opportunities, mentorship, and international cooperation."
     }
   ];
 
@@ -120,4 +112,3 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
     </div>
   );
 };
-
