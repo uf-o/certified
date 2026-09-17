@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 
 const payHubPath = 'src/components/pay/CertifiedPayHub.tsx';
-const appPath = 'src/App.tsx';
 const serverPath = 'server.ts';
 
 if (fs.existsSync(payHubPath)) {
@@ -29,13 +28,6 @@ if (fs.existsSync(payHubPath)) {
   }
 
   fs.writeFileSync(payHubPath, source);
-}
-
-// Remove the requested Campus France Cameroon footer partner if it exists in a future/current build.
-if (fs.existsSync(appPath)) {
-  let app = fs.readFileSync(appPath, 'utf8');
-  app = app.replace(/\n\s*<PartnerSchoolsSection \/>/g, '\n');
-  fs.writeFileSync(appPath, app);
 }
 
 // Secure server-side creation of a payout-widget session. No provider secret is exposed to the browser.
