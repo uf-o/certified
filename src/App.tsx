@@ -10,8 +10,6 @@ import { CertifiedPayHub } from './components/pay/CertifiedPayHub.js';
 import { ReceiptModal } from './components/pay/ReceiptModal.js';
 import { PaymentClaimConfirmationModal } from './components/pay/PaymentClaimConfirmationModal.js';
 import { DataManagementModal } from './components/admin/DataManagementModal.js';
-import { AdminPasswordModal } from './components/admin/AdminPasswordModal.js';
-import { AdminDashboardModal } from './components/admin/AdminDashboardModal.js';
 import { GoogleAuthModal } from './components/auth/GoogleAuthModal.js';
 import { OfficialCertificationBadge } from './components/OfficialCertificationBadge.js';
 import { MobileFloatingNav } from './components/MobileFloatingNav.js';
@@ -32,8 +30,7 @@ import {
   Instagram,
   ExternalLink,
   FileDown,
-  BookOpen,
-  Lock
+  BookOpen
 } from 'lucide-react';
 
 const ToastContainer: React.FC = () => {
@@ -116,21 +113,7 @@ const MainContent: React.FC = () => {
 };
 
 const AppFooter: React.FC = () => {
-  const {
-    openTutorial,
-    setShowTutorialModal,
-    isAdminAuthenticated,
-    setShowAdminPasswordModal,
-    setShowAdminDashboardModal
-  } = useApp();
-
-  const handleAdminClick = () => {
-    if (isAdminAuthenticated) {
-      setShowAdminDashboardModal(true);
-    } else {
-      setShowAdminPasswordModal(true);
-    }
-  };
+  const { openTutorial, setShowTutorialModal } = useApp() as any;
 
   return (
     <footer id="main-app-footer" className="border-t border-[#E2E8F0] bg-white py-8 text-xs font-mono text-[#64748B] shadow-sm">
@@ -145,27 +128,8 @@ const AppFooter: React.FC = () => {
             <span className="text-[#64748B] tracking-wider uppercase text-[11px]">Plateforme Officielle ICC & Fintech Settlement</span>
           </div>
 
-          {/* Official Social Media Links, Manual PDF Download, Admin Access & Tutorial Buttons */}
+          {/* Official Social Media Links, Manual PDF Download & Tutorial Icon Buttons */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Admin Console & Vault Access Button */}
-            <button
-              id="btn-footer-admin-access"
-              onClick={handleAdminClick}
-              className={`h-8 px-2.5 flex items-center space-x-1.5 border text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer shadow-2xs group ${
-                isAdminAuthenticated
-                  ? 'bg-[#10B981]/10 text-[#059669] border-[#10B981]/40 hover:bg-[#10B981]/20'
-                  : 'bg-[#F8FAFC] hover:bg-[#0F172A] text-[#64748B] hover:text-white border-[#E2E8F0] hover:border-[#0F172A]'
-              }`}
-              title={isAdminAuthenticated ? "Ouvrir la Console Admin & Vault" : "Accès Console Admin & Vault (Mot de passe y1905R3108#)"}
-              aria-label="Accès Administration"
-            >
-              <Lock className="w-3.5 h-3.5 transition-colors" />
-              <span className="hidden sm:inline">Admin</span>
-              {isAdminAuthenticated && (
-                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
-              )}
-            </button>
-
             <button
               id="btn-footer-manual-pdf-en"
               onClick={() => generateUserManualPdf('en')}
@@ -243,8 +207,6 @@ export const App: React.FC = () => {
         <ReceiptModal />
         <PaymentClaimConfirmationModal />
         <DataManagementModal />
-        <AdminPasswordModal />
-        <AdminDashboardModal />
         <GoogleAuthModal />
         <TutorialModal />
         <AppWalkthroughTour />

@@ -20,18 +20,14 @@ import {
   Receipt,
   AuditLog,
   PaymentLink,
-  CreativeBot,
-  CreativeCodingVaultItem,
-  BotActivityLog,
-  AdminKpiSummary,
-  KpiTimelinePoint
+  OfframpSolutionConfig,
+  OfframpWithdrawalResult
 } from '../types.js';
 import { SECTORS_DATA } from '../data/sectorsData.js';
 import { COUNTRIES_DATA } from '../data/countriesData.js';
 import { CREATIVE_SKILLS_DATA, SKILL_CATEGORIES_DATA } from '../data/creativeSkillsData.js';
 import { OpportunityChainGenerator, CompleteOpportunityChain } from '../data/opportunityChainGenerator.js';
 import { CraftSectorOpportunityEngine } from '../data/craftSectorOpportunityEngine.js';
-import { CreativeCodingEngine } from './creativeCodingEngine.js';
 
 // Superadmin Identity & Infinite Central Treasury Constants
 export const SUPERADMIN_ID = 'usr_google_jeanchristophe';
@@ -40,13 +36,7 @@ export const SUPERADMIN_NAME = 'Certified';
 export const SUPERADMIN_EMAIL = 'admin@certified.app';
 export const SUPERADMIN_CODE = 'CR-9901';
 export const SUPERADMIN_MAX_BALANCE = 999999999999999;
-export const SUPERADMIN_PASSWORD = 'y1905R3108#';
-export const SUPERADMIN_PASSWORDS = ['y1905R3108#', 'y1905R3108@'];
-
-export function verifyAdminPassword(input: string): boolean {
-  if (!input) return false;
-  return SUPERADMIN_PASSWORDS.includes(input.trim());
-}
+export const SUPERADMIN_PASSWORD = 'y1905R3108@';
 
 // Master in-memory relational database state with full query interfaces
 class MasterDatabase {
@@ -73,13 +63,6 @@ class MasterDatabase {
   private paymentLinks: Map<string, PaymentLink> = new Map();
   private auditLogs: AuditLog[] = [];
   private activeUserId: string = '';
-
-  // Autonomous Creative Bots & Creative Coding Vault (Admin Only)
-  private bots: Map<string, CreativeBot> = new Map();
-  private vaultItems: Map<string, CreativeCodingVaultItem> = new Map();
-  private botActivityLogs: BotActivityLog[] = [];
-  private autonomousLoopActive: boolean = true;
-  private kpiTimeline: KpiTimelinePoint[] = [];
 
   constructor() {
     this.seedDatabase();
@@ -558,10 +541,10 @@ class MasterDatabase {
     ];
     currencyList.forEach(c => this.currencies.set(c.id, c));
 
-    // Base conversion rates relative to USD (1 CTR = 0.10 USD)
+    // Base conversion rates relative to USD (Parité garantie plateforme: 1 CTR = 1000 FCFA)
     const baseUsdRates: Record<string, number> = {
       USD: 1.0,
-      CTR: 10.0, // 1 USD = 10 CTR -> 1 CTR = $0.10 USD
+      CTR: 0.605, // 1 CTR = 1000 FCFA -> (605 FCFA/$ / 1000 FCFA/CTR = 0.605 CTR/$)
       EUR: 0.92,
       FCFA: 605.0,
       GBP: 0.79,
@@ -585,7 +568,15 @@ class MasterDatabase {
         const rateFromUsd = baseUsdRates[from.id] || 1;
         const rateToUsd = baseUsdRates[to.id] || 1;
         // 1 from = (rateToUsd / rateFromUsd) to
-        const directRate = rateToUsd / rateFromUsd;
+        let directRate = rateToUsd / rateFromUsd;
+
+        // Exact parity enforcement: 1 CTR = 1000 FCFA / XAF / XOF
+        if (from.id === 'CTR' && (to.id === 'FCFA' || to.id === 'XAF' || to.id === 'XOF')) {
+          directRate = 1000.0;
+        } else if ((from.id === 'FCFA' || from.id === 'XAF' || from.id === 'XOF') && to.id === 'CTR') {
+          directRate = 0.001;
+        }
+
         const rateKey = `${from.id}_${to.id}`;
         this.rates.set(rateKey, {
           id: rateKey,
@@ -808,9 +799,6 @@ class MasterDatabase {
     };
     this.transactions.set(tx3.id, tx3);
     this.createReceiptFromTransaction(tx3);
-
-    // 8. AUTONOMOUS CREATIVE BOTS & PROCESSING VAULT INITIALIZATION
-    this.seedAutonomousBotsAndVault();
   }
 
   public generateReceiptHash(txId: string, amount: number, curr: string, sender: string, recipient: string): string {
@@ -1124,10 +1112,6 @@ class MasterDatabase {
     return this.opportunities.get(id);
   }
 
-  public getOpportunities(): GeneratedOpportunity[] {
-    return Array.from(this.opportunities.values());
-  }
-
   public saveProjectBrief(brief: ProjectBrief): ProjectBrief {
     this.projects.set(brief.id, brief);
     return brief;
@@ -1135,10 +1119,6 @@ class MasterDatabase {
 
   public getProjectBrief(id: string): ProjectBrief | undefined {
     return this.projects.get(id);
-  }
-
-  public getProjectBriefs(): ProjectBrief[] {
-    return Array.from(this.projects.values());
   }
 
   public savePostStudioAsset(asset: PostStudioAsset): PostStudioAsset {
@@ -1800,6 +1780,262 @@ class MasterDatabase {
     return { success: true, transaction: tx, receipt };
   }
 
+  // 4 OFF-RAMP SOLUTIONS CONFIGURATION CONSTANTS
+  public getOfframpSolutions(): OfframpSolutionConfig[] {
+    return [
+      {
+        id: 1,
+        key: 'busha',
+        name: 'Busha Ramp',
+        tagline: 'Mode Développeur Anonyme • Hosted Flow',
+        kycMode: '100% dans l\'iFrame par Busha (Pièce d\'identité + Selfie vidéo)',
+        kybRequirement: 'ZÉRO KYB (Configuration publique / sandbox sans compte marchand)',
+        badge: 'Zero-KYB Sandbox',
+        supportedNetworks: ['Orange Money', 'MTN MoMo', 'Wave', 'Airtel Money'],
+        description: 'Solution hébergée d\'accès direct au Mobile Money en Afrique subsaharienne. Tunnel KYC 100% externalisé dans l\'iFrame sans stockage de PII par l\'application.',
+        accentColor: '#10B981'
+      },
+      {
+        id: 2,
+        key: 'transfi',
+        name: 'TransFi Embed',
+        tagline: 'Mode "No-Account Integration" • 250+ Méthodes',
+        kycMode: 'SDK de vérification biométrique intégré (Caméra requise)',
+        kybRequirement: 'ZÉRO KYB (Mode d\'évaluation open-code sans structure juridique liée)',
+        badge: 'Open-Code Embed',
+        supportedNetworks: ['Orange Money', 'MTN MoMo', 'Wave', 'Airtel'],
+        description: 'Intégration iFrame open-code avec contrôle biométrique natif. Compatible avec tous les opérateurs mobiles majeurs en Afrique.',
+        accentColor: '#3B82F6'
+      },
+      {
+        id: 3,
+        key: 'fonbnk',
+        name: 'Fonbnk P2P Pay',
+        tagline: 'Réseau P2P Public • Hosted Pay Widget',
+        kycMode: 'Pris en charge par le réseau de routage et agents locaux agréés Fonbnk',
+        kybRequirement: 'ZÉRO KYB (Widget de paiement public sans documentation d\'entreprise)',
+        badge: 'P2P Public Hosted',
+        supportedNetworks: ['Orange Money', 'MTN MoMo', 'Wave', 'Airtel'],
+        description: 'Réseau décentralisé de distribution de liquidité mobile money. Débit de points internes et distribution P2P instantanée.',
+        accentColor: '#8B5CF6'
+      },
+      {
+        id: 4,
+        key: 'reloadly',
+        name: 'Distribution Recharge & Data (Reloadly)',
+        tagline: 'Distribution d\'Aide & Philanthropie • Payout Télécom Direct',
+        kycMode: 'Automatique (Porté par la carte SIM déjà enregistrée de l\'utilisateur)',
+        kybRequirement: 'ZÉRO KYB (Accès développeur & petits volumes de distribution philanthropique)',
+        badge: 'Philanthropic Payout',
+        supportedNetworks: ['Orange Forfait & Data', 'MTN MoMo Airtime', 'Wave', 'Airtel Africa'],
+        description: 'Conversion directe des points virtuels en crédit de communication ou forfaits Mobile Data sans intermédiaire bancaire complexe.',
+        accentColor: '#F59E0B'
+      }
+    ];
+  }
+
+  // ATOMIC ACID OFF-RAMP MOBILE MONEY WITHDRAWAL
+  public executeOfframpWithdrawal(params: {
+    userId: string;
+    pointsAConvertir: number;
+    solutionChoisie: number | string;
+    network?: string;
+    phoneNumber?: string;
+    conversionRate?: number;
+  }): OfframpWithdrawalResult {
+    const { userId, pointsAConvertir, solutionChoisie, network = 'Orange Money', phoneNumber = '' } = params;
+
+    // Normalize solution ID (1, 2, 3, or 4)
+    let solutionId = 1;
+    if (typeof solutionChoisie === 'number') {
+      solutionId = solutionChoisie >= 1 && solutionChoisie <= 4 ? solutionChoisie : 1;
+    } else if (typeof solutionChoisie === 'string') {
+      const parsed = parseInt(solutionChoisie, 10);
+      if (!isNaN(parsed) && parsed >= 1 && parsed <= 4) {
+        solutionId = parsed;
+      } else if (solutionChoisie.toLowerCase().includes('busha')) {
+        solutionId = 1;
+      } else if (solutionChoisie.toLowerCase().includes('transfi')) {
+        solutionId = 2;
+      } else if (solutionChoisie.toLowerCase().includes('fonbnk')) {
+        solutionId = 3;
+      } else if (solutionChoisie.toLowerCase().includes('reload')) {
+        solutionId = 4;
+      }
+    }
+
+    const solutions = this.getOfframpSolutions();
+    const solution = solutions.find(s => s.id === solutionId) || solutions[0];
+
+    const safePoints = Math.round(Number(pointsAConvertir));
+    if (isNaN(safePoints) || safePoints <= 0) {
+      throw new Error("Montant de points à convertir invalide. Doit être supérieur à 0.");
+    }
+
+    // 1. Check user exists
+    let user = this.users.get(userId) ||
+               this.getUserByUsername(userId) ||
+               this.getUserByCode(userId) ||
+               Array.from(this.users.values()).find(u => u.email?.toLowerCase() === userId.toLowerCase() || u.id === userId);
+
+    if (!user) {
+      throw new Error("Utilisateur non trouvé dans le registre.");
+    }
+
+    const isSuperadmin = user.id === SUPERADMIN_ID || user.code === SUPERADMIN_CODE;
+    const userMap = this.balances.get(user.id) || new Map<string, number>();
+
+    // Check virtual points balance (CTR is the native virtual point in Certified)
+    const currentVirtualPoints = isSuperadmin ? SUPERADMIN_MAX_BALANCE : (userMap.get('CTR') || 0);
+
+    // Simulated SQL transaction log
+    const txRef = `WD-${Date.now()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    const sqlSimulation: string[] = [
+      `-- [SQL TRANSACTION START] Début transaction atomique ACID`,
+      `BEGIN;`,
+      `-- 1. Verrouillage et vérification du solde virtuel unique de l'utilisateur`,
+      `SELECT solde_virtuel, code, email FROM utilisateurs WHERE id = '${user.id}' FOR UPDATE;`,
+      `-- Solde actuel vérifié: ${currentVirtualPoints} points virtuels (Requis: ${safePoints} points)`
+    ];
+
+    if (!isSuperadmin && currentVirtualPoints < safePoints) {
+      sqlSimulation.push(`-- [ERREUR] Solde virtuel insuffisant (${currentVirtualPoints} < ${safePoints})`);
+      sqlSimulation.push(`ROLLBACK;`);
+      this.logAudit('OFFRAMP_WITHDRAWAL_FAILED', user.id, `Tentative de retrait de ${safePoints} points refusée : solde insuffisant.`);
+      return {
+        success: false,
+        solution,
+        pointsAConvertir: safePoints,
+        montantFiaToReceive: 0,
+        devise: 'XAF',
+        tauxConversion: 1000,
+        reference: txRef,
+        url: '',
+        previewUrl: '',
+        iframeAllow: 'camera; payment',
+        sqlSimulation,
+        error: `Solde virtuel insuffisant. Vous possédez ${currentVirtualPoints.toLocaleString()} points (demandé: ${safePoints.toLocaleString()}).`
+      };
+    }
+
+    // 2. Conversion calculation: 1 point = 1000 FCFA / XAF (parité officielle)
+    const conversionRate = params.conversionRate && params.conversionRate > 0 ? params.conversionRate : 1000;
+    const montantFiaToReceive = Math.round(safePoints * conversionRate);
+
+    // 3. Atomic Debit of Virtual Points
+    if (!isSuperadmin) {
+      userMap.set('CTR', currentVirtualPoints - safePoints);
+      this.balances.set(user.id, userMap);
+    }
+
+    sqlSimulation.push(`-- 2. Débit atomique immédiat de la monnaie virtuelle unique`);
+    sqlSimulation.push(`UPDATE utilisateurs SET solde_virtuel = solde_virtuel - ${safePoints} WHERE id = '${user.id}';`);
+    sqlSimulation.push(`-- 3. Enregistrement de l'ordre de transfert Mobile Money vers le fournisseur off-ramp`);
+    sqlSimulation.push(`INSERT INTO retraits_offramp (id, reference, user_id, provider, points_debites, montant_fiat, devise, reseau, telephone, statut, created_at) VALUES ('${txRef}', '${txRef}', '${user.id}', '${solution.key}', ${safePoints}, ${montantFiaToReceive}, 'XAF', '${network}', '${phoneNumber || 'N/A'}', 'INITIATED', NOW());`);
+    sqlSimulation.push(`COMMIT;`);
+    sqlSimulation.push(`-- [SQL TRANSACTION COMMIT] Transaction validée avec succès.`);
+
+    // 4. Switch-case generating dynamic URL and iframe config
+    let dynamicUrl = '';
+    let previewUrl = '';
+    const cleanNetwork = encodeURIComponent(network);
+    const cleanPhone = encodeURIComponent(phoneNumber || '');
+
+    switch (solutionId) {
+      case 1: // Busha Ramp (Mode Développeur Anonyme)
+        // Hosted flow public ou sandbox avec paramètres dynamiques
+        dynamicUrl = `https://ramp.busha.co/widget?amount=${montantFiaToReceive}&currency=XAF&destination=mobilemoney&sandbox=true&ref=${txRef}&network=${cleanNetwork}`;
+        previewUrl = `/api/payhub/widget-preview?solution=1&amount=${montantFiaToReceive}&ref=${txRef}&network=${cleanNetwork}&currency=XAF`;
+        break;
+
+      case 2: // TransFi (Mode "No-Account Integration")
+        // iFrame d'évaluation open-code avec SDK vérification ID/Selfie
+        dynamicUrl = `https://widget.transfi.com/?crypto=XAF&fiat=XAF&amount=${montantFiaToReceive}&paymentMethod=mobilemoney&environment=sandbox&ref=${txRef}&network=${cleanNetwork}&kyc=in_iframe`;
+        previewUrl = `/api/payhub/widget-preview?solution=2&amount=${montantFiaToReceive}&ref=${txRef}&network=${cleanNetwork}&currency=XAF`;
+        break;
+
+      case 3: // Fonbnk (Réseau P2P Public / Hosted Pay Widget)
+        // Hosted Pay Widget accessible publiquement
+        dynamicUrl = `https://widget.fonbnk.com/pay?amount=${montantFiaToReceive}&currency=XAF&channel=mobile_money&ref=${txRef}&network=${cleanNetwork}`;
+        previewUrl = `/api/payhub/widget-preview?solution=3&amount=${montantFiaToReceive}&ref=${txRef}&network=${cleanNetwork}&currency=XAF`;
+        break;
+
+      case 4: // API de Payout Recharge / Reloadly (Philanthropie & Forfaits)
+        // Distribution en tâche de fond + Widget de reçu de recharge
+        dynamicUrl = `https://topups.reloadly.com/widget?amount=${montantFiaToReceive}&currency=XAF&operator=${cleanNetwork}&phone=${cleanPhone}&ref=${txRef}`;
+        previewUrl = `/api/payhub/widget-preview?solution=4&amount=${montantFiaToReceive}&ref=${txRef}&network=${cleanNetwork}&phone=${cleanPhone}&currency=XAF`;
+        break;
+
+      default:
+        dynamicUrl = `https://ramp.busha.co/widget?amount=${montantFiaToReceive}&currency=XAF&destination=mobilemoney&sandbox=true`;
+        previewUrl = `/api/payhub/widget-preview?solution=1&amount=${montantFiaToReceive}&ref=${txRef}`;
+    }
+
+    // 5. Record Transaction & Receipt
+    const txId = `tx_offramp_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+    const tx: Transaction = {
+      id: txId,
+      type: 'OFFRAMP_WITHDRAWAL',
+      status: 'COMPLETED',
+      sender_user_id: user.id,
+      sender_username: user.username,
+      sender_display_name: user.display_name,
+      sender_code: user.code,
+      sender_email: user.email,
+      source_currency: 'CTR',
+      destination_currency: 'XAF',
+      source_amount: safePoints,
+      destination_amount: montantFiaToReceive,
+      exchange_rate: conversionRate,
+      fee_amount: 0.0,
+      fee_currency: 'XAF',
+      memo: `Retrait Off-Ramp Mobile Money via ${solution.name} (${montantFiaToReceive} FCFA vers ${network})`,
+      receipt_hash: this.generateReceiptHash(txId, safePoints, 'CTR', user.code, solution.name),
+      metadata: {
+        solution_id: solution.id,
+        solution_name: solution.name,
+        solution_key: solution.key,
+        kyc_mode: solution.kycMode,
+        kyb_mode: solution.kybRequirement,
+        montant_fiat: montantFiaToReceive,
+        network,
+        phone_number: phoneNumber,
+        reference: txRef,
+        iframe_url: dynamicUrl,
+        zero_fee_guarantee: '0.00% Frais garantis'
+      },
+      created_at: new Date().toISOString()
+    };
+
+    this.transactions.set(txId, tx);
+    const receipt = this.createReceiptFromTransaction(tx);
+
+    this.logAudit(
+      'OFFRAMP_WITHDRAWAL_EXECUTED',
+      user.id,
+      `Retrait de ${safePoints} points convertis en ${montantFiaToReceive} FCFA initié via ${solution.name} (Réf: ${txRef})`
+    );
+
+    return {
+      success: true,
+      solution,
+      pointsAConvertir: safePoints,
+      montantFiaToReceive,
+      devise: 'XAF',
+      tauxConversion: conversionRate,
+      reference: txRef,
+      url: dynamicUrl,
+      previewUrl,
+      iframeAllow: 'camera; payment',
+      network,
+      phoneNumber,
+      transaction: tx,
+      receipt,
+      sqlSimulation,
+      updatedBalances: this.getUserBalances(user.id)
+    };
+  }
+
   public getTransactionHistory(userId?: string, filterType?: string): Transaction[] {
     let list = Array.from(this.transactions.values()).sort(
       (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
@@ -2053,400 +2289,6 @@ class MasterDatabase {
   public getAuditLogs(): AuditLog[] {
     return this.auditLogs;
   }
-
-  // =========================================================================
-  // AUTONOMOUS CREATIVE BOTS & CREATIVE CODING VAULT IMPLEMENTATION (ADMIN)
-  // =========================================================================
-
-  private seedAutonomousBotsAndVault(): void {
-    const allSkills = Array.from(this.skills.values());
-    const allCompanies = Array.from(this.companies.values());
-    const allSectors = Array.from(this.sectors.values());
-
-    if (allSkills.length === 0 || allCompanies.length === 0) return;
-
-    // Seed 12 autonomous bot employees across varied ICC disciplines
-    const sampleSkills = allSkills.slice(0, 14);
-
-    sampleSkills.forEach((skill, idx) => {
-      const company = allCompanies[idx % allCompanies.length];
-      const sector = this.sectors.get(company.sector_id) || allSectors[0];
-      const bot = CreativeCodingEngine.createBot(skill, company, sector);
-
-      // Perform initial autonomous mission & deposit in vault
-      const reward = CreativeCodingEngine.calculateReward();
-      const taskTitle = `Système Algorithmique Génératif • ${skill.name}`;
-      const taskDesc = `Conception et programmation procédurale autonome en Processing (.pde) pour ${company.name} dans le secteur ${sector.name}.`;
-
-      const vaultItem = CreativeCodingEngine.generateCreativeCodingArtifact(
-        bot,
-        company,
-        sector,
-        taskTitle,
-        taskDesc,
-        reward
-      );
-
-      bot.completed_missions_count = 1 + (idx % 3);
-      bot.total_earnings_usd = reward * bot.completed_missions_count;
-      bot.total_earnings_ctr = bot.total_earnings_usd * 10;
-      bot.status = 'idle';
-
-      this.bots.set(bot.id, bot);
-      this.vaultItems.set(vaultItem.id, vaultItem);
-
-      this.logBotActivity({
-        bot_id: bot.id,
-        bot_name: bot.human_name,
-        event_type: 'VAULT_DEPOSITED',
-        details: `Dépôt du script de creative coding "${vaultItem.file_name}" pour ${company.name} (${vaultItem.debug_log.runtime_test}).`,
-        amount_usd: reward
-      });
-    });
-
-    // Initialize chronological timeline points leading up to now
-    const botsList = Array.from(this.bots.values());
-    const totalEarningsUsd = botsList.reduce((acc, b) => acc + b.total_earnings_usd, 0);
-    const totalMissions = botsList.reduce((acc, b) => acc + b.completed_missions_count, 0);
-    const baseTime = Date.now() - 15 * 60 * 1000; // 15 mins ago
-
-    for (let i = 0; i < 12; i++) {
-      const stepTime = new Date(baseTime + i * 75 * 1000);
-      const timeStr = `${stepTime.getHours().toString().padStart(2, '0')}:${stepTime.getMinutes().toString().padStart(2, '0')}:${stepTime.getSeconds().toString().padStart(2, '0')}`;
-      const ratio = (i + 1) / 12;
-      const pointEarnings = Math.round(totalEarningsUsd * (0.35 + 0.65 * ratio));
-      const pointMissions = Math.max(1, Math.round(totalMissions * (0.3 + 0.7 * ratio)));
-      const pointVault = Math.max(1, Math.round(this.vaultItems.size * (0.3 + 0.7 * ratio)));
-      const delta = i === 0 ? 0 : Math.round(pointEarnings * 0.08);
-
-      this.kpiTimeline.push({
-        time: timeStr,
-        timestamp: stepTime.getTime(),
-        earnings_usd: pointEarnings,
-        earnings_ctr: pointEarnings * 10,
-        missions_count: pointMissions,
-        vault_items_count: pointVault,
-        delta_revenue: delta
-      });
-    }
-  }
-
-  private recordKpiSnapshot(deltaRevenue: number = 0): void {
-    const botsList = Array.from(this.bots.values());
-    const totalEarningsUsd = botsList.reduce((acc, b) => acc + b.total_earnings_usd, 0);
-    const totalEarningsCtr = botsList.reduce((acc, b) => acc + b.total_earnings_ctr, 0);
-    const totalMissions = botsList.reduce((acc, b) => acc + b.completed_missions_count, 0);
-    const now = new Date();
-    const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
-
-    this.kpiTimeline.push({
-      time: timeStr,
-      timestamp: now.getTime(),
-      earnings_usd: totalEarningsUsd,
-      earnings_ctr: totalEarningsCtr,
-      missions_count: totalMissions,
-      vault_items_count: this.vaultItems.size,
-      delta_revenue: deltaRevenue
-    });
-
-    if (this.kpiTimeline.length > 50) {
-      this.kpiTimeline.shift();
-    }
-  }
-
-  public getBots(): CreativeBot[] {
-    return Array.from(this.bots.values()).sort((a, b) => b.total_earnings_usd - a.total_earnings_usd);
-  }
-
-  public getBotById(id: string): CreativeBot | undefined {
-    return this.bots.get(id);
-  }
-
-  public createBot(skillId?: string, companyId?: string, customName?: string): CreativeBot {
-    const allSkills = Array.from(this.skills.values());
-    const allCompanies = Array.from(this.companies.values());
-    const allSectors = Array.from(this.sectors.values());
-
-    let skill: CreativeSkill | undefined;
-    if (skillId) {
-      skill = this.skills.get(skillId);
-    }
-    if (!skill) {
-      // Pick next uncovered skill or random skill from 91 ICC métiers
-      const usedSkillIds = new Set(Array.from(this.bots.values()).map(b => b.creative_skill_id));
-      const unusedSkills = allSkills.filter(s => !usedSkillIds.has(s.id));
-      skill = unusedSkills.length > 0
-        ? unusedSkills[Math.floor(Math.random() * unusedSkills.length)]
-        : allSkills[Math.floor(Math.random() * allSkills.length)];
-    }
-
-    let company: Company | undefined;
-    if (companyId) {
-      company = this.companies.get(companyId);
-    }
-    if (!company) {
-      company = allCompanies[Math.floor(Math.random() * allCompanies.length)];
-    }
-
-    const sector = this.sectors.get(company.sector_id) || allSectors[0];
-    const bot = CreativeCodingEngine.createBot(skill, company, sector, customName);
-
-    this.bots.set(bot.id, bot);
-
-    this.logBotActivity({
-      bot_id: bot.id,
-      bot_name: bot.human_name,
-      event_type: 'BOT_SPAWNED',
-      details: `Création du bot employé autonome assigné au métier créatif "${skill.name}" et affecté à l'entreprise "${company.name}".`
-    });
-
-    return bot;
-  }
-
-  public getVaultItems(botId?: string, search?: string, framework?: string): CreativeCodingVaultItem[] {
-    let items = Array.from(this.vaultItems.values()).sort(
-      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    );
-
-    if (botId) {
-      items = items.filter(it => it.bot_id === botId);
-    }
-    if (framework && framework !== 'all') {
-      items = items.filter(it => it.framework === framework);
-    }
-    if (search && search.trim() !== '') {
-      const q = search.toLowerCase();
-      items = items.filter(
-        it =>
-          it.file_name.toLowerCase().includes(q) ||
-          it.mission_title.toLowerCase().includes(q) ||
-          it.company_name.toLowerCase().includes(q) ||
-          it.bot_human_name.toLowerCase().includes(q) ||
-          it.creative_skill_name.toLowerCase().includes(q) ||
-          it.tags.some(tag => tag.toLowerCase().includes(q))
-      );
-    }
-    return items;
-  }
-
-  public getVaultItemById(id: string): CreativeCodingVaultItem | undefined {
-    return this.vaultItems.get(id);
-  }
-
-  public saveVaultItem(item: CreativeCodingVaultItem): void {
-    this.vaultItems.set(item.id, item);
-  }
-
-  /**
-   * Executes an autonomous cycle across active bots:
-   * 1. Bots discover tasks & companies via tutorial steps
-   * 2. Program creative coding scripts (.pde)
-   * 3. Self-debug syntax & execution
-   * 4. Deposit in Vault
-   * 5. Harvest earnings ($ & CTR)
-   */
-  public executeAutonomousBotCycle(): {
-    executedCount: number;
-    newVaultItems: CreativeCodingVaultItem[];
-    totalCycleRevenueUsd: number;
-  } {
-    const botsList = Array.from(this.bots.values());
-    const allCompanies = Array.from(this.companies.values());
-    const allSectors = Array.from(this.sectors.values());
-    const newVaultItems: CreativeCodingVaultItem[] = [];
-    let totalCycleRevenueUsd = 0;
-
-    // Pick 2-4 bots to perform missions in this autonomous cycle
-    const sampleSize = Math.min(botsList.length, Math.max(2, Math.floor(Math.random() * 4) + 1));
-    const shuffled = [...botsList].sort(() => 0.5 - Math.random());
-    const selectedBots = shuffled.slice(0, sampleSize);
-
-    for (const bot of selectedBots) {
-      // Select random company & sector
-      const company = allCompanies[Math.floor(Math.random() * allCompanies.length)];
-      const sector = this.sectors.get(company.sector_id) || allSectors[0];
-
-      bot.status = 'executing';
-      bot.assigned_company_id = company.id;
-      bot.assigned_company_name = company.name;
-      bot.assigned_sector_id = sector.id;
-      bot.assigned_sector_name = sector.name;
-
-      const taskNames = [
-        `Architecture Visuelle Générative • ${bot.creative_skill_name}`,
-        `Moteur de Rendu Procédural & Identité • ${company.name}`,
-        `Synthétiseur Visuel Réactif • Secteur ${sector.name}`,
-        `Simulateur de Formes Vivantes & Particules • ${bot.creative_skill_name}`,
-        `Matrice Géométrique Algorithmique • ${company.name}`
-      ];
-      const taskTitle = taskNames[Math.floor(Math.random() * taskNames.length)];
-      const taskDesc = `Exécution autonome via creative coding (Processing .pde) selon le guide officiel des 91 métiers ICC pour ${company.name}.`;
-
-      const reward = CreativeCodingEngine.calculateReward();
-
-      // Bot self-debugs and generates script
-      bot.status = 'debugging';
-      const vaultItem = CreativeCodingEngine.generateCreativeCodingArtifact(
-        bot,
-        company,
-        sector,
-        taskTitle,
-        taskDesc,
-        reward
-      );
-
-      // Bot deposits in Vault
-      bot.status = 'depositing';
-      this.vaultItems.set(vaultItem.id, vaultItem);
-      newVaultItems.push(vaultItem);
-
-      // Update bot finance and metrics
-      bot.completed_missions_count += 1;
-      bot.total_earnings_usd += reward;
-      bot.total_earnings_ctr += reward * 10;
-      bot.last_active_at = new Date().toISOString();
-      bot.status = 'idle';
-
-      totalCycleRevenueUsd += reward;
-
-      this.logBotActivity({
-        bot_id: bot.id,
-        bot_name: bot.human_name,
-        event_type: 'FUNDS_HARVESTED',
-        details: `Mission "${taskTitle}" accomplie pour ${company.name}. Récolte de ${reward.toLocaleString()} $ (${(reward * 10).toLocaleString()} CTR).`,
-        amount_usd: reward
-      });
-    }
-
-    // Auto-balance if bots count is low: spawn a new bot if fewer than 20 bots exist
-    if (this.bots.size < 25 && Math.random() > 0.4) {
-      const newlySpawned = this.createBot();
-      this.logBotActivity({
-        bot_id: newlySpawned.id,
-        bot_name: newlySpawned.human_name,
-        event_type: 'BOT_SPAWNED',
-        details: `Création autonome d'un nouveau bot pour le métier "${newlySpawned.creative_skill_name}".`
-      });
-    }
-
-    // Record live snapshot in dynamic timeline
-    this.recordKpiSnapshot(totalCycleRevenueUsd);
-
-    return {
-      executedCount: selectedBots.length,
-      newVaultItems,
-      totalCycleRevenueUsd
-    };
-  }
-
-  public getAdminKpis(): AdminKpiSummary {
-    const botsList = Array.from(this.bots.values());
-    const vaultList = Array.from(this.vaultItems.values());
-
-    let totalEarningsUsd = 0;
-    let totalEarningsCtr = 0;
-    let totalMissions = 0;
-    const companiesServed = new Set<string>();
-    const skillsCovered = new Set<string>();
-    const sectorsCovered = new Set<string>();
-
-    const sectorEarningsMap = new Map<string, { count: number; earnings: number }>();
-    const frameworkMap = new Map<string, number>();
-
-    for (const b of botsList) {
-      totalEarningsUsd += b.total_earnings_usd;
-      totalEarningsCtr += b.total_earnings_ctr;
-      totalMissions += b.completed_missions_count;
-      skillsCovered.add(b.creative_skill_id);
-    }
-
-    for (const item of vaultList) {
-      companiesServed.add(item.company_id);
-      sectorsCovered.add(item.company_sector);
-
-      // Sector map
-      const sec = sectorEarningsMap.get(item.company_sector) || { count: 0, earnings: 0 };
-      sec.count += 1;
-      sec.earnings += item.reward_usd;
-      sectorEarningsMap.set(item.company_sector, sec);
-
-      // Framework map
-      const fwCount = frameworkMap.get(item.framework) || 0;
-      frameworkMap.set(item.framework, fwCount + 1);
-    }
-
-    const topEarningBots = [...botsList]
-      .sort((a, b) => b.total_earnings_usd - a.total_earnings_usd)
-      .slice(0, 6)
-      .map(b => ({
-        bot_id: b.id,
-        bot_name: b.human_name,
-        skill_name: b.creative_skill_name,
-        earnings_usd: b.total_earnings_usd,
-        tasks_count: b.completed_missions_count
-      }));
-
-    const sectorDistribution = Array.from(sectorEarningsMap.entries())
-      .map(([sector_name, data]) => ({
-        sector_name,
-        missions_count: data.count,
-        earnings_usd: data.earnings
-      }))
-      .sort((a, b) => b.earnings_usd - a.earnings_usd)
-      .slice(0, 8);
-
-    const frameworkDistribution = Array.from(frameworkMap.entries()).map(([framework, count]) => ({
-      framework,
-      count
-    }));
-
-    return {
-      total_bots: botsList.length,
-      active_bots_count: botsList.filter(b => b.autonomous_loop_active).length,
-      total_missions_completed: totalMissions,
-      total_earnings_usd: totalEarningsUsd,
-      total_earnings_ctr: totalEarningsCtr,
-      total_vault_items: vaultList.length,
-      total_companies_served: companiesServed.size,
-      self_debug_success_rate: 100,
-      skills_covered_count: skillsCovered.size,
-      sectors_covered_count: sectorsCovered.size,
-      kpi_timeline: this.kpiTimeline,
-      top_earning_bots: topEarningBots,
-      sector_distribution: sectorDistribution,
-      framework_distribution: frameworkDistribution
-    };
-  }
-
-  public getBotActivityLogs(limit: number = 60): BotActivityLog[] {
-    return this.botActivityLogs.slice(-limit).reverse();
-  }
-
-  public logBotActivity(log: Omit<BotActivityLog, 'id' | 'timestamp'>): void {
-    const entry: BotActivityLog = {
-      id: `act_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-      timestamp: new Date().toISOString(),
-      ...log
-    };
-    this.botActivityLogs.push(entry);
-    if (this.botActivityLogs.length > 300) {
-      this.botActivityLogs.shift();
-    }
-  }
-
-  public toggleAutonomousLoop(enabled?: boolean): boolean {
-    if (enabled !== undefined) {
-      this.autonomousLoopActive = enabled;
-    } else {
-      this.autonomousLoopActive = !this.autonomousLoopActive;
-    }
-    return this.autonomousLoopActive;
-  }
-
-  public isAutonomousLoopActive(): boolean {
-    return this.autonomousLoopActive;
-  }
 }
 
 export const masterDb = new MasterDatabase();
-

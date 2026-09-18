@@ -30,11 +30,7 @@ import {
   UserBalance,
   Transaction,
   Receipt,
-  PaymentLink,
-  CreativeBot,
-  CreativeCodingVaultItem,
-  BotActivityLog,
-  AdminKpiSummary
+  PaymentLink
 } from '../types.js';
 
 interface Toast {
@@ -139,8 +135,8 @@ interface AppContextType {
   convertCurrency: (amount: number, fromCurrency: string, toCurrency?: string) => number;
   formatCurrencyAmount: (amount: number, currencyCode?: string) => string;
   getTotalPortfolioInCurrency: (targetCurrency?: string) => { total: number; formatted: string; totalUsd: number };
-  payTab: 'swap' | 'payment_link' | 'transfer' | 'receive' | 'history' | 'profile' | 'guarantee' | 'swan';
-  setPayTab: (tab: 'swap' | 'payment_link' | 'transfer' | 'receive' | 'history' | 'profile' | 'guarantee' | 'swan') => void;
+  payTab: 'swap' | 'payment_link' | 'transfer' | 'receive' | 'history' | 'profile' | 'guarantee' | 'swan' | 'offramp';
+  setPayTab: (tab: 'swap' | 'payment_link' | 'transfer' | 'receive' | 'history' | 'profile' | 'guarantee' | 'swan' | 'offramp') => void;
   balances: UserBalance[];
   currencies: Currency[];
   transactions: Transaction[];
@@ -172,29 +168,6 @@ interface AppContextType {
   } | null;
   showClaimRewardModal: boolean;
   setShowClaimRewardModal: (show: boolean) => void;
-
-  // Autonomous Creative Bots & Creative Coding Vault (Admin Only)
-  isAdminAuthenticated: boolean;
-  showAdminPasswordModal: boolean;
-  setShowAdminPasswordModal: (show: boolean) => void;
-  showAdminDashboardModal: boolean;
-  setShowAdminDashboardModal: (show: boolean) => void;
-  adminBots: CreativeBot[];
-  adminVaultItems: CreativeCodingVaultItem[];
-  adminKpis: AdminKpiSummary | null;
-  adminActivityLogs: BotActivityLog[];
-  isAutonomousLoopActive: boolean;
-  isExecutingBotCycle: boolean;
-  verifyAdminPasswordAction: (password: string) => Promise<boolean>;
-  logoutAdminSession: () => void;
-  fetchAdminBots: () => Promise<void>;
-  fetchAdminVaultItems: (search?: string, framework?: string, botId?: string) => Promise<void>;
-  fetchAdminKpis: () => Promise<void>;
-  fetchAdminLogs: () => Promise<void>;
-  triggerImmediateBotCycle: () => Promise<void>;
-  toggleAutonomousLoopAction: () => Promise<void>;
-  deployNewCreativeBot: (skillId?: string, companyId?: string, customName?: string) => Promise<boolean>;
-  downloadVaultScript: (itemId: string, fileName: string) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -364,7 +337,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     FCFA: 605.0,
     XAF: 605.0,
     XOF: 605.0,
-    CTR: 10.0,
+    CTR: 0.605, // Parité garantie plateforme: 1 CTR = 1 000 FCFA (605 / 1000 = 0.605)
     CHF: 0.90,
     CAD: 1.36,
     JPY: 154.5
@@ -380,6 +353,15 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const target = (toCurrency || displayCurrency).toUpperCase();
     const source = (fromCurrency || 'USD').toUpperCase();
     if (source === target) return amount;
+
+    // Règle de parité absolue : 1 Point (CTR) = 1 000 FCFA / XAF / XOF
+    if (source === 'CTR' && (target === 'FCFA' || target === 'XAF' || target === 'XOF')) {
+      return amount * 1000;
+    }
+    if ((source === 'FCFA' || source === 'XAF' || source === 'XOF') && target === 'CTR') {
+      return amount / 1000;
+    }
+
     const fromRate = OFFICIAL_USD_RATES[source] ?? 1.0;
     const toRate = OFFICIAL_USD_RATES[target] ?? 1.0;
     // Convert source to USD base, then USD to target
@@ -416,7 +398,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     return formatCurrencyAmount(converted, target);
   }, [displayCurrency, convertAmountFromUsd, formatCurrencyAmount]);
 
-  const [payTab, setPayTab] = useState<'swap' | 'payment_link' | 'transfer' | 'receive' | 'history' | 'profile' | 'guarantee' | 'swan'>('swap');
+  const [payTab, setPayTab] = useState<'swap' | 'payment_link' | 'transfer' | 'receive' | 'history' | 'profile' | 'guarantee' | 'swan' | 'offramp'>('swap');
   const [balances, setBalances] = useState<UserBalance[]>([]);
 
   // Calculate total user portfolio value converted dynamically into any target currency (default: displayCurrency)
@@ -473,28 +455,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   } | null>(null);
   const [showClaimRewardModal, setShowClaimRewardModal] = useState(false);
 
-  // Autonomous Creative Bots & Creative Coding Vault (Admin Only)
-  const [adminToken, setAdminToken] = useState<string>(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        return sessionStorage.getItem('certified_admin_token') || '';
-      }
-    } catch (_) {}
-    return '';
-  });
-  const adminTokenRef = useRef(adminToken);
-  adminTokenRef.current = adminToken;
-  const isAdminAuthenticated = Boolean(adminToken);
-
-  const [showAdminPasswordModal, setShowAdminPasswordModal] = useState(false);
-  const [showAdminDashboardModal, setShowAdminDashboardModal] = useState(false);
-  const [adminBots, setAdminBots] = useState<CreativeBot[]>([]);
-  const [adminVaultItems, setAdminVaultItems] = useState<CreativeCodingVaultItem[]>([]);
-  const [adminKpis, setAdminKpis] = useState<AdminKpiSummary | null>(null);
-  const [adminActivityLogs, setAdminActivityLogs] = useState<BotActivityLog[]>([]);
-  const [isAutonomousLoopActive, setIsAutonomousLoopActive] = useState<boolean>(true);
-  const [isExecutingBotCycle, setIsExecutingBotCycle] = useState(false);
-
   // Refs for stable session access in closures
   const activeUserIdRef = useRef(activeUserId);
   activeUserIdRef.current = activeUserId;
@@ -505,11 +465,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const authFetch = useCallback(async (url: string, options?: RequestInit): Promise<Response> => {
     const uid = activeUserIdRef.current;
     const token = sessionTokenRef.current;
-    const adminTok = adminTokenRef.current;
     const customHeaders: Record<string, string> = {
       'x-certified-user-id': uid,
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(adminTok ? { 'x-certified-admin-token': adminTok } : {}),
       ...((options?.headers as Record<string, string>) || {})
     };
     return fetch(url, { ...options, headers: customHeaders });
@@ -1616,234 +1574,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }
   }, [currentUser?.id, pendingClaimToken]);
 
-  // =========================================================================
-  // ADMIN & AUTONOMOUS CREATIVE BOTS / VAULT ACTIONS
-  // =========================================================================
-
-  const verifyAdminPasswordAction = async (password: string): Promise<boolean> => {
-    try {
-      const res = await fetch('/api/admin/verify-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password })
-      });
-      const data = await res.json();
-      if (data.success && data.token) {
-        setAdminToken(data.token);
-        adminTokenRef.current = data.token;
-        try {
-          if (typeof window !== 'undefined') {
-            sessionStorage.setItem('certified_admin_token', data.token);
-          }
-        } catch (_) {}
-        setShowAdminPasswordModal(false);
-        setShowAdminDashboardModal(true);
-        addToast('success', 'Authentification Administrateur Réussie', 'Accès déverrouillé au Vault et aux 91 bots créatifs.');
-        // Initial load
-        fetchAdminBots(data.token);
-        fetchAdminVaultItems(undefined, undefined, undefined, data.token);
-        fetchAdminKpis(data.token);
-        fetchAdminLogs(data.token);
-        return true;
-      } else {
-        addToast('error', 'Échec d’authentification', data.error || 'Mot de passe invalide.');
-        return false;
-      }
-    } catch (err: any) {
-      addToast('error', 'Erreur de connexion', err.message || 'Impossible de contacter le serveur.');
-      return false;
-    }
-  };
-
-  const logoutAdminSession = () => {
-    setAdminToken('');
-    adminTokenRef.current = '';
-    try {
-      if (typeof window !== 'undefined') {
-        sessionStorage.removeItem('certified_admin_token');
-      }
-    } catch (_) {}
-    setShowAdminDashboardModal(false);
-    addToast('info', 'Session Administrateur Verrouillée', 'Vous êtes déconnecté de la section admin.');
-  };
-
-  const fetchAdminBots = async (overrideToken?: string) => {
-    try {
-      const tok = overrideToken || adminTokenRef.current;
-      const res = await fetch('/api/admin/bots', {
-        headers: { 'x-certified-admin-token': tok }
-      });
-      const data = await res.json();
-      if (data.success && Array.isArray(data.bots)) {
-        setAdminBots(data.bots);
-        if (typeof data.is_loop_active === 'boolean') {
-          setIsAutonomousLoopActive(data.is_loop_active);
-        }
-      }
-    } catch (e) {
-      console.error('Error fetching admin bots:', e);
-    }
-  };
-
-  const fetchAdminVaultItems = async (search?: string, framework?: string, botId?: string, overrideToken?: string) => {
-    try {
-      const tok = overrideToken || adminTokenRef.current;
-      const params = new URLSearchParams();
-      if (search) params.set('search', search);
-      if (framework && framework !== 'all') params.set('framework', framework);
-      if (botId) params.set('bot_id', botId);
-
-      const res = await fetch(`/api/admin/vault?${params.toString()}`, {
-        headers: { 'x-certified-admin-token': tok }
-      });
-      const data = await res.json();
-      if (data.success && Array.isArray(data.items)) {
-        setAdminVaultItems(data.items);
-      }
-    } catch (e) {
-      console.error('Error fetching vault items:', e);
-    }
-  };
-
-  const fetchAdminKpis = async (overrideToken?: string) => {
-    try {
-      const tok = overrideToken || adminTokenRef.current;
-      const res = await fetch('/api/admin/kpis', {
-        headers: { 'x-certified-admin-token': tok }
-      });
-      const data = await res.json();
-      if (data.success && data.kpis) {
-        setAdminKpis(data.kpis);
-      }
-    } catch (e) {
-      console.error('Error fetching admin kpis:', e);
-    }
-  };
-
-  const fetchAdminLogs = async (overrideToken?: string) => {
-    try {
-      const tok = overrideToken || adminTokenRef.current;
-      const res = await fetch('/api/admin/activity-logs?limit=80', {
-        headers: { 'x-certified-admin-token': tok }
-      });
-      const data = await res.json();
-      if (data.success && Array.isArray(data.logs)) {
-        setAdminActivityLogs(data.logs);
-      }
-    } catch (e) {
-      console.error('Error fetching admin logs:', e);
-    }
-  };
-
-  const triggerImmediateBotCycle = async () => {
-    setIsExecutingBotCycle(true);
-    try {
-      const res = await fetch('/api/admin/bots/cycle', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-certified-admin-token': adminTokenRef.current
-        }
-      });
-      const data = await res.json();
-      if (data.success && data.result) {
-        addToast(
-          'success',
-          'Cycle Autonome Exécuté',
-          `${data.result.executedCount} bots ont programmé et déposé leurs scripts au Vault (+${data.result.totalCycleRevenueUsd.toLocaleString()} $ récoltés).`
-        );
-        fetchAdminBots();
-        fetchAdminVaultItems();
-        fetchAdminKpis();
-        fetchAdminLogs();
-      }
-    } catch (e: any) {
-      addToast('error', 'Erreur de cycle', e.message || 'Impossible d’exécuter le cycle.');
-    } finally {
-      setIsExecutingBotCycle(false);
-    }
-  };
-
-  const toggleAutonomousLoopAction = async () => {
-    try {
-      const res = await fetch('/api/admin/bots/toggle-loop', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-certified-admin-token': adminTokenRef.current
-        }
-      });
-      const data = await res.json();
-      if (data.success) {
-        setIsAutonomousLoopActive(data.active);
-        addToast(
-          'info',
-          data.active ? 'Boucle Autonome Activée' : 'Boucle Autonome en Pause',
-          data.active
-            ? 'Les bots travaillent et génèrent des scripts Processing (.pde) en continu.'
-            : 'Exécution automatique mise en pause.'
-        );
-      }
-    } catch (e: any) {
-      addToast('error', 'Erreur', e.message);
-    }
-  };
-
-  const deployNewCreativeBot = async (skillId?: string, companyId?: string, customName?: string): Promise<boolean> => {
-    try {
-      const res = await fetch('/api/admin/bots', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-certified-admin-token': adminTokenRef.current
-        },
-        body: JSON.stringify({
-          skill_id: skillId,
-          company_id: companyId,
-          custom_name: customName
-        })
-      });
-      const data = await res.json();
-      if (data.success && data.bot) {
-        addToast(
-          'success',
-          'Nouveau Bot Déployé',
-          `Le bot "${data.bot.human_name}" a été assigné au métier "${data.bot.creative_skill_name}".`
-        );
-        fetchAdminBots();
-        fetchAdminKpis();
-        fetchAdminLogs();
-        return true;
-      }
-      return false;
-    } catch (e: any) {
-      addToast('error', 'Erreur de déploiement', e.message);
-      return false;
-    }
-  };
-
-  const downloadVaultScript = async (itemId: string, fileName: string) => {
-    try {
-      const res = await fetch(`/api/admin/vault/${itemId}/download`, {
-        headers: { 'x-certified-admin-token': adminTokenRef.current }
-      });
-      if (!res.ok) throw new Error('Téléchargement impossible.');
-      const text = await res.text();
-      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      addToast('success', 'Fichier Téléchargé', `Script source ${fileName} enregistré.`);
-    } catch (e: any) {
-      addToast('error', 'Erreur de téléchargement', e.message);
-    }
-  };
-
   return (
     <AppContext.Provider
       value={{
@@ -1952,30 +1682,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         pendingClaimInfo,
         claimedReward,
         showClaimRewardModal,
-        setShowClaimRewardModal,
-
-        // Autonomous Creative Bots & Creative Coding Vault (Admin Only)
-        isAdminAuthenticated,
-        showAdminPasswordModal,
-        setShowAdminPasswordModal,
-        showAdminDashboardModal,
-        setShowAdminDashboardModal,
-        adminBots,
-        adminVaultItems,
-        adminKpis,
-        adminActivityLogs,
-        isAutonomousLoopActive,
-        isExecutingBotCycle,
-        verifyAdminPasswordAction,
-        logoutAdminSession,
-        fetchAdminBots,
-        fetchAdminVaultItems,
-        fetchAdminKpis,
-        fetchAdminLogs,
-        triggerImmediateBotCycle,
-        toggleAutonomousLoopAction,
-        deployNewCreativeBot,
-        downloadVaultScript
+        setShowClaimRewardModal
       }}
     >
       {children}

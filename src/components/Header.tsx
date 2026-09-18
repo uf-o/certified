@@ -61,6 +61,8 @@ export const Header: React.FC = () => {
     getTotalPortfolioInCurrency,
     setShowDataModal,
     setShowGoogleAuthModal,
+    openTutorial,
+    setShowTutorialModal,
     logout
   } = useApp() as any;
 
@@ -509,10 +511,10 @@ export const Header: React.FC = () => {
           />
         </div>
 
-        {/* Minimal Bar containing ONLY the Accordion Trigger */}
+        {/* Control Bar containing Accordion Trigger and Desktop Module Navigation Buttons */}
         <div className="max-w-7xl mx-auto px-2.5 sm:px-4 lg:px-6 py-1.5 flex items-center justify-between gap-2">
-          {/* THE RETRACTABLE MENU UNROLL BUTTON */}
-          <div className="flex items-center space-x-2">
+          {/* THE RETRACTABLE MENU UNROLL BUTTON + DIRECT DESKTOP NAVIGATION BUTTONS */}
+          <div className="flex items-center space-x-2 sm:space-x-2.5 flex-wrap gap-y-1">
             <button
               id="btn-toggle-steps-accordion"
               onClick={() => setIsStepsExpanded(!isStepsExpanded)}
@@ -542,7 +544,63 @@ export const Header: React.FC = () => {
               )}
             </button>
 
-            <span className="text-[10px] font-mono text-[#64748B] hidden md:inline">
+            {/* DESKTOP DIRECT BUTTON: PAY HUB (Affiché à côté du bouton pour les market steps) */}
+            <button
+              id="btn-desktop-nav-pay-hub"
+              onClick={() => {
+                setModule('pay');
+                setIsStepsExpanded(false);
+              }}
+              className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer border ${
+                module === 'pay'
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                  : 'bg-white hover:bg-emerald-50 text-[#0F172A] hover:text-emerald-700 border-[#CBD5E1] hover:border-emerald-500'
+              }`}
+              title={isFr ? "Accéder à la section Certified-Pay Hub (Retraits, Swaps, IBAN Swan)" : "Open Certified-Pay Hub (Withdrawals, Swaps, Swan IBAN)"}
+            >
+              <CreditCard className={`w-3.5 h-3.5 shrink-0 ${module === 'pay' ? 'text-white' : 'text-emerald-600'}`} />
+              <span className="font-black text-[11px] sm:text-xs">
+                {isFr ? 'Pay Hub' : 'Pay Hub'}
+              </span>
+              <span className={`px-1.5 py-0.2 text-[9px] font-mono font-black ${
+                module === 'pay' ? 'bg-white text-emerald-700' : 'bg-emerald-100 text-emerald-800'
+              }`}>
+                {isFr ? '0% FRAIS' : '0% FEE'}
+              </span>
+            </button>
+
+            {/* DESKTOP DIRECT BUTTON: TUTORIAL (Bouton pour le tutoriel à côté du bouton pay hub) */}
+            <button
+              id="btn-desktop-nav-tutorial"
+              onClick={() => {
+                if (openTutorial) {
+                  openTutorial(1);
+                } else if (setShowTutorialModal) {
+                  setShowTutorialModal(true);
+                } else {
+                  setModule('tutorial');
+                }
+                setIsStepsExpanded(false);
+              }}
+              className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer border ${
+                module === 'tutorial'
+                  ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
+                  : 'bg-white hover:bg-amber-50 text-[#0F172A] hover:text-amber-800 border-[#CBD5E1] hover:border-amber-500'
+              }`}
+              title={isFr ? "Ouvrir le tutoriel interactif complet en 12 étapes" : "Open full interactive 12-step tutorial"}
+            >
+              <BookOpen className={`w-3.5 h-3.5 shrink-0 ${module === 'tutorial' ? 'text-white' : 'text-amber-600'}`} />
+              <span className="font-black text-[11px] sm:text-xs">
+                {isFr ? 'Tutoriel' : 'Tutorial'}
+              </span>
+              <span className={`px-1.5 py-0.2 text-[9px] font-mono font-black ${
+                module === 'tutorial' ? 'bg-white text-amber-800' : 'bg-amber-100 text-amber-800'
+              }`}>
+                12 {isFr ? 'ÉTAPES' : 'STEPS'}
+              </span>
+            </button>
+
+            <span className="text-[10px] font-mono text-[#64748B] hidden lg:inline">
               {isStepsExpanded
                 ? (isFr ? "← Cliquez pour refermer" : "← Click to collapse")
                 : (isFr ? "← Cliquez pour dérouler les étapes verticalement" : "← Click to unroll vertical step navigation")}

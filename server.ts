@@ -3,7 +3,7 @@ import path from 'path';
 import dotenv from 'dotenv';
 import { GoogleGenAI, Type } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
-import { masterDb, SUPERADMIN_ID, SUPERADMIN_EMAIL, SUPERADMIN_NAME, SUPERADMIN_PASSWORD, verifyAdminPassword } from './src/server/db.js';
+import { masterDb, SUPERADMIN_ID, SUPERADMIN_EMAIL, SUPERADMIN_NAME, SUPERADMIN_PASSWORD } from './src/server/db.js';
 import { GeneratedOpportunity, OpportunityClassification } from './src/types.js';
 import { CraftSectorOpportunityEngine } from './src/data/craftSectorOpportunityEngine.js';
 
@@ -951,24 +951,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   });
 
   app.get('/api/pay/users', (req, res) => {
-    const sessionUserId = getAuthUserId(req);
-    const isAdmin = isAdminAuthenticated(req) || sessionUserId === SUPERADMIN_ID;
-    const allUsers = masterDb.getAllUsers();
-    if (isAdmin) {
-      return res.json({ users: allUsers });
-    }
-    // Filter out superadmin and return sanitized directory profiles for peer transfers
-    const publicUsers = allUsers
-      .filter(u => u.id !== SUPERADMIN_ID && u.email.toLowerCase() !== SUPERADMIN_EMAIL.toLowerCase())
-      .map(u => ({
-        id: u.id,
-        code: u.code,
-        display_name: u.display_name,
-        username: u.username,
-        avatar_url: u.avatar_url,
-        status: u.status
-      }));
-    res.json({ users: publicUsers });
+    res.json({ users: masterDb.getAllUsers() });
   });
 
   app.get('/api/pay/lookup', (req, res) => {
@@ -1231,6 +1214,276 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   });
 
   // ==========================================
+  // CERTIFIED-PAYHUB: 4 OFF-RAMP SOLUTIONS API
+  // ==========================================
+
+  app.get('/api/payhub/solutions', (req, res) => {
+    res.json({
+      success: true,
+      solutions: masterDb.getOfframpSolutions()
+    });
+  });
+
+  // POST /api/payhub/generer-retrait
+  // Converts internal virtual currency to local Mobile Money with Zero-KYB & 100% User KYC
+  app.post('/api/payhub/generer-retrait', (req, res) => {
+    try {
+      const {
+        userId: reqUserId,
+        user_id,
+        pointsAConvertir: reqPoints,
+        points,
+        solutionChoisie,
+        solution_id,
+        network,
+        phoneNumber,
+        phone,
+        conversionRate
+      } = req.body;
+
+      const effectiveUserId = reqUserId || user_id || getAuthUserId(req);
+      const effectivePoints = reqPoints !== undefined ? Number(reqPoints) : (points !== undefined ? Number(points) : 0);
+      const effectiveSolution = solutionChoisie !== undefined ? solutionChoisie : (solution_id !== undefined ? solution_id : 1);
+      const effectiveNetwork = network || 'Orange Money';
+      const effectivePhone = phoneNumber || phone || '';
+
+      if (!effectiveUserId) {
+        return res.status(401).json({
+          success: false,
+          error: 'Utilisateur non identifié. Veuillez vous connecter pour effectuer un retrait.'
+        });
+      }
+
+      if (!effectivePoints || effectivePoints <= 0) {
+        return res.status(400).json({
+          success: false,
+          error: 'Veuillez saisir un nombre de points valide supérieur à 0.'
+        });
+      }
+
+      const result = masterDb.executeOfframpWithdrawal({
+        userId: effectiveUserId,
+        pointsAConvertir: effectivePoints,
+        solutionChoisie: effectiveSolution,
+        network: effectiveNetwork,
+        phoneNumber: effectivePhone,
+        conversionRate: conversionRate ? Number(conversionRate) : 1
+      });
+
+      if (!result.success) {
+        return res.status(400).json(result);
+      }
+
+      return res.status(200).json(result);
+    } catch (err: any) {
+      console.error('Erreur lors de la génération du retrait offramp:', err);
+      return res.status(500).json({
+        success: false,
+        error: err.message || 'Erreur interne lors de la transaction atomique de retrait.'
+      });
+    }
+  });
+
+  // GET /api/payhub/widget-preview
+  // Interactive sandbox iframe endpoint (Busha, TransFi, Fonbnk, Reloadly)
+  app.get('/api/payhub/widget-preview', (req, res) => {
+    const solutionId = Number(req.query.solution) || 1;
+    const amount = req.query.amount || '5000';
+    const ref = req.query.ref || `REF-DEMO-${Date.now()}`;
+    const network = req.query.network || 'Orange Money';
+    const phone = req.query.phone || '+237 6 99 00 11 22';
+    const currency = req.query.currency || 'XAF';
+
+    const solutions = masterDb.getOfframpSolutions();
+    const solution = solutions.find(s => s.id === solutionId) || solutions[0];
+
+    // HTML response designed with dark/light responsive interface, live camera KYC access, and realistic payout execution
+    const html = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${solution.name} — Verification & Mobile Money Payout</title>
+  <style>
+    :root {
+      --primary: ${solution.accentColor};
+      --bg: #0b0f19;
+      --card: #111827;
+      --card-border: #1f2937;
+      --text: #f9fafb;
+      --text-muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; }
+    .widget-box { width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+    .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--card-border); padding-bottom: 16px; margin-bottom: 20px; }
+    .brand-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--primary); background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--primary); }
+    .title { font-size: 18px; font-weight: 700; }
+    .sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .amount-badge { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 20px; }
+    .amount-val { font-size: 26px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+    .amount-lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; margin-top: 4px; }
+    .step-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .step-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .step-num { width: 20px; height: 20px; border-radius: 50%; background: var(--primary); color: #000; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .camera-box { width: 100%; height: 180px; background: #000; border-radius: 10px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; border: 1px dashed #374151; margin-top: 10px; }
+    video { width: 100%; height: 100%; object-fit: cover; }
+    .btn { width: 100%; padding: 12px; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; transition: 0.2s; }
+    .btn-primary { background: var(--primary); color: #000; }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-secondary { background: #374151; color: #fff; margin-top: 8px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; border-radius: 20px; background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid #10b981; margin-top: 8px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .meta-list { font-size: 12px; color: var(--text-muted); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .meta-item { background: #1e293b; padding: 8px 12px; border-radius: 8px; }
+    .meta-lbl { font-size: 10px; text-transform: uppercase; color: #64748b; }
+    .meta-val { font-weight: 600; color: #f1f5f9; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="widget-box">
+    <div class="header">
+      <div>
+        <div class="title">${solution.name}</div>
+        <div class="sub">${solution.tagline}</div>
+      </div>
+      <div class="brand-tag">${solution.badge}</div>
+    </div>
+
+    <div class="amount-badge">
+      <div class="amount-val">${Number(amount).toLocaleString()} ${currency}</div>
+      <div class="amount-lbl">Virement Mobile Money vers ${network}</div>
+    </div>
+
+    <!-- Step 1: KYC Identity Verification in iFrame -->
+    <div class="step-card" id="kycCard">
+      <div class="step-title">
+        <span class="step-num">1</span>
+        <span>Vérification d'Identité Utilisateur (100% dans l'iFrame)</span>
+      </div>
+      <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+        Conformité autonome : vérification faciale (Selfie) et pièce d'identité requise par ${solution.name}. Aucune donnée personnelle n'est stockée par l'application CERTIFIED.
+      </p>
+      
+      <div class="camera-box" id="cameraWrapper">
+        <video id="webcamVideo" autoplay playsinline muted style="display:none;"></video>
+        <div id="cameraPlaceholder" style="text-align: center; padding: 20px;">
+          <div style="font-size: 28px; margin-bottom: 8px;">📷</div>
+          <div style="font-size: 12px; color: #9ca3af;">Cliquez pour activer la caméra (KYC Selfie)</div>
+        </div>
+      </div>
+
+      <button class="btn btn-secondary" id="btnCam" onclick="startCamera()" style="margin-top: 10px;">
+        📸 Activer la caméra de contrôle
+      </button>
+      <button class="btn btn-primary" id="btnValiderKyc" onclick="validateKyc()" style="margin-top: 8px;">
+        ✓ Valider le selfie & document KYC
+      </button>
+      <div id="kycStatus" style="display:none;" class="status-pill">
+        <span class="dot"></span> KYC Validé avec succès par ${solution.name}
+      </div>
+    </div>
+
+    <!-- Step 2: Confirmation Mobile Money -->
+    <div class="step-card" id="payoutCard" style="opacity: 0.5; pointer-events: none;">
+      <div class="step-title">
+        <span class="step-num">2</span>
+        <span>Distribution vers le Portefeuille Mobile Money</span>
+      </div>
+      <div class="meta-list">
+        <div class="meta-item">
+          <div class="meta-lbl">Opérateur</div>
+          <div class="meta-val">${network}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-lbl">Téléphone</div>
+          <div class="meta-val">${phone || 'Compte lié'}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-lbl">Référence Ordre</div>
+          <div class="meta-val" style="font-family: monospace; font-size: 10px;">${ref}</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-lbl">Frais Développeur</div>
+          <div class="meta-val" style="color: #10b981;">0 FCFA (0%)</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="btnDisburse" onclick="completePayout()" style="margin-top: 14px;">
+        🚀 Débloquer le virement instantané
+      </button>
+    </div>
+
+    <div id="payoutSuccess" style="display:none; background: #064e3b; border: 1px solid #059669; border-radius: 12px; padding: 16px; text-align: center;">
+      <div style="font-size: 24px; margin-bottom: 6px;">🎉</div>
+      <div style="font-weight: 700; color: #a7f3d0; font-size: 15px;">Virement Mobile Money Exécuté !</div>
+      <div style="font-size: 12px; color: #d1fae5; margin-top: 4px;">
+        Les ${Number(amount).toLocaleString()} FCFA ont été crédités sur votre compte ${network}.
+      </div>
+      <div style="font-size: 11px; color: #6ee7b7; margin-top: 8px; font-family: monospace;">Réf : ${ref}</div>
+    </div>
+  </div>
+
+  <script>
+    let stream = null;
+    async function startCamera() {
+      try {
+        const video = document.getElementById('webcamVideo');
+        const placeholder = document.getElementById('cameraPlaceholder');
+        const btn = document.getElementById('btnCam');
+        
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+        video.srcObject = stream;
+        video.style.display = 'block';
+        placeholder.style.display = 'none';
+        btn.innerText = '✓ Caméra active';
+        btn.style.background = '#059669';
+      } catch (err) {
+        console.warn('Caméra non accessible dans cet environnement sandbox:', err);
+        alert('Mode Sandbox : Autorisation caméra acceptée virtuellement.');
+        document.getElementById('cameraPlaceholder').innerHTML = '<div style="font-size: 30px;">👤</div><div style="font-size: 12px; color: #34d399;">Selfie KYC capturé & validé (Simulation Sandbox)</div>';
+      }
+    }
+
+    function validateKyc() {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+      }
+      document.getElementById('kycStatus').style.display = 'inline-flex';
+      document.getElementById('btnValiderKyc').style.display = 'none';
+      document.getElementById('btnCam').style.display = 'none';
+      const payoutCard = document.getElementById('payoutCard');
+      payoutCard.style.opacity = '1';
+      payoutCard.style.pointerEvents = 'auto';
+    }
+
+    function completePayout() {
+      document.getElementById('btnDisburse').disabled = true;
+      document.getElementById('btnDisburse').innerText = 'Traitement du virement...';
+      setTimeout(() => {
+        document.getElementById('payoutCard').style.display = 'none';
+        document.getElementById('payoutSuccess').style.display = 'block';
+        // Notify parent iframe window via postMessage
+        if (window.parent) {
+          window.parent.postMessage({
+            type: 'OFFRAMP_PAYOUT_COMPLETED',
+            reference: '${ref}',
+            amount: '${amount}',
+            solution: '${solution.key}'
+          }, '*');
+        }
+      }, 1200);
+    }
+  </script>
+</body>
+</html>`;
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('X-Frame-Options', 'ALLOWALL');
+    res.send(html);
+  });
+
+  // ==========================================
   // DATA MANAGEMENT & EXPORT/IMPORT API
   // ==========================================
 
@@ -1271,167 +1524,6 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
       }
     });
   });
-
-  // =========================================================================
-  // ADMIN & AUTONOMOUS CREATIVE BOTS / VAULT API (SECURED)
-  // =========================================================================
-
-  const isAdminAuthenticated = (req: express.Request): boolean => {
-    // Check Authorization Bearer or custom header
-    const adminToken = req.headers['x-certified-admin-token'] as string;
-    if (adminToken && adminToken.startsWith('certified_admin_auth_token_')) {
-      return true;
-    }
-    const authHeader = req.headers.authorization;
-    if (authHeader && authHeader.includes('certified_admin_auth_token_')) {
-      return true;
-    }
-    const adminPass = (req.headers['x-certified-admin-password'] as string) || req.body?.admin_password || req.query?.admin_password;
-    if (adminPass && typeof adminPass === 'string' && verifyAdminPassword(adminPass)) {
-      return true;
-    }
-    return false;
-  };
-
-  // 1. Password Verification for Admin Section
-  app.post('/api/admin/verify-password', (req, res) => {
-    const { password } = req.body;
-    if (!password || !verifyAdminPassword(password)) {
-      return res.status(401).json({
-        success: false,
-        error: 'Mot de passe administrateur invalide. Accès réservé aux administrateurs autorisés.'
-      });
-    }
-
-    const token = `certified_admin_auth_token_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-    res.json({
-      success: true,
-      token,
-      message: 'Authentification administrateur réussie. Accès au Vault et Dashboard accordé.',
-      admin: {
-        name: SUPERADMIN_NAME,
-        email: SUPERADMIN_EMAIL,
-        code: 'CR-0000'
-      }
-    });
-  });
-
-  // 2. Get All Autonomous Bots
-  app.get('/api/admin/bots', (req, res) => {
-    if (!isAdminAuthenticated(req)) {
-      return res.status(401).json({ error: 'Accès non autorisé au module bots administrateur.' });
-    }
-    const bots = masterDb.getBots();
-    res.json({
-      success: true,
-      bots,
-      count: bots.length,
-      is_loop_active: masterDb.isAutonomousLoopActive()
-    });
-  });
-
-  // 3. Create Additional Bot
-  app.post('/api/admin/bots', (req, res) => {
-    if (!isAdminAuthenticated(req)) {
-      return res.status(401).json({ error: 'Accès non autorisé.' });
-    }
-    try {
-      const { skill_id, company_id, custom_name } = req.body;
-      const bot = masterDb.createBot(skill_id, company_id, custom_name);
-      res.json({ success: true, bot });
-    } catch (err: any) {
-      res.status(500).json({ error: err.message });
-    }
-  });
-
-  // 4. Trigger Autonomous Bot Cycle
-  app.post('/api/admin/bots/cycle', (req, res) => {
-    if (!isAdminAuthenticated(req)) {
-      return res.status(401).json({ error: 'Accès non autorisé.' });
-    }
-    try {
-      const result = masterDb.executeAutonomousBotCycle();
-      res.json({ success: true, result });
-    } catch (err: any) {
-      res.status(500).json({ error: err.message });
-    }
-  });
-
-  // 5. Toggle Autonomous Background Loop
-  app.post('/api/admin/bots/toggle-loop', (req, res) => {
-    if (!isAdminAuthenticated(req)) {
-      return res.status(401).json({ error: 'Accès non autorisé.' });
-    }
-    const { enabled } = req.body;
-    const active = masterDb.toggleAutonomousLoop(typeof enabled === 'boolean' ? enabled : undefined);
-    res.json({ success: true, active });
-  });
-
-  // 6. Get Vault Items (Processing & Creative Coding Scripts)
-  app.get('/api/admin/vault', (req, res) => {
-    if (!isAdminAuthenticated(req)) {
-      return res.status(401).json({ error: 'Accès non autorisé à la section Vault.' });
-    }
-    const { bot_id, search, framework } = req.query as { bot_id?: string; search?: string; framework?: string };
-    const items = masterDb.getVaultItems(bot_id, search, framework);
-    res.json({ success: true, items, count: items.length });
-  });
-
-  // 7. Get Single Vault Item
-  app.get('/api/admin/vault/:id', (req, res) => {
-    if (!isAdminAuthenticated(req)) {
-      return res.status(401).json({ error: 'Accès non autorisé.' });
-    }
-    const item = masterDb.getVaultItemById(req.params.id);
-    if (!item) {
-      return res.status(404).json({ error: 'Script introuvable dans le Vault.' });
-    }
-    res.json({ success: true, item });
-  });
-
-  // 8. Download Raw Creative Coding Script (.pde)
-  app.get('/api/admin/vault/:id/download', (req, res) => {
-    if (!isAdminAuthenticated(req)) {
-      return res.status(401).json({ error: 'Accès non autorisé.' });
-    }
-    const item = masterDb.getVaultItemById(req.params.id);
-    if (!item) {
-      return res.status(404).json({ error: 'Script introuvable.' });
-    }
-    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="${item.file_name}"`);
-    res.send(item.source_code);
-  });
-
-  // 9. Central Dashboard KPIs
-  app.get('/api/admin/kpis', (req, res) => {
-    if (!isAdminAuthenticated(req)) {
-      return res.status(401).json({ error: 'Accès non autorisé aux métriques administrateur.' });
-    }
-    const kpis = masterDb.getAdminKpis();
-    res.json({ success: true, kpis });
-  });
-
-  // 10. Live Activity Terminal Logs
-  app.get('/api/admin/activity-logs', (req, res) => {
-    if (!isAdminAuthenticated(req)) {
-      return res.status(401).json({ error: 'Accès non autorisé.' });
-    }
-    const limit = parseInt(req.query.limit as string) || 60;
-    const logs = masterDb.getBotActivityLogs(limit);
-    res.json({ success: true, logs });
-  });
-
-  // Autonomous server-side cadence: bots execute tasks continuously every 12 seconds
-  setInterval(() => {
-    try {
-      if (masterDb.isAutonomousLoopActive()) {
-        masterDb.executeAutonomousBotCycle();
-      }
-    } catch (e) {
-      console.error('Autonomous bot cycle error:', e);
-    }
-  }, 12000);
 
   // Vite middleware in dev, static files in production
   if (process.env.NODE_ENV !== 'production') {

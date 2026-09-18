@@ -5,6 +5,7 @@ import { PaymentLinkCard } from './PaymentLinkCard.js';
 import { TransferCard } from './TransferCard.js';
 import { SwanBankingHub } from './SwanBankingHub.js';
 import { SwanInteractiveTour } from './SwanInteractiveTour.js';
+import { MobileMoneyOfframpHub } from './MobileMoneyOfframpHub.js';
 import { OfficialCertificationBadge } from '../OfficialCertificationBadge.js';
 import { sanitizeEmailForDisplay } from '../../utils/sanitizeEmail.js';
 import { ErrorBoundary } from '../ErrorBoundary.js';
@@ -17,6 +18,7 @@ import {
   User,
   ShieldCheck,
   CreditCard,
+  Smartphone,
   Copy,
   CheckCircle2,
   ExternalLink,
@@ -53,7 +55,7 @@ export const CertifiedPayHub: React.FC = () => {
   // Interactive Tour for Pay Hub (Auto-activates on entry per user request)
   const [showSwanTour, setShowSwanTour] = useState<boolean>(true);
 
-  const [historyFilter, setHistoryFilter] = useState<'ALL' | 'SWAP' | 'TRANSFER_P2P' | 'MARKET_PAYOUT'>('ALL');
+  const [historyFilter, setHistoryFilter] = useState<'ALL' | 'SWAP' | 'TRANSFER_P2P' | 'MARKET_PAYOUT' | 'OFFRAMP_WITHDRAWAL'>('ALL');
   const [historySearch, setHistorySearch] = useState('');
 
   const safeBalances = Array.isArray(balances) ? balances : [];
@@ -256,8 +258,9 @@ export const CertifiedPayHub: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             {[
               { id: 'swap', label: isFr ? 'Conversion Instantanée' : 'Instant Conversion', icon: Zap },
+              { id: 'offramp', label: isFr ? 'Retrait Mobile Money' : 'Mobile Money Off-Ramp', icon: Smartphone, highlight: true },
               { id: 'payment_link', label: isFr ? 'Lien de Paiement' : 'Payment Link', icon: Link2 },
-              { id: 'swan', label: isFr ? 'Carte & Compte Swan' : 'Swan Card & Account', icon: CreditCard, highlight: true },
+              { id: 'swan', label: isFr ? 'Carte & Compte Swan' : 'Swan Card & Account', icon: CreditCard },
               { id: 'transfer', label: isFr ? 'Virement P2P' : 'P2P Transfer', icon: Send },
               { id: 'receive', label: isFr ? 'Recevoir & ID' : 'Receive & ID', icon: QrCode },
               { id: 'history', label: isFr ? 'Grand Livre & Reçus' : 'Ledger & Receipts', icon: History },
@@ -345,6 +348,12 @@ export const CertifiedPayHub: React.FC = () => {
           {payTab === 'swap' && (
             <div className="py-2">
               <SwapCard />
+            </div>
+          )}
+
+          {payTab === 'offramp' && (
+            <div className="py-2">
+              <MobileMoneyOfframpHub />
             </div>
           )}
 
@@ -454,7 +463,7 @@ export const CertifiedPayHub: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {(['ALL', 'SWAP', 'TRANSFER_P2P', 'MARKET_PAYOUT'] as const).map(f => (
+                  {(['ALL', 'SWAP', 'OFFRAMP_WITHDRAWAL', 'TRANSFER_P2P', 'MARKET_PAYOUT'] as const).map(f => (
                     <button
                       key={f}
                       onClick={() => setHistoryFilter(f)}
@@ -464,7 +473,15 @@ export const CertifiedPayHub: React.FC = () => {
                           : 'bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A] border border-[#CBD5E1]'
                       }`}
                     >
-                      {f === 'ALL' ? (isFr ? 'Tous' : 'All') : f === 'TRANSFER_P2P' ? (isFr ? 'Virements' : 'Transfers') : f === 'SWAP' ? 'Swaps' : (isFr ? 'Paiements' : 'Payouts')}
+                      {f === 'ALL'
+                        ? (isFr ? 'Tous' : 'All')
+                        : f === 'OFFRAMP_WITHDRAWAL'
+                        ? (isFr ? 'Mobile Money' : 'Mobile Money')
+                        : f === 'TRANSFER_P2P'
+                        ? (isFr ? 'Virements' : 'Transfers')
+                        : f === 'SWAP'
+                        ? 'Swaps'
+                        : (isFr ? 'Paiements' : 'Payouts')}
                     </button>
                   ))}
                 </div>
@@ -502,12 +519,16 @@ export const CertifiedPayHub: React.FC = () => {
                             className={`w-9 h-9 border flex items-center justify-center shrink-0 ${
                               tx.type === 'MARKET_PAYOUT'
                                 ? 'bg-[#2563EB]/10 text-[#2563EB] border-[#2563EB]/30'
+                                : tx.type === 'OFFRAMP_WITHDRAWAL'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
                                 : tx.type === 'SWAP'
                                 ? 'bg-amber-50 text-amber-700 border-amber-300'
                                 : 'bg-[#F1F5F9] text-[#0F172A] border-[#CBD5E1]'
                             }`}
                           >
-                            {tx.type === 'SWAP' ? (
+                            {tx.type === 'OFFRAMP_WITHDRAWAL' ? (
+                              <Smartphone className="w-4 h-4 text-emerald-600" />
+                            ) : tx.type === 'SWAP' ? (
                               <Zap className="w-4 h-4 text-[#2563EB]" />
                             ) : isPositive ? (
                               <ArrowDownLeft className="w-4 h-4 text-emerald-600" />
