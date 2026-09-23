@@ -1,14 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { Beyond3DItem, BeyondModelParams } from '../../types.js';
-import { CERTIFIED_MASTER_PROMPTS } from '../../data/beyond2126Catalog.js';
 import {
-  Sparkles,
   Zap,
   Maximize2,
   Minimize2,
   Download,
-  Copy,
-  Check,
   ShieldCheck,
   Activity,
   Cpu,
@@ -22,50 +18,16 @@ import {
 interface Beyond2DDesignSheetViewportProps {
   item: Beyond3DItem;
   params: BeyondModelParams;
-  onConvertTo3D: () => void;
-  isConverting?: boolean;
 }
 
 export const Beyond2DDesignSheetViewport: React.FC<Beyond2DDesignSheetViewportProps> = ({
   item,
   params,
-  onConvertTo3D,
-  isConverting = false
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [copiedPrompt, setCopiedPrompt] = useState(false);
-  const [copiedCode, setCopiedCode] = useState(false);
-  const [activeTab, setActiveTab] = useState<'sheet' | 'prompt' | 'ortho'>('sheet');
-  const [renderVariant, setRenderVariant] = useState(0);
+    const [renderVariant, setRenderVariant] = useState(0);
 
   const containerRef = useRef<HTMLDivElement>(null);
-
-  // Retrieve current category's official master prompt
-  const masterPromptMeta = CERTIFIED_MASTER_PROMPTS[item.categoryId] || CERTIFIED_MASTER_PROMPTS.objets;
-  const activePromptText = masterPromptMeta.prompt.replace('[OBJET: e.g. hubless motorcycle, levitating chair, personal drone]', item.nameEn);
-
-  const toggleFullscreen = () => {
-    if (!containerRef.current) return;
-    if (!document.fullscreenElement) {
-      containerRef.current.requestFullscreen().catch(() => {});
-      setIsFullscreen(true);
-    } else {
-      document.exitFullscreen().catch(() => {});
-      setIsFullscreen(false);
-    }
-  };
-
-  const copyPrompt = () => {
-    navigator.clipboard.writeText(activePromptText);
-    setCopiedPrompt(true);
-    setTimeout(() => setCopiedPrompt(false), 2000);
-  };
-
-  const copyModelCode = () => {
-    navigator.clipboard.writeText(item.modelCode);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
-  };
 
   const handleDownloadSVG = () => {
     const svgElem = document.getElementById('certified-2d-sheet-svg');
@@ -137,34 +99,6 @@ export const Beyond2DDesignSheetViewport: React.FC<Beyond2DDesignSheetViewportPr
 
         {/* Action Buttons */}
         <div className="flex items-center space-x-1.5 sm:space-x-2">
-          {/* Quick Tab Switcher */}
-          <div className="flex items-center bg-[#F1F5F9] border border-[#CBD5E1] p-0.5 text-[10px] font-bold">
-            <button
-              onClick={() => setActiveTab('sheet')}
-              className={`px-2 py-0.5 transition-all cursor-pointer ${
-                activeTab === 'sheet' ? 'bg-white text-[#2563EB] shadow-2xs' : 'text-[#64748B] hover:text-[#0F172A]'
-              }`}
-            >
-              Fiche 2D
-            </button>
-            <button
-              onClick={() => setActiveTab('ortho')}
-              className={`px-2 py-0.5 transition-all cursor-pointer ${
-                activeTab === 'ortho' ? 'bg-white text-[#2563EB] shadow-2xs' : 'text-[#64748B] hover:text-[#0F172A]'
-              }`}
-            >
-              Vues Ortho
-            </button>
-            <button
-              onClick={() => setActiveTab('prompt')}
-              className={`px-2 py-0.5 transition-all cursor-pointer ${
-                activeTab === 'prompt' ? 'bg-white text-[#2563EB] shadow-2xs' : 'text-[#64748B] hover:text-[#0F172A]'
-              }`}
-            >
-              Master Prompt
-            </button>
-          </div>
-
           <button
             onClick={() => setRenderVariant((prev) => (prev + 1) % 3)}
             className="p-1.5 bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#334155] cursor-pointer"
@@ -192,7 +126,7 @@ export const Beyond2DDesignSheetViewport: React.FC<Beyond2DDesignSheetViewportPr
       </div>
 
       {/* 2. THE 2D DESIGN SHEET CANVAS DISPLAY */}
-      {activeTab === 'sheet' && (
+      {
         <div className="mt-4 bg-white border border-[#CBD5E1] p-4 sm:p-8 rounded-none shadow-xs relative overflow-hidden">
           {/* Subtle clean grid pattern backdrop */}
           <div
