@@ -88,6 +88,15 @@ export const Header: React.FC = () => {
   // 1. MARKET WORKFLOW STEPS (Discovery to Settlement)
   const marketSteps = [
     {
+      num: 0,
+      code: '00',
+      label: isFr ? 'Guide & Tutoriel' : 'Guide & Tutorial',
+      fullLabel: isFr ? '00. Guide & Démarrage' : '00. How to Use',
+      desc: isFr ? 'Méthodologie du protocole certifié, tutoriel pas à pas' : 'Quick start guide & certified protocol overview',
+      unlocked: true,
+      icon: BookOpen
+    },
+    {
       num: 1,
       code: '01',
       label: isFr ? 'Découverte' : 'Discovery',
@@ -285,11 +294,11 @@ export const Header: React.FC = () => {
         count: `${getProgressPercent()}%`
       };
     }
-    if (module === 'mediatheque') {
+    if (module === 'mediatheque' || module === 'tutorial') {
       return {
-        prefix: isFr ? 'Market · Médiathèque :' : 'Market · Media Library:',
+        prefix: isFr ? 'Médiathèque 3D :' : '3D Media Library:',
         badge: 'BEYOND 2126',
-        count: isFr ? 'Sous-onglet' : 'Sub-tab'
+        count: isFr ? '4 Catégories' : '4 Categories'
       };
     }
     return { prefix: 'Menu :', badge: 'Navigation', count: '' };
@@ -584,24 +593,30 @@ export const Header: React.FC = () => {
                 {isFr ? '0% FRAIS' : '0% FEE'}
               </span>
             </button>
+
+            {/* DESKTOP DIRECT BUTTON: MÉDIATHÈQUE 3D // BEYOND 2126 */}
             <button
-              id="btn-desktop-nav-tutorials"
+              id="btn-desktop-nav-mediatheque"
               onClick={() => {
-                setModule('tutorial');
+                setModule('mediatheque');
                 setIsStepsExpanded(false);
               }}
               className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer border ${
-                module === 'tutorial'
+                module === 'mediatheque'
                   ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-xs'
                   : 'bg-white hover:bg-[#EFF6FF] text-[#0F172A] hover:text-[#2563EB] border-[#CBD5E1] hover:border-[#2563EB]'
               }`}
-              title={isFr ? "Ouvrir les tutoriels officiels" : "Open official tutorials"}
+              title={isFr ? "Ouvrir la Médiathèque Numérique 3D // Beyond 2126" : "Open 3D Media Library // Beyond 2126"}
             >
-              <BookOpen className={`w-3.5 h-3.5 shrink-0 ${module === 'tutorial' ? 'text-white' : 'text-[#2563EB]'}`} />
-              <span className="font-black text-[11px] sm:text-xs">Tutorials</span>
+              <Boxes className={`w-3.5 h-3.5 shrink-0 ${module === 'mediatheque' ? 'text-white' : 'text-[#2563EB]'}`} />
+              <span className="font-black text-[11px] sm:text-xs">
+                {isFr ? 'Médiathèque 3D' : '3D Media Library'}
+              </span>
               <span className={`px-1.5 py-0.2 text-[9px] font-mono font-black ${
-                module === 'tutorial' ? 'bg-white text-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB]'
-              }`}>12 STEPS</span>
+                module === 'mediatheque' ? 'bg-white text-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB]'
+              }`}>
+                BEYOND 2126
+              </span>
             </button>
 
             <span className="text-[10px] font-mono text-[#64748B] hidden lg:inline">
@@ -615,7 +630,7 @@ export const Header: React.FC = () => {
           <div className="flex items-center space-x-1.5 text-[10px] font-mono text-[#64748B]">
             <span className="hidden sm:inline">{isFr ? "Module actif :" : "Active module:"}</span>
             <span className="px-1.5 py-0.5 bg-white border border-[#CBD5E1] text-[#2563EB] font-black uppercase text-[9px]">
-              {module === 'market' ? 'MARKET (01-05)' : module === 'pay' ? 'PAY HUB (1-9)' : module === 'tutorial' ? 'TUTORIALS (1-12)' : 'MARKET / MÉDIATHÈQUE'}
+              {module === 'market' ? 'MARKET (00-05)' : module === 'pay' ? 'PAY HUB (1-9)' : 'MÉDIATHÈQUE 3D'}
             </span>
           </div>
         </div>
@@ -635,8 +650,8 @@ export const Header: React.FC = () => {
                   </div>
                   <div>
                     <h3 className="font-mono font-black text-xs sm:text-sm uppercase tracking-wider text-[#0F172A]">
-                      {module === 'market' || module === 'mediatheque'
-                        ? (isFr ? "Étapes du Marché Créatif + Médiathèque" : "Market Workflow + Media Library")
+                      {module === 'market'
+                        ? (isFr ? "Étapes du Marché Créatif (How to Use → Settlement)" : "Market Workflow Steps (Discovery → Settlement)")
                         : module === 'pay'
                         ? (isFr ? "Onglets Pay Hub & Services Financiers (1 → 9)" : "Pay Hub Services & Financial Tabs (1 → 9)")
                         : (isFr ? "Tutoriel Officiel Pas-à-Pas (1 → 12)" : "Step-by-Step Official Tutorial (1 → 12)")}
@@ -660,7 +675,7 @@ export const Header: React.FC = () => {
               </div>
 
               {/* MODULE 1: MARKET WORKFLOW VERTICAL STEPS (00 TO 05) */}
-              {(module === 'market' || module === 'mediatheque') && (
+              {module === 'market' && (
                 <div className="flex flex-col space-y-2">
                   {marketSteps.map(step => {
                     const isCurrent = marketPhase === step.num;
@@ -840,50 +855,8 @@ export const Header: React.FC = () => {
                 </div>
               )}
 
-              {/* MARKET SUB-TAB: MÉDIATHÈQUE */}
-              {(module === 'market' || module === 'mediatheque') && (
-                <button
-                  id="vertical-market-subtab-mediatheque"
-                  onClick={() => {
-                    setModule('mediatheque');
-                    setIsStepsExpanded(false);
-                  }}
-                  className={`w-full flex items-center justify-between p-3 border transition-all cursor-pointer ${
-                    module === 'mediatheque'
-                      ? 'bg-[#EFF6FF] border-[#2563EB] ring-2 ring-[#2563EB]/20'
-                      : 'bg-white hover:bg-[#F8FAFC] border-[#CBD5E1] hover:border-[#2563EB]'
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-8 h-8 flex items-center justify-center border ${
-                      module === 'mediatheque'
-                        ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                        : 'bg-[#F1F5F9] text-[#2563EB] border-[#CBD5E1]'
-                    }`}>
-                      <Boxes className="w-4 h-4" />
-                    </div>
-                    <div className="text-left min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className={`font-mono font-black text-xs sm:text-sm ${
-                          module === 'mediatheque' ? 'text-[#2563EB]' : 'text-[#0F172A]'
-                        }`}>
-                          {isFr ? 'Médiathèque 3D' : '3D Media Library'}
-                        </span>
-                        <span className="px-1.5 py-0.5 bg-[#EFF6FF] text-[#2563EB] border border-[#2563EB]/30 font-mono text-[8px] font-black uppercase">
-                          BEYOND 2126
-                        </span>
-                      </div>
-                      <p className="text-[10px] sm:text-[11px] font-mono text-[#64748B] mt-0.5">
-                        {isFr ? 'Sous-onglet du Market — assets, catégories et outils 3D.' : 'Market sub-tab — 3D assets, categories and tools.'}
-                      </p>
-                    </div>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-[#2563EB] shrink-0" />
-                </button>
-              )}
-
               {/* MODULE 3: MÉDIATHÈQUE 3D // BEYOND 2126 */}
-              {(module === 'market' || module === 'mediatheque') && (
+              {(module === 'mediatheque' || module === 'tutorial') && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {BEYOND_CATEGORIES.map(cat => (
                     <div

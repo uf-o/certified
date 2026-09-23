@@ -1,6 +1,6 @@
 import React from 'react';
 import { useApp } from '../context/AppContext.js';
-import { Layers, CreditCard, BookOpen } from 'lucide-react';
+import { Layers, CreditCard, Boxes } from 'lucide-react';
 
 export const MobileFloatingNav: React.FC = () => {
   const { module, setModule, marketPhase, balances, t } = useApp();
@@ -27,17 +27,17 @@ export const MobileFloatingNav: React.FC = () => {
           id="mobile-tab-market"
           onClick={() => setModule('market')}
           className={`flex-1 relative flex flex-col items-center justify-center py-2 px-2 transition-all cursor-pointer border ${
-            (module === 'market' || module === 'mediatheque')
+            module === 'market'
               ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-[#2563EB]/20'
               : 'bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A] border-[#CBD5E1] hover:bg-[#F1F5F9]'
           }`}
         >
-          {(module === 'market' || module === 'mediatheque') && (
+          {module === 'market' && (
             <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-8 h-1 bg-white shadow-xs" />
           )}
 
           <div className="flex items-center space-x-1.5">
-            <Layers className={`w-4 h-4 shrink-0 ${(module === 'market' || module === 'mediatheque') ? 'text-white' : 'text-[#2563EB]'}`} />
+            <Layers className={`w-4 h-4 shrink-0 ${module === 'market' ? 'text-white' : 'text-[#2563EB]'}`} />
             <span className="font-display font-black text-xs tracking-wider uppercase leading-none">
               {t('market_tab', 'MARKET')}
             </span>
@@ -46,12 +46,12 @@ export const MobileFloatingNav: React.FC = () => {
           <div className="mt-1 flex items-center space-x-1">
             <span
               className={`text-[9px] font-mono font-black uppercase px-1.5 py-0.5 tracking-wider ${
-                (module === 'market' || module === 'mediatheque')
+                module === 'market'
                   ? 'bg-white text-[#2563EB]'
                   : 'bg-[#E2E8F0] text-[#475569]'
               }`}
             >
-              {module === 'mediatheque' ? 'MÉDIATHÈQUE' : (phaseLabels[marketPhase] || '01. DÉCOUVERTE')}
+              {phaseLabels[marketPhase] || '01. DÉCOUVERTE'}
             </span>
           </div>
         </button>
@@ -90,34 +90,39 @@ export const MobileFloatingNav: React.FC = () => {
           </div>
         </button>
 
-        {/* TUTORIALS TAB BUTTON */}
+        {/* MÉDIATHÈQUE 3D TAB BUTTON (BEYOND 2126) */}
         <button
-          id="mobile-tab-tutorials"
-          onClick={() => setModule('tutorial')}
+          id="mobile-tab-mediatheque"
+          onClick={() => setModule('mediatheque')}
           className={`flex-1 relative flex flex-col items-center justify-center py-2 px-2 transition-all cursor-pointer border ${
-            module === 'tutorial'
+            module === 'mediatheque' || module === 'tutorial'
               ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-[#2563EB]/20'
               : 'bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A] border-[#CBD5E1] hover:bg-[#F1F5F9]'
           }`}
         >
-          {module === 'tutorial' && (
+          {(module === 'mediatheque' || module === 'tutorial') && (
             <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-8 h-1 bg-white shadow-xs" />
           )}
+
           <div className="flex items-center space-x-1.5">
-            <BookOpen className={`w-4 h-4 shrink-0 ${module === 'tutorial' ? 'text-white' : 'text-[#2563EB]'}`} />
+            <Boxes className={`w-4 h-4 shrink-0 ${module === 'mediatheque' || module === 'tutorial' ? 'text-white' : 'text-[#2563EB]'}`} />
             <span className="font-display font-black text-xs tracking-wider uppercase leading-none">
-              TUTORIALS
+              MÉDIATHÈQUE
             </span>
           </div>
+
           <div className="mt-1 flex items-center space-x-1">
-            <span className={`text-[9px] font-mono font-black uppercase px-1.5 py-0.5 tracking-wider ${
-              module === 'tutorial' ? 'bg-white text-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB]'
-            }`}>
-              12 STEPS
+            <span
+              className={`text-[9px] font-mono font-black uppercase px-1.5 py-0.5 tracking-wider ${
+                module === 'mediatheque' || module === 'tutorial'
+                  ? 'bg-white text-[#2563EB]'
+                  : 'bg-[#EFF6FF] text-[#2563EB]'
+              }`}
+            >
+              BEYOND 2126
             </span>
           </div>
         </button>
-
       </div>
     </div>
   );

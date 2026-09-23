@@ -310,7 +310,7 @@ export const Beyond3DViewportDark: React.FC<Beyond3DViewportDarkProps> = ({
       ref={containerRef}
       id="beyond-3d-dark-viewport-container"
       className={`bg-[#0B0F17] border-2 border-[#2563EB] shadow-2xl relative flex flex-col font-mono text-white transition-all overflow-hidden ${
-        isFullscreen ? 'fixed inset-0 z-50 p-6' : 'h-[540px] sm:h-[640px] p-4 sm:p-6'
+        isFullscreen ? 'fixed inset-0 z-50 p-6' : 'p-4 sm:p-6'
       }`}
     >
       {/* 1. DARK VIEWPORT HEADER */}
@@ -418,7 +418,7 @@ export const Beyond3DViewportDark: React.FC<Beyond3DViewportDarkProps> = ({
       </div>
 
       {/* 2. THE THREE.JS CANVAS CONTAINER */}
-      <div className="relative flex-1 min-h-0 my-3 overflow-hidden">
+      <div className="relative flex-1 min-h-[380px] sm:min-h-[480px] my-3">
         <canvas ref={canvasRef} className="w-full h-full block cursor-grab active:cursor-grabbing" />
 
         {/* Real-Time Stats HUD Overlay */}
