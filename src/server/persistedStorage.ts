@@ -1,0 +1,269 @@
+import fs from 'fs';
+import path from 'path';
+import { initializeApp, getApps, getApp } from 'firebase/app';
+import { getFirestore, doc, setDoc, getDoc, collection, getDocs } from 'firebase/firestore';
+import { Company } from '../types.js';
+import { CompleteOpportunityChain } from '../data/opportunityChainGenerator.js';
+
+// Resolve project data directory
+const DATA_DIR = path.resolve(process.cwd(), 'data');
+const COMPANIES_FILE = path.resolve(DATA_DIR, 'persisted_companies.json');
+const CHAIN_FILE = path.resolve(DATA_DIR, 'persisted_opportunity_chain.json');
+const CONFIG_FILE = path.resolve(process.cwd(), 'firebase-applet-config.json');
+
+// Ensure local data directory exists
+if (!fs.existsSync(DATA_DIR)) {
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  } catch (e) {
+    console.error('[Storage] Failed to create data directory:', e);
+  }
+}
+
+// Lazy-initialize Firebase Firestore in Node server environment
+let firestoreDb: any = null;
+function getFirestoreInstance() {
+  if (firestoreDb) return firestoreDb;
+  try {
+    if (!fs.existsSync(CONFIG_FILE)) {
+      console.warn('[Storage] firebase-applet-config.json not found on disk');
+      return null;
+    }
+    const configRaw = fs.readFileSync(CONFIG_FILE, 'utf-8');
+    const config = JSON.parse(configRaw);
+    const app = getApps().length > 0 ? getApp() : initializeApp(config);
+    firestoreDb = getFirestore(app, config.firestoreDatabaseId || undefined);
+    return firestoreDb;
+  } catch (err) {
+    console.error('[Storage] Error initializing Firebase Firestore:', err);
+    return null;
+  }
+}
+
+export class PersistedStorageManager {
+  private static isSyncingToFirestore = false;
+
+  /**
+   * Save companies to local disk storage atomically
+   */
+  public static saveCompaniesToDisk(companies: Company[]): boolean {
+    try {
+      if (!fs.existsSync(DATA_DIR)) {
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+      }
+      const tmpFile = `${COMPANIES_FILE}.tmp_${Date.now()}`;
+      fs.writeFileSync(tmpFile, JSON.stringify(companies, null, 2), 'utf-8');
+      fs.renameSync(tmpFile, COMPANIES_FILE);
+      console.log(`[Storage] Saved ${companies.length} companies to ${COMPANIES_FILE}`);
+      return true;
+    } catch (err) {
+      console.error('[Storage] Error saving companies to disk:', err);
+      return false;
+    }
+  }
+
+  /**
+   * Load companies from local disk storage
+   */
+  public static loadCompaniesFromDisk(): Company[] | null {
+    try {
+      if (!fs.existsSync(COMPANIES_FILE)) return null;
+      const data = fs.readFileSync(COMPANIES_FILE, 'utf-8');
+      const parsed = JSON.parse(data);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        console.log(`[Storage] Loaded ${parsed.length} companies from disk (${COMPANIES_FILE})`);
+        return parsed;
+      }
+      return null;
+    } catch (err) {
+      console.error('[Storage] Error loading companies from disk:', err);
+      return null;
+    }
+  }
+
+  /**
+   * Save entire 1000-row Opportunity Chain to disk for instant restoration
+   */
+  public static saveChainToDisk(chain: CompleteOpportunityChain): boolean {
+    try {
+      if (!fs.existsSync(DATA_DIR)) {
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+      }
+      const tmpFile = `${CHAIN_FILE}.tmp_${Date.now()}`;
+      fs.writeFileSync(tmpFile, JSON.stringify(chain, null, 2), 'utf-8');
+      fs.renameSync(tmpFile, CHAIN_FILE);
+      console.log(`[Storage] Saved Complete Opportunity Chain (${chain.companies.length} rows) to disk`);
+      return true;
+    } catch (err) {
+      console.error('[Storage] Error saving chain to disk:', err);
+      return false;
+    }
+  }
+
+  /**
+   * Load entire 1000-row Opportunity Chain from disk
+   */
+  public static loadChainFromDisk(): CompleteOpportunityChain | null {
+    try {
+      if (!fs.existsSync(CHAIN_FILE)) return null;
+      const data = fs.readFileSync(CHAIN_FILE, 'utf-8');
+      const parsed = JSON.parse(data);
+      if (parsed && Array.isArray(parsed.companies) && parsed.companies.length > 0) {
+        console.log(`[Storage] Loaded Opportunity Chain (${parsed.companies.length} companies) from disk`);
+        return parsed;
+      }
+      return null;
+    } catch (err) {
+      console.error('[Storage] Error loading chain from disk:', err);
+      return null;
+    }
+  }
+
+  /**
+   * Save companies to Cloud Firestore in chunked documents (200 companies per chunk)
+   * This guarantees durable cloud persistence surviving container re-creation and updates.
+   */
+  public static async saveCompaniesToFirestore(companies: Company[]): Promise<boolean> {
+    const db = getFirestoreInstance();
+    if (!db) return false;
+
+    if (this.isSyncingToFirestore) {
+      console.log('[Storage] Firestore sync already in progress, skipping concurrent run');
+      return false;
+    }
+
+    this.isSyncingToFirestore = true;
+    try {
+      const CHUNK_SIZE = 200;
+      const chunks: Company[][] = [];
+      for (let i = 0; i < companies.length; i += CHUNK_SIZE) {
+        chunks.push(companies.slice(i, i + CHUNK_SIZE));
+      }
+
+      console.log(`[Storage] Writing ${companies.length} companies across ${chunks.length} Firestore chunks...`);
+
+      // Write meta document
+      const metaRef = doc(db, 'certified_company_catalog', 'meta');
+      await setDoc(metaRef, {
+        total_companies: companies.length,
+        total_chunks: chunks.length,
+        chunk_size: CHUNK_SIZE,
+        updated_at: new Date().toISOString(),
+        version: '3.0.0',
+        author: "ז'אן-כריסטוף (Certified Network)"
+      });
+
+      // Write chunk documents in parallel
+      const writePromises = chunks.map((chunk, idx) => {
+        const chunkRef = doc(db, 'certified_company_catalog', `chunk_${idx}`);
+        return setDoc(chunkRef, {
+          chunk_index: idx,
+          count: chunk.length,
+          updated_at: new Date().toISOString(),
+          companies: chunk
+        });
+      });
+
+      await Promise.all(writePromises);
+      console.log(`[Storage] Successfully saved ${companies.length} companies to Cloud Firestore collection 'certified_company_catalog'`);
+      return true;
+    } catch (err) {
+      console.error('[Storage] Error saving companies to Cloud Firestore:', err);
+      return false;
+    } finally {
+      this.isSyncingToFirestore = false;
+    }
+  }
+
+  /**
+   * Load companies from Cloud Firestore catalog
+   */
+  public static async loadCompaniesFromFirestore(): Promise<Company[] | null> {
+    const db = getFirestoreInstance();
+    if (!db) return null;
+
+    try {
+      const metaRef = doc(db, 'certified_company_catalog', 'meta');
+      const metaSnap = await getDoc(metaRef);
+
+      if (!metaSnap.exists()) {
+        console.log('[Storage] No catalog metadata found in Cloud Firestore');
+        return null;
+      }
+
+      const metaData = metaSnap.data();
+      const totalChunks = metaData.total_chunks || 0;
+      if (totalChunks <= 0) return null;
+
+      console.log(`[Storage] Fetching ${totalChunks} chunks from Cloud Firestore (total expected: ${metaData.total_companies})...`);
+
+      const chunkPromises = [];
+      for (let i = 0; i < totalChunks; i++) {
+        const chunkRef = doc(db, 'certified_company_catalog', `chunk_${i}`);
+        chunkPromises.push(getDoc(chunkRef));
+      }
+
+      const chunkSnaps = await Promise.all(chunkPromises);
+      const allCompanies: Company[] = [];
+
+      for (const snap of chunkSnaps) {
+        if (snap.exists()) {
+          const chunkData = snap.data();
+          if (Array.isArray(chunkData.companies)) {
+            allCompanies.push(...chunkData.companies);
+          }
+        }
+      }
+
+      if (allCompanies.length > 0) {
+        console.log(`[Storage] Successfully restored ${allCompanies.length} companies from Cloud Firestore`);
+        // Refresh local disk cache as well
+        this.saveCompaniesToDisk(allCompanies);
+        return allCompanies;
+      }
+
+      return null;
+    } catch (err) {
+      console.error('[Storage] Error loading companies from Cloud Firestore:', err);
+      return null;
+    }
+  }
+
+  /**
+   * Hydrates companies upon server startup.
+   * Checks disk first for instant response, then syncs with Cloud Firestore.
+   */
+  public static async hydrateInitialCompanies(seedCompanies: Company[]): Promise<{
+    companies: Company[];
+    source: 'disk' | 'firestore' | 'seed';
+  }> {
+    // 1. Check local disk first (instant synchronous-style file read)
+    const diskCompanies = this.loadCompaniesFromDisk();
+    if (diskCompanies && diskCompanies.length > seedCompanies.length) {
+      console.log(`[Storage] Hydrated ${diskCompanies.length} companies directly from local disk`);
+      // Trigger background Firestore backup if needed
+      setTimeout(() => {
+        this.saveCompaniesToFirestore(diskCompanies).catch(e =>
+          console.warn('[Storage] Background firestore sync failed:', e)
+        );
+      }, 3000);
+
+      return { companies: diskCompanies, source: 'disk' };
+    }
+
+    // 2. If disk had only seeds or was missing (e.g. fresh container rebuild or update), check Cloud Firestore
+    try {
+      const firestoreCompanies = await this.loadCompaniesFromFirestore();
+      if (firestoreCompanies && firestoreCompanies.length > seedCompanies.length) {
+        console.log(`[Storage] Hydrated ${firestoreCompanies.length} companies from Cloud Firestore`);
+        return { companies: firestoreCompanies, source: 'firestore' };
+      }
+    } catch (err) {
+      console.warn('[Storage] Firestore startup check encountered error:', err);
+    }
+
+    // 3. Fallback to seed companies (and save seed to disk)
+    console.log(`[Storage] Using initial ${seedCompanies.length} seed companies`);
+    return { companies: seedCompanies, source: 'seed' };
+  }
+}

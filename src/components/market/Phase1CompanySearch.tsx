@@ -32,7 +32,8 @@ import {
   FileText,
   FileDown,
   BookOpen,
-  DollarSign
+  DollarSign,
+  Database
 } from 'lucide-react';
 
 export const Phase1CompanySearch: React.FC = () => {
@@ -221,6 +222,21 @@ export const Phase1CompanySearch: React.FC = () => {
                 <>Explore the certified global catalog. Filter across <strong className="text-[#0F172A]">{countries.length} countries</strong>, <strong className="text-[#0F172A]">{sectors.length} sectors</strong>, and <strong className="text-[#2563EB]">91 CCI creative crafts</strong> to identify strategic opportunities.</>
               )}
             </p>
+
+            {/* Durable Persistence Status */}
+            <div className="mt-3 flex items-center gap-2 flex-wrap">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-300 text-[11px] font-mono font-bold shadow-2xs">
+                <Database className="w-3.5 h-3.5 text-emerald-600" />
+                <span>
+                  {isFr
+                    ? `Base Durable : ${companies.length} Entreprises Sauvegardées (Firestore & Disque)`
+                    : `Durable Database: ${companies.length} Companies Saved (Firestore & Disk)`}
+                </span>
+              </div>
+              <span className="text-[10px] font-mono text-[#64748B]">
+                {isFr ? "• Persistance garantie après mises à jour de l'appli" : "• Guaranteed persistence across app updates"}
+              </span>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

@@ -8,6 +8,14 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
 
   const partners = [
     {
+      id: 'partner-creative-library',
+      title: 'Creative Library',
+      url: 'https://creative-library.base44.app',
+      description: isFr
+        ? "Bibliothèque de ressources créatives, inspiration, modèles et actifs pour créateurs et designers."
+        : "Creative resource library, inspiration, design assets, and templates for creators and designers."
+    },
+    {
       id: 'school-eagle',
       title: 'Eagle Sound School',
       url: 'https://eagle-sound-school.vercel.app/',
@@ -72,12 +80,12 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
         : "Support platform for addiction prevention, recovery resources, community help, and mental wellness."
     },
     {
-      id: 'partner-france-alumni-cameroun',
-      title: 'France Alumni Cameroun',
-      url: 'https://cameroun.francealumni.fr/fr/',
+      id: 'partner-sam3d',
+      title: 'Sam3D',
+      url: 'https://aidemos.meta.com/segment-anything/editor/convert-image-to-3d',
       description: isFr
-        ? "Réseau officiel des diplômés de l'enseignement supérieur français au Cameroun, opportunités professionnelles, mentorat et coopération internationale."
-        : "Official network of Cameroonian graduates from French higher education, career opportunities, mentorship, and international cooperation."
+        ? "Outil IA de conversion d'images 2D en modèles 3D interactifs et segmentation de pointe."
+        : "AI tool converting 2D images into interactive 3D assets and advanced segmentation."
     }
   ];
 

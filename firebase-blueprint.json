@@ -23,6 +23,18 @@
         "sector_id": { "type": "string" }
       },
       "required": ["id", "name"]
+    },
+    "CompanyCatalog": {
+      "title": "CompanyCatalog",
+      "description": "Durable bulk enterprise catalog chunk containing up to 250 companies",
+      "type": "object",
+      "properties": {
+        "chunk_index": { "type": "number" },
+        "total_companies": { "type": "number" },
+        "updated_at": { "type": "string" },
+        "companies": { "type": "array" }
+      },
+      "required": ["chunk_index", "companies"]
     }
   },
   "firestore": {
@@ -33,6 +45,10 @@
     "/certified_shared_companies/{companyId}": {
       "schema": "SharedCompany",
       "description": "Synchronized corporate records across deployments"
+    },
+    "/certified_company_catalog/{chunkId}": {
+      "schema": "CompanyCatalog",
+      "description": "Persisted enterprise batches for durable recovery across app updates"
     }
   }
 }

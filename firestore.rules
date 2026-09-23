@@ -10,6 +10,10 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    match /certified_company_catalog/{chunkId} {
+      allow read, write: if true;
+    }
+
     match /certified_shared_briefs/{briefId} {
       allow read, write: if true;
     }

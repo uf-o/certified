@@ -25,18 +25,20 @@ const DEFAULT_CURRENCIES = [
 ];
 
 const FALLBACK_RATES: Record<string, number> = {
-  'CTR_USD': 0.10,
-  'USD_CTR': 10.0,
-  'CTR_EUR': 0.092,
-  'EUR_CTR': 10.87,
-  'CTR_GBP': 0.078,
-  'GBP_CTR': 12.82,
-  'CTR_FCFA': 60.5,
-  'FCFA_CTR': 0.0165,
-  'CTR_XAF': 60.5,
-  'XAF_CTR': 0.0165,
-  'CTR_CHF': 0.088,
-  'CHF_CTR': 11.36,
+  'CTR_USD': 1.65289,
+  'USD_CTR': 0.605,
+  'CTR_EUR': 1.52449,
+  'EUR_CTR': 0.655957,
+  'CTR_GBP': 1.307,
+  'GBP_CTR': 0.765,
+  'CTR_FCFA': 1000.0,
+  'FCFA_CTR': 0.001,
+  'CTR_XAF': 1000.0,
+  'XAF_CTR': 0.001,
+  'CTR_XOF': 1000.0,
+  'XOF_CTR': 0.001,
+  'CTR_CHF': 1.4876,
+  'CHF_CTR': 0.6722,
   'USD_EUR': 0.92,
   'EUR_USD': 1.087,
   'USD_GBP': 0.78,
@@ -90,10 +92,10 @@ export const SwapCard: React.FC = () => {
   const availableCurrencies = (currencies && currencies.length > 0) ? currencies : DEFAULT_CURRENCIES;
 
   const [fromCurrency, setFromCurrency] = useState('CTR');
-  const [toCurrency, setToCurrency] = useState('USD');
-  const [inputAmount, setInputAmount] = useState('1000');
-  const [calculatedOutput, setCalculatedOutput] = useState<number | null>(100);
-  const [rateLabel, setRateLabel] = useState<string>('1 CTR = $0.10 USD');
+  const [toCurrency, setToCurrency] = useState('FCFA');
+  const [inputAmount, setInputAmount] = useState('10');
+  const [calculatedOutput, setCalculatedOutput] = useState<number | null>(10000);
+  const [rateLabel, setRateLabel] = useState<string>('1 CTR = 1 000 FCFA');
   const [isLoadingRate, setIsLoadingRate] = useState(false);
   const [isExecuting, setIsExecuting] = useState(false);
 

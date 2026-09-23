@@ -204,15 +204,19 @@ export const DataManagementModal: React.FC = () => {
                   <div>
                     <h4 className="font-display font-black text-sm text-[#0F172A] uppercase tracking-tight flex items-center space-x-2">
                       <Layers className="w-4 h-4 text-[#2563EB]" />
-                      <span>{isFr ? "Générateur Automatisé de Chaîne d'Opportunités" : "Automated Opportunity Chain Generator"}</span>
+                      <span>{isFr ? "Générateur Automatisé de Chaîne d'Opportunités (1000 Lignes)" : "Automated Opportunity Chain Generator (1000 Rows)"}</span>
                     </h4>
                     <p className="text-[11px] text-[#475569] mt-1">
                       {isFr
-                        ? "Génère 100 lignes de données cohérentes pour chaque table selon la hiérarchie stricte :"
-                        : "Generates 100 coherent rows across tables following strict hierarchy:"}
+                        ? "Génère 1000 lignes de données cohérentes sauvegardées durablement dans la base de données (Cloud Firestore & Disque Local), garantissant la persistance des entreprises même après les futures mises à jour de l'appli."
+                        : "Generates 1000 coherent rows saved durably in the database (Cloud Firestore & Local Storage), guaranteeing persistence across future app updates."}
                     </p>
                     <div className="mt-2 text-[10px] text-[#2563EB] font-bold tracking-wider">
                       SECTORS → COUNTRIES → COMPANIES → MISSIONS → PROBLEMS → CREATIVE_SKILLS → CREATIVE_TASKS → SERVICES → OPPORTUNITIES → PROJECTS → GET PAID → CERTIFIED-PAY
+                    </div>
+                    <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-mono font-bold">
+                      <Database className="w-3 h-3 text-emerald-600" />
+                      <span>{isFr ? "Sauvegarde Durable Active : Cloud Firestore & Disque Local" : "Durable Storage Active: Cloud Firestore & Local Disk"}</span>
                     </div>
                   </div>
 

@@ -188,7 +188,7 @@ export const CertifiedPayHub: React.FC = () => {
               <div className="text-2xl font-display font-black text-[#2563EB] mt-1">
                 {ctrBalance} <span className="text-xs text-[#2563EB]/70 font-normal">CTR</span>
               </div>
-              <span className="text-[9px] text-[#64748B] uppercase font-semibold">1 CTR = $0.10 USD</span>
+              <span className="text-[9px] text-[#2563EB] uppercase font-bold">1 CTR = 1 000 FCFA</span>
             </div>
 
             <div className="bg-[#F8FAFC] p-4 border border-[#2563EB]/30 bg-blue-50/20 shadow-xs">

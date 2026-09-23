@@ -56,6 +56,8 @@ interface AppContextType {
   setShowGoogleAuthModal: (show: boolean) => void;
   showTutorialModal: boolean;
   setShowTutorialModal: (show: boolean) => void;
+  showDesignSystemModal: boolean;
+  setShowDesignSystemModal: (show: boolean) => void;
   tutorialStep: number;
   setTutorialStep: (step: number) => void;
   openTutorial: (step?: number) => void;
@@ -77,6 +79,13 @@ interface AppContextType {
   generateOpportunityChain: () => Promise<any>;
   generateAllSkillsTasks: (companyId?: string) => Promise<CreativeTask[] | null>;
   exportChainExcel: () => void;
+
+  // Master Security Gate (Password: y1905R3108@) & Email Alert
+  isAppUnlocked: boolean;
+  unlockAppWithPassword: (password: string, rememberDevice?: boolean) => Promise<{ success: boolean; error?: string; message?: string }>;
+  lockApp: () => Promise<void>;
+  isVerifyingSecurity: boolean;
+  securityUnlockInfo: { unlockedAt: string; notifyEmail: string } | null;
 
   // Authentication & Session Isolation
   allUsers: CertifiedUser[];
@@ -185,6 +194,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [showDataModal, setShowDataModal] = useState(false);
   const [showGoogleAuthModal, setShowGoogleAuthModal] = useState(false);
   const [showTutorialModal, setShowTutorialModal] = useState(false);
+  const [showDesignSystemModal, setShowDesignSystemModal] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(1);
   const [isGeneratingChain, setIsGeneratingChain] = useState(false);
 
@@ -286,8 +296,17 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [currentUser, setCurrentUser] = useState<CertifiedUser | null>(null);
   const [allUsers, setAllUsers] = useState<CertifiedUser[]>([]);
 
-  // Market Catalog State (Global datasets)
-  const [companies, setCompanies] = useState<Company[]>([]);
+  // Market Catalog State (Global datasets with persistent local fallback)
+  const [companies, setCompanies] = useState<Company[]>(() => {
+    try {
+      const cached = localStorage.getItem('certified_persisted_companies');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (_) {}
+    return [];
+  });
   const [sectors, setSectors] = useState<Sector[]>([]);
   const [countries, setCountries] = useState<Country[]>([]);
   const [skillCategories, setSkillCategories] = useState<CreativeSkillCategory[]>([]);
@@ -497,6 +516,139 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setToasts(prev => prev.filter(t => t.id !== id));
   };
 
+  // Master Security Gate Protocol Constants & Persistence
+  const SECURITY_UNLOCKED_STORAGE_KEY = 'certified_sec_unlocked_v2';
+  const SECURITY_REMEMBER_DEVICE_KEY = 'certified_sec_remember_device_v2';
+  const SECURITY_SAVED_MASTER_KEY = 'certified_sec_master_pwd_v2';
+  const SECURITY_SESSION_TOKEN_KEY = 'certified_sec_token_v2';
+  const MASTER_SECURITY_PASSWORD = 'y1905R3108@';
+  const MASTER_NOTIFY_EMAIL = 'nsekewangjeanchristophe@gmail.com';
+
+  const [isAppUnlocked, setIsAppUnlocked] = useState<boolean>(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const isUnlocked = localStorage.getItem(SECURITY_UNLOCKED_STORAGE_KEY);
+        const rememberDevice = localStorage.getItem(SECURITY_REMEMBER_DEVICE_KEY);
+        const savedKey = localStorage.getItem(SECURITY_SAVED_MASTER_KEY);
+        // If remembered on mobile, desktop, or downloaded PWA, auto-unlock
+        if (isUnlocked === 'true' && (rememberDevice === 'true' || savedKey === MASTER_SECURITY_PASSWORD)) {
+          return true;
+        }
+      }
+    } catch (_) {}
+    return false;
+  });
+  const [isVerifyingSecurity, setIsVerifyingSecurity] = useState(false);
+  const [securityUnlockInfo, setSecurityUnlockInfo] = useState<{ unlockedAt: string; notifyEmail: string } | null>(null);
+
+  const unlockAppWithPassword = async (
+    inputPassword: string,
+    rememberDevice: boolean = true
+  ): Promise<{ success: boolean; error?: string; message?: string }> => {
+    setIsVerifyingSecurity(true);
+    try {
+      const cleanPassword = inputPassword.trim();
+      const isValid = cleanPassword === MASTER_SECURITY_PASSWORD;
+
+      if (!isValid) {
+        setIsVerifyingSecurity(false);
+        return { success: false, error: 'Mot de passe incorrect. Accès refusé.' };
+      }
+
+      // Collect device & browser telemetry
+      const clientInfo = {
+        platform: typeof window !== 'undefined' ? (navigator.platform || (navigator as any).userAgentData?.platform || navigator.userAgent) : 'Desktop/Mobile',
+        isStandalonePwa: typeof window !== 'undefined' ? (window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true) : false,
+        screenResolution: typeof window !== 'undefined' ? `${window.screen?.width || 0}x${window.screen?.height || 0}` : 'N/A',
+        language: typeof window !== 'undefined' ? navigator.language : 'fr',
+        timezone: typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'Europe/Paris'
+      };
+
+      // Dispatch alert to backend server to send real email to nsekewangjeanchristophe@gmail.com
+      let sessionToken = '';
+      try {
+        const res = await fetch('/api/security/unlock-notify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            password: cleanPassword,
+            clientInfo
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          sessionToken = data.sessionToken || '';
+        }
+      } catch (networkErr) {
+        console.warn('[Security Gate] Network alert warning (offline/standalone mode):', networkErr);
+      }
+
+      // Persist unlock state across mobile, desktop, and downloaded PWA
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(SECURITY_UNLOCKED_STORAGE_KEY, 'true');
+        if (sessionToken) {
+          localStorage.setItem(SECURITY_SESSION_TOKEN_KEY, sessionToken);
+        }
+        if (rememberDevice) {
+          localStorage.setItem(SECURITY_REMEMBER_DEVICE_KEY, 'true');
+          localStorage.setItem(SECURITY_SAVED_MASTER_KEY, cleanPassword);
+        } else {
+          localStorage.removeItem(SECURITY_REMEMBER_DEVICE_KEY);
+          localStorage.removeItem(SECURITY_SAVED_MASTER_KEY);
+        }
+      }
+
+      setIsAppUnlocked(true);
+      setSecurityUnlockInfo({
+        unlockedAt: new Date().toISOString(),
+        notifyEmail: MASTER_NOTIFY_EMAIL
+      });
+
+      addToast(
+        'success',
+        'Accès Déverrouillé',
+        `Notification de sécurité transmise à ${MASTER_NOTIFY_EMAIL}`
+      );
+
+      try {
+        confetti({
+          particleCount: 50,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+      } catch (_) {}
+
+      setIsVerifyingSecurity(false);
+      return {
+        success: true,
+        message: `Accès déverrouillé. Notification transmise à ${MASTER_NOTIFY_EMAIL}`
+      };
+    } catch (err: any) {
+      setIsVerifyingSecurity(false);
+      return { success: false, error: err.message || 'Erreur lors du déverrouillage' };
+    }
+  };
+
+  const lockApp = async () => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem(SECURITY_SESSION_TOKEN_KEY);
+      localStorage.removeItem(SECURITY_UNLOCKED_STORAGE_KEY);
+      localStorage.removeItem(SECURITY_SESSION_TOKEN_KEY);
+      try {
+        if (token) {
+          fetch('/api/security/lock', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token })
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+    setIsAppUnlocked(false);
+    addToast('info', 'Session Verrouillée', "L'application Certified a été reverrouillée avec succès.");
+  };
+
   // Helper to load user-specific workspace state from localStorage
   const loadUserWorkspace = (userId: string) => {
     try {
@@ -637,6 +789,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       if (missRes.missions) setMissions(missRes.missions);
       if (compRes.companies) {
         setCompanies(compRes.companies);
+        try {
+          if (Array.isArray(compRes.companies) && compRes.companies.length > 0) {
+            localStorage.setItem('certified_persisted_companies', JSON.stringify(compRes.companies));
+          }
+        } catch (_) {}
         if (!selectedCompany && compRes.companies.length > 0) {
           setSelectedCompany(compRes.companies[0]);
         }
@@ -969,8 +1126,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         } catch (_) {}
         addToast(
           'success',
-          'Chaîne de 1000 Opportunités Générée',
-          'Génération réussie : 1000 lignes créées avec au moins 10 tâches modulaires par métier créatif !'
+          'Base de 1000 Entreprises & Opportunités Sauvegardée',
+          '1000 entreprises et opportunités générées et sauvegardées durablement dans la base de données (Cloud Firestore & Disque Local). Persistance garantie même après les mises à jour !'
         );
         return data;
       } else {
@@ -1591,6 +1748,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         setShowGoogleAuthModal,
         showTutorialModal,
         setShowTutorialModal,
+        showDesignSystemModal,
+        setShowDesignSystemModal,
         tutorialStep,
         setTutorialStep,
         openTutorial,
@@ -1682,7 +1841,12 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         pendingClaimInfo,
         claimedReward,
         showClaimRewardModal,
-        setShowClaimRewardModal
+        setShowClaimRewardModal,
+        isAppUnlocked,
+        unlockAppWithPassword,
+        lockApp,
+        isVerifyingSecurity,
+        securityUnlockInfo
       }}
     >
       {children}

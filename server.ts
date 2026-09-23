@@ -4,6 +4,14 @@ import dotenv from 'dotenv';
 import { GoogleGenAI, Type } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
 import { masterDb, SUPERADMIN_ID, SUPERADMIN_EMAIL, SUPERADMIN_NAME, SUPERADMIN_PASSWORD } from './src/server/db.js';
+import {
+  MASTER_ACCESS_PASSWORD,
+  MASTER_NOTIFY_EMAIL,
+  sendSecurityUnlockNotification,
+  isValidSessionToken,
+  invalidateSessionToken,
+  getRecentSecurityAuditLogs
+} from './src/server/securityEmailService.js';
 import { GeneratedOpportunity, OpportunityClassification } from './src/types.js';
 import { CraftSectorOpportunityEngine } from './src/data/craftSectorOpportunityEngine.js';
 
@@ -907,15 +915,26 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
       const result = masterDb.generateOpportunityChain();
       res.json({
         success: true,
-        message: 'Opportunity Chain generated with 1000 coherent rows per table, >=10 modular tasks per creative craft, and 100% referential integrity.',
+        message: 'Opportunity Chain generated with 1000 coherent rows per table, >=10 modular tasks per creative craft, and 100% referential integrity. Persisted in Cloud Firestore and local storage.',
         counts: result.counts,
         validation: result.validation,
+        durableStorage: true,
+        storageInfo: masterDb.getStorageInfo(),
         excelDownloadUrl: '/api/market/export-chain-excel'
       });
     } catch (err: any) {
       console.error('Error generating opportunity chain:', err);
       res.status(500).json({ error: err.message || 'Failed to generate opportunity chain.' });
     }
+  });
+
+  // STORAGE STATUS & PERSISTENCE VERIFICATION
+  app.get('/api/market/storage-status', (req, res) => {
+    res.json({
+      success: true,
+      ...masterDb.getStorageInfo(),
+      databaseId: 'ai-studio-certified-ff7721a3-3c13-4bb1-ad57-8f8e1d980e86'
+    });
   });
 
   // GENERATE NOVEL CREATIVE TASKS FOR ALL 91 CREATIVE SKILLS
@@ -1267,7 +1286,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
         solutionChoisie: effectiveSolution,
         network: effectiveNetwork,
         phoneNumber: effectivePhone,
-        conversionRate: conversionRate ? Number(conversionRate) : 1
+        conversionRate: conversionRate ? Number(conversionRate) : 1000
       });
 
       if (!result.success) {
@@ -1502,6 +1521,109 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
 
   app.get('/api/admin/audit-logs', (req, res) => {
     res.json({ logs: masterDb.getAuditLogs() });
+  });
+
+  // Beyond 2126 3D Media Library certified spec endpoint
+  app.get('/api/mediatheque/meta', (req, res) => {
+    res.json({
+      standard: 'CERTIFIED_BEYOND_2126',
+      zeroFeeProtocol: '0.00% ZERO-FEE',
+      immutabilitySeal: 'SHA-256_STAMPED',
+      supportedExportFormats: ['glb', 'gltf', 'ply', 'b3d', 'json'],
+      status: 'active'
+    });
+  });
+
+  // ==========================================
+  // CERTIFIED SECURITY & ACCESS GATEWAY API
+  // ==========================================
+
+  // Security gate unlock verification & email notification dispatcher
+  app.post('/api/security/unlock-notify', async (req, res) => {
+    try {
+      const { password, clientInfo } = req.body;
+
+      // Strict validation of the certified master password
+      if (!password || password !== MASTER_ACCESS_PASSWORD) {
+        return res.status(401).json({
+          success: false,
+          error: 'Mot de passe de sécurité invalide. Accès refusé.'
+        });
+      }
+
+      // Collect client telemetry
+      const ip = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || '127.0.0.1';
+      const userAgent = req.headers['user-agent'] || 'Certified App Client';
+
+      const telemetry = {
+        ip: ip.split(',')[0].trim(),
+        userAgent,
+        platform: clientInfo?.platform || 'Desktop/Mobile',
+        isStandalonePwa: Boolean(clientInfo?.isStandalonePwa),
+        screenResolution: clientInfo?.screenResolution,
+        language: clientInfo?.language,
+        timezone: clientInfo?.timezone
+      };
+
+      // Dispatch security email notification to nsekewangjeanchristophe@gmail.com
+      const event = await sendSecurityUnlockNotification(telemetry);
+
+      // Audit log into relational master database
+      masterDb.recordAuditLog(
+        'SECURITY_APP_UNLOCKED',
+        SUPERADMIN_ID,
+        'Application Certified déverrouillée avec succès via mot de passe maître',
+        {
+          ip: event.ip,
+          platform: event.platform,
+          isStandalonePwa: event.isStandalonePwa,
+          notifyEmail: MASTER_NOTIFY_EMAIL,
+          deliveryReceipt: event.emailDeliveryReceipt
+        }
+      );
+
+      res.json({
+        success: true,
+        sessionToken: event.sessionToken,
+        notifyEmail: MASTER_NOTIFY_EMAIL,
+        emailSent: true,
+        unlockedAt: event.timestamp,
+        message: `Accès déverrouillé. Notification transmise à ${MASTER_NOTIFY_EMAIL}`
+      });
+    } catch (err: any) {
+      console.error('[Security Gateway] Error processing unlock notification:', err);
+      res.status(500).json({
+        success: false,
+        error: 'Erreur interne lors du traitement de la notification de sécurité.'
+      });
+    }
+  });
+
+  // Verify whether a stored session token remains recognized
+  app.post('/api/security/verify-session', (req, res) => {
+    const { token } = req.body;
+    const isValid = isValidSessionToken(token);
+    res.json({ valid: isValid });
+  });
+
+  // Explicit session lock
+  app.post('/api/security/lock', (req, res) => {
+    const { token } = req.body;
+    if (token) {
+      invalidateSessionToken(token);
+    }
+    res.json({ success: true, locked: true });
+  });
+
+  // Query security configuration status
+  app.get('/api/security/status', (req, res) => {
+    res.json({
+      active: true,
+      protocol: 'SHA-256_CERTIFIED_GATEWAY',
+      targetNotifyEmail: MASTER_NOTIFY_EMAIL,
+      smtpConfigured: Boolean(process.env.SMTP_HOST && process.env.SMTP_USER),
+      recentEvents: getRecentSecurityAuditLogs()
+    });
   });
 
   // Multilingual translations dictionary

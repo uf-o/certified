@@ -1,4 +1,4 @@
-export type ModuleType = 'market' | 'pay' | 'tutorial';
+export type ModuleType = 'market' | 'pay' | 'mediatheque' | 'tutorial';
 
 export type MarketPhase = 0 | 1 | 2 | 3 | 4 | 5;
 
@@ -454,3 +454,91 @@ export interface TranslationDictionary {
     es: string;
   };
 }
+
+// ==========================================
+// BEYOND 2126 3D MÉDIATHÈQUE TYPES
+// ==========================================
+
+export type BeyondCategoryType = 'objets' | 'personnages' | 'animaux' | 'paysages';
+
+export interface BeyondSubCategory {
+  id: string;
+  categoryId: BeyondCategoryType;
+  name: string;
+  nameEn: string;
+  iconName: string;
+  description: string;
+  descriptionEn: string;
+  designRules: string;
+}
+
+export interface BeyondModelParams {
+  scale: number;
+  bodyLength: number;
+  bodyWidth: number;
+  ringCount: number;
+  ringRadius: number;
+  coreType: 'spherical' | 'toroidal' | 'crystalline' | 'cylindrical';
+  coreIntensity: number;
+  materialFinish: 'pearl_white' | 'titanium_brushed' | 'obsidian_black';
+  energyColor: 'royal_blue' | 'success_green' | 'ultraviolet' | 'pure_white';
+  wireframe: boolean;
+  levitationAnimation: boolean;
+  pulseAnimation: boolean;
+  customPrompt?: string;
+}
+
+export interface Beyond3DItem {
+  id: string;
+  categoryId: BeyondCategoryType;
+  subCategoryId: string;
+  name: string;
+  nameEn: string;
+  modelCode: string;
+  statusTag: string;
+  year: string;
+  shortDesc: string;
+  shortDescEn: string;
+  technicalGrammar: {
+    monocoque: string;
+    levitation: string;
+    biomimicry: string;
+    energyCore: string;
+    interface: string;
+  };
+  dimensions: {
+    length: string;
+    width: string;
+    height: string;
+    mass: string;
+  };
+  materials: string[];
+  certHash: string;
+  defaultParams: BeyondModelParams;
+  sculptArchetype:
+    | 'hubless_motorcycle'
+    | 'neural_glide'
+    | 'bio_bicycle'
+    | 'sky_rider_pod'
+    | 'gravity_weaver'
+    | 'nanolyse_neutralizer'
+    | 'speeder'
+    | 'manta_ship'
+    | 'drone_calmar'
+    | 'weapon_neutralizer'
+    | 'scanner_medical'
+    | 'levitating_seat'
+    | 'character_pilot'
+    | 'character_scientist'
+    | 'character_diplomat'
+    | 'character_android'
+    | 'creature_feline'
+    | 'creature_manta'
+    | 'creature_avian'
+    | 'creature_cephalopod'
+    | 'arch_monolith_tower'
+    | 'arch_torus_station'
+    | 'arch_biodome'
+    | 'arch_pylon_conduit';
+}
+

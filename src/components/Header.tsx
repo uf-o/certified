@@ -6,6 +6,7 @@ import { LanguageSelector } from './LanguageSelector.js';
 import { CurrencySelector } from './CurrencySelector.js';
 import { generateUserManualPdf } from '../utils/generateUserManualPdf.js';
 import { PWAInstallButton } from './PWAInstallButton.js';
+import { BEYOND_CATEGORIES } from '../data/beyond2126Catalog.js';
 import {
   ShieldCheck,
   CreditCard,
@@ -20,6 +21,8 @@ import {
   Instagram,
   FileDown,
   BookOpen,
+  Boxes,
+  Box,
   LogOut,
   Link2,
   Send,
@@ -63,7 +66,8 @@ export const Header: React.FC = () => {
     setShowGoogleAuthModal,
     openTutorial,
     setShowTutorialModal,
-    logout
+    logout,
+    lockApp
   } = useApp() as any;
 
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -266,9 +270,8 @@ export const Header: React.FC = () => {
       const idx = payHubTabs.findIndex(t => t.id === payTab);
       return idx >= 0 ? Math.round(((idx + 1) / payHubTabs.length) * 100) : 50;
     }
-    if (module === 'tutorial') {
-      const current = tutorialStep || 1;
-      return Math.round((current / 12) * 100);
+    if (module === 'mediatheque' || module === 'tutorial') {
+      return 100;
     }
     return 50;
   };
@@ -291,12 +294,11 @@ export const Header: React.FC = () => {
         count: `${getProgressPercent()}%`
       };
     }
-    if (module === 'tutorial') {
-      const active = tutorialSteps.find(s => s.id === (tutorialStep || 1)) || tutorialSteps[0];
+    if (module === 'mediatheque' || module === 'tutorial') {
       return {
-        prefix: isFr ? 'Étapes Tutoriel (01→12) :' : 'Tutorial Steps (01→12):',
-        badge: `${active.code} ${active.label}`,
-        count: `${tutorialStep || 1}/12`
+        prefix: isFr ? 'Médiathèque 3D :' : '3D Media Library:',
+        badge: 'BEYOND 2126',
+        count: isFr ? '4 Catégories' : '4 Categories'
       };
     }
     return { prefix: 'Menu :', badge: 'Navigation', count: '' };
@@ -374,6 +376,17 @@ export const Header: React.FC = () => {
             <CurrencySelector />
             <LanguageSelector />
           </div>
+
+          {/* SECURITY GATE LOCK BUTTON */}
+          <button
+            id="btn-nav-lock-security"
+            onClick={lockApp}
+            className="flex items-center space-x-1.5 bg-white hover:bg-slate-100 text-[#0F172A] border border-[#CBD5E1] hover:border-[#2563EB] px-2 py-1 text-[11px] font-mono font-bold transition-all cursor-pointer"
+            title={isFr ? "Verrouiller l'accès de l'application (Nécessite le mot de passe maître)" : "Lock application (Requires master security password)"}
+          >
+            <Lock className="w-3.5 h-3.5 text-[#2563EB]" />
+            <span className="hidden xl:inline text-[10px] uppercase tracking-wider">{isFr ? 'Verrouiller' : 'Lock'}</span>
+          </button>
 
           {/* USER PROFILE DROPDOWN MENU */}
           <div className="relative shrink-0">
@@ -482,6 +495,18 @@ export const Header: React.FC = () => {
                     <span>Manuel PDF (EN)</span>
                   </button>
 
+                  <button
+                    onClick={() => {
+                      setShowProfileMenu(false);
+                      lockApp();
+                    }}
+                    className="w-full py-1.5 px-2 bg-[#0F172A] hover:bg-black text-white font-bold text-[11px] uppercase tracking-wider flex items-center justify-center space-x-1.5 border border-[#0F172A] cursor-pointer"
+                    title={isFr ? "Verrouiller l'accès de l'application" : "Lock application security gate"}
+                  >
+                    <Lock className="w-3 h-3 text-[#2563EB]" />
+                    <span>{isFr ? 'Verrouiller l’Accès' : 'Lock Security Gate'}</span>
+                  </button>
+
                   {currentUser && (
                     <button
                       onClick={async () => {
@@ -569,34 +594,28 @@ export const Header: React.FC = () => {
               </span>
             </button>
 
-            {/* DESKTOP DIRECT BUTTON: TUTORIAL (Bouton pour le tutoriel à côté du bouton pay hub) */}
+            {/* DESKTOP DIRECT BUTTON: MÉDIATHÈQUE 3D // BEYOND 2126 */}
             <button
-              id="btn-desktop-nav-tutorial"
+              id="btn-desktop-nav-mediatheque"
               onClick={() => {
-                if (openTutorial) {
-                  openTutorial(1);
-                } else if (setShowTutorialModal) {
-                  setShowTutorialModal(true);
-                } else {
-                  setModule('tutorial');
-                }
+                setModule('mediatheque');
                 setIsStepsExpanded(false);
               }}
               className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer border ${
-                module === 'tutorial'
-                  ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
-                  : 'bg-white hover:bg-amber-50 text-[#0F172A] hover:text-amber-800 border-[#CBD5E1] hover:border-amber-500'
+                module === 'mediatheque'
+                  ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-xs'
+                  : 'bg-white hover:bg-[#EFF6FF] text-[#0F172A] hover:text-[#2563EB] border-[#CBD5E1] hover:border-[#2563EB]'
               }`}
-              title={isFr ? "Ouvrir le tutoriel interactif complet en 12 étapes" : "Open full interactive 12-step tutorial"}
+              title={isFr ? "Ouvrir la Médiathèque Numérique 3D // Beyond 2126" : "Open 3D Media Library // Beyond 2126"}
             >
-              <BookOpen className={`w-3.5 h-3.5 shrink-0 ${module === 'tutorial' ? 'text-white' : 'text-amber-600'}`} />
+              <Boxes className={`w-3.5 h-3.5 shrink-0 ${module === 'mediatheque' ? 'text-white' : 'text-[#2563EB]'}`} />
               <span className="font-black text-[11px] sm:text-xs">
-                {isFr ? 'Tutoriel' : 'Tutorial'}
+                {isFr ? 'Médiathèque 3D' : '3D Media Library'}
               </span>
               <span className={`px-1.5 py-0.2 text-[9px] font-mono font-black ${
-                module === 'tutorial' ? 'bg-white text-amber-800' : 'bg-amber-100 text-amber-800'
+                module === 'mediatheque' ? 'bg-white text-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB]'
               }`}>
-                12 {isFr ? 'ÉTAPES' : 'STEPS'}
+                BEYOND 2126
               </span>
             </button>
 
@@ -611,7 +630,7 @@ export const Header: React.FC = () => {
           <div className="flex items-center space-x-1.5 text-[10px] font-mono text-[#64748B]">
             <span className="hidden sm:inline">{isFr ? "Module actif :" : "Active module:"}</span>
             <span className="px-1.5 py-0.5 bg-white border border-[#CBD5E1] text-[#2563EB] font-black uppercase text-[9px]">
-              {module === 'market' ? 'MARKET (00-05)' : module === 'pay' ? 'PAY HUB (1-9)' : 'TUTORIAL (1-12)'}
+              {module === 'market' ? 'MARKET (00-05)' : module === 'pay' ? 'PAY HUB (1-9)' : 'MÉDIATHÈQUE 3D'}
             </span>
           </div>
         </div>
@@ -836,74 +855,44 @@ export const Header: React.FC = () => {
                 </div>
               )}
 
-              {/* MODULE 3: TUTORIAL 12 STEPS */}
-              {module === 'tutorial' && (
-                <div className="flex flex-col space-y-2">
-                  {tutorialSteps.map(step => {
-                    const isCurrent = (tutorialStep || 1) === step.id;
-
-                    return (
-                      <div
-                        key={step.id}
-                        id={`vertical-tutorial-step-${step.id}`}
-                        onClick={() => {
-                          setTutorialStep(step.id);
-                          setIsStepsExpanded(false);
-                        }}
-                        className={`flex items-start sm:items-center justify-between p-2.5 sm:p-3 border transition-all cursor-pointer ${
-                          isCurrent
-                            ? 'bg-[#EFF6FF] border-[#2563EB] ring-2 ring-[#2563EB]/20 shadow-xs'
-                            : 'bg-white hover:bg-[#F8FAFC] border-[#CBD5E1] hover:border-[#2563EB]'
-                        }`}
-                      >
-                        <div className="flex items-start space-x-2.5 sm:space-x-3 min-w-0">
-                          <div
-                            className={`w-7 h-7 sm:w-8 sm:h-8 shrink-0 flex items-center justify-center font-mono font-black text-xs border ${
-                              isCurrent
-                                ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                                : 'bg-[#F1F5F9] text-[#1E293B] border-[#CBD5E1]'
-                            }`}
-                          >
-                            {step.id}
-                          </div>
-
-                          <div className="min-w-0">
-                            <div className="flex items-center space-x-2 flex-wrap gap-y-1">
-                              <span
-                                className={`font-mono font-black text-xs sm:text-sm tracking-tight ${
-                                  isCurrent ? 'text-[#2563EB]' : 'text-[#0F172A]'
-                                }`}
-                              >
-                                {step.id}. {step.label}
-                              </span>
-                              {isCurrent && (
-                                <span className="px-1.5 py-0.2 bg-[#2563EB] text-white font-mono text-[8px] font-black uppercase tracking-wider">
-                                  {isFr ? 'EN COURS' : 'VIEWING'}
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-[10px] sm:text-[11px] font-mono text-[#64748B] mt-0.5 leading-tight">
-                              {step.desc}
-                            </p>
-                          </div>
+              {/* MODULE 3: MÉDIATHÈQUE 3D // BEYOND 2126 */}
+              {(module === 'mediatheque' || module === 'tutorial') && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {BEYOND_CATEGORIES.map(cat => (
+                    <div
+                      key={cat.id}
+                      id={`vertical-mediatheque-cat-${cat.id}`}
+                      onClick={() => {
+                        setModule('mediatheque');
+                        setIsStepsExpanded(false);
+                      }}
+                      className="flex items-start justify-between p-3 border border-[#CBD5E1] hover:border-[#2563EB] bg-white hover:bg-[#F8FAFC] transition-all cursor-pointer shadow-2xs"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[9px] font-mono font-bold bg-[#EFF6FF] text-[#2563EB] px-1.5 py-0.5 border border-[#2563EB]">
+                            {cat.badge}
+                          </span>
+                          <h4 className="font-mono font-black text-xs uppercase text-[#0F172A]">
+                            {cat.name}
+                          </h4>
                         </div>
-
-                        <div className="shrink-0 ml-2 sm:ml-3">
-                          <button
-                            type="button"
-                            className={`px-2 sm:px-2.5 py-1 font-mono font-bold text-[10px] uppercase tracking-wider transition-colors flex items-center space-x-1 border ${
-                              isCurrent
-                                ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                                : 'bg-white hover:bg-[#2563EB] text-[#2563EB] hover:text-white border-[#2563EB]'
-                            }`}
-                          >
-                            <span>{isCurrent ? (isFr ? 'Étape Actuelle' : 'Active') : (isFr ? 'Consulter' : 'View')}</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </button>
-                        </div>
+                        <p className="text-[10px] font-mono text-[#64748B] mt-1 leading-snug">
+                          {cat.description}
+                        </p>
                       </div>
-                    );
-                  })}
+
+                      <div className="shrink-0 ml-2">
+                        <button
+                          type="button"
+                          className="px-2 py-1 font-mono font-bold text-[10px] uppercase bg-white hover:bg-[#2563EB] text-[#2563EB] hover:text-white border border-[#2563EB] flex items-center gap-1 cursor-pointer"
+                        >
+                          <span>{isFr ? 'Explorer 3D' : 'Explore 3D'}</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

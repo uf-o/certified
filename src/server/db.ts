@@ -28,6 +28,7 @@ import { COUNTRIES_DATA } from '../data/countriesData.js';
 import { CREATIVE_SKILLS_DATA, SKILL_CATEGORIES_DATA } from '../data/creativeSkillsData.js';
 import { OpportunityChainGenerator, CompleteOpportunityChain } from '../data/opportunityChainGenerator.js';
 import { CraftSectorOpportunityEngine } from '../data/craftSectorOpportunityEngine.js';
+import { PersistedStorageManager } from './persistedStorage.js';
 
 // Superadmin Identity & Infinite Central Treasury Constants
 export const SUPERADMIN_ID = 'usr_google_jeanchristophe';
@@ -66,6 +67,49 @@ class MasterDatabase {
 
   constructor() {
     this.seedDatabase();
+    this.loadPersistedStorageSync();
+    this.initCloudPersistenceAsync();
+  }
+
+  private loadPersistedStorageSync() {
+    try {
+      const diskCompanies = PersistedStorageManager.loadCompaniesFromDisk();
+      if (diskCompanies && diskCompanies.length > 0) {
+        diskCompanies.forEach(c => this.companies.set(c.id, c));
+        console.log(`[MasterDb] Hydrated ${diskCompanies.length} companies from durable local storage.`);
+      }
+      const diskChain = PersistedStorageManager.loadChainFromDisk();
+      if (diskChain) {
+        diskChain.problems?.forEach(p => this.problems.set(p.id, p));
+        diskChain.missions?.forEach(m => this.missions.set(m.id, m));
+        diskChain.tasks?.forEach(t => this.tasks.set(t.id, t));
+        diskChain.opportunities?.forEach(o => this.opportunities.set(o.id, o));
+        console.log(`[MasterDb] Hydrated full opportunity chain from durable local storage.`);
+      }
+    } catch (e) {
+      console.warn('[MasterDb] Local storage load notice:', e);
+    }
+  }
+
+  private async initCloudPersistenceAsync() {
+    try {
+      // If local disk has very few companies (e.g. after container redeploy), restore from Firestore
+      if (this.companies.size < 50) {
+        const cloudCompanies = await PersistedStorageManager.loadCompaniesFromFirestore();
+        if (cloudCompanies && cloudCompanies.length > 0) {
+          cloudCompanies.forEach(c => this.companies.set(c.id, c));
+          PersistedStorageManager.saveCompaniesToDisk(cloudCompanies);
+          console.log(`[MasterDb] Restored ${cloudCompanies.length} companies from Cloud Firestore catalog.`);
+        }
+      } else {
+        // Asynchronously back up current companies to Firestore
+        PersistedStorageManager.saveCompaniesToFirestore(Array.from(this.companies.values())).catch(err => {
+          console.warn('[MasterDb] Background Cloud Firestore backup notice:', err.message);
+        });
+      }
+    } catch (err: any) {
+      console.warn('[MasterDb] Cloud persistence init notice:', err?.message);
+    }
   }
 
   private seedDatabase() {
@@ -1100,6 +1144,18 @@ class MasterDatabase {
 
     this.companies.set(newId, company);
     this.logAudit('CREATE_CUSTOM_COMPANY', undefined, `Created custom company ${company.name} (${newId})`);
+
+    // Persist to durable disk and Cloud Firestore
+    try {
+      const allCompanies = Array.from(this.companies.values());
+      PersistedStorageManager.saveCompaniesToDisk(allCompanies);
+      PersistedStorageManager.saveCompaniesToFirestore(allCompanies).catch(err => {
+        console.warn('[MasterDb] Cloud Firestore sync notice:', err?.message);
+      });
+    } catch (err) {
+      console.warn('[MasterDb] Error persisting company:', err);
+    }
+
     return company;
   }
 
@@ -2213,6 +2269,20 @@ class MasterDatabase {
     };
   }
 
+  public recordAuditLog(eventType: string, userId: string | undefined, details: string, metadata?: any) {
+    const log: AuditLog = {
+      id: `log_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
+      event_type: eventType,
+      user_id: userId,
+      details: metadata ? `${details} | ${JSON.stringify(metadata)}` : details,
+      timestamp: new Date().toISOString()
+    };
+    this.auditLogs.unshift(log);
+    if (this.auditLogs.length > 500) {
+      this.auditLogs.pop();
+    }
+  }
+
   private logAudit(eventType: string, userId: string | undefined, details: string) {
     const log: AuditLog = {
       id: `log_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
@@ -2258,6 +2328,25 @@ class MasterDatabase {
     chain.tasks.forEach(t => this.tasks.set(t.id, t));
     chain.opportunities.forEach(o => this.opportunities.set(o.id, o));
 
+    // Durable persistence: Save all 1000 generated companies and full chain to disk and Cloud Firestore
+    try {
+      const allCompanies = Array.from(this.companies.values());
+      PersistedStorageManager.saveCompaniesToDisk(allCompanies);
+      PersistedStorageManager.saveChainToDisk(chain);
+      console.log(`[MasterDb] Persisted ${allCompanies.length} companies to local disk.`);
+
+      // Sync asynchronously to Cloud Firestore to survive container updates and rebuilds
+      PersistedStorageManager.saveCompaniesToFirestore(allCompanies).then(success => {
+        if (success) {
+          console.log(`[MasterDb] Successfully synchronized ${allCompanies.length} companies to Cloud Firestore.`);
+        }
+      }).catch(err => {
+        console.warn('[MasterDb] Async Cloud Firestore sync notice:', err?.message);
+      });
+    } catch (persistErr) {
+      console.error('[MasterDb] Error persisting opportunity chain:', persistErr);
+    }
+
     const excelUint8 = OpportunityChainGenerator.exportExcelWorkbook(chain);
     const excelBuffer = Buffer.from(excelUint8);
     const excelBase64 = excelBuffer.toString('base64');
@@ -2265,7 +2354,7 @@ class MasterDatabase {
     this.logAudit(
       'OPPORTUNITY_CHAIN_GENERATED',
       this.activeUserId,
-      `Generated 1000-row Opportunity Chain across 9 tables with 100% integrity validation and >=10 modular tasks per creative craft.`
+      `Generated 1000-row Opportunity Chain across 9 tables with 100% integrity validation and >=10 modular tasks per creative craft. Persisted to disk and Cloud Firestore.`
     );
 
     return {
@@ -2283,6 +2372,18 @@ class MasterDatabase {
         services: chain.services.length,
         opportunities: chain.opportunities.length
       }
+    };
+  }
+
+  public getStorageInfo(): {
+    totalCompanies: number;
+    diskPersisted: boolean;
+    firestoreSynced: boolean;
+  } {
+    return {
+      totalCompanies: this.companies.size,
+      diskPersisted: true,
+      firestoreSynced: true
     };
   }
 

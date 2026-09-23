@@ -168,7 +168,7 @@ export const MobileMoneyOfframpHub: React.FC = () => {
           solutionChoisie: selectedSolutionId,
           network: selectedNetwork,
           phoneNumber: phoneNumber.trim(),
-          conversionRate: 1
+          conversionRate: 1000
         })
       });
 
@@ -243,7 +243,7 @@ export const MobileMoneyOfframpHub: React.FC = () => {
             <div className="hidden sm:block text-slate-600">•</div>
             <div>
               <span className="text-slate-400 uppercase">Parité de conversion :</span>{' '}
-              <strong className="text-white">1 Point = 1 FCFA (XAF)</strong>
+              <strong className="text-white">1 Point = 1 000 FCFA (XAF)</strong>
             </div>
             <div className="hidden sm:block text-slate-600">•</div>
             <div>
@@ -329,7 +329,7 @@ export const MobileMoneyOfframpHub: React.FC = () => {
                 <span className="w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] font-black flex items-center justify-center">2</span>
                 {isFr ? 'Montant & Destination Mobile' : 'Amount & Mobile Destination'}
               </h3>
-              <span className="text-[10px] font-mono font-bold text-emerald-600 uppercase">1 Pt = 1 FCFA</span>
+              <span className="text-[10px] font-mono font-bold text-emerald-600 uppercase">1 Pt = 1 000 FCFA</span>
             </div>
 
             {/* Points to convert */}
@@ -345,12 +345,12 @@ export const MobileMoneyOfframpHub: React.FC = () => {
               <div className="relative">
                 <input
                   type="number"
-                  min="100"
+                  min="1"
                   max={availablePoints}
                   value={pointsInput}
                   onChange={e => setPointsInput(e.target.value)}
                   className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-bold text-slate-900 focus:bg-white focus:border-blue-600 focus:outline-hidden font-mono"
-                  placeholder="Ex: 5000"
+                  placeholder="Ex: 10"
                   required
                 />
                 <div className="absolute right-3 top-2.5 text-xs font-black text-slate-400">
@@ -360,14 +360,14 @@ export const MobileMoneyOfframpHub: React.FC = () => {
 
               {/* Quick Amount Buttons */}
               <div className="flex items-center gap-1.5 mt-2">
-                {[1000, 2500, 5000, 10000].map(amt => (
+                {[5, 10, 25, 50, 100].map(amt => (
                   <button
                     key={amt}
                     type="button"
                     onClick={() => setPointsInput(String(amt))}
                     className="flex-1 py-1 px-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-mono font-bold rounded cursor-pointer transition-colors"
                   >
-                    {amt >= 1000 ? `${amt / 1000}k` : amt}
+                    {amt} pts ({amt}k)
                   </button>
                 ))}
                 <button

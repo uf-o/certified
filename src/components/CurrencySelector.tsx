@@ -7,7 +7,7 @@ export const CURRENCY_OPTIONS = [
   { code: 'EUR', symbol: '€', label: 'Euro', flag: '🇪🇺', rateLabel: '1 USD = 0.92 € (BCE)' },
   { code: 'GBP', symbol: '£', label: 'British Pound', flag: '🇬🇧', rateLabel: '1 USD = 0.79 £ (BoE)' },
   { code: 'FCFA', symbol: 'FCFA', label: 'Franc CFA', flag: '🌍', rateLabel: '1 USD = 605 FCFA (BEAC/BCEAO)' },
-  { code: 'CTR', symbol: 'CTR', label: 'Points Natifs', flag: '⚡', rateLabel: '1 CTR = $0.10 USD (10 CTR / $)' }
+  { code: 'CTR', symbol: 'CTR', label: 'Points Natifs', flag: '⚡', rateLabel: '1 CTR = 1 000 FCFA' }
 ];
 
 export const CurrencySelector: React.FC<{ className?: string; variant?: 'pill' | 'compact' | 'full' }> = ({

@@ -16,6 +16,7 @@ import { MobileFloatingNav } from './components/MobileFloatingNav.js';
 import { PartnerSchoolsSection } from './components/PartnerSchoolsSection.js';
 import { CertifiedTutorialPage, TutorialModal } from './components/tutorial/CertifiedTutorialPage.js';
 import { AppWalkthroughTour } from './components/tutorial/AppWalkthroughTour.js';
+import { DesignSystemModal } from './components/admin/DesignSystemModal.js';
 import { generateUserManualPdf } from './utils/generateUserManualPdf.js';
 import {
   CheckCircle2,
@@ -189,8 +190,28 @@ const AppFooter: React.FC = () => {
 
         {/* Partners Section cleanly integrated inside the footer */}
         <PartnerSchoolsSection />
+
+        {/* Legal Ownership Mention */}
+        <div id="footer-ownership-notice" className="pt-4 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#64748B] font-mono gap-2 text-center sm:text-left">
+          <p className="tracking-wide">
+            all the assets, companies and all the content inside this app belong to <span className="font-semibold text-[#0F172A]">ז'אן-כריסטוף (JC Nseke)</span>
+          </p>
+          <span className="text-[10px] text-[#94A3B8] uppercase tracking-wider">
+            © CERTIFIED NETWORK • TOUS DROITS RÉSERVÉS
+          </span>
+        </div>
       </div>
     </footer>
+  );
+};
+
+const DesignSystemModalContainer: React.FC = () => {
+  const { showDesignSystemModal, setShowDesignSystemModal } = useApp();
+  return (
+    <DesignSystemModal
+      isOpen={showDesignSystemModal}
+      onClose={() => setShowDesignSystemModal(false)}
+    />
   );
 };
 
@@ -210,6 +231,7 @@ export const App: React.FC = () => {
         <GoogleAuthModal />
         <TutorialModal />
         <AppWalkthroughTour />
+        <DesignSystemModalContainer />
 
         {/* Clean White & Royal Blue Typography Footer with Partners */}
         <AppFooter />
