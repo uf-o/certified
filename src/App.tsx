@@ -37,7 +37,7 @@ import {
 
 
 const APP_PASSWORD = 'y1905R3108@';
-const APP_UNLOCK_KEY = 'certified-app-unlocked';
+const MEDIATHEQUE_UNLOCK_KEY = 'certified-mediatheque-unlocked';
 
 const UnlockScreen: React.FC<{ onUnlock: () => void }> = ({ onUnlock }) => {
   const [password, setPassword] = React.useState('');
@@ -46,7 +46,7 @@ const UnlockScreen: React.FC<{ onUnlock: () => void }> = ({ onUnlock }) => {
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (password === APP_PASSWORD) {
-      sessionStorage.setItem(APP_UNLOCK_KEY, 'true');
+      sessionStorage.setItem(MEDIATHEQUE_UNLOCK_KEY, 'true');
       onUnlock();
       return;
     }
@@ -55,18 +55,18 @@ const UnlockScreen: React.FC<{ onUnlock: () => void }> = ({ onUnlock }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6 tech-grid-subtle">
+    <div className="min-h-[60vh] bg-[#F8FAFC] flex items-center justify-center p-6 tech-grid-subtle">
       <div className="w-full max-w-md bg-white border border-[#CBD5E1] shadow-xl p-8">
         <div className="flex items-center gap-3 mb-8">
           <OfficialCertificationBadge size="sm" />
           <div>
             <div className="font-display font-black text-xl tracking-tight uppercase text-[#0F172A]">CERTIFIED</div>
-            <div className="text-[10px] font-mono font-black uppercase tracking-widest text-[#2563EB]">LOCKED ACCESS</div>
+            <div className="text-[10px] font-mono font-black uppercase tracking-widest text-[#2563EB]">MEDIA LIBRARY // LOCKED</div>
           </div>
         </div>
         <div className="mb-6">
-          <h1 className="font-display font-black text-2xl uppercase tracking-tight">Déverrouiller l'application</h1>
-          <p className="mt-2 text-sm text-[#64748B]">Entrez le mot de passe d'accès pour continuer.</p>
+          <h1 className="font-display font-black text-2xl uppercase tracking-tight">Accès Médiathèque</h1>
+          <p className="mt-2 text-sm text-[#64748B]">Entrez le mot de passe pour accéder à la Médiathèque.</p>
         </div>
         <form onSubmit={submit} className="space-y-4">
           <input
@@ -76,14 +76,11 @@ const UnlockScreen: React.FC<{ onUnlock: () => void }> = ({ onUnlock }) => {
             onChange={(e) => { setPassword(e.target.value); setError(false); }}
             placeholder="Mot de passe"
             className="w-full border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 font-mono text-sm outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
-            aria-label="Mot de passe"
+            aria-label="Mot de passe Médiathèque"
           />
           {error && <p className="text-xs font-mono text-red-600">Mot de passe incorrect.</p>}
-          <button
-            type="submit"
-            className="w-full px-4 py-3 bg-[#2563EB] text-white font-mono font-black text-xs uppercase tracking-widest hover:bg-[#1D4ED8] transition-colors"
-          >
-            Déverrouiller
+          <button type="submit" className="w-full px-4 py-3 bg-[#2563EB] text-white font-mono font-black text-xs uppercase tracking-widest hover:bg-[#1D4ED8] transition-colors">
+            Déverrouiller la Médiathèque
           </button>
         </form>
       </div>
@@ -138,6 +135,9 @@ const ToastContainer: React.FC = () => {
 
 const MainContent: React.FC = () => {
   const { module, marketPhase, marketView, setMarketPhase, setMarketView } = useApp();
+  const [mediathequeUnlocked, setMediathequeUnlocked] = React.useState(
+    () => sessionStorage.getItem(MEDIATHEQUE_UNLOCK_KEY) === 'true'
+  );
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative">
@@ -154,7 +154,13 @@ const MainContent: React.FC = () => {
             <button type="button" onClick={() => setMarketView('workflow')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all ${marketView === 'workflow' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Étapes Market (01→05)</button>
             <button type="button" onClick={() => setMarketView('mediatheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all ${marketView === 'mediatheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Médiathèque</button>
           </nav>
-          {marketView === 'mediatheque' ? <CertifiedMediathequePage /> : null}
+          {marketView === 'mediatheque' ? (
+            mediathequeUnlocked ? (
+              <CertifiedMediathequePage />
+            ) : (
+              <UnlockScreen onUnlock={() => setMediathequeUnlocked(true)} />
+            )
+          ) : null}
           {marketView === 'workflow' && marketPhase === 0 && (
             <section className="bg-white border border-[#CBD5E1] p-6">
               <div className="text-[10px] font-mono font-black uppercase text-[#2563EB]">MARKET / CREATIVE WORKFLOW</div>
@@ -329,14 +335,6 @@ class CertifiedErrorBoundary extends React.Component<
 }
 
 export const App: React.FC = () => {
-  const [unlocked, setUnlocked] = React.useState(
-    () => sessionStorage.getItem(APP_UNLOCK_KEY) === 'true'
-  );
-
-  if (!unlocked) {
-    return <UnlockScreen onUnlock={() => setUnlocked(true)} />;
-  }
-
   return (
     <CertifiedErrorBoundary>
       <AppProvider>
