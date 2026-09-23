@@ -1,5 +1,6 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, updateDoc } from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
 
 export const firebaseConfig = {
   projectId: "complete-sanctuary-h8gvj",
@@ -25,6 +26,8 @@ export const SHARED_APP_STATE_DOC_ID = 'certified_cross_env_state';
 export const SHARED_PAY_STATE_DOC_ID = 'certified_cross_env_pay';
 export const SHARED_BRIEF_COLLECTION = 'certified_shared_briefs';
 export const SHARED_COMPANIES_COLLECTION = 'certified_shared_companies';
+
+export { getStorage };
 
 export {
   doc,
