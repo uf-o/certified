@@ -15,6 +15,7 @@ import { OfficialCertificationBadge } from './components/OfficialCertificationBa
 import { MobileFloatingNav } from './components/MobileFloatingNav.js';
 import { PartnerSchoolsSection } from './components/PartnerSchoolsSection.js';
 import { CertifiedTutorialPage, TutorialModal } from './components/tutorial/CertifiedTutorialPage.js';
+import { CertifiedMediatheque3DPage } from './components/mediatheque/CertifiedMediatheque3DPage.js';
 import { AppWalkthroughTour } from './components/tutorial/AppWalkthroughTour.js';
 import { DesignSystemModal } from './components/admin/DesignSystemModal.js';
 import { generateUserManualPdf } from './utils/generateUserManualPdf.js';
@@ -93,7 +94,7 @@ const MainContent: React.FC = () => {
 
       {module === 'market' ? (
         <div className="space-y-6 relative z-10">
-          {marketPhase === 0 && <CertifiedTutorialPage />}
+          {marketPhase === 0 && <Phase1CompanySearch />}
           {marketPhase === 1 && <Phase1CompanySearch />}
           {marketPhase === 2 && <Phase2IdeasGenerator />}
           {marketPhase === 3 && <Phase3ProjectBrief />}
@@ -103,6 +104,10 @@ const MainContent: React.FC = () => {
       ) : module === 'pay' ? (
         <div className="relative z-10">
           <CertifiedPayHub />
+        </div>
+      ) : module === 'mediatheque' ? (
+        <div className="relative z-10">
+          <CertifiedMediatheque3DPage />
         </div>
       ) : (
         <div className="relative z-10">
