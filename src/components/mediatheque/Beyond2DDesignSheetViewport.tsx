@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Beyond3DItem, BeyondModelParams } from '../../types.js';
+import { Beyond3DItem } from '../../types.js';
 import {
   Zap,
   Maximize2,
@@ -17,12 +17,10 @@ import {
 
 interface Beyond2DDesignSheetViewportProps {
   item: Beyond3DItem;
-  params: BeyondModelParams;
 }
 
 export const Beyond2DDesignSheetViewport: React.FC<Beyond2DDesignSheetViewportProps> = ({
   item,
-  params,
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
     const [renderVariant, setRenderVariant] = useState(0);
