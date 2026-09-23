@@ -296,9 +296,9 @@ export const Header: React.FC = () => {
     }
     if (module === 'mediatheque' || module === 'tutorial') {
       return {
-        prefix: isFr ? 'Médiathèque 3D :' : '3D Media Library:',
+        prefix: isFr ? 'Médiathèque visuelle :' : 'Visual Media Library:',
         badge: 'BEYOND 2126',
-        count: isFr ? '4 Catégories' : '4 Categories'
+        count: isFr ? '4 Catégories · 71 Sous-catégories' : '4 Categories · 71 Sub-categories'
       };
     }
     return { prefix: 'Menu :', badge: 'Navigation', count: '' };
