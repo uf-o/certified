@@ -27,12 +27,12 @@ export const MobileFloatingNav: React.FC = () => {
           id="mobile-tab-market"
           onClick={() => setModule('market')}
           className={`flex-1 relative flex flex-col items-center justify-center py-2 px-2 transition-all cursor-pointer border ${
-            module === 'market'
+            (module === 'market' || module === 'mediatheque')
               ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-[#2563EB]/20'
               : 'bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A] border-[#CBD5E1] hover:bg-[#F1F5F9]'
           }`}
         >
-          {module === 'market' && (
+          {(module === 'market' || module === 'mediatheque') && (
             <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-8 h-1 bg-white shadow-xs" />
           )}
 
@@ -46,12 +46,12 @@ export const MobileFloatingNav: React.FC = () => {
           <div className="mt-1 flex items-center space-x-1">
             <span
               className={`text-[9px] font-mono font-black uppercase px-1.5 py-0.5 tracking-wider ${
-                module === 'market'
+                (module === 'market' || module === 'mediatheque')
                   ? 'bg-white text-[#2563EB]'
                   : 'bg-[#E2E8F0] text-[#475569]'
               }`}
             >
-              {phaseLabels[marketPhase] || '01. DÉCOUVERTE'}
+              {module === 'mediatheque' ? 'MÉDIATHÈQUE' : (phaseLabels[marketPhase] || '01. DÉCOUVERTE')}
             </span>
           </div>
         </button>
