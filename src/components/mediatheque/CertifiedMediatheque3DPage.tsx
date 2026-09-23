@@ -491,5 +491,3 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
     </div>
   );
 };
-
-};
