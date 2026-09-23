@@ -1537,20 +1537,30 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
         return res.status(400).json({ error: 'A valid master prompt is required.' });
       }
 
+      // Keep the generated hero image visually clean and product-focused.
+      // The 2D technical sheet is rendered separately by the frontend; this endpoint
+      // is intentionally responsible for a single, crisp "finished product" image.
       const finalPrompt = [
         prompt.trim(),
         '',
-        'VISUAL OUTPUT DIRECTION:',
-        'Create a premium vertical futuristic industrial-design presentation for the selected product.',
-        'Match the visual language of the supplied Beyond 2126 reference: a clean pale grey/white editorial background, one large photorealistic hero product render dominating the composition, smaller orthographic/detail views arranged around it, refined technical callout lines, concise futuristic annotations, elegant typography, generous negative space, and a luxury aerospace/consumer-industrial design-sheet feel.',
-        'The hero product must be the unmistakable visual focus and must clearly show the complete finished asset, not a wireframe, CAD viewport, or unfinished prototype.',
-        'Preserve the category grammar and materials from the master prompt. Adapt the form, scale, ergonomics, propulsion, anatomy, or architecture to the selected object itself.',
-        'Do not introduce unrelated objects. No people unless the selected asset itself is a wearable human-centered object. No visible screws, bolts, messy seams, gaming UI, dark cyberpunk styling, or clutter.',
-        'Use a vertical 9:16 composition suitable for a premium product presentation. Include subtle front/side/rear/top mini views or detail insets where appropriate.',
-        'Use restrained technical annotation text only; prioritize visual fidelity of the product over readable decorative text.',
+        'HERO PRODUCT RENDER — STRICT OUTPUT RULES:',
+        'Generate ONE finished product only. The selected asset must occupy most of the frame and be immediately recognizable at a glance.',
+        'This is a premium industrial-design product photograph, not a design board and not a collage.',
+        'Place the complete object centered in frame, fully visible, with generous breathing room around its silhouette.',
+        'Use a clean neutral studio background: seamless very light grey to white, subtle floor/contact shadow, no scenery.',
+        'Use soft but directional studio lighting with crisp edge definition, realistic material response, controlled highlights and deep but clean contact shadows.',
+        'Render the object with extremely high visual clarity: sharp silhouette, clean geometry, fine surface detail, realistic reflections, no blur, no haze over the product.',
+        'Preserve the exact functional identity, proportions, category grammar, materials, colors and distinctive technical features described in the prompt.',
+        'The object must look manufactured and finished: coherent surfaces, believable joins where structurally necessary, physically plausible materials, no unfinished CAD artifacts.',
+        'Do NOT create a technical sheet, orthographic board, multiple copies, exploded view, wireframe, blueprint, UI, labels, arrows, callout lines, decorative text, watermark or logo.',
+        'Do NOT add people, vehicles or secondary objects unless they are intrinsically part of the selected asset.',
+        'Avoid generic sci-fi props. The selected asset itself is the subject and must remain visually dominant.',
+        'Composition: premium catalog hero shot, portrait 4:5 or 3:4 framing, object centered and large, camera at a natural product-photography angle.',
+        'Photorealistic, ultra-detailed, clean industrial-design visualization, high micro-contrast, crisp focus.'
+        ,
         itemName ? 'SELECTED ASSET: ' + itemName : '',
         category ? 'CATEGORY: ' + category : ''
-      ].filter(Boolean).join('\n');
+      ].filter(Boolean).join('\\n');
 
       const models = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
       let lastError: any = null;
