@@ -96,27 +96,88 @@ export const CertifiedMediathequePage: React.FC = () => {
     try { await navigator.clipboard.writeText(asset.technicalPrompt); setTechnicalCopiedId(asset.id); window.setTimeout(() => setTechnicalCopiedId(null), 1600); } catch { setTechnicalCopiedId(null); }
   };
 
+  const LOCAL_DB_NAME = 'certified-mediatheque-local';
+  const LOCAL_STORE_NAME = 'asset-images';
+
+  const openLocalImageDb = (): Promise<IDBDatabase> => new Promise((resolve, reject) => {
+    const request = indexedDB.open(LOCAL_DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const dbInstance = request.result;
+      if (!dbInstance.objectStoreNames.contains(LOCAL_STORE_NAME)) {
+        dbInstance.createObjectStore(LOCAL_STORE_NAME);
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+
+  const readLocalImages = async (assetId: string): Promise<string[]> => {
+    try {
+      const localDb = await openLocalImageDb();
+      return await new Promise<string[]>((resolve, reject) => {
+        const request = localDb.transaction(LOCAL_STORE_NAME, 'readonly')
+          .objectStore(LOCAL_STORE_NAME).get(assetId);
+        request.onsuccess = () => resolve(Array.isArray(request.result) ? request.result : []);
+        request.onerror = () => reject(request.error);
+      });
+    } catch (_) {
+      try {
+        const raw = localStorage.getItem(`certified_mediatheque_images_${assetId}`);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+  };
+
+  const writeLocalImages = async (assetId: string, imageUrls: string[]) => {
+    try {
+      const localDb = await openLocalImageDb();
+      await new Promise<void>((resolve, reject) => {
+        const request = localDb.transaction(LOCAL_STORE_NAME, 'readwrite')
+          .objectStore(LOCAL_STORE_NAME).put(imageUrls, assetId);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      });
+    } catch (_) {
+      try { localStorage.setItem(`certified_mediatheque_images_${assetId}`, JSON.stringify(imageUrls)); } catch (_) {}
+    }
+  };
+
+  const withTimeout = async <T,>(promise: Promise<T>, ms: number): Promise<T> => {
+    let timer: number | undefined;
+    const timeout = new Promise<T>((_, reject) => {
+      timer = window.setTimeout(() => reject(new Error('TIMEOUT')), ms);
+    });
+    try {
+      return await Promise.race([promise, timeout]);
+    } finally {
+      if (timer) window.clearTimeout(timer);
+    }
+  };
+
   const loadAssetImages = async (asset: AssetEntry) => {
     setLoadingImages(prev => ({ ...prev, [asset.id]: true }));
     try {
-      const raw = localStorage.getItem(`certified_mediatheque_images_${asset.id}`);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setAssetImages(prev => ({ ...prev, [asset.id]: parsed }));
-      }
+      const localImages = await readLocalImages(asset.id);
+      if (localImages.length) setAssetImages(prev => ({ ...prev, [asset.id]: localImages }));
     } catch (_) {}
 
     try {
-      const snap = await getDoc(doc(db, 'certified_mediatheque_assets', asset.id));
+      const snap = await withTimeout(
+        getDoc(doc(db, 'certified_mediatheque_assets', asset.id)),
+        5000
+      );
       if (snap.exists()) {
         const data = snap.data() as { imageUrls?: string[] };
         if (Array.isArray(data.imageUrls)) {
           setAssetImages(prev => ({ ...prev, [asset.id]: data.imageUrls || [] }));
-          try { localStorage.setItem(`certified_mediatheque_images_${asset.id}`, JSON.stringify(data.imageUrls || [])); } catch (_) {}
+          await writeLocalImages(asset.id, data.imageUrls || []);
         }
       }
     } catch (_) {
-      // Local persistence remains available when Firestore quota is exhausted.
+      // Local IndexedDB remains the primary offline fallback.
     } finally {
       setLoadingImages(prev => ({ ...prev, [asset.id]: false }));
     }
@@ -130,10 +191,13 @@ export const CertifiedMediathequePage: React.FC = () => {
   }, [expandedId]);
 
   const persistAssetImages = async (asset: AssetEntry, imageUrls: string[]) => {
+    // The local archive is the source of truth for immediate persistence.
     setAssetImages(prev => ({ ...prev, [asset.id]: imageUrls }));
-    try { localStorage.setItem(`certified_mediatheque_images_${asset.id}`, JSON.stringify(imageUrls)); } catch (_) {}
-    try {
-      await setDoc(doc(db, 'certified_mediatheque_assets', asset.id), {
+    await writeLocalImages(asset.id, imageUrls);
+
+    // Firestore is asynchronous and must never block the UI or upload state.
+    void withTimeout(
+      setDoc(doc(db, 'certified_mediatheque_assets', asset.id), {
         id: asset.id,
         name: asset.name,
         categoryId: asset.categoryId,
@@ -141,11 +205,17 @@ export const CertifiedMediathequePage: React.FC = () => {
         subCategoryCode: asset.subCategoryCode,
         imageUrls,
         updatedAt: new Date().toISOString()
-      }, { merge: true });
-    } catch (_) {
-      // Firestore is an additional durable sync; local persistence keeps the images visible.
-    }
+      }, { merge: true }),
+      5000
+    ).catch(() => {});
   };
+
+  const fileToDataUrl = (file: File): Promise<string> => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
 
   const handleUpload = async (asset: AssetEntry, files: FileList | null) => {
     if (!files) return;
@@ -153,33 +223,34 @@ export const CertifiedMediathequePage: React.FC = () => {
     if (!selected.length) return;
 
     setUploadingImages(prev => ({ ...prev, [asset.id]: true }));
-    const urls = [...(assetImages[asset.id] || [])];
+    try {
+      const urls = [...(assetImages[asset.id] || await readLocalImages(asset.id))];
 
-    for (const file of selected) {
-      try {
-        const storage = getStorage();
-        const safeUser = currentUser?.id || 'guest';
-        const storageRef = ref(
-          storage,
-          `certified/mediatheque/${safeUser}/${asset.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`
-        );
-        const uploaded = await uploadBytes(storageRef, file);
-        urls.push(await getDownloadURL(uploaded.ref));
-      } catch (_) {
+      for (const file of selected) {
+        let savedUrl = '';
         try {
-          const dataUrl = await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(String(reader.result));
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-          });
-          urls.push(dataUrl);
-        } catch (_) {}
-      }
-    }
+          const storage = getStorage();
+          const safeUser = currentUser?.id || 'guest';
+          const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+          const storageRef = ref(storage, `certified/mediatheque/${safeUser}/${asset.id}/${filename}`);
+          const uploaded = await withTimeout(uploadBytes(storageRef, file), 8000);
+          savedUrl = await withTimeout(getDownloadURL(uploaded.ref), 5000);
+        } catch (_) {
+          // Storage failure/timeout must not prevent local archival.
+        }
 
-    await persistAssetImages(asset, urls);
-    setUploadingImages(prev => ({ ...prev, [asset.id]: false }));
+        if (!savedUrl) {
+          try { savedUrl = await fileToDataUrl(file); } catch (_) {}
+        }
+
+        if (savedUrl) urls.push(savedUrl);
+      }
+
+      await persistAssetImages(asset, urls);
+    } finally {
+      // Never leave the upload button stuck in "Sauvegarde...".
+      setUploadingImages(prev => ({ ...prev, [asset.id]: false }));
+    }
   };
 
   const removeAssetImage = async (asset: AssetEntry, index: number) => {
