@@ -94,14 +94,25 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
     setGeneratedImage(null);
   };
 
-  const generateHero = async () => {
+  const generateHeroLocal = () => {
+    setIsGenerating(true);
+    setGeneratedImage(null);
+    // Deterministic local renderer: no API key, no integration credits, no network call.
+    window.setTimeout(() => {
+      setGeneratedImage(localHero(currentAsset.name, currentAsset.categoryId, resolvedPrompt));
+      setGenerationMode('local');
+      setIsGenerating(false);
+    }, 80);
+  };
+
+  const generateHeroAI = async () => {
     setIsGenerating(true);
     setGeneratedImage(null);
     try {
       const response = await fetch('/api/mediatheque/generate-product-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: resolvedPrompt, itemName: currentAsset.name, category: VISUAL_CATEGORY_LABELS[currentAsset.categoryId], zeroCreditMode: true })
+        body: JSON.stringify({ prompt: resolvedPrompt, itemName: currentAsset.name, category: VISUAL_CATEGORY_LABELS[currentAsset.categoryId], zeroCreditMode: false })
       });
       if (response.ok) {
         const data = await response.json();
@@ -113,7 +124,7 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
         }
       }
     } catch {
-      // Optional AI endpoint unavailable. The app remains fully usable locally.
+      // Optional AI endpoint unavailable.
     }
     setGeneratedImage(localHero(currentAsset.name, currentAsset.categoryId, resolvedPrompt));
     setGenerationMode('local');
@@ -223,16 +234,19 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={copyPrompt} className="px-3 py-2 bg-white border border-[#CBD5E1] text-[10px] font-mono font-bold flex items-center gap-2 cursor-pointer"><Copy className="w-3.5 h-3.5 text-[#2563EB]" />COPIER</button>
-            <button type="button" onClick={generateHero} disabled={isGenerating} className="px-4 py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-[#94A3B8] text-white text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-2 cursor-pointer">
+            <button type="button" onClick={generateHeroLocal} disabled={isGenerating} className="px-4 py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-[#94A3B8] text-white text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-2 cursor-pointer">
               {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-              {isGenerating ? 'GÉNÉRATION...' : 'GÉNÉRER HERO IMAGE'}
+              {isGenerating ? 'GÉNÉRATION...' : 'GÉNÉRER HERO · 0 CRÉDIT'}
+            </button>
+            <button type="button" onClick={generateHeroAI} disabled={isGenerating} className="px-3 py-2.5 bg-white hover:bg-[#EFF6FF] disabled:bg-[#F8FAFC] text-[#2563EB] border border-[#2563EB] text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-2 cursor-pointer" title="Optionnel : utilise la clé GEMINI_API_KEY du serveur si elle est configurée.">
+              <Sparkles className="w-3.5 h-3.5" />IA OPTIONNELLE
             </button>
           </div>
         </div>
         <textarea readOnly value={resolvedPrompt} rows={8} className="w-full resize-y bg-[#F8FAFC] border border-[#CBD5E1] p-4 text-[10px] leading-relaxed font-mono text-[#334155] focus:outline-none" />
         {generatedImage && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3">
-            <div className="text-[10px] font-mono text-[#64748B]">MODE: <span className="font-black text-[#059669]">{generationMode === 'ai' ? 'OPTIONAL AI ENDPOINT' : 'LOCAL ZERO-CREDIT'}</span></div>
+            <div className="text-[10px] font-mono text-[#64748B]">MODE: <span className="font-black text-[#059669]">{generationMode === 'ai' ? 'OPTIONAL AI ENDPOINT' : 'LOCAL ZERO-CREDIT · NO INTEGRATION CREDITS'}</span></div>
             <button type="button" onClick={downloadHero} className="px-3 py-2 bg-white border border-[#CBD5E1] text-[10px] font-mono font-bold flex items-center gap-2 cursor-pointer"><Download className="w-3.5 h-3.5 text-[#2563EB]" />TÉLÉCHARGER PNG</button>
           </div>
         )}
