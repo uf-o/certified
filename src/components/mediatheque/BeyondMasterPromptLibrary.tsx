@@ -67,7 +67,9 @@ const makePrompt = (sub: TaxonomySubCategory, objectName: string) =>
 
 const recordKey = (subId: string, objectName: string) => `beyond2126_${subId}_${slugify(objectName)}`;
 
-export const BeyondMasterPromptLibrary: React.FC = () => {
+interface BeyondMasterPromptLibraryProps { onSelectObject?: (objectName: string, subCategory: TaxonomySubCategory) => void; }
+
+export const BeyondMasterPromptLibrary: React.FC<BeyondMasterPromptLibraryProps> = ({ onSelectObject }) => {
   const { currentUser, language } = useApp() as any;
   const isFr = language !== 'en';
   const [categoryId, setCategoryId] = useState('objets');
@@ -87,6 +89,11 @@ export const BeyondMasterPromptLibrary: React.FC = () => {
     const q = queryText.trim().toLowerCase();
     return q ? objects.filter(o => o.toLowerCase().includes(q)) : objects;
   }, [objects, queryText]);
+
+  const selectObject = (object: string) => {
+    setObjectName(object);
+    if (selectedSub) onSelectObject?.(object, selectedSub);
+  };
 
   const selectSub = (nextSubId: string) => {
     setSubId(nextSubId);
@@ -254,7 +261,7 @@ export const BeyondMasterPromptLibrary: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 max-h-[430px] overflow-auto pr-1">
             {filteredObjects.map((object, index) => (
-              <button key={`${object}-${index}`} onClick={() => setObjectName(object)}
+              <button key={`${object}-${index}`} onClick={() => selectObject(object)}
                 className={`text-left p-3 border text-[10px] font-mono transition-all ${objectName === object ? 'bg-[#EFF6FF] border-[#2563EB] ring-1 ring-[#2563EB]/20' : 'bg-white border-[#E2E8F0] hover:border-[#2563EB]'}`}>
                 <span className="text-[#2563EB] font-black mr-1">{String(index + 1).padStart(2, '0')}</span>{object}
               </button>
