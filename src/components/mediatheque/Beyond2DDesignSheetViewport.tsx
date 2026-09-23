@@ -1,4 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { BeyondProceduralSculptor } from '../../utils/beyondProceduralSculptor.js';
 import { Beyond3DItem, BeyondModelParams } from '../../types.js';
 import { CERTIFIED_MASTER_PROMPTS } from '../../data/beyond2126Catalog.js';
 import {
@@ -18,6 +20,83 @@ import {
   Eye,
   RefreshCw
 } from 'lucide-react';
+
+
+/** True orthographic projection of the same procedural asset used by the 3D viewport. */
+const OrthographicAssetPreview: React.FC<{ item: Beyond3DItem; params: BeyondModelParams; view: 'side' | 'top' }> = ({ item, params, view }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const host = canvas.parentElement;
+    const width = Math.max(240, host?.clientWidth || 640);
+    const height = 250;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xffffff);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const group = BeyondProceduralSculptor.sculpt(item, { ...params, wireframe: false }).group;
+    scene.add(group);
+
+    const box = new THREE.Box3().setFromObject(group);
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    group.position.sub(center);
+
+    // Fit the asset to the orthographic frame while preserving its proportions.
+    const maxDimension = Math.max(size.x, size.y, size.z, 1);
+    const halfHeight = maxDimension * 0.62;
+    const aspect = width / height;
+    const camera = new THREE.OrthographicCamera(
+      -halfHeight * aspect, halfHeight * aspect,
+      halfHeight, -halfHeight, 0.01, maxDimension * 20
+    );
+
+    if (view === 'side') {
+      camera.position.set(0, 0, maxDimension * 4);
+      camera.up.set(0, 1, 0);
+    } else {
+      camera.position.set(0, maxDimension * 4, 0);
+      camera.up.set(0, 0, -1);
+    }
+    camera.lookAt(0, 0, 0);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xdbeafe, 2.2));
+    const key = new THREE.DirectionalLight(0xffffff, 2.5);
+    key.position.set(4, 8, 6);
+    scene.add(key);
+
+    const grid = new THREE.GridHelper(maxDimension * 2.2, 12, 0xcbd5e1, 0xe2e8f0);
+    if (view === 'side') {
+      grid.rotation.x = Math.PI / 2;
+      grid.position.z = -size.z * 0.02;
+    } else {
+      grid.position.y = -size.y * 0.02;
+    }
+    scene.add(grid);
+
+    renderer.render(scene, camera);
+
+    return () => {
+      scene.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach((material) => material.dispose());
+        }
+      });
+      renderer.dispose();
+    };
+  }, [item, params, view]);
+
+  return <canvas ref={canvasRef} className="w-full h-[250px] block" aria-label={view === 'side' ? 'Vue orthographique de côté' : 'Vue orthographique du dessus'} />;
+};
 
 interface Beyond2DDesignSheetViewportProps {
   item: Beyond3DItem;
@@ -652,10 +731,8 @@ export const Beyond2DDesignSheetViewport: React.FC<Beyond2DDesignSheetViewportPr
                 <span>VUE DE CÔTÉ (PROFILE VIEW)</span>
                 <span className="text-[#2563EB]">{item.dimensions.length} × {item.dimensions.height}</span>
               </div>
-              <div className="h-44 bg-white border border-[#E2E8F0] flex items-center justify-center p-4">
-                <div className="w-48 h-16 rounded-full border-2 border-dashed border-[#2563EB] flex items-center justify-center text-[10px] text-[#64748B]">
-                  Gabarit Aérodynamique Monocoque
-                </div>
+              <div className="h-[250px] bg-white border border-[#E2E8F0] overflow-hidden">
+                <OrthographicAssetPreview item={item} params={params} view="side" />
               </div>
             </div>
 
@@ -664,10 +741,8 @@ export const Beyond2DDesignSheetViewport: React.FC<Beyond2DDesignSheetViewportPr
                 <span>VUE DU DESSUS (TOP-DOWN PLAN)</span>
                 <span className="text-[#2563EB]">{item.dimensions.length} × {item.dimensions.width}</span>
               </div>
-              <div className="h-44 bg-white border border-[#E2E8F0] flex items-center justify-center p-4">
-                <div className="w-48 h-28 rounded-full border-2 border-dashed border-[#059669] flex items-center justify-center text-[10px] text-[#64748B]">
-                  Lignes de Flux & Vides Négatifs
-                </div>
+              <div className="h-[250px] bg-white border border-[#E2E8F0] overflow-hidden">
+                <OrthographicAssetPreview item={item} params={params} view="top" />
               </div>
             </div>
           </div>
