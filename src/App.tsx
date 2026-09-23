@@ -35,6 +35,62 @@ import {
   BookOpen
 } from 'lucide-react';
 
+
+const APP_PASSWORD = 'y1905R3108@';
+const APP_UNLOCK_KEY = 'certified-app-unlocked';
+
+const UnlockScreen: React.FC<{ onUnlock: () => void }> = ({ onUnlock }) => {
+  const [password, setPassword] = React.useState('');
+  const [error, setError] = React.useState(false);
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (password === APP_PASSWORD) {
+      sessionStorage.setItem(APP_UNLOCK_KEY, 'true');
+      onUnlock();
+      return;
+    }
+    setError(true);
+    setPassword('');
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6 tech-grid-subtle">
+      <div className="w-full max-w-md bg-white border border-[#CBD5E1] shadow-xl p-8">
+        <div className="flex items-center gap-3 mb-8">
+          <OfficialCertificationBadge size="sm" />
+          <div>
+            <div className="font-display font-black text-xl tracking-tight uppercase text-[#0F172A]">CERTIFIED</div>
+            <div className="text-[10px] font-mono font-black uppercase tracking-widest text-[#2563EB]">LOCKED ACCESS</div>
+          </div>
+        </div>
+        <div className="mb-6">
+          <h1 className="font-display font-black text-2xl uppercase tracking-tight">Déverrouiller l'application</h1>
+          <p className="mt-2 text-sm text-[#64748B]">Entrez le mot de passe d'accès pour continuer.</p>
+        </div>
+        <form onSubmit={submit} className="space-y-4">
+          <input
+            autoFocus
+            type="password"
+            value={password}
+            onChange={(e) => { setPassword(e.target.value); setError(false); }}
+            placeholder="Mot de passe"
+            className="w-full border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 font-mono text-sm outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+            aria-label="Mot de passe"
+          />
+          {error && <p className="text-xs font-mono text-red-600">Mot de passe incorrect.</p>}
+          <button
+            type="submit"
+            className="w-full px-4 py-3 bg-[#2563EB] text-white font-mono font-black text-xs uppercase tracking-widest hover:bg-[#1D4ED8] transition-colors"
+          >
+            Déverrouiller
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
 const ToastContainer: React.FC = () => {
   const { toasts, removeToast } = useApp();
 
@@ -273,6 +329,14 @@ class CertifiedErrorBoundary extends React.Component<
 }
 
 export const App: React.FC = () => {
+  const [unlocked, setUnlocked] = React.useState(
+    () => sessionStorage.getItem(APP_UNLOCK_KEY) === 'true'
+  );
+
+  if (!unlocked) {
+    return <UnlockScreen onUnlock={() => setUnlocked(true)} />;
+  }
+
   return (
     <CertifiedErrorBoundary>
       <AppProvider>
