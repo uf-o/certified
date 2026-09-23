@@ -566,30 +566,7 @@ export const Header: React.FC = () => {
             <button id="btn-desktop-nav-market" onClick={() => { setModule('market'); setMarketView('workflow'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'market' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#2563EB] hover:text-[#2563EB]'}`}><Layers className="w-3.5 h-3.5" /><span>Market</span></button>
             <button id="btn-desktop-nav-pay-hub" onClick={() => { setModule('pay'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'pay' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-emerald-500 hover:text-emerald-700'}`}><CreditCard className={`w-3.5 h-3.5 shrink-0 ${module === 'pay' ? 'text-white' : 'text-emerald-600'}`} /><span>Pay Hub</span></button>
             <button id="btn-desktop-nav-tutorials" onClick={() => { setModule('tutorial'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'tutorial' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#0F172A]'}`}><BookOpen className="w-3.5 h-3.5" /><span>Tutorials</span></button>
-            {/* The three buttons above are the only primary module navigation. Market sub-tabs live inside Market. */}}
-            <button
-              id="btn-desktop-nav-pay-hub"
-              onClick={() => {
-                setModule('pay');
-                setIsStepsExpanded(false);
-              }}
-              className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer border ${
-                module === 'pay'
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                  : 'bg-white hover:bg-emerald-50 text-[#0F172A] hover:text-emerald-700 border-[#CBD5E1] hover:border-emerald-500'
-              }`}
-              title={isFr ? "Accéder à la section Certified-Pay Hub (Retraits, Swaps, IBAN Swan)" : "Open Certified-Pay Hub (Withdrawals, Swaps, Swan IBAN)"}
-            >
-              <CreditCard className={`w-3.5 h-3.5 shrink-0 ${module === 'pay' ? 'text-white' : 'text-emerald-600'}`} />
-              <span className="font-black text-[11px] sm:text-xs">
-                {isFr ? 'Pay Hub' : 'Pay Hub'}
-              </span>
-              <span className={`px-1.5 py-0.2 text-[9px] font-mono font-black ${
-                module === 'pay' ? 'bg-white text-emerald-700' : 'bg-emerald-100 text-emerald-800'
-              }`}>
-                {isFr ? '0% FRAIS' : '0% FEE'}
-              </span>
-            </button>
+            {/* The three buttons above are the only primary module navigation. Market sub-tabs live inside Market. */}
 
             <span className="text-[10px] font-mono text-[#64748B] hidden lg:inline">
               {isStepsExpanded
