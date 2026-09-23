@@ -184,6 +184,8 @@ const AppFooter: React.FC = () => {
               <span>Protocole 0.00% Zero-Fee</span>
             </span>
             <span className="text-[#CBD5E1] hidden xs:inline">•</span>
+            <a href="https://www.meta.ai/" target="_blank" rel="noopener noreferrer" className="text-[#2563EB] font-black hover:underline">META.AI — PARTNER</a>
+            <span className="text-[#CBD5E1] hidden xs:inline">•</span>
             <span className="text-[#475569] font-bold">195 PAYS & 91 SKILLS</span>
             <span className="text-[#CBD5E1] hidden xs:inline">•</span>
             <span className="text-[#94A3B8]">SYS.VER 3.0.0</span>
@@ -196,7 +198,7 @@ const AppFooter: React.FC = () => {
         {/* Legal Ownership Mention */}
         <div id="footer-ownership-notice" className="pt-4 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#64748B] font-mono gap-2 text-center sm:text-left">
           <p className="tracking-wide">
-            all the assets, companies and all the content inside this app belong to <span className="font-semibold text-[#0F172A]">ז'אן-כריסטוף</span>
+            <span className="font-semibold text-[#0F172A]">All assets, corporate entities, and content within this application are the exclusive property of Jean-Christophe Nseke. Any unauthorized use may result in legal proceedings.</span>
           </p>
           <span className="text-[10px] text-[#94A3B8] uppercase tracking-wider">
             © CERTIFIED NETWORK • TOUS DROITS RÉSERVÉS
