@@ -867,14 +867,14 @@ export const Header: React.FC = () => {
                         <span className={`font-mono font-black text-xs sm:text-sm ${
                           module === 'mediatheque' ? 'text-[#2563EB]' : 'text-[#0F172A]'
                         }`}>
-                          {isFr ? 'Médiathèque 3D' : '3D Media Library'}
+                          {isFr ? 'Médiathèque' : 'Media Library'}
                         </span>
                         <span className="px-1.5 py-0.5 bg-[#EFF6FF] text-[#2563EB] border border-[#2563EB]/30 font-mono text-[8px] font-black uppercase">
                           BEYOND 2126
                         </span>
                       </div>
                       <p className="text-[10px] sm:text-[11px] font-mono text-[#64748B] mt-0.5">
-                        {isFr ? 'Sous-onglet du Market — assets, catégories et outils 3D.' : 'Market sub-tab — 3D assets, categories and tools.'}
+                        {isFr ? 'Sous-onglet du Market — assets, catégories et fiches de design.' : 'Market sub-tab — assets, categories and design sheets.'}
                       </p>
                     </div>
                   </div>
