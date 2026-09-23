@@ -584,30 +584,24 @@ export const Header: React.FC = () => {
                 {isFr ? '0% FRAIS' : '0% FEE'}
               </span>
             </button>
-
-            {/* DESKTOP DIRECT BUTTON: MÉDIATHÈQUE 3D // BEYOND 2126 */}
             <button
-              id="btn-desktop-nav-mediatheque"
+              id="btn-desktop-nav-tutorials"
               onClick={() => {
-                setModule('mediatheque');
+                setModule('tutorial');
                 setIsStepsExpanded(false);
               }}
               className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer border ${
-                module === 'mediatheque'
+                module === 'tutorial'
                   ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-xs'
                   : 'bg-white hover:bg-[#EFF6FF] text-[#0F172A] hover:text-[#2563EB] border-[#CBD5E1] hover:border-[#2563EB]'
               }`}
-              title={isFr ? "Ouvrir la Médiathèque Numérique 3D // Beyond 2126" : "Open 3D Media Library // Beyond 2126"}
+              title={isFr ? "Ouvrir les tutoriels officiels" : "Open official tutorials"}
             >
-              <Boxes className={`w-3.5 h-3.5 shrink-0 ${module === 'mediatheque' ? 'text-white' : 'text-[#2563EB]'}`} />
-              <span className="font-black text-[11px] sm:text-xs">
-                {isFr ? 'Médiathèque 3D' : '3D Media Library'}
-              </span>
+              <BookOpen className={`w-3.5 h-3.5 shrink-0 ${module === 'tutorial' ? 'text-white' : 'text-[#2563EB]'}`} />
+              <span className="font-black text-[11px] sm:text-xs">Tutorials</span>
               <span className={`px-1.5 py-0.2 text-[9px] font-mono font-black ${
-                module === 'mediatheque' ? 'bg-white text-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB]'
-              }`}>
-                BEYOND 2126
-              </span>
+                module === 'tutorial' ? 'bg-white text-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB]'
+              }`}>12 STEPS</span>
             </button>
 
             <span className="text-[10px] font-mono text-[#64748B] hidden lg:inline">
