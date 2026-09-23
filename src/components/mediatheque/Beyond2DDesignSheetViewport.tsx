@@ -22,8 +22,12 @@ import {
 } from 'lucide-react';
 
 
-/** True orthographic projection of the same procedural asset used by the 3D viewport. */
-const OrthographicAssetPreview: React.FC<{ item: Beyond3DItem; params: BeyondModelParams; view: 'side' | 'top' }> = ({ item, params, view }) => {
+/** Render the same procedural asset inside the 2D design-sheet presentation for the requested view. */
+const DesignSheetAssetView: React.FC<{
+  item: Beyond3DItem;
+  params: BeyondModelParams;
+  view: 'front' | 'side' | 'rear' | 'top';
+}> = ({ item, params, view }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -31,17 +35,17 @@ const OrthographicAssetPreview: React.FC<{ item: Beyond3DItem; params: BeyondMod
     if (!canvas) return;
 
     const host = canvas.parentElement;
-    const width = Math.max(240, host?.clientWidth || 640);
-    const height = 250;
+    const width = Math.max(320, host?.clientWidth || 900);
+    const height = 520;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xffffff);
+    scene.background = new THREE.Color(0xfbfbfb);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    const group = BeyondProceduralSculptor.sculpt(item, { ...params, wireframe: false }).group;
+    const { group } = BeyondProceduralSculptor.sculpt(item, { ...params, wireframe: false });
     scene.add(group);
 
     const box = new THREE.Box3().setFromObject(group);
@@ -49,35 +53,54 @@ const OrthographicAssetPreview: React.FC<{ item: Beyond3DItem; params: BeyondMod
     const size = box.getSize(new THREE.Vector3());
     group.position.sub(center);
 
-    // Fit the asset to the orthographic frame while preserving its proportions.
     const maxDimension = Math.max(size.x, size.y, size.z, 1);
-    const halfHeight = maxDimension * 0.62;
     const aspect = width / height;
+    const halfHeight = maxDimension * 0.72;
     const camera = new THREE.OrthographicCamera(
-      -halfHeight * aspect, halfHeight * aspect,
-      halfHeight, -halfHeight, 0.01, maxDimension * 20
+      -halfHeight * aspect,
+      halfHeight * aspect,
+      halfHeight,
+      -halfHeight,
+      0.01,
+      maxDimension * 20
     );
 
-    if (view === 'side') {
-      camera.position.set(0, 0, maxDimension * 4);
-      camera.up.set(0, 1, 0);
-    } else {
-      camera.position.set(0, maxDimension * 4, 0);
-      camera.up.set(0, 0, -1);
+    // CERTIFIED view convention: front = +Z, side = +X, rear = -Z, top = +Y.
+    switch (view) {
+      case 'side':
+        camera.position.set(maxDimension * 4, 0, 0);
+        camera.up.set(0, 1, 0);
+        break;
+      case 'rear':
+        camera.position.set(0, 0, -maxDimension * 4);
+        camera.up.set(0, 1, 0);
+        break;
+      case 'top':
+        camera.position.set(0, maxDimension * 4, 0);
+        camera.up.set(0, 0, -1);
+        break;
+      case 'front':
+      default:
+        camera.position.set(0, 0, maxDimension * 4);
+        camera.up.set(0, 1, 0);
+        break;
     }
     camera.lookAt(0, 0, 0);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xdbeafe, 2.2));
-    const key = new THREE.DirectionalLight(0xffffff, 2.5);
-    key.position.set(4, 8, 6);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xdbeafe, 2.0));
+    const key = new THREE.DirectionalLight(0xffffff, 2.6);
+    key.position.set(5, 8, 7);
     scene.add(key);
 
-    const grid = new THREE.GridHelper(maxDimension * 2.2, 12, 0xcbd5e1, 0xe2e8f0);
-    if (view === 'side') {
+    const grid = new THREE.GridHelper(maxDimension * 2.2, 14, 0xcbd5e1, 0xe2e8f0);
+    if (view === 'top') {
+      grid.position.y = -size.y * 0.02;
+    } else if (view === 'side') {
+      grid.rotation.x = Math.PI / 2;
+      grid.position.x = -size.x * 0.02;
+    } else {
       grid.rotation.x = Math.PI / 2;
       grid.position.z = -size.z * 0.02;
-    } else {
-      grid.position.y = -size.y * 0.02;
     }
     scene.add(grid);
 
@@ -95,7 +118,21 @@ const OrthographicAssetPreview: React.FC<{ item: Beyond3DItem; params: BeyondMod
     };
   }, [item, params, view]);
 
-  return <canvas ref={canvasRef} className="w-full h-[250px] block" aria-label={view === 'side' ? 'Vue orthographique de côté' : 'Vue orthographique du dessus'} />;
+  const labels = {
+    front: 'Vue de face',
+    side: 'Vue de côté',
+    rear: 'Vue arrière',
+    top: 'Vue de dessus'
+  };
+
+  return (
+    <div className="relative w-full h-full min-h-[320px] sm:min-h-[420px] flex items-center justify-center">
+      <canvas ref={canvasRef} className="w-full h-full block" aria-label={labels[view]} />
+      <div className="absolute top-3 left-3 px-2 py-1 bg-white/90 border border-[#CBD5E1] text-[8px] font-mono font-black uppercase tracking-wider text-[#2563EB]">
+        VUE // {view.toUpperCase()}
+      </div>
+    </div>
+  );
 };
 
 interface Beyond2DDesignSheetViewportProps {
@@ -114,7 +151,8 @@ export const Beyond2DDesignSheetViewport: React.FC<Beyond2DDesignSheetViewportPr
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
-  const [activeTab, setActiveTab] = useState<'sheet' | 'prompt' | 'ortho'>('sheet');
+  const [activeTab, setActiveTab] = useState<'sheet' | 'prompt'>('sheet');
+  const [activeView, setActiveView] = useState<'front' | 'side' | 'rear' | 'top'>('front');
   const [renderVariant, setRenderVariant] = useState(0);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -226,14 +264,7 @@ export const Beyond2DDesignSheetViewport: React.FC<Beyond2DDesignSheetViewportPr
             >
               Fiche 2D
             </button>
-            <button
-              onClick={() => setActiveTab('ortho')}
-              className={`px-2 py-0.5 transition-all cursor-pointer ${
-                activeTab === 'ortho' ? 'bg-white text-[#2563EB] shadow-2xs' : 'text-[#64748B] hover:text-[#0F172A]'
-              }`}
-            >
-              Vues Ortho
-            </button>
+
             <button
               onClick={() => setActiveTab('prompt')}
               className={`px-2 py-0.5 transition-all cursor-pointer ${
@@ -319,6 +350,7 @@ export const Beyond2DDesignSheetViewport: React.FC<Beyond2DDesignSheetViewportPr
 
           {/* MAIN HERO ARTWORK (HIGH-FIDELITY VECTOR SVG RENDER OF THE ASSET) */}
           <div className="relative z-10 my-2 sm:my-6 flex items-center justify-center min-h-[320px] sm:min-h-[420px] bg-[#FBFBFB] border border-[#F1F5F9]">
+            {activeView === 'front' ? (
             <svg
               id="certified-2d-sheet-svg"
               viewBox="0 0 900 520"
@@ -610,54 +642,36 @@ export const Beyond2DDesignSheetViewport: React.FC<Beyond2DDesignSheetViewportPr
                 </text>
               </g>
             </svg>
+            ) : (
+              <DesignSheetAssetView item={item} params={params} view={activeView} />
+            )}
           </div>
 
-          {/* 3. MINI ORTHOGRAPHIC PERSPECTIVE THUMBNAILS (FRONT, SIDE, REAR, TOP) */}
+          {/* 3. VIEW SELECTOR — THE SAME 2D DESIGN SHEET, DIFFERENT ACTIVE VIEW */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-[#E2E8F0]">
-            <div className="bg-[#F8FAFC] border border-[#CBD5E1] p-2 text-center">
-              <span className="text-[8px] font-mono font-bold text-[#64748B] block uppercase tracking-wider">
-                VUE // FRONT
-              </span>
-              <div className="h-10 flex items-center justify-center">
-                <div className="w-12 h-6 rounded-full border border-[#2563EB] bg-white flex items-center justify-center">
-                  <div className="w-2 h-2 rounded-full bg-[#2563EB]" />
+            {([
+              ['front', 'FRONT'],
+              ['side', 'SIDE'],
+              ['rear', 'REAR'],
+              ['top', 'TOP']
+            ] as const).map(([view, label]) => (
+              <button
+                key={view}
+                type="button"
+                onClick={() => setActiveView(view)}
+                className={`bg-[#F8FAFC] border p-2 text-center transition-all cursor-pointer ${activeView === view ? 'border-[#2563EB] bg-[#EFF6FF] shadow-sm' : 'border-[#CBD5E1] hover:border-[#94A3B8]'}`}
+                aria-pressed={activeView === view}
+              >
+                <span className={`text-[8px] font-mono font-bold block uppercase tracking-wider ${activeView === view ? 'text-[#2563EB]' : 'text-[#64748B']}`}>
+                  VUE // {label}
+                </span>
+                <div className="h-10 flex items-center justify-center">
+                  <div className={`w-16 h-7 border flex items-center justify-center ${activeView === view ? 'border-[#2563EB] bg-white' : 'border-[#CBD5E1] bg-white'}`}>
+                    <span className="text-[8px] font-mono font-black text-[#94A3B8]">{label}</span>
+                  </div>
                 </div>
-              </div>
-            </div>
-
-            <div className="bg-[#F8FAFC] border border-[#CBD5E1] p-2 text-center">
-              <span className="text-[8px] font-mono font-bold text-[#64748B] block uppercase tracking-wider">
-                VUE // SIDE
-              </span>
-              <div className="h-10 flex items-center justify-center">
-                <div className="w-16 h-4 rounded-full border border-[#2563EB] bg-white flex items-center justify-between px-1">
-                  <div className="w-2 h-2 rounded-full bg-[#7BEFFF]" />
-                  <div className="w-2 h-2 rounded-full bg-[#7BEFFF]" />
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-[#F8FAFC] border border-[#CBD5E1] p-2 text-center">
-              <span className="text-[8px] font-mono font-bold text-[#64748B] block uppercase tracking-wider">
-                VUE // REAR
-              </span>
-              <div className="h-10 flex items-center justify-center">
-                <div className="w-12 h-6 rounded-full border border-[#2563EB] bg-white flex items-center justify-center">
-                  <div className="w-4 h-1 rounded-full bg-[#8B5CF6]" />
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-[#F8FAFC] border border-[#CBD5E1] p-2 text-center">
-              <span className="text-[8px] font-mono font-bold text-[#64748B] block uppercase tracking-wider">
-                VUE // TOP
-              </span>
-              <div className="h-10 flex items-center justify-center">
-                <div className="w-16 h-7 rounded-2xl border border-[#2563EB] bg-white flex items-center justify-center">
-                  <div className="w-6 h-2 rounded-full bg-[#0F172A]" />
-                </div>
-              </div>
-            </div>
+              </button>
+            ))}
           </div>
 
           {/* 4. BOTTOM CLINICAL FEATURE MATRIX (5 PILLARS FROM REFERENCE SHEET) */}
@@ -710,40 +724,6 @@ export const Beyond2DDesignSheetViewport: React.FC<Beyond2DDesignSheetViewportPr
               <p className="text-[8px] font-mono text-[#64748B] leading-tight">
                 Full telemetry into certified neural mesh.
               </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ORTHOGRAPHIC TAB */}
-      {activeTab === 'ortho' && (
-        <div className="mt-4 bg-white border border-[#CBD5E1] p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
-            <h3 className="font-mono font-black text-xs uppercase tracking-wider text-[#0F172A]">
-              PROJECTIONS ORTHOGRAPHIQUES NORMALISÉES (ÉCHELLE 1:1)
-            </h3>
-            <span className="text-[9px] font-mono text-[#64748B]">CAD SPEC V2126.4</span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 bg-[#F8FAFC] border border-[#CBD5E1] space-y-2">
-              <div className="flex items-center justify-between text-[10px] font-bold text-[#0F172A]">
-                <span>VUE DE CÔTÉ (PROFILE VIEW)</span>
-                <span className="text-[#2563EB]">{item.dimensions.length} × {item.dimensions.height}</span>
-              </div>
-              <div className="h-[250px] bg-white border border-[#E2E8F0] overflow-hidden">
-                <OrthographicAssetPreview item={item} params={params} view="side" />
-              </div>
-            </div>
-
-            <div className="p-4 bg-[#F8FAFC] border border-[#CBD5E1] space-y-2">
-              <div className="flex items-center justify-between text-[10px] font-bold text-[#0F172A]">
-                <span>VUE DU DESSUS (TOP-DOWN PLAN)</span>
-                <span className="text-[#2563EB]">{item.dimensions.length} × {item.dimensions.width}</span>
-              </div>
-              <div className="h-[250px] bg-white border border-[#E2E8F0] overflow-hidden">
-                <OrthographicAssetPreview item={item} params={params} view="top" />
-              </div>
             </div>
           </div>
         </div>
