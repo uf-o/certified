@@ -241,13 +241,15 @@ export class PersistedStorageManager {
     const diskCompanies = this.loadCompaniesFromDisk();
     if (diskCompanies && diskCompanies.length > seedCompanies.length) {
       console.log(`[Storage] Hydrated ${diskCompanies.length} companies directly from local disk`);
-      // Trigger background Firestore backup if needed
-      setTimeout(() => {
-        this.saveCompaniesToFirestore(diskCompanies).catch(e =>
-          console.warn('[Storage] Background firestore sync failed:', e)
-        );
-      }, 3000);
-
+      // Firestore sync is opt-in. The local disk catalog is authoritative by default;
+      // this prevents startup from exhausting the project's free Firestore write quota.
+      if (process.env.ENABLE_FIRESTORE_CATALOG_SYNC === 'true') {
+        setTimeout(() => {
+          this.saveCompaniesToFirestore(diskCompanies).catch(e =>
+            console.warn('[Storage] Background firestore sync failed:', e)
+          );
+        }, 3000);
+      }
       return { companies: diskCompanies, source: 'disk' };
     }
 
