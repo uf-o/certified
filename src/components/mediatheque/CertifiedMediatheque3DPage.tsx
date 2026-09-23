@@ -139,9 +139,10 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
   const handleSelectTaxonomyConcept = (conceptName: string, subCat: any) => {
     setActiveCategory(subCat.categoryId);
     setCustomPrompt(
-      `${conceptName} (Univers Beyond 2126, sous-catégorie ${subCat.code} ${subCat.title}). Coque monocoque moulée en polymère blanc perle, lévitation magnétique, anneaux supraconducteurs Bleu Roi #2563EB, cœur d'énergie vert #059669 0.00% Zero-Fee, respect strict de la charte : ${subCat.rules}`
+      conceptName + " (Univers Beyond 2126, sous-catégorie " + subCat.code + " " + subCat.title + "). " +
+      "Respect strict de la charte Certified et de la Design Grammar : " + subCat.rules
     );
-    setModelParams(prev => ({
+    setModelParams((prev) => ({
       ...prev,
       ringCount: subCat.categoryId === 'animaux' ? 1 : subCat.categoryId === 'objets' ? 2 : 3,
       hullMaterial: subCat.categoryId === 'paysages' ? 'composite' : 'ceramic',
@@ -152,9 +153,7 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
       pulseAnimation: true
     }));
     const vp = document.getElementById('beyond-3d-viewport-container');
-    if (vp) {
-      vp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    if (vp) vp.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   return (
