@@ -344,7 +344,7 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
       <TaxonomyExplorerSection onSelectConcept={handleSelectTaxonomyConcept} />
 
       {/* 4.c Exhaustive master prompt library and visual documentation */}
-      <BeyondMasterPromptLibrary />
+      <BeyondMasterPromptLibrary onSelectObject={handleSelectTaxonomyConcept} />
 
       {/* 5. Central 3D Interactive Viewport */
       <div className="space-y-2">
