@@ -257,7 +257,7 @@ export const Header: React.FC = () => {
 
   // Dynamic progress calculation based on active module and step
   const getProgressPercent = () => {
-    if (module === 'market') {
+    if (module === 'market' && marketView === 'workflow') {
       switch (marketPhase) {
         case 0: return 16;
         case 1: return 32;
@@ -272,13 +272,21 @@ export const Header: React.FC = () => {
       const idx = payHubTabs.findIndex(t => t.id === payTab);
       return idx >= 0 ? Math.round(((idx + 1) / payHubTabs.length) * 100) : 50;
     }
-    if (module === 'tutorial' || (module === 'market' && marketView === 'mediatheque')) return 100;
+    if (module === 'market' && marketView === 'mediatheque') return 100;
+    if (module === 'tutorial') return 100;
     return 50;
   };
 
   // Label for the active step displayed in the retractable button
   const getActiveAccordionSummary = () => {
-    if (module === 'market' && marketView === 'mediatheque') {
+    if (module === 'market') {
+      if (marketView === 'mediatheque') {
+        return {
+          prefix: isFr ? 'Market / Médiathèque :' : 'Market / Media Library:',
+          badge: '4 CATÉGORIES • 71 SOUS-CATÉGORIES',
+          count: '71'
+        };
+      }
       const active = marketSteps.find(s => s.num === marketPhase) || marketSteps[1];
       return {
         prefix: isFr ? 'Market :' : 'Market:',
