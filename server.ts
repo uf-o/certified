@@ -1523,6 +1523,82 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     res.json({ logs: masterDb.getAuditLogs() });
   });
 
+  // Beyond 2126 hero product image generation
+  app.post('/api/mediatheque/generate-product-image', async (req, res) => {
+    try {
+      if (!ai) {
+        return res.status(503).json({
+          error: 'Gemini image generation is not configured. Set GEMINI_API_KEY on the server.'
+        });
+      }
+
+      const { prompt, itemName, category } = req.body || {};
+      if (!prompt || typeof prompt !== 'string' || prompt.trim().length < 20) {
+        return res.status(400).json({ error: 'A valid master prompt is required.' });
+      }
+
+      const finalPrompt = [
+        prompt.trim(),
+        '',
+        'VISUAL OUTPUT DIRECTION:',
+        'Create a premium vertical futuristic industrial-design presentation for the selected product.',
+        'Match the visual language of the supplied Beyond 2126 reference: a clean pale grey/white editorial background, one large photorealistic hero product render dominating the composition, smaller orthographic/detail views arranged around it, refined technical callout lines, concise futuristic annotations, elegant typography, generous negative space, and a luxury aerospace/consumer-industrial design-sheet feel.',
+        'The hero product must be the unmistakable visual focus and must clearly show the complete finished asset, not a wireframe, CAD viewport, or unfinished prototype.',
+        'Preserve the category grammar and materials from the master prompt. Adapt the form, scale, ergonomics, propulsion, anatomy, or architecture to the selected object itself.',
+        'Do not introduce unrelated objects. No people unless the selected asset itself is a wearable human-centered object. No visible screws, bolts, messy seams, gaming UI, dark cyberpunk styling, or clutter.',
+        'Use a vertical 9:16 composition suitable for a premium product presentation. Include subtle front/side/rear/top mini views or detail insets where appropriate.',
+        'Use restrained technical annotation text only; prioritize visual fidelity of the product over readable decorative text.',
+        itemName ? 'SELECTED ASSET: ' + itemName : '',
+        category ? 'CATEGORY: ' + category : ''
+      ].filter(Boolean).join('\n');
+
+      const models = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
+      let lastError: any = null;
+
+      for (const model of models) {
+        try {
+          const response = await ai.models.generateContent({
+            model,
+            contents: finalPrompt,
+            config: {
+              responseModalities: ['IMAGE'],
+              imageConfig: {
+                aspectRatio: '9:16',
+                imageSize: model === 'gemini-3.1-flash-image' ? '2K' : undefined
+              }
+            }
+          });
+
+          const parts = response.candidates?.flatMap((candidate: any) => candidate.content?.parts || []) || [];
+          const imagePart = parts.find((part: any) => part.inlineData?.data);
+
+          if (imagePart?.inlineData?.data) {
+            const mimeType = imagePart.inlineData.mimeType || 'image/png';
+            return res.json({
+              success: true,
+              model,
+              imageDataUrl: 'data:' + mimeType + ';base64,' + imagePart.inlineData.data,
+              prompt: finalPrompt
+            });
+          }
+
+          lastError = new Error('The image model returned no image data.');
+        } catch (modelError: any) {
+          lastError = modelError;
+          console.warn('[Beyond 2126 Image] ' + model + ' failed:', modelError?.message || modelError);
+        }
+      }
+
+      return res.status(502).json({
+        error: 'Image generation failed.',
+        detail: lastError?.message || 'No image was returned by the configured Gemini image models.'
+      });
+    } catch (err: any) {
+      console.error('[Beyond 2126 Image] Unexpected error:', err);
+      return res.status(500).json({ error: err?.message || 'Unexpected image generation error.' });
+    }
+  });
+
   // Beyond 2126 3D Media Library certified spec endpoint
   app.get('/api/mediatheque/meta', (req, res) => {
     res.json({
