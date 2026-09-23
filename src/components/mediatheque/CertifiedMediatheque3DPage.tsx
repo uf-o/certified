@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { UNIVERSAL_TAXONOMY_2126, TaxonomySubCategory } from '../../data/universalTaxonomy2126.js';
 import { useApp } from '../../context/AppContext.js';
-import { Copy, Search, ChevronDown, ChevronRight, Boxes, Check } from 'lucide-react';
+import { Copy, Search, ChevronDown, ChevronRight, Boxes, Check, Upload, Image as ImageIcon } from 'lucide-react';
 
 type AssetEntry = {
   id: string;
@@ -11,6 +11,7 @@ type AssetEntry = {
   subCategoryCode: string;
   subCategoryTitle: string;
   masterPrompt: string;
+  technicalPrompt: string;
 };
 
 const CATEGORY_META = [
@@ -32,6 +33,12 @@ const buildMasterPrompt = (asset: string, sub: TaxonomySubCategory, index: numbe
   return `MASTER PROMPT ${signature} — Create one unique ${asset} asset in the Beyond 2126 design language. Category: ${sub.categoryTitle}. Sub-category: ${sub.code} — ${sub.title} / ${sub.titleEn}. Apply this sub-category rule exactly: ${sub.rules} Design grammar: continuous sculptural construction, coherent futuristic engineering, seamless surfaces, restrained premium minimalism, functional details integrated into the form, precise proportions. Presentation: one complete asset, isolated and centered, full silhouette visible, neutral clean background, subtle three-quarter hero view, no text, no logo, no watermark. Materials and finish: refined ceramic/composite/titanium language selected according to the asset, controlled royal-blue #2563EB accents, restrained emerald energy details where appropriate. Lighting: soft cinematic studio illumination with crisp controlled highlights. Output: highly detailed, production-ready concept reference, clean geometry, believable construction. Unique asset signature: ${signature}. Never merge this asset with another catalog entry.`;
 };
 
+
+const buildTechnicalPrompt = (asset: string, sub: TaxonomySubCategory, masterPrompt: string): string =>
+  `TECHNICAL DRAWING PROMPT — Based strictly on the design, proportions, construction, materials and functional description defined in this master prompt: ${masterPrompt}
+
+Create ONE single technical drawing sheet for the asset “${asset}”. Show the exact same asset consistently in SIX orthographic views on one single image/page: FRONT (face), RIGHT SIDE (côté droit), LEFT SIDE (côté gauche), REAR (arrière), TOP (haut), BOTTOM (bas). Arrange the six views in a clean professional technical-drawing grid with generous spacing and identical scale where applicable. Each view must show the complete silhouette, exact geometry, proportions, construction details and visible interfaces of the same asset; maintain perfect cross-view consistency. Use orthographic projection, no perspective distortion, no exploded view, no alternate design, no second asset. Include discreet view labels: FRONT, RIGHT, LEFT, REAR, TOP, BOTTOM. White or very light technical background, precise black/blue linework, thin construction lines, hidden-line convention where appropriate, center lines, controlled dimension/annotation space without inventing measurements, clean CAD/industrial-design presentation, high legibility, no decorative background, no watermark. Preserve the Beyond 2126 design grammar and the ${sub.code} — ${sub.title} rules. Output must be the complete six-view technical sheet only, all six angles on the same single image. The six-view technical sheet is a separate image from the hero/master-prompt image.`;
+
 const buildEntries = (): AssetEntry[] => {
   const entries: AssetEntry[] = [];
   UNIVERSAL_TAXONOMY_2126.forEach(sub => {
@@ -43,7 +50,8 @@ const buildEntries = (): AssetEntry[] => {
         subCategoryId: sub.id,
         subCategoryCode: sub.code,
         subCategoryTitle: sub.title,
-        masterPrompt: buildMasterPrompt(asset, sub, index)
+        masterPrompt: buildMasterPrompt(asset, sub, index),
+        technicalPrompt: buildTechnicalPrompt(asset, sub, buildMasterPrompt(asset, sub, index))
       });
     });
   });
@@ -60,6 +68,8 @@ export const CertifiedMediathequePage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [technicalCopiedId, setTechnicalCopiedId] = useState<string | null>(null);
+  const [assetImages, setAssetImages] = useState<Record<string, string[]>>({});
 
   const subCategories = useMemo(
     () => UNIVERSAL_TAXONOMY_2126.filter(sub => sub.categoryId === category),
@@ -76,6 +86,21 @@ export const CertifiedMediathequePage: React.FC = () => {
         .some(value => value.toLowerCase().includes(q));
     });
   }, [category, subCategoryId, search]);
+
+  const copyTechnicalPrompt = async (asset: AssetEntry) => {
+    try { await navigator.clipboard.writeText(asset.technicalPrompt); setTechnicalCopiedId(asset.id); window.setTimeout(() => setTechnicalCopiedId(null), 1600); } catch { setTechnicalCopiedId(null); }
+  };
+
+  const handleUpload = (asset: AssetEntry, files: FileList | null) => {
+    if (!files) return;
+    const selected = Array.from(files).filter(file => file.type.startsWith('image/'));
+    if (!selected.length) return;
+    Promise.all(selected.map(file => new Promise<string>(resolve => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsDataURL(file);
+    }))).then(images => setAssetImages(prev => ({ ...prev, [asset.id]: [...(prev[asset.id] || []), ...images] })));
+  };
 
   const copyPrompt = async (asset: AssetEntry) => {
     try {
@@ -169,8 +194,35 @@ export const CertifiedMediathequePage: React.FC = () => {
                     <pre className="whitespace-pre-wrap text-[11px] leading-relaxed font-mono text-[#334155]">{asset.masterPrompt}</pre>
                     <button type="button" onClick={() => copyPrompt(asset)} className="mt-3 px-3 py-2 bg-[#2563EB] text-white text-[10px] font-mono font-black uppercase inline-flex items-center gap-2">
                       {copiedId === asset.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                      {copiedId === asset.id ? 'Copié' : 'Copier le prompt'}
+                      {copiedId === asset.id ? 'Copié' : 'Copier le prompt maître'}
                     </button>
+
+                    <div className="mt-5 border-t border-[#CBD5E1] pt-4">
+                      <div className="text-[9px] font-mono font-black uppercase text-[#64748B] mb-2">IMAGES LIÉES À L’ASSET</div>
+                      <label className="cursor-pointer px-3 py-2 bg-white border border-[#2563EB] text-[#2563EB] text-[10px] font-mono font-black uppercase inline-flex items-center gap-2 hover:bg-[#EFF6FF]">
+                        <Upload className="w-3.5 h-3.5" />
+                        Upload une ou plusieurs images
+                        <input type="file" accept="image/*" multiple className="hidden" onChange={e => handleUpload(asset, e.target.files)} />
+                      </label>
+                      {(assetImages[asset.id] || []).length > 0 && (
+                        <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {assetImages[asset.id].map((src, index) => (
+                            <div key={index} className="aspect-square border border-[#CBD5E1] bg-white overflow-hidden">
+                              <img src={src} alt={asset.name} className="w-full h-full object-contain" />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <div className="mt-2 text-[9px] font-mono text-[#64748B]">Les images restent liées à cet asset pendant la session.</div>
+                    </div>
+
+                    <div className="mt-5 border-t border-[#CBD5E1] pt-4">
+                      <div className="flex items-center gap-2 text-[9px] font-mono font-black uppercase text-[#64748B] mb-2"><ImageIcon className="w-3.5 h-3.5" /> Prompt technique — fiche 2D 6 vues</div>
+                      <pre className="whitespace-pre-wrap text-[11px] leading-relaxed font-mono text-[#334155]">{asset.technicalPrompt}</pre>
+                      <button type="button" onClick={() => copyTechnicalPrompt(asset)} className="mt-3 px-3 py-2 bg-[#0F172A] text-white text-[10px] font-mono font-black uppercase inline-flex items-center gap-2">
+                        {technicalCopiedId === asset.id ? 'Prompt technique copié' : 'Copier le prompt technique'}
+                      </button>
+                    </div>
                   </div>
                 )}
               </article>
