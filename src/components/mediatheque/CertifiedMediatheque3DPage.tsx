@@ -1,20 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import * as THREE from 'three';
 import {
   BEYOND_CATEGORIES,
   BEYOND_SUB_CATEGORIES,
   BEYOND_CATALOG_ITEMS,
   CERTIFIED_MASTER_PROMPTS
 } from '../../data/beyond2126Catalog.js';
-import { BeyondCategoryType, Beyond3DItem, BeyondModelParams } from '../../types.js';
-import { Beyond3DViewport } from './Beyond3DViewport.js';
-import { Beyond3DViewportDark } from './Beyond3DViewportDark.js';
+import { BeyondCategoryType, Beyond3DItem } from '../../types.js';
 import { Beyond2DDesignSheetViewport } from './Beyond2DDesignSheetViewport.js';
-import { Sam3DInferenceModal } from './Sam3DInferenceModal.js';
-import { BeyondEmbedModal } from './BeyondEmbedModal.js';
-import { StudioProceduralArchitectureModal } from './StudioProceduralArchitectureModal.js';
-import { BeyondModelControls } from './BeyondModelControls.js';
-import { BeyondExportPanel } from './BeyondExportPanel.js';
 import { TaxonomyExplorerSection } from './TaxonomyExplorerSection.js';
 import { useApp } from '../../context/AppContext.js';
 import {
@@ -50,26 +42,11 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Viewport Display Mode: 'split' | '2d' | '3d'
-  const [viewportMode, setViewportMode] = useState<'split' | '2d' | '3d'>('split');
-
-  // Modals state
-  const [isSamModalOpen, setIsSamModalOpen] = useState<boolean>(false);
-  const [isEmbedModalOpen, setIsEmbedModalOpen] = useState<boolean>(false);
-  const [isArchModalOpen, setIsArchModalOpen] = useState<boolean>(false);
-
-  // 2. Custom Prompt State for Free Generation
-  const [customPrompt, setCustomPrompt] = useState<string>(
-    "Vaisseau spatial de l'univers Beyond 2126, monocoque blanc perle, double anneau de lévitation magnétique bleu roi #2563EB, cœur d'énergie vert émeraude 0.00% Zero-Fee, silhouette de raie manta, aucune vis apparente."
-  );
-
   // 3. Current Active Item
   const currentItem = useMemo(() => {
     const found = BEYOND_CATALOG_ITEMS.find((i) => i.id === selectedItemId);
     return found || BEYOND_CATALOG_ITEMS[0];
   }, [selectedItemId]);
-
-  // 4. Procedural Parameters State
-  const [modelParams, setModelParams] = useState<BeyondModelParams>(currentItem.defaultParams);
 
   // 5. When item changes, sync default params
   const handleSelectItem = (item: Beyond3DItem) => {
@@ -120,66 +97,8 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
     });
   }, [activeCategory, selectedSubCategoryId, searchQuery]);
 
-  // 9. Reference to generated Three.js group for exporting
-  const [generatedModelGroup, setGeneratedModelGroup] = useState<THREE.Group | null>(null);
-
-  // 10. Free generation trigger
-  const handleGenerateFromPrompt = () => {
-    const promptLower = customPrompt.toLowerCase();
-
-    let finish: BeyondModelParams['materialFinish'] = 'pearl_white';
-    if (promptLower.includes('titane') || promptLower.includes('titanium')) finish = 'titanium_brushed';
-    if (promptLower.includes('noir') || promptLower.includes('obsidienne') || promptLower.includes('black')) finish = 'obsidian_black';
-
-    let energy: BeyondModelParams['energyColor'] = 'royal_blue';
-    if (promptLower.includes('vert') || promptLower.includes('green') || promptLower.includes('émeraude')) energy = 'success_green';
-    if (promptLower.includes('violet') || promptLower.includes('ultraviolet')) energy = 'ultraviolet';
-    if (promptLower.includes('blanc') || promptLower.includes('pure')) energy = 'pure_white';
-
-    let ringCount = 2;
-    if (promptLower.includes('triple') || promptLower.includes('3 anneaux')) ringCount = 3;
-    if (promptLower.includes('simple') || promptLower.includes('1 anneau')) ringCount = 1;
-    if (promptLower.includes('sans anneau')) ringCount = 0;
-
-    setModelParams((prev) => ({
-      ...prev,
-      materialFinish: finish,
-      energyColor: energy,
-      ringCount: ringCount,
-      coreIntensity: 1.5,
-      levitationAnimation: true,
-      pulseAnimation: true
-    }));
-  };
-
   const handleSelectTaxonomyConcept = (conceptName: string, subCat: any) => {
     setActiveCategory(subCat.categoryId);
-    setCustomPrompt(
-      `${conceptName} (Univers Beyond 2126, sous-catégorie ${subCat.code} ${subCat.title}). Coque monocoque moulée en polymère blanc perle, lévitation magnétique, anneaux supraconducteurs Bleu Roi #2563EB, cœur d'énergie vert #059669 0.00% Zero-Fee, respect strict de la charte : ${subCat.rules}`
-    );
-    setModelParams((prev) => ({
-      ...prev,
-      ringCount: subCat.categoryId === 'animaux' ? 1 : subCat.categoryId === 'objets' ? 2 : 3,
-      hullMaterial: subCat.categoryId === 'paysages' ? 'composite' : 'ceramic',
-      primaryColor: '#FFFFFF',
-      ringColor: '#2563EB',
-      coreColor: '#059669',
-      levitationAnimation: true,
-      pulseAnimation: true
-    }));
-    const vp = document.getElementById('beyond-viewport-section');
-    if (vp) {
-      vp.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  // Convert 2D to 3D Trigger
-  const handleConvertTo3D = () => {
-    setIsSamModalOpen(true);
-  };
-
-  const handleSamComplete = () => {
-    setViewportMode('3d');
     const vp = document.getElementById('beyond-viewport-section');
     if (vp) {
       vp.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -207,11 +126,11 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-display font-black tracking-tight text-[#0F172A] uppercase">
-              STUDIO 2D DESIGN SHEET & GÉNÉRATEUR 3D PROCEDURAL // BEYOND 2126
+              STUDIO 2D DESIGN SHEET // BEYOND 2126
             </h1>
 
             <p className="text-xs sm:text-sm font-sans text-[#334155] max-w-3xl mt-1 leading-relaxed">
-              Explorez les fiches de design industriel 2D sous éclairage studio blanc, convertissez-les en modèles 3D volumiques via le moteur d'inférence <strong className="text-[#2563EB]">SAM 3D</strong>, visualisez-les dans le <strong className="text-[#0F172A]">viewport 3D sombre</strong> avec shaders PBR blanc laqué et néons émissifs, et exportez aux formats <strong className="text-[#2563EB]">.glb</strong>, <strong className="text-[#0F172A]">.gltf</strong>, <strong className="text-[#0F172A]">.ply</strong> et <strong className="text-amber-700">.b3d</strong>.
+              Explorez les fiches de design industriel 2D sous éclairage studio blanc dans le viewport 2D CERTIFIED 2126.
             </p>
           </div>
 
@@ -379,83 +298,9 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
       {/* 4.b Universal Taxonomy Explorer */}
       <TaxonomyExplorerSection onSelectConcept={handleSelectTaxonomyConcept} />
 
-      {/* 5. VIEWPORT SECTION (2D DESIGN SHEET & 3D DARK VIEWPORT) */}
+      {/* 5. VIEWPORT 2D ONLY */}
       <div id="beyond-viewport-section" className="space-y-3">
-        {/* Viewport Mode Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 p-2 bg-white border border-[#CBD5E1] text-xs font-mono">
-          <div className="flex items-center space-x-2">
-            <span className="text-[#64748B] uppercase font-bold">Mode d'affichage :</span>
-            <div className="flex items-center bg-[#F1F5F9] border border-[#CBD5E1] p-0.5">
-              <button
-                onClick={() => setViewportMode('split')}
-                className={`px-3 py-1 font-bold uppercase transition-all cursor-pointer ${
-                  viewportMode === 'split'
-                    ? 'bg-[#2563EB] text-white shadow-2xs'
-                    : 'text-[#64748B] hover:text-[#0F172A]'
-                }`}
-              >
-                Vue Double (2D + 3D)
-              </button>
-              <button
-                onClick={() => setViewportMode('2d')}
-                className={`px-3 py-1 font-bold uppercase transition-all cursor-pointer ${
-                  viewportMode === '2d'
-                    ? 'bg-[#2563EB] text-white shadow-2xs'
-                    : 'text-[#64748B] hover:text-[#0F172A]'
-                }`}
-              >
-                Fiche 2D Studio Seule
-              </button>
-              <button
-                onClick={() => setViewportMode('3d')}
-                className={`px-3 py-1 font-bold uppercase transition-all cursor-pointer ${
-                  viewportMode === '3d'
-                    ? 'bg-[#0F172A] text-white shadow-2xs'
-                    : 'text-[#64748B] hover:text-[#0F172A]'
-                }`}
-              >
-                Viewport 3D Sombre Seul
-              </button>
-            </div>
-          </div>
-
-          <div className="text-[10px] text-[#64748B]">
-            Asset actif : <strong className="text-[#2563EB]">{currentItem.name}</strong> ({currentItem.modelCode})
-          </div>
-        </div>
-
-        {/* Viewport Content according to mode */}
-        {viewportMode === 'split' && (
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
-            <Beyond2DDesignSheetViewport
-              item={currentItem}
-              params={modelParams}
-              onConvertTo3D={handleConvertTo3D}
-            />
-            <Beyond3DViewportDark
-              item={currentItem}
-              params={modelParams}
-              onModelGenerated={(group) => setGeneratedModelGroup(group)}
-            />
-          </div>
-        )}
-
-        {viewportMode === '2d' && (
-          <Beyond2DDesignSheetViewport
-            item={currentItem}
-            params={modelParams}
-            onConvertTo3D={handleConvertTo3D}
-          />
-        )}
-
-        {viewportMode === '3d' && (
-          <Beyond3DViewportDark
-            item={currentItem}
-            params={modelParams}
-            onModelGenerated={(group) => setGeneratedModelGroup(group)}
-            onBackTo2D={() => setViewportMode('2d')}
-          />
-        )}
+        <Beyond2DDesignSheetViewport item={currentItem} />
       </div>
 
       {/* 6. Technical Grammar Specifications Sheet */}
