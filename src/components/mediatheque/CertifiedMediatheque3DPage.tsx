@@ -10,6 +10,7 @@ import { Beyond3DViewport } from './Beyond3DViewport.js';
 import { BeyondModelControls } from './BeyondModelControls.js';
 import { BeyondExportPanel } from './BeyondExportPanel.js';
 import { TaxonomyExplorerSection } from './TaxonomyExplorerSection.js';
+import { BeyondMasterPromptLibrary } from './BeyondMasterPromptLibrary.js';
 import { useApp } from '../../context/AppContext.js';
 import {
   Box,
@@ -342,7 +343,10 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
       {/* 4.b Universal Taxonomy Explorer (71 Sub-categories & ~1,700+ Assets) */}
       <TaxonomyExplorerSection onSelectConcept={handleSelectTaxonomyConcept} />
 
-      {/* 5. Central 3D Interactive Viewport */}
+      {/* 4.c Exhaustive master prompt library and visual documentation */}
+      <BeyondMasterPromptLibrary />
+
+      {/* 5. Central 3D Interactive Viewport */
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs font-mono text-[#64748B] px-1">
           <div className="flex items-center gap-1.5">
