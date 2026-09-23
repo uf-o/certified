@@ -1,34 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import {
-  BEYOND_CATEGORIES,
-  BEYOND_SUB_CATEGORIES,
-  BEYOND_CATALOG_ITEMS,
-  CERTIFIED_MASTER_PROMPTS
-} from '../../data/beyond2126Catalog.js';
-import { BeyondCategoryType, Beyond3DItem } from '../../types.js';
-import { Beyond2DDesignSheetViewport } from './Beyond2DDesignSheetViewport.js';
-import { TaxonomyExplorerSection } from './TaxonomyExplorerSection.js';
-import { useApp } from '../../context/AppContext.js';
-import {
-  Box,
   Boxes,
-  Sparkles,
-  ShieldCheck,
-  Zap,
-  Layers,
-  Compass,
-  Download,
-  Info,
-  Sliders,
-  ChevronRight,
-  Filter,
   CheckCircle2,
-  Wand2,
-  Search,
-  Share2,
-  Cpu,
-  Eye,
-  Maximize2
+  Filter,
+  Info,
+  Search
 } from 'lucide-react';
 
 export const CertifiedMediatheque3DPage: React.FC = () => {
@@ -134,24 +110,6 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
             </p>
           </div>
 
-          {/* Quick External Actions: Embed & Architecture */}
-          <div className="shrink-0 flex flex-wrap md:flex-col items-end gap-2 font-mono text-[11px]">
-            <button
-              onClick={() => setIsEmbedModalOpen(true)}
-              className="px-3 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold uppercase flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors"
-            >
-              <Share2 className="w-3.5 h-3.5" />
-              <span>🔗 EXPORTER / EMBED LE STUDIO</span>
-            </button>
-
-            <button
-              onClick={() => setIsArchModalOpen(true)}
-              className="px-3 py-1.5 bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A] font-bold uppercase flex items-center gap-1.5 cursor-pointer transition-colors"
-            >
-              <Cpu className="w-3.5 h-3.5 text-[#2563EB]" />
-              <span>ARCHITECTURE LOGICIELLE THREE.JS</span>
-            </button>
-          </div>
         </div>
       </div>
 
