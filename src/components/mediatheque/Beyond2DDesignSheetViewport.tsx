@@ -43,7 +43,6 @@ const DesignSheetAssetView: React.FC<{
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height, false);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const { group } = BeyondProceduralSculptor.sculpt(item, { ...params, wireframe: false });
     scene.add(group);
@@ -118,7 +117,7 @@ const DesignSheetAssetView: React.FC<{
     };
   }, [item, params, view]);
 
-  const labels = {
+  const labels: Record<'front' | 'side' | 'rear' | 'top', string> = {
     front: 'Vue de face',
     side: 'Vue de côté',
     rear: 'Vue arrière',
