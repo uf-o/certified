@@ -645,22 +645,22 @@ export const Beyond2DDesignSheetViewport: React.FC<Beyond2DDesignSheetViewportPr
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-[#E2E8F0]">
             <button type="button" onClick={() => setActiveView('front')} aria-pressed={activeView === 'front'}
               className={`bg-[#F8FAFC] border p-2 text-center transition-all cursor-pointer ${activeView === 'front' ? 'border-[#2563EB] bg-[#EFF6FF] shadow-sm' : 'border-[#CBD5E1] hover:border-[#94A3B8]'}`}>
-              <span className={`text-[8px] font-mono font-bold block uppercase tracking-wider ${activeView === 'front' ? 'text-[#2563EB]' : 'text-[#64748B']}`}>VUE // FRONT</span>
+              <span className={`text-[8px] font-mono font-bold block uppercase tracking-wider ${activeView === 'front' ? 'text-[#2563EB]' : 'text-[#64748B]}`}>VUE // FRONT</span>
               <div className="h-10 flex items-center justify-center"><div className="w-16 h-7 border border-[#CBD5E1] bg-white flex items-center justify-center"><span className="text-[8px] font-mono font-black text-[#94A3B8]">FRONT</span></div></div>
             </button>
             <button type="button" onClick={() => setActiveView('side')} aria-pressed={activeView === 'side'}
               className={`bg-[#F8FAFC] border p-2 text-center transition-all cursor-pointer ${activeView === 'side' ? 'border-[#2563EB] bg-[#EFF6FF] shadow-sm' : 'border-[#CBD5E1] hover:border-[#94A3B8]'}`}>
-              <span className={`text-[8px] font-mono font-bold block uppercase tracking-wider ${activeView === 'side' ? 'text-[#2563EB]' : 'text-[#64748B']}`}>VUE // SIDE</span>
+              <span className={`text-[8px] font-mono font-bold block uppercase tracking-wider ${activeView === 'side' ? 'text-[#2563EB]' : 'text-[#64748B]}`}>VUE // SIDE</span>
               <div className="h-10 flex items-center justify-center"><div className="w-16 h-7 border border-[#CBD5E1] bg-white flex items-center justify-center"><span className="text-[8px] font-mono font-black text-[#94A3B8]">SIDE</span></div></div>
             </button>
             <button type="button" onClick={() => setActiveView('rear')} aria-pressed={activeView === 'rear'}
               className={`bg-[#F8FAFC] border p-2 text-center transition-all cursor-pointer ${activeView === 'rear' ? 'border-[#2563EB] bg-[#EFF6FF] shadow-sm' : 'border-[#CBD5E1] hover:border-[#94A3B8]'}`}>
-              <span className={`text-[8px] font-mono font-bold block uppercase tracking-wider ${activeView === 'rear' ? 'text-[#2563EB]' : 'text-[#64748B']}`}>VUE // REAR</span>
+              <span className={`text-[8px] font-mono font-bold block uppercase tracking-wider ${activeView === 'rear' ? 'text-[#2563EB]' : 'text-[#64748B]}`}>VUE // REAR</span>
               <div className="h-10 flex items-center justify-center"><div className="w-16 h-7 border border-[#CBD5E1] bg-white flex items-center justify-center"><span className="text-[8px] font-mono font-black text-[#94A3B8]">REAR</span></div></div>
             </button>
             <button type="button" onClick={() => setActiveView('top')} aria-pressed={activeView === 'top'}
               className={`bg-[#F8FAFC] border p-2 text-center transition-all cursor-pointer ${activeView === 'top' ? 'border-[#2563EB] bg-[#EFF6FF] shadow-sm' : 'border-[#CBD5E1] hover:border-[#94A3B8]'}`}>
-              <span className={`text-[8px] font-mono font-bold block uppercase tracking-wider ${activeView === 'top' ? 'text-[#2563EB]' : 'text-[#64748B']}`}>VUE // TOP</span>
+              <span className={`text-[8px] font-mono font-bold block uppercase tracking-wider ${activeView === 'top' ? 'text-[#2563EB]' : 'text-[#64748B]}`}>VUE // TOP</span>
               <div className="h-10 flex items-center justify-center"><div className="w-16 h-7 border border-[#CBD5E1] bg-white flex items-center justify-center"><span className="text-[8px] font-mono font-black text-[#94A3B8]">TOP</span></div></div>
             </button>
           </div>
