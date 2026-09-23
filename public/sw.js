@@ -1,5 +1,5 @@
 // Service Worker for CERTIFIED PWA
-const CACHE_NAME = 'certified-pwa-v1';
+const CACHE_NAME = 'certified-pwa-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
