@@ -7,7 +7,7 @@ import { Phase3ProjectBrief } from './components/market/Phase3ProjectBrief.js';
 import { Phase4PostStudio } from './components/market/Phase4PostStudio.js';
 import { Phase5GetPaid } from './components/market/Phase5GetPaid.js';
 import { CertifiedPayHub } from './components/pay/CertifiedPayHub.js';
-import { CertifiedMediatheque3DPage } from './components/mediatheque/CertifiedMediatheque3DPage.js';
+import { CertifiedMediathequePage } from './components/mediatheque/CertifiedMediatheque3DPage.js';
 import { ReceiptModal } from './components/pay/ReceiptModal.js';
 import { PaymentClaimConfirmationModal } from './components/pay/PaymentClaimConfirmationModal.js';
 import { DataManagementModal } from './components/admin/DataManagementModal.js';
@@ -81,7 +81,7 @@ const ToastContainer: React.FC = () => {
 };
 
 const MainContent: React.FC = () => {
-  const { module, marketPhase, marketView } = useApp();
+  const { module, marketPhase, marketView, setMarketPhase, setMarketView } = useApp();
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative">
@@ -94,8 +94,19 @@ const MainContent: React.FC = () => {
 
       {module === 'market' ? (
         <div className="space-y-6 relative z-10">
-          {marketView === 'mediatheque' ? <CertifiedMediatheque3DPage /> : null}
-          {marketView === 'workflow' && marketPhase === 0 && <CertifiedTutorialPage />}
+          <nav aria-label="Market sub-navigation" className="flex flex-wrap items-center gap-2 bg-white border border-[#CBD5E1] p-2">
+            <button type="button" onClick={() => setMarketView('workflow')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all ${marketView === 'workflow' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Étapes Market (01→05)</button>
+            <button type="button" onClick={() => setMarketView('mediatheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all ${marketView === 'mediatheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Médiathèque</button>
+          </nav>
+          {marketView === 'mediatheque' ? <CertifiedMediathequePage /> : null}
+          {marketView === 'workflow' && marketPhase === 0 && (
+            <section className="bg-white border border-[#CBD5E1] p-6">
+              <div className="text-[10px] font-mono font-black uppercase text-[#2563EB]">MARKET / CREATIVE WORKFLOW</div>
+              <h1 className="mt-2 text-2xl font-display font-black uppercase">Creative Job Workflow</h1>
+              <p className="mt-2 text-sm text-[#475569]">Parcourez les étapes Market pour découvrir des entreprises, générer des opportunités créatives, structurer un brief et accéder au règlement.</p>
+              <button type="button" onClick={() => setMarketPhase(1)} className="mt-4 px-4 py-2 bg-[#2563EB] text-white text-xs font-mono font-black uppercase">Commencer la découverte</button>
+            </section>
+          )}
           {marketView === 'workflow' && marketPhase === 1 && <Phase1CompanySearch />}
           {marketView === 'workflow' && marketPhase === 2 && <Phase2IdeasGenerator />}
           {marketView === 'workflow' && marketPhase === 3 && <Phase3ProjectBrief />}
