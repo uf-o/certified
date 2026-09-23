@@ -278,10 +278,10 @@ export const Header: React.FC = () => {
 
   // Label for the active step displayed in the retractable button
   const getActiveAccordionSummary = () => {
-    if (module === 'market') {
+    if (module === 'market' && marketView === 'mediatheque') {
       const active = marketSteps.find(s => s.num === marketPhase) || marketSteps[1];
       return {
-        prefix: isFr ? 'Étapes Marché (00→05) :' : 'Market Steps (00→05):',
+        prefix: isFr ? 'Market :' : 'Market:',
         badge: `${active.code} ${active.label}`,
         count: `${getProgressPercent()}%`
       };
@@ -295,7 +295,6 @@ export const Header: React.FC = () => {
       };
     }
     if (module === 'tutorial') return { prefix: isFr ? 'Tutoriels :' : 'Tutorials:', badge: 'T-01 → T-12', count: '12' };
-    if (module === 'market' && marketView === 'mediatheque') return { prefix: isFr ? 'Médiathèque :' : 'Media Library:', badge: 'BEYOND 2126', count: '4' };
     return { prefix: 'Menu :', badge: 'Navigation', count: '' };
   };
 
@@ -564,10 +563,10 @@ export const Header: React.FC = () => {
               )}
             </button>
 
-            <button id="btn-desktop-nav-market" onClick={() => { setModule('market'); setMarketView('workflow'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'market' && marketView === 'workflow' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#2563EB] hover:text-[#2563EB]'}`}><Layers className="w-3.5 h-3.5" /><span>Market</span></button>
+            <button id="btn-desktop-nav-market" onClick={() => { setModule('market'); setMarketView('workflow'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'market' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#2563EB] hover:text-[#2563EB]'}`}><Layers className="w-3.5 h-3.5" /><span>Market</span></button>
+            <button id="btn-desktop-nav-pay-hub" onClick={() => { setModule('pay'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'pay' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-emerald-500 hover:text-emerald-700'}`}><CreditCard className={`w-3.5 h-3.5 shrink-0 ${module === 'pay' ? 'text-white' : 'text-emerald-600'}`} /><span>Pay Hub</span></button>
             <button id="btn-desktop-nav-tutorials" onClick={() => { setModule('tutorial'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'tutorial' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#0F172A]'}`}><BookOpen className="w-3.5 h-3.5" /><span>Tutorials</span></button>
-            {module === 'market' && <button id="btn-market-subtab-mediatheque" onClick={() => { setMarketView(marketView === 'mediatheque' ? 'workflow' : 'mediatheque'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${marketView === 'mediatheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#2563EB] hover:text-[#2563EB]'}`}><Boxes className="w-3.5 h-3.5" /><span>Médiathèque</span><span className="px-1.5 py-0.2 text-[9px] bg-[#EFF6FF] text-[#2563EB]">BEYOND 2126</span></button>}
-            {/* DESKTOP DIRECT BUTTON: PAY HUB (Affiché à côté du bouton pour les market steps) */}
+            {/* The three buttons above are the only primary module navigation. Market sub-tabs live inside Market. */}}
             <button
               id="btn-desktop-nav-pay-hub"
               onClick={() => {
@@ -624,7 +623,7 @@ export const Header: React.FC = () => {
                   <div>
                     <h3 className="font-mono font-black text-xs sm:text-sm uppercase tracking-wider text-[#0F172A]">
                       {module === 'market'
-                        ? (isFr ? "Étapes du Marché Créatif (How to Use → Settlement)" : "Market Workflow Steps (Discovery → Settlement)")
+                        ? (marketView === 'mediatheque' ? (isFr ? "Médiathèque Market — Taxonomie universelle" : "Market Media Library — Universal Taxonomy") : (isFr ? "Étapes du Marché Créatif (Discovery → Settlement)" : "Market Workflow Steps (Discovery → Settlement)"))
                         : module === 'pay'
                         ? (isFr ? "Onglets Pay Hub & Services Financiers (1 → 9)" : "Pay Hub Services & Financial Tabs (1 → 9)")
                         : (isFr ? "Tutoriel Officiel Pas-à-Pas (1 → 12)" : "Step-by-Step Official Tutorial (1 → 12)")}
