@@ -671,7 +671,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         if (data.postStudioAsset) setPostStudioAsset(data.postStudioAsset);
         if (data.userDossiers) setUserDossiers(data.userDossiers);
         if (data.payTab) setPayTab(data.payTab);
-        if (data.module) setModule(data.module);
+        if (data.marketView === 'mediatheque' || data.marketView === 'workflow') setMarketView(data.marketView);
+        if (data.module === 'mediatheque') {
+          setModule('market');
+          setMarketView('mediatheque');
+        } else if (data.module === 'market' || data.module === 'pay' || data.module === 'tutorial') {
+          setModule(data.module);
+        }
         return;
       }
     } catch (e) {
