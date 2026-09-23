@@ -1573,7 +1573,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
             config: {
               responseModalities: ['IMAGE'],
               imageConfig: {
-                aspectRatio: '9:16',
+                aspectRatio: '4:5',
                 imageSize: model === 'gemini-3.1-flash-image' ? '2K' : undefined
               }
             }
