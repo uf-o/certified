@@ -1,7 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { UNIVERSAL_TAXONOMY_2126, TaxonomySubCategory } from '../../data/universalTaxonomy2126.js';
 import { useApp } from '../../context/AppContext.js';
-import { Copy, Search, ChevronDown, ChevronRight, Boxes, Check, Upload, ImageIcon } from 'lucide-react';
+import { db, getStorage } from '../../lib/firebase.js';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { Copy, Search, ChevronDown, ChevronRight, Boxes, Check, Upload, ImageIcon, Trash2 } from 'lucide-react';
 
 type AssetEntry = {
   id: string;
@@ -61,7 +64,7 @@ const buildEntries = (): AssetEntry[] => {
 const ALL_ASSETS = buildEntries();
 
 export const CertifiedMediathequePage: React.FC = () => {
-  const { language } = useApp();
+  const { language, currentUser } = useApp() as any;
   const isFr = language !== 'en';
   const [category, setCategory] = useState<TaxonomySubCategory['categoryId']>('objets');
   const [subCategoryId, setSubCategoryId] = useState<string | null>(null);
@@ -69,6 +72,9 @@ export const CertifiedMediathequePage: React.FC = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [technicalCopiedId, setTechnicalCopiedId] = useState<string | null>(null);
+  const [assetImages, setAssetImages] = useState<Record<string, string[]>>({});
+  const [loadingImages, setLoadingImages] = useState<Record<string, boolean>>({});
+  const [uploadingImages, setUploadingImages] = useState<Record<string, boolean>>({});
 
   const subCategories = useMemo(
     () => UNIVERSAL_TAXONOMY_2126.filter(sub => sub.categoryId === category),
@@ -90,12 +96,95 @@ export const CertifiedMediathequePage: React.FC = () => {
     try { await navigator.clipboard.writeText(asset.technicalPrompt); setTechnicalCopiedId(asset.id); window.setTimeout(() => setTechnicalCopiedId(null), 1600); } catch { setTechnicalCopiedId(null); }
   };
 
-  const handleUpload = (asset: AssetEntry, files: FileList | null) => {
+  const loadAssetImages = async (asset: AssetEntry) => {
+    setLoadingImages(prev => ({ ...prev, [asset.id]: true }));
+    try {
+      const raw = localStorage.getItem(`certified_mediatheque_images_${asset.id}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setAssetImages(prev => ({ ...prev, [asset.id]: parsed }));
+      }
+    } catch (_) {}
+
+    try {
+      const snap = await getDoc(doc(db, 'certified_mediatheque_assets', asset.id));
+      if (snap.exists()) {
+        const data = snap.data() as { imageUrls?: string[] };
+        if (Array.isArray(data.imageUrls)) {
+          setAssetImages(prev => ({ ...prev, [asset.id]: data.imageUrls || [] }));
+          try { localStorage.setItem(`certified_mediatheque_images_${asset.id}`, JSON.stringify(data.imageUrls || [])); } catch (_) {}
+        }
+      }
+    } catch (_) {
+      // Local persistence remains available when Firestore quota is exhausted.
+    } finally {
+      setLoadingImages(prev => ({ ...prev, [asset.id]: false }));
+    }
+  };
+
+  useEffect(() => {
+    if (expandedId) {
+      const asset = ALL_ASSETS.find(item => item.id === expandedId);
+      if (asset && assetImages[asset.id] === undefined) loadAssetImages(asset);
+    }
+  }, [expandedId]);
+
+  const persistAssetImages = async (asset: AssetEntry, imageUrls: string[]) => {
+    setAssetImages(prev => ({ ...prev, [asset.id]: imageUrls }));
+    try { localStorage.setItem(`certified_mediatheque_images_${asset.id}`, JSON.stringify(imageUrls)); } catch (_) {}
+    try {
+      await setDoc(doc(db, 'certified_mediatheque_assets', asset.id), {
+        id: asset.id,
+        name: asset.name,
+        categoryId: asset.categoryId,
+        subCategoryId: asset.subCategoryId,
+        subCategoryCode: asset.subCategoryCode,
+        imageUrls,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+    } catch (_) {
+      // Firestore is an additional durable sync; local persistence keeps the images visible.
+    }
+  };
+
+  const handleUpload = async (asset: AssetEntry, files: FileList | null) => {
     if (!files) return;
     const selected = Array.from(files).filter(file => file.type.startsWith('image/'));
     if (!selected.length) return;
-    // The selected files are attached to the asset input only; Certified does not generate images here.
-    setCopiedId(null);
+
+    setUploadingImages(prev => ({ ...prev, [asset.id]: true }));
+    const urls = [...(assetImages[asset.id] || [])];
+
+    for (const file of selected) {
+      try {
+        const storage = getStorage();
+        const safeUser = currentUser?.id || 'guest';
+        const storageRef = ref(
+          storage,
+          `certified/mediatheque/${safeUser}/${asset.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`
+        );
+        const uploaded = await uploadBytes(storageRef, file);
+        urls.push(await getDownloadURL(uploaded.ref));
+      } catch (_) {
+        try {
+          const dataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          urls.push(dataUrl);
+        } catch (_) {}
+      }
+    }
+
+    await persistAssetImages(asset, urls);
+    setUploadingImages(prev => ({ ...prev, [asset.id]: false }));
+  };
+
+  const removeAssetImage = async (asset: AssetEntry, index: number) => {
+    const next = (assetImages[asset.id] || []).filter((_, i) => i !== index);
+    await persistAssetImages(asset, next);
   };
 
   const copyPrompt = async (asset: AssetEntry) => {
@@ -195,11 +284,12 @@ export const CertifiedMediathequePage: React.FC = () => {
 
                     <div className="mt-5 border-t border-[#CBD5E1] pt-4">
                       <div className="text-[9px] font-mono font-black uppercase text-[#64748B] mb-2">IMAGES À LIER À L’ASSET</div>
-                      <label className="cursor-pointer px-3 py-2 bg-white border border-[#2563EB] text-[#2563EB] text-[10px] font-mono font-black uppercase inline-flex items-center gap-2 hover:bg-[#EFF6FF]">
+                      <label className={`cursor-pointer px-3 py-2 bg-white border border-[#2563EB] text-[#2563EB] text-[10px] font-mono font-black uppercase inline-flex items-center gap-2 hover:bg-[#EFF6FF] ${uploadingImages[asset.id] ? 'opacity-50 pointer-events-none' : ''}`}>
                         <Upload className="w-3.5 h-3.5" />
-                        Upload une ou plusieurs images
+                        {uploadingImages[asset.id] ? 'Sauvegarde...' : 'Upload une ou plusieurs images'}
                         <input type="file" accept="image/*" multiple className="hidden" onChange={e => handleUpload(asset, e.target.files)} />
                       </label>
+                      <p className="mt-2 text-[9px] font-mono text-[#94A3B8]">Toutes les images restent liées à ce produit et sont rechargées lorsque vous rouvrez l’asset.</p>
                     </div>
 
                     <div className="mt-5 border-t border-[#CBD5E1] pt-4">
@@ -208,6 +298,29 @@ export const CertifiedMediathequePage: React.FC = () => {
                       <button type="button" onClick={() => copyTechnicalPrompt(asset)} className="mt-3 px-3 py-2 bg-[#0F172A] text-white text-[10px] font-mono font-black uppercase inline-flex items-center gap-2">
                         {technicalCopiedId === asset.id ? 'Prompt technique copié' : 'Copier le prompt technique'}
                       </button>
+
+                      <div className="mt-5 border-t border-[#CBD5E1] pt-4">
+                        <div className="text-[9px] font-mono font-black uppercase text-[#64748B] mb-2">IMAGES DU PRODUIT — ARCHIVE PERMANENTE</div>
+                        {loadingImages[asset.id] ? (
+                          <div className="py-6 text-center text-[10px] font-mono text-[#64748B]">CHARGEMENT DES IMAGES...</div>
+                        ) : assetImages[asset.id]?.length ? (
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            {assetImages[asset.id].map((url, index) => (
+                              <div key={`${asset.id}-image-${index}`} className="relative border border-[#CBD5E1] bg-white group overflow-hidden">
+                                <img src={url} alt={`${asset.name} — image ${index + 1}`} className="w-full aspect-square object-contain bg-[#F8FAFC]" />
+                                <button type="button" onClick={() => removeAssetImage(asset, index)} className="absolute top-1 right-1 p-1.5 bg-white/95 text-red-600 border border-red-200 opacity-0 group-hover:opacity-100 transition-opacity" title="Supprimer cette image">
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                                <div className="px-2 py-1 text-[8px] font-mono text-[#64748B] uppercase">IMAGE {String(index + 1).padStart(2, '0')}</div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="border border-dashed border-[#CBD5E1] p-5 flex items-center gap-2 text-[10px] font-mono text-[#94A3B8]">
+                            <ImageIcon className="w-4 h-4" /> AUCUNE IMAGE ARCHIVÉE POUR CE PRODUIT
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 )}
