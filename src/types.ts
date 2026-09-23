@@ -516,12 +516,6 @@ export interface Beyond3DItem {
   certHash: string;
   defaultParams: BeyondModelParams;
   sculptArchetype:
-    | 'hubless_motorcycle'
-    | 'neural_glide'
-    | 'bio_bicycle'
-    | 'sky_rider_pod'
-    | 'gravity_weaver'
-    | 'nanolyse_neutralizer'
     | 'speeder'
     | 'manta_ship'
     | 'drone_calmar'

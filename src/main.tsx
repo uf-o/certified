@@ -10,7 +10,7 @@ createRoot(document.getElementById('root')!).render(
 );
 
 // Register PWA service worker across all modern browsers
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('/sw.js')

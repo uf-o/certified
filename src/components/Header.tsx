@@ -296,9 +296,9 @@ export const Header: React.FC = () => {
     }
     if (module === 'mediatheque' || module === 'tutorial') {
       return {
-        prefix: isFr ? 'Médiathèque visuelle :' : 'Visual Media Library:',
+        prefix: isFr ? 'Médiathèque 3D :' : '3D Media Library:',
         badge: 'BEYOND 2126',
-        count: isFr ? '4 Catégories · 71 Sous-catégories' : '4 Categories · 71 Sub-categories'
+        count: isFr ? '4 Catégories' : '4 Categories'
       };
     }
     return { prefix: 'Menu :', badge: 'Navigation', count: '' };
@@ -594,7 +594,7 @@ export const Header: React.FC = () => {
               </span>
             </button>
 
-            {/* DESKTOP DIRECT BUTTON: MÉDIATHÈQUE VISUELLE // BEYOND 2126 */}
+            {/* DESKTOP DIRECT BUTTON: MÉDIATHÈQUE 3D // BEYOND 2126 */}
             <button
               id="btn-desktop-nav-mediatheque"
               onClick={() => {
@@ -606,11 +606,11 @@ export const Header: React.FC = () => {
                   ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-xs'
                   : 'bg-white hover:bg-[#EFF6FF] text-[#0F172A] hover:text-[#2563EB] border-[#CBD5E1] hover:border-[#2563EB]'
               }`}
-              title={isFr ? "Ouvrir la Médiathèque Visuelle // Beyond 2126" : "Open Visual Media Library // Beyond 2126"}
+              title={isFr ? "Ouvrir la Médiathèque Numérique 3D // Beyond 2126" : "Open 3D Media Library // Beyond 2126"}
             >
               <Boxes className={`w-3.5 h-3.5 shrink-0 ${module === 'mediatheque' ? 'text-white' : 'text-[#2563EB]'}`} />
               <span className="font-black text-[11px] sm:text-xs">
-                {isFr ? 'Médiathèque visuelle' : 'Visual Media Library'}
+                {isFr ? 'Médiathèque 3D' : '3D Media Library'}
               </span>
               <span className={`px-1.5 py-0.2 text-[9px] font-mono font-black ${
                 module === 'mediatheque' ? 'bg-white text-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB]'
@@ -630,7 +630,7 @@ export const Header: React.FC = () => {
           <div className="flex items-center space-x-1.5 text-[10px] font-mono text-[#64748B]">
             <span className="hidden sm:inline">{isFr ? "Module actif :" : "Active module:"}</span>
             <span className="px-1.5 py-0.5 bg-white border border-[#CBD5E1] text-[#2563EB] font-black uppercase text-[9px]">
-              {module === 'market' ? 'MARKET (00-05)' : module === 'pay' ? 'PAY HUB (1-9)' : 'MÉDIATHÈQUE VISUELLE'}
+              {module === 'market' ? 'MARKET (00-05)' : module === 'pay' ? 'PAY HUB (1-9)' : 'MÉDIATHÈQUE 3D'}
             </span>
           </div>
         </div>
@@ -855,7 +855,7 @@ export const Header: React.FC = () => {
                 </div>
               )}
 
-              {/* MODULE 3: MÉDIATHÈQUE VISUELLE // BEYOND 2126 */}
+              {/* MODULE 3: MÉDIATHÈQUE 3D // BEYOND 2126 */}
               {(module === 'mediatheque' || module === 'tutorial') && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {BEYOND_CATEGORIES.map(cat => (
@@ -887,7 +887,7 @@ export const Header: React.FC = () => {
                           type="button"
                           className="px-2 py-1 font-mono font-bold text-[10px] uppercase bg-white hover:bg-[#2563EB] text-[#2563EB] hover:text-white border border-[#2563EB] flex items-center gap-1 cursor-pointer"
                         >
-                          <span>{isFr ? 'Explorer' : 'Explore'}</span>
+                          <span>{isFr ? 'Explorer 3D' : 'Explore 3D'}</span>
                           <ArrowRight className="w-3 h-3" />
                         </button>
                       </div>

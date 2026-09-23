@@ -19,103 +19,73 @@ export class BeyondProceduralSculptor {
    * Create standard Certified Beyond 2126 materials
    */
   public static createMaterials(params: BeyondModelParams) {
-    let mainColor = 0xf5f5f3; // Matte off-white nano-silk ceramic
-    let metalness = 0.15;
-    let roughness = 0.08;
+    let mainColor = 0xffffff;
+    let metalness = 0.2;
+    let roughness = 0.12;
 
     if (params.materialFinish === 'titanium_brushed') {
       mainColor = 0xe2e8f0;
-      metalness = 0.75;
-      roughness = 0.22;
+      metalness = 0.7;
+      roughness = 0.25;
     } else if (params.materialFinish === 'obsidian_black') {
       mainColor = 0x0f172a;
-      metalness = 0.55;
-      roughness = 0.06;
+      metalness = 0.5;
+      roughness = 0.08;
     }
 
-    // High-end PBR Lacquered White with High Clearcoat & Low Roughness
-    const bodyMat = new THREE.MeshPhysicalMaterial({
+    const bodyMat = new THREE.MeshStandardMaterial({
       color: mainColor,
       metalness: metalness,
       roughness: roughness,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
-      reflectivity: 0.95,
       wireframe: params.wireframe,
       side: THREE.DoubleSide
     });
 
-    // Dark graphite core material (#2B2E33)
-    const darkCoreMat = new THREE.MeshStandardMaterial({
-      color: 0x2b2e33,
-      metalness: 0.85,
-      roughness: 0.25,
-      wireframe: params.wireframe
-    });
-
     // Energy Colors based on Certified Chart
-    let energyHex = 0x2563eb; // Royal Blue #2563EB
+    let energyHex = 0x2563eb; // Royal Blue
     if (params.energyColor === 'success_green') energyHex = 0x059669;
     if (params.energyColor === 'ultraviolet') energyHex = 0x8b5cf6;
-    if (params.energyColor === 'pure_white') energyHex = 0x7befff; // Cyan LED #7BEFFF
+    if (params.energyColor === 'pure_white') energyHex = 0xffffff;
 
     const ringMat = new THREE.MeshStandardMaterial({
       color: energyHex,
       emissive: energyHex,
-      emissiveIntensity: 0.95 * (params.coreIntensity || 1),
-      roughness: 0.1,
-      metalness: 0.4,
+      emissiveIntensity: 0.85 * (params.coreIntensity || 1),
+      roughness: 0.15,
+      metalness: 0.3,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.88,
       wireframe: params.wireframe
     });
 
     const coreMat = new THREE.MeshStandardMaterial({
       color: energyHex,
       emissive: energyHex,
-      emissiveIntensity: 1.8 * (params.coreIntensity || 1),
+      emissiveIntensity: 1.4 * (params.coreIntensity || 1),
       roughness: 0.0,
-      metalness: 0.2,
+      metalness: 0.1,
       transparent: true,
       opacity: 0.95,
       wireframe: params.wireframe
     });
 
-    const cyanNeonMat = new THREE.MeshStandardMaterial({
-      color: 0x7befff,
-      emissive: 0x7befff,
-      emissiveIntensity: 1.6,
-      roughness: 0.1,
-      metalness: 0.1
-    });
-
-    const violetNeonMat = new THREE.MeshStandardMaterial({
-      color: 0x9d7cff,
-      emissive: 0x9d7cff,
-      emissiveIntensity: 1.6,
-      roughness: 0.1,
-      metalness: 0.1
-    });
-
-    const smokedGlassMat = new THREE.MeshPhysicalMaterial({
+    const smokedGlassMat = new THREE.MeshStandardMaterial({
       color: 0x0f172a,
       roughness: 0.05,
-      metalness: 0.5,
+      metalness: 0.4,
       transparent: true,
-      opacity: 0.72,
-      transmission: 0.4,
-      ior: 1.5,
+      opacity: 0.7,
       wireframe: params.wireframe
     });
 
     const chromeMat = new THREE.MeshStandardMaterial({
       color: 0xf1f5f9,
-      metalness: 0.98,
-      roughness: 0.05,
+      metalness: 0.9,
+      roughness: 0.1,
       wireframe: params.wireframe
     });
 
-    return { bodyMat, darkCoreMat, ringMat, coreMat, cyanNeonMat, violetNeonMat, smokedGlassMat, chromeMat, energyHex };
+    return { bodyMat, ringMat, coreMat, smokedGlassMat, chromeMat, energyHex };
   }
 
   /**
@@ -141,275 +111,6 @@ export class BeyondProceduralSculptor {
 
     // Archetype Switcher
     switch (item.sculptArchetype) {
-      case 'hubless_motorcycle': {
-        // IMAGE 1 REFERENCE: Certified Hubless Motorcycle 2126
-        // 1. Organic Monocoque S-Curve Body Frame
-        const frameCurveGeo = new THREE.CylinderGeometry(0.35, 0.45, bodyLength * 0.75, 32);
-        frameCurveGeo.rotateZ(Math.PI / 2);
-        frameCurveGeo.scale(1.2, 0.7, 0.6);
-        primaryMesh = new THREE.Mesh(frameCurveGeo, mats.bodyMat);
-        primaryMesh.position.set(0, 0.2, 0);
-        group.add(primaryMesh);
-
-        // Top tank & aerodynamic fairing
-        const fairingGeo = new THREE.ConeGeometry(0.4, bodyLength * 0.6, 32);
-        fairingGeo.rotateZ(-Math.PI / 2);
-        fairingGeo.scale(1.0, 0.5, 0.5);
-        const fairing = new THREE.Mesh(fairingGeo, mats.bodyMat);
-        fairing.position.set(0, 0.48, 0.2);
-        group.add(fairing);
-
-        // Dark graphite inner negative-space core body (#2B2E33)
-        const innerCoreGeo = new THREE.BoxGeometry(0.28, 0.4, bodyLength * 0.45);
-        const innerCore = new THREE.Mesh(innerCoreGeo, mats.darkCoreMat);
-        innerCore.position.set(0, 0.1, 0);
-        group.add(innerCore);
-
-        // 2. Hubless Front Wheel (Hollow Torus + Dark Graphite Inner Rim + Cyan LED Strip)
-        const wheelRadius = 0.85;
-        const wheelTube = 0.09;
-        const frontWheelGeo = new THREE.TorusGeometry(wheelRadius, wheelTube, 24, 48);
-        const frontWheel = new THREE.Mesh(frontWheelGeo, mats.bodyMat);
-        frontWheel.position.set(0, -0.05, bodyLength * 0.42);
-        group.add(frontWheel);
-
-        const frontRimNeon = new THREE.Mesh(
-          new THREE.TorusGeometry(wheelRadius * 0.96, 0.02, 16, 48),
-          mats.cyanNeonMat
-        );
-        frontRimNeon.position.copy(frontWheel.position);
-        group.add(frontRimNeon);
-        rings.push(frontRimNeon);
-
-        // 3. Hubless Rear Wheel (Hollow Torus + Dark Graphite Inner Rim + Cyan LED Strip)
-        const rearWheelGeo = new THREE.TorusGeometry(wheelRadius * 0.95, wheelTube * 1.1, 24, 48);
-        const rearWheel = new THREE.Mesh(rearWheelGeo, mats.bodyMat);
-        rearWheel.position.set(0, -0.05, -bodyLength * 0.42);
-        group.add(rearWheel);
-
-        const rearRimNeon = new THREE.Mesh(
-          new THREE.TorusGeometry(wheelRadius * 0.91, 0.02, 16, 48),
-          mats.cyanNeonMat
-        );
-        rearRimNeon.position.copy(rearWheel.position);
-        group.add(rearRimNeon);
-        rings.push(rearRimNeon);
-
-        // 4. Central Suspended Quantum Energy Core
-        coreMesh = this.createCore(coreType, mats.coreMat, 0.42);
-        coreMesh.position.set(0, 0.08, 0);
-        group.add(coreMesh);
-
-        // 5. Minimalist Aerodynamic Handlebars with Cyan HUD slit
-        const barGeo = new THREE.BoxGeometry(0.72, 0.04, 0.06);
-        const bar = new THREE.Mesh(barGeo, mats.chromeMat);
-        bar.position.set(0, 0.55, bodyLength * 0.28);
-        group.add(bar);
-
-        const hudSlit = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.02, 0.02), mats.cyanNeonMat);
-        hudSlit.position.set(0, 0.56, bodyLength * 0.28);
-        group.add(hudSlit);
-        break;
-      }
-
-      case 'neural_glide': {
-        // IMAGE 2 REFERENCE: Certified Personal Neural Glide
-        // 1. Large Biomorphic Torus Ring Main Body
-        const loopGeo = new THREE.TorusGeometry(bodyWidth * 1.2, 0.22, 32, 64);
-        loopGeo.scale(0.8, 1.4, 0.9);
-        primaryMesh = new THREE.Mesh(loopGeo, mats.bodyMat);
-        primaryMesh.rotation.x = Math.PI / 3.5;
-        group.add(primaryMesh);
-
-        // 2. Suspended Neural Halo Steering Ring
-        const haloGeo = new THREE.TorusGeometry(bodyWidth * 0.65, 0.035, 16, 48);
-        const halo = new THREE.Mesh(haloGeo, mats.cyanNeonMat);
-        halo.position.set(0, 0.75, 0.1);
-        halo.rotation.x = Math.PI / 3.5;
-        group.add(halo);
-        rings.push(halo);
-        animatables.push({ object: halo, type: 'rotate_z', speed: 0.4 });
-
-        // 3. Central Dark Graphite Seat / Foot Deck
-        const deckGeo = new THREE.CylinderGeometry(bodyWidth * 0.5, bodyWidth * 0.55, 0.08, 32);
-        const deck = new THREE.Mesh(deckGeo, mats.darkCoreMat);
-        deck.position.set(0, -0.15, 0);
-        group.add(deck);
-
-        // 4. Underside Focused Ion Thrust Core
-        coreMesh = this.createCore(coreType, mats.coreMat, 0.55);
-        coreMesh.position.set(0, -0.3, 0);
-        group.add(coreMesh);
-        break;
-      }
-
-      case 'bio_bicycle': {
-        // IMAGE 3 REFERENCE: Certified Next Evolution Bio-Bicycle
-        // 1. Organic Continuous Monocoque Frame
-        const frameArchGeo = new THREE.TorusGeometry(bodyLength * 0.4, 0.06, 16, 48, Math.PI);
-        const frameArch = new THREE.Mesh(frameArchGeo, mats.bodyMat);
-        frameArch.rotation.z = Math.PI;
-        frameArch.position.set(0, 0.25, 0);
-        primaryMesh = frameArch;
-        group.add(frameArch);
-
-        // Cantilevered Sleek Saddle
-        const seatGeo = new THREE.BoxGeometry(0.18, 0.04, 0.42);
-        const seat = new THREE.Mesh(seatGeo, mats.darkCoreMat);
-        seat.position.set(0, 0.48, -0.2);
-        group.add(seat);
-
-        // 2. Spoke-less Wheels
-        const wheelR = 0.75;
-        const fWheel = new THREE.Mesh(new THREE.TorusGeometry(wheelR, 0.04, 16, 48), mats.bodyMat);
-        fWheel.position.set(0, -0.1, bodyLength * 0.45);
-        group.add(fWheel);
-
-        const rWheel = new THREE.Mesh(new THREE.TorusGeometry(wheelR, 0.04, 16, 48), mats.bodyMat);
-        rWheel.position.set(0, -0.1, -bodyLength * 0.45);
-        group.add(rWheel);
-
-        // Cyan accent ring on wheels
-        const fWheelNeon = new THREE.Mesh(new THREE.TorusGeometry(wheelR * 0.95, 0.015, 12, 48), mats.cyanNeonMat);
-        fWheelNeon.position.copy(fWheel.position);
-        group.add(fWheelNeon);
-        rings.push(fWheelNeon);
-
-        // 3. Lower Kinetic Recovery Center Hub
-        coreMesh = this.createCore(coreType, mats.coreMat, 0.35);
-        coreMesh.position.set(0, -0.15, 0);
-        group.add(coreMesh);
-        break;
-      }
-
-      case 'sky_rider_pod': {
-        // IMAGE 4 REFERENCE: Certified Neural Sky Rider Urban Pod
-        // 1. Teardrop Monocoque Cockpit Pod
-        const podGeo = new THREE.SphereGeometry(bodyWidth * 0.85, 32, 24);
-        podGeo.scale(1.0, 1.2, 1.5);
-        primaryMesh = new THREE.Mesh(podGeo, mats.bodyMat);
-        group.add(primaryMesh);
-
-        // 2. Panoramic Smoked Glass Canopy Bubble
-        const canopyGeo = new THREE.SphereGeometry(bodyWidth * 0.75, 32, 20);
-        canopyGeo.scale(0.85, 0.9, 1.3);
-        const canopy = new THREE.Mesh(canopyGeo, mats.smokedGlassMat);
-        canopy.position.set(0, 0.25, 0.2);
-        group.add(canopy);
-
-        // 3. Levitation Propulsion Skirt Ring
-        const skirtGeo = new THREE.TorusGeometry(bodyWidth * 0.92, 0.08, 16, 48);
-        const skirt = new THREE.Mesh(skirtGeo, mats.cyanNeonMat);
-        skirt.rotation.x = Math.PI / 2;
-        skirt.position.set(0, -0.65, 0);
-        group.add(skirt);
-        rings.push(skirt);
-
-        // 4. Central Energy Cell
-        coreMesh = this.createCore(coreType, mats.coreMat, 0.48);
-        coreMesh.position.set(0, -0.2, -0.4);
-        group.add(coreMesh);
-        break;
-      }
-
-      case 'gravity_weaver': {
-        // IMAGE 5 REFERENCE: Certified Gravity Weaver 2126 Monumental Cruiser
-        // 1. Wide Monocoque Manta Flying Hull
-        const wingGeo = new THREE.ConeGeometry(bodyWidth * 1.8, bodyLength, 32);
-        wingGeo.rotateX(Math.PI / 2);
-        wingGeo.scale(2.2, 0.32, 1.0);
-        primaryMesh = new THREE.Mesh(wingGeo, mats.bodyMat);
-        group.add(primaryMesh);
-
-        // 2. Centerline Smoked Glass Bridge Canopy
-        const bridgeGeo = new THREE.SphereGeometry(bodyWidth * 0.4, 32, 16);
-        bridgeGeo.scale(0.7, 0.35, 2.4);
-        const bridge = new THREE.Mesh(bridgeGeo, mats.smokedGlassMat);
-        bridge.position.set(0, 0.35, 0.3);
-        group.add(bridge);
-
-        // 3. Underside Glowing Lavender-Purple Field Plate (#9D7CFF)
-        const underPlateGeo = new THREE.BoxGeometry(bodyWidth * 2.8, 0.04, bodyLength * 0.6);
-        const underPlate = new THREE.Mesh(underPlateGeo, mats.violetNeonMat);
-        underPlate.position.set(0, -0.16, -0.1);
-        group.add(underPlate);
-        rings.push(underPlate);
-
-        // 4. Dual Lateral Gravity Drive Toruses
-        const driveL = new THREE.Mesh(new THREE.TorusGeometry(bodyWidth * 0.55, 0.08, 16, 32), mats.ringMat);
-        driveL.position.set(bodyWidth * 1.6, 0.05, -0.5);
-        driveL.rotation.y = 0.2;
-        group.add(driveL);
-        rings.push(driveL);
-
-        const driveR = driveL.clone();
-        driveR.position.set(-bodyWidth * 1.6, 0.05, -0.5);
-        driveR.rotation.y = -0.2;
-        group.add(driveR);
-        rings.push(driveR);
-
-        // 5. Singularity Core
-        coreMesh = this.createCore(coreType, mats.coreMat, 0.6);
-        coreMesh.position.set(0, 0.05, -bodyLength * 0.2);
-        group.add(coreMesh);
-        break;
-      }
-
-      case 'nanolyse_neutralizer': {
-        // IMAGE 6 REFERENCE: Certified Cellular Pathogen Neutralizer (Nanolyse X-7)
-        // 1. Articulated Segmented White Ceramic Carapace Plates (4 Overlapping Segments)
-        const segments: THREE.Mesh[] = [];
-        const segmentCount = 4;
-        for (let i = 0; i < segmentCount; i++) {
-          const segRadius = (bodyWidth * 0.6) * (1 - i * 0.14);
-          const segGeo = new THREE.SphereGeometry(segRadius, 24, 16);
-          segGeo.scale(1.2, 0.85, 1.0);
-          const seg = new THREE.Mesh(segGeo, mats.bodyMat);
-          seg.position.set(0, 0, (segmentCount / 2 - i) * 0.65);
-          group.add(seg);
-          segments.push(seg);
-
-          // Chrome ball joint between segments
-          if (i > 0) {
-            const joint = new THREE.Mesh(new THREE.SphereGeometry(segRadius * 0.45, 16, 16), mats.chromeMat);
-            joint.position.set(0, 0, (segmentCount / 2 - i + 0.5) * 0.65);
-            group.add(joint);
-          }
-        }
-        primaryMesh = segments[0];
-
-        // 2. Front Violet Iris Lens Array (#8B5CF6 / #9D7CFF)
-        const irisGeo = new THREE.CylinderGeometry(0.28, 0.32, 0.12, 32);
-        irisGeo.rotateX(Math.PI / 2);
-        const iris = new THREE.Mesh(irisGeo, mats.violetNeonMat);
-        iris.position.set(0, 0, (segmentCount / 2) * 0.65 + 0.35);
-        group.add(iris);
-        rings.push(iris);
-
-        // 3. Rear Variable Propulsion Filaments / Flagella (Biological living tentacles)
-        const filamentCount = 4;
-        for (let f = 0; f < filamentCount; f++) {
-          const angle = (f / filamentCount) * Math.PI * 2;
-          const filGeo = new THREE.CylinderGeometry(0.02, 0.04, 1.2, 12);
-          filGeo.rotateX(Math.PI / 2);
-          const fil = new THREE.Mesh(filGeo, mats.chromeMat);
-          fil.position.set(
-            Math.cos(angle) * 0.25,
-            Math.sin(angle) * 0.2,
-            -(segmentCount / 2) * 0.65 - 0.55
-          );
-          fil.rotation.z = angle;
-          group.add(fil);
-          animatables.push({ object: fil, type: 'rotate_z', speed: 0.3 + f * 0.1 });
-        }
-
-        // 4. Central Detection Core
-        coreMesh = this.createCore(coreType, mats.coreMat, 0.4);
-        coreMesh.position.set(0, 0.1, 0);
-        group.add(coreMesh);
-        break;
-      }
-
       case 'manta_ship': {
         // Monocoque Swept Wings + Central Fuselage
         const bodyGeo = new THREE.ConeGeometry(bodyWidth * 1.6, bodyLength, 32);

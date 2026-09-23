@@ -249,7 +249,7 @@ export const CertifiedSecurityGate: React.FC<SecurityGateProps> = ({ onUnlocked 
       <footer className="w-full max-w-xl text-center space-y-1 mt-6 relative z-10">
         <p className="text-[11px] font-mono text-[#64748B]">
           all the assets, companies and all the content inside this app belong to{' '}
-          <span className="font-semibold text-[#0F172A]">ז'אן-כריסטוף (JC Nseke)</span>
+          <span className="font-semibold text-[#0F172A]">ז'אן-כריסטוף</span>
         </p>
         <p className="text-[10px] font-mono text-[#94A3B8] uppercase tracking-wider">
           CERTIFIED NETWORK • PROTOCOLE 0.00% ZERO-FEE • NOTIFICATIONS OFFICIELLES

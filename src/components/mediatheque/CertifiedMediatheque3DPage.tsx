@@ -1,256 +1,489 @@
-import React, { useMemo, useState } from 'react';
-import { BeyondCategoryType } from '../../types.js';
+import React, { useState, useMemo } from 'react';
+import * as THREE from 'three';
 import {
-  EXHAUSTIVE_VISUAL_ASSETS,
-  EXHAUSTIVE_VISUAL_SUBCATEGORIES,
-  VISUAL_CATEGORY_LABELS,
-  VISUAL_CATEGORY_MASTER_PROMPTS
-} from '../../data/beyond2126ExhaustiveTaxonomy.js';
-import { Download, Image as ImageIcon, Search, Sparkles, Loader2, CheckCircle2, LibraryBig, Copy } from 'lucide-react';
+  BEYOND_CATEGORIES,
+  BEYOND_SUB_CATEGORIES,
+  BEYOND_CATALOG_ITEMS
+} from '../../data/beyond2126Catalog.js';
+import { BeyondCategoryType, Beyond3DItem, BeyondModelParams } from '../../types.js';
+import { Beyond3DViewport } from './Beyond3DViewport.js';
+import { BeyondModelControls } from './BeyondModelControls.js';
+import { BeyondExportPanel } from './BeyondExportPanel.js';
+import { TaxonomyExplorerSection } from './TaxonomyExplorerSection.js';
 import { useApp } from '../../context/AppContext.js';
-
-const categories: BeyondCategoryType[] = ['objets', 'personnages', 'animaux', 'paysages'];
-const shortLabels: Record<BeyondCategoryType, string> = {
-  objets: 'MONOCOQUE // 01',
-  personnages: 'HUMANITÉ 2126 // 02',
-  animaux: 'BIOMIMICRY // 03',
-  paysages: 'ARCHITECTURAL // 04'
-};
-
-const slugify = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-
-const localHero = (name: string, category: BeyondCategoryType, prompt: string) => {
-  const accent = category === 'objets' ? '#2563EB' : category === 'personnages' ? '#2563EB' : category === 'animaux' ? '#8B5CF6' : '#9D7CFF';
-  const shell = category === 'animaux' ? '#F1F0EA' : '#F5F5F3';
-  const objectShape = category === 'paysages'
-    ? '<path d="M245 445 C280 250 320 145 400 92 C480 145 520 250 555 445 Z" fill="url(#shell)" stroke="#CBD5E1" stroke-width="3"/><ellipse cx="400" cy="420" rx="220" ry="30" fill="none" stroke="' + accent + '" stroke-width="12"/>'
-    : category === 'personnages'
-      ? '<path d="M400 100 C350 100 325 140 335 195 L355 240 L300 335 Q290 360 315 395 L355 430 L445 430 L485 395 Q510 360 500 335 L445 240 L465 195 C475 140 450 100 400 100Z" fill="url(#shell)" stroke="#CBD5E1" stroke-width="3"/><circle cx="365" cy="170" r="8" fill="' + accent + '"/><circle cx="435" cy="170" r="8" fill="' + accent + '"/>'
-      : category === 'animaux'
-        ? '<path d="M185 345 C225 245 315 205 400 245 C485 205 575 245 615 345 C555 370 515 365 470 340 L430 405 L370 405 L330 340 C285 365 245 370 185 345Z" fill="url(#shell)" stroke="#CBD5E1" stroke-width="3"/><path d="M280 275 Q400 205 520 275" fill="none" stroke="' + accent + '" stroke-width="9"/><circle cx="350" cy="292" r="10" fill="#2563EB"/><circle cx="450" cy="292" r="10" fill="#2563EB"/>'
-        : '<path d="M180 345 C220 235 305 180 400 200 C495 180 580 235 620 345 C560 370 515 360 465 340 L430 405 L370 405 L335 340 C285 360 240 370 180 345Z" fill="url(#shell)" stroke="#CBD5E1" stroke-width="3"/><circle cx="300" cy="300" r="72" fill="none" stroke="' + accent + '" stroke-width="18"/><circle cx="500" cy="300" r="72" fill="none" stroke="' + accent + '" stroke-width="18"/><ellipse cx="400" cy="300" rx="54" ry="30" fill="#2B2E33"/>';
-  const safeName = name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const safePrompt = prompt.slice(0, 160).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const svg = [
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="960" viewBox="0 0 800 640">',
-    '<defs><linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#F8FAFC"/><stop offset="1" stop-color="#E2E8F0"/></linearGradient><linearGradient id="shell" x1="0" x2="1"><stop offset="0" stop-color="', shell, '"/><stop offset="1" stop-color="#E2E8F0"/></linearGradient><filter id="shadow"><feGaussianBlur stdDeviation="16"/></filter></defs>',
-    '<rect width="800" height="640" fill="url(#bg)"/><ellipse cx="400" cy="465" rx="250" ry="35" fill="#64748B" opacity=".18" filter="url(#shadow)"/>',
-    objectShape,
-    '<path d="M110 105 H690" stroke="', accent, '" stroke-width="2" opacity=".45"/>',
-    '<text x="110" y="82" font-family="Arial" font-size="17" font-weight="800" letter-spacing="3" fill="#0F172A">CERTIFIED // BEYOND 2126</text>',
-    '<text x="110" y="535" font-family="Arial" font-size="25" font-weight="800" fill="#0F172A">', safeName, '</text>',
-    '<text x="110" y="563" font-family="monospace" font-size="12" letter-spacing="2" fill="#64748B">', shortLabels[category], ' · LOCAL ZERO-CREDIT HERO</text>',
-    '<text x="110" y="600" font-family="monospace" font-size="8" fill="#94A3B8">', safePrompt, '</text>',
-    '</svg>'
-  ].join('');
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-};
+import {
+  Box,
+  Boxes,
+  Sparkles,
+  ShieldCheck,
+  Zap,
+  Layers,
+  Compass,
+  Download,
+  Info,
+  Sliders,
+  ChevronRight,
+  Filter,
+  CheckCircle2,
+  Wand2,
+  Search
+} from 'lucide-react';
 
 export const CertifiedMediatheque3DPage: React.FC = () => {
   const { language } = useApp();
   const isFr = language !== 'en';
-  const [activeCategory, setActiveCategory] = useState<BeyondCategoryType>('objets');
-  const [selectedSubCategoryId, setSelectedSubCategoryId] = useState('mono_01');
-  const [selectedAssetId, setSelectedAssetId] = useState('asset-mono_01-1');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [generationMode, setGenerationMode] = useState<'local' | 'ai' | null>(null);
 
-  const subCategories = useMemo(
-    () => EXHAUSTIVE_VISUAL_SUBCATEGORIES.filter(s => s.categoryId === activeCategory),
-    [activeCategory]
+  // 1. Navigation State
+  const [activeCategory, setActiveCategory] = useState<BeyondCategoryType>('objets');
+  const [selectedSubCategoryId, setSelectedSubCategoryId] = useState<string>('obj_vehicules');
+  const [selectedItemId, setSelectedItemId] = useState<string>('item-gw-2126');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+
+  // 2. Custom Prompt State for Free Generation
+  const [customPrompt, setCustomPrompt] = useState<string>(
+    "Vaisseau spatial de l'univers Beyond 2126, monocoque blanc perle, double anneau de lévitation magnétique bleu roi #2563EB, cœur d'énergie vert émeraude 0.00% Zero-Fee, silhouette de raie manta, aucune vis apparente."
   );
 
-  const assets = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return EXHAUSTIVE_VISUAL_ASSETS.filter(a =>
-      a.categoryId === activeCategory &&
-      a.subCategoryId === selectedSubCategoryId &&
-      (!q || a.name.toLowerCase().includes(q) || a.code.toLowerCase().includes(q))
-    );
+  // 3. Current Active Item
+  const currentItem = useMemo(() => {
+    const found = BEYOND_CATALOG_ITEMS.find((i) => i.id === selectedItemId);
+    return found || BEYOND_CATALOG_ITEMS[0];
+  }, [selectedItemId]);
+
+  // 4. Procedural Parameters State (initialized from current item's default params)
+  const [modelParams, setModelParams] = useState<BeyondModelParams>(currentItem.defaultParams);
+
+  // 5. When item changes, sync default params
+  const handleSelectItem = (item: Beyond3DItem) => {
+    setSelectedItemId(item.id);
+    setModelParams(item.defaultParams);
+  };
+
+  // 6. When category changes, update sub-category and first item
+  const handleCategoryChange = (cat: BeyondCategoryType) => {
+    setActiveCategory(cat);
+    const subCats = BEYOND_SUB_CATEGORIES.filter((s) => s.categoryId === cat);
+    if (subCats.length > 0) {
+      setSelectedSubCategoryId(subCats[0].id);
+      const firstItemInSub = BEYOND_CATALOG_ITEMS.find((i) => i.subCategoryId === subCats[0].id);
+      if (firstItemInSub) {
+        handleSelectItem(firstItemInSub);
+      }
+    }
+  };
+
+  const handleSubCategoryChange = (subId: string) => {
+    setSelectedSubCategoryId(subId);
+    const firstItemInSub = BEYOND_CATALOG_ITEMS.find((i) => i.subCategoryId === subId);
+    if (firstItemInSub) {
+      handleSelectItem(firstItemInSub);
+    }
+  };
+
+  // 7. Sub-categories for active category
+  const availableSubCategories = useMemo(() => {
+    return BEYOND_SUB_CATEGORIES.filter((s) => s.categoryId === activeCategory);
+  }, [activeCategory]);
+
+  // 8. Filtered items
+  const filteredItems = useMemo(() => {
+    return BEYOND_CATALOG_ITEMS.filter((item) => {
+      const matchCategory = item.categoryId === activeCategory;
+      const matchSub = item.subCategoryId === selectedSubCategoryId;
+      if (!matchCategory || !matchSub) return false;
+
+      if (searchQuery.trim() === '') return true;
+      const q = searchQuery.toLowerCase();
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.modelCode.toLowerCase().includes(q) ||
+        item.shortDesc.toLowerCase().includes(q)
+      );
+    });
   }, [activeCategory, selectedSubCategoryId, searchQuery]);
 
-  const currentAsset = useMemo(
-    () => EXHAUSTIVE_VISUAL_ASSETS.find(a => a.id === selectedAssetId) || assets[0] || EXHAUSTIVE_VISUAL_ASSETS[0],
-    [selectedAssetId, assets]
-  );
+  // 9. Reference to generated Three.js group for exporting
+  const [generatedModelGroup, setGeneratedModelGroup] = useState<THREE.Group | null>(null);
 
-  const resolvedPrompt = VISUAL_CATEGORY_MASTER_PROMPTS[currentAsset.categoryId].replace('[OBJET]', currentAsset.name);
+  // 10. Free generation trigger
+  const handleGenerateFromPrompt = () => {
+    const promptLower = customPrompt.toLowerCase();
 
-  const selectCategory = (category: BeyondCategoryType) => {
-    const sub = EXHAUSTIVE_VISUAL_SUBCATEGORIES.find(s => s.categoryId === category);
-    const asset = EXHAUSTIVE_VISUAL_ASSETS.find(a => a.categoryId === category);
-    setActiveCategory(category);
-    setSelectedSubCategoryId(sub?.id || '');
-    setSelectedAssetId(asset?.id || '');
-    setGeneratedImage(null);
+    // Dynamically adjust parameters based on keywords in prompt
+    let finish: BeyondModelParams['materialFinish'] = 'pearl_white';
+    if (promptLower.includes('titane') || promptLower.includes('titanium')) finish = 'titanium_brushed';
+    if (promptLower.includes('noir') || promptLower.includes('obsidienne') || promptLower.includes('black')) finish = 'obsidian_black';
+
+    let energy: BeyondModelParams['energyColor'] = 'royal_blue';
+    if (promptLower.includes('vert') || promptLower.includes('green') || promptLower.includes('émeraude')) energy = 'success_green';
+    if (promptLower.includes('violet') || promptLower.includes('ultraviolet')) energy = 'ultraviolet';
+    if (promptLower.includes('blanc') || promptLower.includes('pure')) energy = 'pure_white';
+
+    let ringCount = 2;
+    if (promptLower.includes('triple') || promptLower.includes('3 anneaux')) ringCount = 3;
+    if (promptLower.includes('simple') || promptLower.includes('1 anneau')) ringCount = 1;
+    if (promptLower.includes('sans anneau')) ringCount = 0;
+
+    setModelParams((prev) => ({
+      ...prev,
+      materialFinish: finish,
+      energyColor: energy,
+      ringCount: ringCount,
+      coreIntensity: 1.5,
+      levitationAnimation: true,
+      pulseAnimation: true
+    }));
   };
 
-  const selectSubCategory = (id: string) => {
-    const asset = EXHAUSTIVE_VISUAL_ASSETS.find(a => a.subCategoryId === id);
-    setSelectedSubCategoryId(id);
-    if (asset) setSelectedAssetId(asset.id);
-    setGeneratedImage(null);
-  };
-
-  const generateHeroLocal = () => {
-    setIsGenerating(true);
-    setGeneratedImage(null);
-    // Deterministic local renderer: no API key, no integration credits, no network call.
-    window.setTimeout(() => {
-      setGeneratedImage(localHero(currentAsset.name, currentAsset.categoryId, resolvedPrompt));
-      setGenerationMode('local');
-      setIsGenerating(false);
-    }, 80);
-  };
-
-  const generateHeroAI = async () => {
-    setIsGenerating(true);
-    setGeneratedImage(null);
-    try {
-      const response = await fetch('/api/mediatheque/generate-product-image', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: resolvedPrompt, itemName: currentAsset.name, category: VISUAL_CATEGORY_LABELS[currentAsset.categoryId], zeroCreditMode: false })
-      });
-      if (response.ok) {
-        const data = await response.json();
-        if (data?.success && data.imageDataUrl) {
-          setGeneratedImage(data.imageDataUrl);
-          setGenerationMode('ai');
-          setIsGenerating(false);
-          return;
-        }
-      }
-    } catch {
-      // Optional AI endpoint unavailable.
+  const handleSelectTaxonomyConcept = (conceptName: string, subCat: any) => {
+    setActiveCategory(subCat.categoryId);
+    setCustomPrompt(
+      `${conceptName} (Univers Beyond 2126, sous-catégorie ${subCat.code} ${subCat.title}). Coque monocoque moulée en polymère blanc perle, lévitation magnétique, anneaux supraconducteurs Bleu Roi #2563EB, cœur d'énergie vert #059669 0.00% Zero-Fee, respect strict de la charte : ${subCat.rules}`
+    );
+    setModelParams(prev => ({
+      ...prev,
+      ringCount: subCat.categoryId === 'animaux' ? 1 : subCat.categoryId === 'objets' ? 2 : 3,
+      hullMaterial: subCat.categoryId === 'paysages' ? 'composite' : 'ceramic',
+      primaryColor: '#FFFFFF',
+      ringColor: '#2563EB',
+      coreColor: '#059669',
+      levitationAnimation: true,
+      pulseAnimation: true
+    }));
+    const vp = document.getElementById('beyond-3d-viewport-container');
+    if (vp) {
+      vp.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-    setGeneratedImage(localHero(currentAsset.name, currentAsset.categoryId, resolvedPrompt));
-    setGenerationMode('local');
-    setIsGenerating(false);
   };
-
-  const downloadHero = () => {
-    if (!generatedImage) return;
-    const a = document.createElement('a');
-    a.href = generatedImage;
-    a.download = 'CERTIFIED_BEYOND_2126_' + slugify(currentAsset.name) + '.png';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  };
-
-  const copyPrompt = () => navigator.clipboard?.writeText(resolvedPrompt);
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-6 animate-fadeIn pb-16">
-      <section className="bg-white border border-[#CBD5E1] p-6 shadow-sm">
-        <div className="flex flex-wrap gap-2 mb-3">
-          <span className="px-2 py-0.5 bg-[#2563EB] text-white text-[10px] font-mono font-black tracking-widest">MÉDIATHÈQUE VISUELLE</span>
-          <span className="px-2 py-0.5 bg-[#EFF6FF] border border-[#2563EB] text-[#2563EB] text-[10px] font-mono font-bold tracking-widest">4 CATÉGORIES · 71 SOUS-CATÉGORIES</span>
-          <span className="px-2 py-0.5 bg-emerald-50 border border-emerald-400 text-emerald-800 text-[10px] font-mono font-bold tracking-widest">{EXHAUSTIVE_VISUAL_ASSETS.length} ASSETS INDEXÉS</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-display font-black tracking-tight text-[#0F172A] uppercase">CERTIFIED // VISUAL MEDIA LIBRARY</h1>
-        <p className="text-xs sm:text-sm text-[#475569] max-w-4xl mt-2 leading-relaxed">
-          {isFr ? 'Taxonomie Beyond 2126 complète. Choisissez une famille, une sous-catégorie puis n’importe quel asset listé dans le cahier des charges. Le prompt maître correspondant est automatiquement adapté et la sortie est affichée dans le viewport 2D.' : 'Complete Beyond 2126 taxonomy. Choose a family, sub-category and any listed asset. The matching master prompt is automatically adapted and the result is displayed in the 2D viewport.'}
-        </p>
-      </section>
+    <div id="certified-mediatheque-3d-root" className="w-full max-w-7xl mx-auto space-y-6 animate-fadeIn pb-16">
+      {/* 1. Header Banner adhering to Certified Graphic Chart */}
+      <div className="bg-white border border-[#CBD5E1] p-6 shadow-xs relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#EFF6FF] rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none opacity-60" />
 
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {categories.map(category => {
-          const active = activeCategory === category;
-          const count = EXHAUSTIVE_VISUAL_ASSETS.filter(a => a.categoryId === category).length;
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <span className="px-2 py-0.5 bg-[#2563EB] text-white text-[10px] font-mono font-black uppercase tracking-widest">
+                MÉDIATHÈQUE NUMÉRIQUE 3D
+              </span>
+              <span className="px-2 py-0.5 bg-[#EFF6FF] border border-[#2563EB] text-[#2563EB] text-[10px] font-mono font-bold tracking-widest">
+                UNIVERS BEYOND 2126
+              </span>
+              <span className="px-2 py-0.5 bg-emerald-50 border border-emerald-400 text-emerald-800 text-[10px] font-mono font-bold tracking-widest">
+                CHARTE CERTIFIED // 0.00% ZERO-FEE
+              </span>
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl font-display font-black tracking-tight text-[#0F172A] uppercase">
+              GALERIE & GÉNÉRATEUR 3D PROCEDURAL // BEYOND 2126
+            </h1>
+
+            <p className="text-xs sm:text-sm font-sans text-[#334155] max-w-3xl mt-1 leading-relaxed">
+              Explorez et générez en temps réel des modèles 3D fondés sur le{' '}
+              <strong className="text-[#0F172A]">Fluid Minimalism</strong> : coques monocoques sans aucune visserie,
+              lévitation magnétique, cœurs d'énergie visibles (vert succès <span className="text-[#059669] font-mono font-bold">#059669</span> & bleu roi <span className="text-[#2563EB] font-mono font-bold">#2563EB</span>),
+              et exportez-les instantanément aux formats <strong className="text-[#2563EB]">.glb</strong>, <strong className="text-[#0F172A]">.gltf</strong>, <strong className="text-[#0F172A]">.ply</strong>, <strong className="text-amber-700">.b3d</strong> et <strong className="text-emerald-700">.json</strong>.
+            </p>
+          </div>
+
+          <div className="shrink-0 flex flex-col items-end gap-1.5 font-mono text-[11px]">
+            <div className="px-3 py-1.5 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] font-bold">
+              4 CATÉGORIES // 17 SOUS-CATÉGORIES
+            </div>
+            <div className="text-[10px] text-[#64748B]">
+              Standard WebGL Three.js • Shaders ACES Filmic
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Main 4 Categories Navigation */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {BEYOND_CATEGORIES.map((cat) => {
+          const isActive = activeCategory === cat.id;
           return (
-            <button key={category} type="button" onClick={() => selectCategory(category)}
-              className={'p-4 text-left border transition-all cursor-pointer ' + (active ? 'bg-white border-[#2563EB] ring-2 ring-[#2563EB]/15 border-b-4 border-b-[#2563EB]' : 'bg-white border-[#CBD5E1] hover:border-[#94A3B8]')}>
+            <button
+              key={cat.id}
+              onClick={() => handleCategoryChange(cat.id)}
+              className={`p-4 text-left border transition-all cursor-pointer relative ${
+                isActive
+                  ? 'bg-white border-[#2563EB] shadow-md ring-2 ring-[#2563EB]/20 border-b-4 border-b-[#2563EB]'
+                  : 'bg-white hover:bg-slate-50 border-[#CBD5E1] text-[#475569]'
+              }`}
+            >
               <div className="flex items-center justify-between">
-                <span className="text-[9px] font-mono font-black text-[#64748B]">{shortLabels[category]}</span>
-                {active && <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />}
+                <span className="text-[9px] font-mono font-black uppercase px-1.5 py-0.5 bg-[#F8FAFC] border border-[#CBD5E1] text-[#64748B]">
+                  {cat.badge}
+                </span>
+                {isActive && <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />}
               </div>
-              <h2 className="mt-2 text-sm font-display font-black uppercase text-[#0F172A]">{VISUAL_CATEGORY_LABELS[category]}</h2>
-              <div className="mt-1 text-[10px] font-mono text-[#64748B]">{EXHAUSTIVE_VISUAL_SUBCATEGORIES.filter(s => s.categoryId === category).length} sous-catégories · {count} assets</div>
+
+              <h3 className="text-sm font-display font-black uppercase text-[#0F172A] mt-2 tracking-tight">
+                {cat.name}
+              </h3>
+
+              <p className="text-[11px] font-sans text-[#64748B] mt-1 line-clamp-2 leading-snug">
+                {cat.description}
+              </p>
             </button>
           );
         })}
-      </section>
+      </div>
 
-      <section className="bg-white border border-[#CBD5E1] p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[#E2E8F0]">
-          <div className="flex items-center gap-2"><LibraryBig className="w-4 h-4 text-[#2563EB]" /><span className="text-xs font-mono font-black uppercase">SOUS-CATÉGORIES EXHAUSTIVES · {subCategories.length}</span></div>
+      {/* 3. Sub-Categories Navigation (Exhaustive List of Sub-Categories) */}
+      <div className="bg-white border border-[#CBD5E1] p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E2E8F0]">
+          <div className="flex items-center gap-2">
+            <Filter className="w-3.5 h-3.5 text-[#2563EB]" />
+            <span className="text-xs font-mono font-black uppercase tracking-wider text-[#0F172A]">
+              SOUS-CATÉGORIES DISPONIBLES ({availableSubCategories.length})
+            </span>
+          </div>
+
+          {/* Quick Search */}
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute left-2.5 top-1/2 -translate-y-1/2" />
-            <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Rechercher un asset..." className="pl-8 pr-3 py-1.5 w-64 bg-[#F8FAFC] border border-[#CBD5E1] text-[11px] font-mono focus:outline-none focus:border-[#2563EB]" />
+            <input
+              type="text"
+              placeholder="Filtrer un modèle..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-8 pr-3 py-1 bg-[#F8FAFC] border border-[#CBD5E1] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#2563EB] w-48 sm:w-60"
+            />
           </div>
         </div>
-        <div className="flex flex-wrap gap-2 max-h-72 overflow-y-auto">
-          {subCategories.map(sub => (
-            <button key={sub.id} type="button" onClick={() => selectSubCategory(sub.id)}
-              className={'px-3 py-2 border text-left cursor-pointer ' + (selectedSubCategoryId === sub.id ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:bg-white')}>
-              <div className="text-[10px] font-mono font-black">{sub.name}</div>
-              <div className="text-[9px] mt-0.5 opacity-70">{sub.items.length} assets</div>
-            </button>
-          ))}
-        </div>
-      </section>
 
-      <section className="bg-white border border-[#CBD5E1] p-4">
-        <div className="flex items-center justify-between pb-2 mb-3 border-b border-[#E2E8F0]">
-          <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-[#2563EB]" /><span className="text-xs font-mono font-black uppercase">ASSETS · {currentAsset.subCategoryName}</span></div>
-          <span className="text-[10px] font-mono text-[#64748B]">{assets.length} résultats</span>
+        {/* Sub-Category Pills */}
+        <div className="flex flex-wrap gap-2">
+          {availableSubCategories.map((sub) => {
+            const isSubActive = selectedSubCategoryId === sub.id;
+            return (
+              <button
+                key={sub.id}
+                onClick={() => handleSubCategoryChange(sub.id)}
+                className={`px-3 py-2 text-left border text-xs font-mono transition-all cursor-pointer ${
+                  isSubActive
+                    ? 'bg-[#2563EB] text-white border-[#2563EB] font-bold shadow-xs'
+                    : 'bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#334155] border-[#CBD5E1]'
+                }`}
+              >
+                <div className="flex items-center gap-1.5">
+                  <span className="font-black">{sub.name}</span>
+                </div>
+                <div className={`text-[9px] mt-0.5 ${isSubActive ? 'text-blue-100' : 'text-[#64748B]'}`}>
+                  {sub.designRules}
+                </div>
+              </button>
+            );
+          })}
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 max-h-96 overflow-y-auto">
-          {assets.map(asset => (
-            <button key={asset.id} type="button" onClick={() => { setSelectedAssetId(asset.id); setGeneratedImage(null); }}
-              className={'p-3 text-left border cursor-pointer transition-all ' + (asset.id === currentAsset.id ? 'border-[#2563EB] bg-[#EFF6FF] ring-1 ring-[#2563EB]' : 'border-[#E2E8F0] hover:border-[#94A3B8] bg-white')}>
-              <div className="text-[8px] font-mono text-[#2563EB] font-black">{asset.code}</div>
-              <div className="mt-1 text-[10px] font-display font-black uppercase text-[#0F172A] line-clamp-3">{asset.name}</div>
-            </button>
-          ))}
-        </div>
-      </section>
+      </div>
 
-      <section id="visual-asset-viewport" className="bg-white border border-[#CBD5E1] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E2E8F0]">
-          <div className="flex items-center gap-2"><ImageIcon className="w-4 h-4 text-[#2563EB]" /><span className="text-xs font-mono font-black uppercase">VIEWPORT 2D // HERO IMAGE</span></div>
-          <span className="text-[10px] font-mono text-[#64748B]">{currentAsset.code} · {currentAsset.name}</span>
+      {/* 4. Items Carousel / Selector within Active Sub-Category */}
+      <div className="bg-white border border-[#CBD5E1] p-4 space-y-3">
+        <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+          <div className="flex items-center gap-2">
+            <Boxes className="w-3.5 h-3.5 text-[#2563EB]" />
+            <span className="text-xs font-mono font-black uppercase tracking-wider text-[#0F172A]">
+              CATALOGUE OFFICIEL BEYOND 2126 // SÉLECTIONNEZ POUR SCULPTER ({filteredItems.length} MODÈLES)
+            </span>
+          </div>
+          <span className="text-[10px] font-mono text-[#64748B]">
+            Cliquez sur un objet pour charger sa géométrie 3D
+          </span>
         </div>
-        <div className="bg-[#F8FAFC] border border-[#E2E8F0] min-h-[420px] flex items-center justify-center">
-          {generatedImage ? <img src={generatedImage} alt={'Hero image ' + currentAsset.name} className="w-full max-h-[720px] object-contain" /> : (
-            <div className="text-center p-12">
-              <ImageIcon className="w-12 h-12 mx-auto text-[#2563EB]" />
-              <div className="mt-3 text-sm font-display font-black uppercase">{currentAsset.name}</div>
-              <div className="mt-1 text-[10px] font-mono text-[#64748B]">SÉLECTIONNÉ · HERO IMAGE NON ENCORE GÉNÉRÉE</div>
-            </div>
-          )}
-        </div>
-      </section>
 
-      <section className="bg-white border border-[#CBD5E1] p-5 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {filteredItems.map((item) => {
+            const isSelected = item.id === currentItem.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => handleSelectItem(item)}
+                className={`p-3 text-left border transition-all cursor-pointer flex flex-col justify-between ${
+                  isSelected
+                    ? 'border-[#2563EB] bg-[#EFF6FF] ring-2 ring-[#2563EB]/20 shadow-xs'
+                    : 'border-[#E2E8F0] bg-white hover:bg-slate-50'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[10px] font-mono font-black text-[#2563EB]">
+                      {item.modelCode}
+                    </span>
+                    <span className="text-[9px] font-mono uppercase px-1.5 py-0.2 bg-white border border-[#CBD5E1] text-[#0F172A]">
+                      {item.year}
+                    </span>
+                  </div>
+
+                  <h4 className="text-xs font-display font-black uppercase text-[#0F172A] mt-1">
+                    {item.name}
+                  </h4>
+
+                  <p className="text-[10px] font-sans text-[#64748B] mt-1 line-clamp-2 leading-relaxed">
+                    {item.shortDesc}
+                  </p>
+                </div>
+
+                <div className="mt-3 pt-2 border-t border-[#E2E8F0]/70 flex items-center justify-between text-[9px] font-mono text-[#64748B]">
+                  <span>{item.dimensions.length} × {item.dimensions.width}</span>
+                  <span className={`font-bold ${isSelected ? 'text-[#2563EB]' : 'text-[#334155]'}`}>
+                    {isSelected ? '● ACTIF DANS LE VIEWER' : 'SÉLECTIONNER →'}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 4.b Universal Taxonomy Explorer (71 Sub-categories & ~1,700+ Assets) */}
+      <TaxonomyExplorerSection onSelectConcept={handleSelectTaxonomyConcept} />
+
+      {/* 5. Central 3D Interactive Viewport */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs font-mono text-[#64748B] px-1">
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="font-bold text-[#0F172A]">CANVAS 3D WEBGL // ACES FILMIC</span>
+            <span>• Modèle : <strong className="text-[#2563EB]">{currentItem.name}</strong></span>
+          </div>
           <div>
-            <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-[#2563EB]" /><h2 className="text-sm font-display font-black uppercase">PROMPT MAÎTRE · {shortLabels[currentAsset.categoryId]}</h2></div>
-            <p className="text-[10px] font-mono text-[#64748B] mt-1">[OBJET] = {currentAsset.name}</p>
-          </div>
-          <div className="flex gap-2">
-            <button type="button" onClick={copyPrompt} className="px-3 py-2 bg-white border border-[#CBD5E1] text-[10px] font-mono font-bold flex items-center gap-2 cursor-pointer"><Copy className="w-3.5 h-3.5 text-[#2563EB]" />COPIER</button>
-            <button type="button" onClick={generateHeroLocal} disabled={isGenerating} className="px-4 py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-[#94A3B8] text-white text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-2 cursor-pointer">
-              {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-              {isGenerating ? 'GÉNÉRATION...' : 'GÉNÉRER HERO · 0 CRÉDIT'}
-            </button>
-            <button type="button" onClick={generateHeroAI} disabled={isGenerating} className="px-3 py-2.5 bg-white hover:bg-[#EFF6FF] disabled:bg-[#F8FAFC] text-[#2563EB] border border-[#2563EB] text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-2 cursor-pointer" title="Optionnel : utilise la clé GEMINI_API_KEY du serveur si elle est configurée.">
-              <Sparkles className="w-3.5 h-3.5" />IA OPTIONNELLE
-            </button>
+            Format d'affichage : Three.js Scene • Shading PBR
           </div>
         </div>
-        <textarea readOnly value={resolvedPrompt} rows={8} className="w-full resize-y bg-[#F8FAFC] border border-[#CBD5E1] p-4 text-[10px] leading-relaxed font-mono text-[#334155] focus:outline-none" />
-        {generatedImage && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3">
-            <div className="text-[10px] font-mono text-[#64748B]">MODE: <span className="font-black text-[#059669]">{generationMode === 'ai' ? 'OPTIONAL AI ENDPOINT' : 'LOCAL ZERO-CREDIT · NO INTEGRATION CREDITS'}</span></div>
-            <button type="button" onClick={downloadHero} className="px-3 py-2 bg-white border border-[#CBD5E1] text-[10px] font-mono font-bold flex items-center gap-2 cursor-pointer"><Download className="w-3.5 h-3.5 text-[#2563EB]" />TÉLÉCHARGER PNG</button>
+
+        <Beyond3DViewport
+          item={currentItem}
+          params={modelParams}
+          onModelGenerated={(group) => setGeneratedModelGroup(group)}
+        />
+      </div>
+
+      {/* 6. Technical Grammar Specifications Sheet */}
+      <div className="bg-white border border-[#CBD5E1] p-5 space-y-4">
+        <div className="flex items-center gap-2 pb-3 border-b border-[#E2E8F0]">
+          <Info className="w-4 h-4 text-[#2563EB]" />
+          <h3 className="text-xs font-mono font-black uppercase tracking-wider text-[#0F172A]">
+            FICHE TECHNIQUE CERTIFIED // DESIGN GRAMMAR DU MODÈLE : {currentItem.modelCode}
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+          {/* Monocoque */}
+          <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0]">
+            <span className="text-[10px] font-mono font-bold text-[#2563EB] uppercase block mb-1">
+              01. MONOCOQUE & CONTINUITÉ
+            </span>
+            <p className="text-[11px] font-sans text-[#334155] leading-relaxed">
+              {currentItem.technicalGrammar.monocoque}
+            </p>
           </div>
-        )}
-      </section>
+
+          {/* Levitation */}
+          <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0]">
+            <span className="text-[10px] font-mono font-bold text-[#2563EB] uppercase block mb-1">
+              02. LÉVITATION & MAGNÉTISME
+            </span>
+            <p className="text-[11px] font-sans text-[#334155] leading-relaxed">
+              {currentItem.technicalGrammar.levitation}
+            </p>
+          </div>
+
+          {/* Biomimicry */}
+          <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0]">
+            <span className="text-[10px] font-mono font-bold text-[#2563EB] uppercase block mb-1">
+              03. BIOMIMÉTISME ÉPURÉ
+            </span>
+            <p className="text-[11px] font-sans text-[#334155] leading-relaxed">
+              {currentItem.technicalGrammar.biomimicry}
+            </p>
+          </div>
+
+          {/* Energy Core */}
+          <div className="p-3 bg-emerald-50/50 border border-emerald-200">
+            <span className="text-[10px] font-mono font-bold text-[#059669] uppercase block mb-1">
+              04. CŒUR D'ÉNERGIE RÉSONANT
+            </span>
+            <p className="text-[11px] font-sans text-[#334155] leading-relaxed">
+              {currentItem.technicalGrammar.energyCore}
+            </p>
+          </div>
+
+          {/* Interface */}
+          <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0]">
+            <span className="text-[10px] font-mono font-bold text-[#2563EB] uppercase block mb-1">
+              05. INTERFACE & CAPTEURS
+            </span>
+            <p className="text-[11px] font-sans text-[#334155] leading-relaxed">
+              {currentItem.technicalGrammar.interface}
+            </p>
+          </div>
+
+          {/* Dimensions & Materials */}
+          <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0]">
+            <span className="text-[10px] font-mono font-bold text-[#0F172A] uppercase block mb-1">
+              06. DIMENSIONS & MATÉRIAUX
+            </span>
+            <div className="text-[11px] font-mono text-[#334155] space-y-0.5">
+              <div>L : {currentItem.dimensions.length} • l : {currentItem.dimensions.width} • H : {currentItem.dimensions.height}</div>
+              <div>Masse : {currentItem.dimensions.mass}</div>
+              <div className="text-[10px] text-[#64748B] pt-1">
+                {currentItem.materials.join(', ')}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 7. Free Creative Prompt Studio */}
+      <div className="bg-white border border-[#CBD5E1] p-5 space-y-3">
+        <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+          <div className="flex items-center gap-2">
+            <Wand2 className="w-4 h-4 text-[#8B5CF6]" />
+            <h3 className="text-xs font-mono font-black uppercase tracking-wider text-[#0F172A]">
+              GÉNÉRATEUR LIBRE BEYOND 2126 // INSTRUCTIONS DE DESIGN
+            </h3>
+          </div>
+          <span className="text-[10px] font-mono text-[#64748B]">
+            Respect strict de la charte Certified & Design Grammar
+          </span>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3">
+          <textarea
+            rows={2}
+            value={customPrompt}
+            onChange={(e) => setCustomPrompt(e.target.value)}
+            className="flex-1 p-3 bg-[#F8FAFC] border border-[#CBD5E1] text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#2563EB] resize-none"
+            placeholder="Entrez vos spécifications (ex: Vaisseau monocoque blanc perle, anneaux supraconducteurs bleus, réacteur vert...)"
+          />
+          <button
+            onClick={handleGenerateFromPrompt}
+            className="sm:w-56 px-4 py-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-black text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs active:scale-[0.98]"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>SCULPTER EN 3D</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 8. Procedural Model Controls */}
+      <BeyondModelControls
+        item={currentItem}
+        params={modelParams}
+        onChange={(updated) => setModelParams(updated)}
+        onReset={() => setModelParams(currentItem.defaultParams)}
+      />
+
+      {/* 9. Export Panel (All 5 Formats: .glb, .gltf, .ply, .b3d, .json) */}
+      <BeyondExportPanel
+        item={currentItem}
+        params={modelParams}
+        modelGroup={generatedModelGroup}
+      />
     </div>
   );
 };
