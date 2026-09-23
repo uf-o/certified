@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { UNIVERSAL_TAXONOMY_2126, TaxonomySubCategory } from '../../data/universalTaxonomy2126.js';
 import { useApp } from '../../context/AppContext.js';
-import { Copy, Search, ChevronDown, ChevronRight, Boxes, Check, Upload, Image as ImageIcon } from 'lucide-react';
+import { Copy, Search, ChevronDown, ChevronRight, Boxes, Check, Upload } from 'lucide-react';
 
 type AssetEntry = {
   id: string;
@@ -69,7 +69,6 @@ export const CertifiedMediathequePage: React.FC = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [technicalCopiedId, setTechnicalCopiedId] = useState<string | null>(null);
-  const [assetImages, setAssetImages] = useState<Record<string, string[]>>({});
 
   const subCategories = useMemo(
     () => UNIVERSAL_TAXONOMY_2126.filter(sub => sub.categoryId === category),
@@ -95,11 +94,8 @@ export const CertifiedMediathequePage: React.FC = () => {
     if (!files) return;
     const selected = Array.from(files).filter(file => file.type.startsWith('image/'));
     if (!selected.length) return;
-    Promise.all(selected.map(file => new Promise<string>(resolve => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.readAsDataURL(file);
-    }))).then(images => setAssetImages(prev => ({ ...prev, [asset.id]: [...(prev[asset.id] || []), ...images] })));
+    // The selected files are attached to the asset input only; Certified does not generate images here.
+    setCopiedId(null);
   };
 
   const copyPrompt = async (asset: AssetEntry) => {
@@ -198,22 +194,12 @@ export const CertifiedMediathequePage: React.FC = () => {
                     </button>
 
                     <div className="mt-5 border-t border-[#CBD5E1] pt-4">
-                      <div className="text-[9px] font-mono font-black uppercase text-[#64748B] mb-2">IMAGES LIÉES À L’ASSET</div>
+                      <div className="text-[9px] font-mono font-black uppercase text-[#64748B] mb-2">IMAGES À LIER À L’ASSET</div>
                       <label className="cursor-pointer px-3 py-2 bg-white border border-[#2563EB] text-[#2563EB] text-[10px] font-mono font-black uppercase inline-flex items-center gap-2 hover:bg-[#EFF6FF]">
                         <Upload className="w-3.5 h-3.5" />
                         Upload une ou plusieurs images
                         <input type="file" accept="image/*" multiple className="hidden" onChange={e => handleUpload(asset, e.target.files)} />
                       </label>
-                      {(assetImages[asset.id] || []).length > 0 && (
-                        <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
-                          {assetImages[asset.id].map((src, index) => (
-                            <div key={index} className="aspect-square border border-[#CBD5E1] bg-white overflow-hidden">
-                              <img src={src} alt={asset.name} className="w-full h-full object-contain" />
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                      <div className="mt-2 text-[9px] font-mono text-[#64748B]">Les images restent liées à cet asset pendant la session.</div>
                     </div>
 
                     <div className="mt-5 border-t border-[#CBD5E1] pt-4">
