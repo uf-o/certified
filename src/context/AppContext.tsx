@@ -741,7 +741,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       const urlPhase = urlParams.get('phase');
       const action = urlParams.get('action');
 
-      if (urlModule === 'market' || urlModule === 'pay') {
+      if (urlModule === 'market' || urlModule === 'pay' || urlModule === 'tutorial') {
         setModule(urlModule);
       }
       if (urlPayTab) {
