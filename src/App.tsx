@@ -17,6 +17,7 @@ import { PartnerSchoolsSection } from './components/PartnerSchoolsSection.js';
 import { CertifiedTutorialPage, TutorialModal } from './components/tutorial/CertifiedTutorialPage.js';
 import { AppWalkthroughTour } from './components/tutorial/AppWalkthroughTour.js';
 import { DesignSystemModal } from './components/admin/DesignSystemModal.js';
+import { CertifiedMediatheque3DPage } from './components/mediatheque/CertifiedMediatheque3DPage.js';
 import { generateUserManualPdf } from './utils/generateUserManualPdf.js';
 import {
   CheckCircle2,
@@ -103,6 +104,10 @@ const MainContent: React.FC = () => {
       ) : module === 'pay' ? (
         <div className="relative z-10">
           <CertifiedPayHub />
+        </div>
+      ) : module === 'mediatheque' ? (
+        <div className="relative z-10">
+          <CertifiedMediatheque3DPage />
         </div>
       ) : (
         <div className="relative z-10">
