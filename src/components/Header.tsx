@@ -88,15 +88,6 @@ export const Header: React.FC = () => {
   // 1. MARKET WORKFLOW STEPS (Discovery to Settlement)
   const marketSteps = [
     {
-      num: 0,
-      code: '00',
-      label: isFr ? 'Guide & Tutoriel' : 'Guide & Tutorial',
-      fullLabel: isFr ? '00. Guide & Démarrage' : '00. How to Use',
-      desc: isFr ? 'Méthodologie du protocole certifié, tutoriel pas à pas' : 'Quick start guide & certified protocol overview',
-      unlocked: true,
-      icon: BookOpen
-    },
-    {
       num: 1,
       code: '01',
       label: isFr ? 'Découverte' : 'Discovery',
@@ -294,11 +285,11 @@ export const Header: React.FC = () => {
         count: `${getProgressPercent()}%`
       };
     }
-    if (module === 'mediatheque' || module === 'tutorial') {
+    if (module === 'mediatheque') {
       return {
-        prefix: isFr ? 'Médiathèque 3D :' : '3D Media Library:',
+        prefix: isFr ? 'Market · Médiathèque :' : 'Market · Media Library:',
         badge: 'BEYOND 2126',
-        count: isFr ? '4 Catégories' : '4 Categories'
+        count: isFr ? 'Sous-onglet' : 'Sub-tab'
       };
     }
     return { prefix: 'Menu :', badge: 'Navigation', count: '' };
@@ -630,7 +621,7 @@ export const Header: React.FC = () => {
           <div className="flex items-center space-x-1.5 text-[10px] font-mono text-[#64748B]">
             <span className="hidden sm:inline">{isFr ? "Module actif :" : "Active module:"}</span>
             <span className="px-1.5 py-0.5 bg-white border border-[#CBD5E1] text-[#2563EB] font-black uppercase text-[9px]">
-              {module === 'market' ? 'MARKET (00-05)' : module === 'pay' ? 'PAY HUB (1-9)' : 'MÉDIATHÈQUE 3D'}
+              {module === 'market' ? 'MARKET (01-05)' : module === 'pay' ? 'PAY HUB (1-9)' : module === 'tutorial' ? 'TUTORIALS (1-12)' : 'MARKET / MÉDIATHÈQUE'}
             </span>
           </div>
         </div>
@@ -650,8 +641,8 @@ export const Header: React.FC = () => {
                   </div>
                   <div>
                     <h3 className="font-mono font-black text-xs sm:text-sm uppercase tracking-wider text-[#0F172A]">
-                      {module === 'market'
-                        ? (isFr ? "Étapes du Marché Créatif (How to Use → Settlement)" : "Market Workflow Steps (Discovery → Settlement)")
+                      {module === 'market' || module === 'mediatheque'
+                        ? (isFr ? "Étapes du Marché Créatif + Médiathèque" : "Market Workflow + Media Library")
                         : module === 'pay'
                         ? (isFr ? "Onglets Pay Hub & Services Financiers (1 → 9)" : "Pay Hub Services & Financial Tabs (1 → 9)")
                         : (isFr ? "Tutoriel Officiel Pas-à-Pas (1 → 12)" : "Step-by-Step Official Tutorial (1 → 12)")}
@@ -675,7 +666,7 @@ export const Header: React.FC = () => {
               </div>
 
               {/* MODULE 1: MARKET WORKFLOW VERTICAL STEPS (00 TO 05) */}
-              {module === 'market' && (
+              {(module === 'market' || module === 'mediatheque') && (
                 <div className="flex flex-col space-y-2">
                   {marketSteps.map(step => {
                     const isCurrent = marketPhase === step.num;
@@ -856,7 +847,7 @@ export const Header: React.FC = () => {
               )}
 
               {/* MODULE 3: MÉDIATHÈQUE 3D // BEYOND 2126 */}
-              {(module === 'mediatheque' || module === 'tutorial') && (
+              {(module === 'market' || module === 'mediatheque') && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {BEYOND_CATEGORIES.map(cat => (
                     <div
