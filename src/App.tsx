@@ -219,9 +219,52 @@ const DesignSystemModalContainer: React.FC = () => {
   );
 };
 
+class CertifiedErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  state = { hasError: false, message: '' };
+
+  static getDerivedStateFromError(error: unknown) {
+    return {
+      hasError: true,
+      message: error instanceof Error ? error.message : 'Unknown application error'
+    };
+  }
+
+  componentDidCatch(error: unknown) {
+    console.error('[CERTIFIED] Runtime error isolated:', error);
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children;
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
+        <div className="w-full max-w-xl bg-white border border-[#CBD5E1] p-6 space-y-4">
+          <div className="flex items-center gap-3">
+            <OfficialCertificationBadge size="sm" />
+            <div>
+              <h1 className="font-display font-black uppercase">CERTIFIED — MODE DE RÉCUPÉRATION</h1>
+              <p className="text-[11px] font-mono text-[#64748B]">Une erreur runtime a été isolée au lieu de produire un écran blanc.</p>
+            </div>
+          </div>
+          <div className="bg-[#F8FAFC] border border-[#E2E8F0] p-3 text-xs font-mono text-red-700 break-words">
+            {this.state.message}
+          </div>
+          <div className="flex gap-2">
+            <button onClick={() => this.setState({hasError:false,message:''})} className="px-4 py-2 bg-[#2563EB] text-white text-xs font-mono font-black uppercase">Réessayer</button>
+            <button onClick={() => window.location.reload()} className="px-4 py-2 border border-[#CBD5E1] text-xs font-mono font-black uppercase">Recharger</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
 export const App: React.FC = () => {
   return (
-    <AppProvider>
+    <CertifiedErrorBoundary>
+      <AppProvider>
       <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] tech-grid-subtle flex flex-col font-sans selection:bg-[#2563EB] selection:text-white overflow-x-hidden w-full max-w-full">
         <Header />
         <div className="flex-1 pb-20 md:pb-0">
@@ -240,7 +283,8 @@ export const App: React.FC = () => {
         {/* Clean White & Royal Blue Typography Footer with Partners */}
         <AppFooter />
       </div>
-    </AppProvider>
+      </AppProvider>
+    </CertifiedErrorBoundary>
   );
 };
 
