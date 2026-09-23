@@ -840,6 +840,48 @@ export const Header: React.FC = () => {
                 </div>
               )}
 
+              {/* MARKET SUB-TAB: MÉDIATHÈQUE */}
+              {(module === 'market' || module === 'mediatheque') && (
+                <button
+                  id="vertical-market-subtab-mediatheque"
+                  onClick={() => {
+                    setModule('mediatheque');
+                    setIsStepsExpanded(false);
+                  }}
+                  className={`w-full flex items-center justify-between p-3 border transition-all cursor-pointer ${
+                    module === 'mediatheque'
+                      ? 'bg-[#EFF6FF] border-[#2563EB] ring-2 ring-[#2563EB]/20'
+                      : 'bg-white hover:bg-[#F8FAFC] border-[#CBD5E1] hover:border-[#2563EB]'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className={`w-8 h-8 flex items-center justify-center border ${
+                      module === 'mediatheque'
+                        ? 'bg-[#2563EB] text-white border-[#2563EB]'
+                        : 'bg-[#F1F5F9] text-[#2563EB] border-[#CBD5E1]'
+                    }`}>
+                      <Boxes className="w-4 h-4" />
+                    </div>
+                    <div className="text-left min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className={`font-mono font-black text-xs sm:text-sm ${
+                          module === 'mediatheque' ? 'text-[#2563EB]' : 'text-[#0F172A]'
+                        }`}>
+                          {isFr ? 'Médiathèque 3D' : '3D Media Library'}
+                        </span>
+                        <span className="px-1.5 py-0.5 bg-[#EFF6FF] text-[#2563EB] border border-[#2563EB]/30 font-mono text-[8px] font-black uppercase">
+                          BEYOND 2126
+                        </span>
+                      </div>
+                      <p className="text-[10px] sm:text-[11px] font-mono text-[#64748B] mt-0.5">
+                        {isFr ? 'Sous-onglet du Market — assets, catégories et outils 3D.' : 'Market sub-tab — 3D assets, categories and tools.'}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-[#2563EB] shrink-0" />
+                </button>
+              )}
+
               {/* MODULE 3: MÉDIATHÈQUE 3D // BEYOND 2126 */}
               {(module === 'market' || module === 'mediatheque') && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
