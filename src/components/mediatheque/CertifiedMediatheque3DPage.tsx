@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { UNIVERSAL_TAXONOMY_2126, TaxonomySubCategory } from '../../data/universalTaxonomy2126.js';
 import { useApp } from '../../context/AppContext.js';
-import { Copy, Search, ChevronDown, ChevronRight, Boxes, Check, Upload } from 'lucide-react';
+import { Copy, Search, ChevronDown, ChevronRight, Boxes, Check, Upload, ImageIcon } from 'lucide-react';
 
 type AssetEntry = {
   id: string;
