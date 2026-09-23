@@ -112,9 +112,10 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
           category: BEYOND2126_CATEGORY_LABELS[activeCategory]
         })
       });
-      const data = await response.json();
+      const contentType = response.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await response.json() : { error: await response.text() };
       if (!response.ok || !data.success || !data.imageDataUrl) {
-        throw new Error(data.error || data.detail || 'La génération de l’image a échoué.');
+        throw new Error(data.error || data.detail || (isFr ? 'La génération de l’image a échoué.' : 'Image generation failed.'));
       }
       setGeneratedImage(data.imageDataUrl);
       setGeneratedModel(data.model || null);
@@ -244,7 +245,7 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
               <div><span className="text-[#94A3B8]">ASSET</span><br /><strong className="text-[#0F172A]">{imageSubject}</strong></div>
               <div><span className="text-[#94A3B8]">FAMILY</span><br /><strong className="text-[#0F172A]">{BEYOND2126_CATEGORY_LABELS[activeCategory]}</strong></div>
               <div><span className="text-[#94A3B8]">FORMAT</span><br /><strong className="text-[#0F172A]">4:5 · 2K · PHOTOREAL</strong></div>
-              <div><span className="text-[#94A3B8]">COMPOSITION</span><br /><strong className="text-[#0F172A]">HERO + ORTHO INSETS + CALLOUTS</strong></div>
+              <div><span className="text-[#94A3B8]">COMPOSITION</span><br /><strong className="text-[#0F172A]">SINGLE CLEAN HERO PRODUCT RENDER</strong></div>
             </div>
           </div>
         </div>
