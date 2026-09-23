@@ -37,7 +37,7 @@ export const MobileFloatingNav: React.FC = () => {
           )}
 
           <div className="flex items-center space-x-1.5">
-            <Layers className={`w-4 h-4 shrink-0 ${module === 'market' ? 'text-white' : 'text-[#2563EB]'}`} />
+            <Layers className={`w-4 h-4 shrink-0 ${(module === 'market' || module === 'mediatheque') ? 'text-white' : 'text-[#2563EB]'}`} />
             <span className="font-display font-black text-xs tracking-wider uppercase leading-none">
               {t('market_tab', 'MARKET')}
             </span>
