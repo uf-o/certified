@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Beyond3DItem } from '../../types.js';
+import { CERTIFIED_MASTER_PROMPTS } from '../../data/beyond2126Catalog.js';
 import {
   Zap,
   Maximize2,
@@ -23,7 +24,9 @@ export const Beyond2DDesignSheetViewport: React.FC<Beyond2DDesignSheetViewportPr
   item,
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
-    const [renderVariant, setRenderVariant] = useState(0);
+  const [renderVariant, setRenderVariant] = useState(0);
+  const [activeView, setActiveView] = useState<'front' | 'side' | 'rear' | 'top'>('front');
+  const masterPromptMeta = CERTIFIED_MASTER_PROMPTS[item.categoryId] || CERTIFIED_MASTER_PROMPTS.objets;
 
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -170,8 +173,16 @@ export const Beyond2DDesignSheetViewport: React.FC<Beyond2DDesignSheetViewportPr
             </div>
           </div>
 
-          {/* MAIN HERO ARTWORK (HIGH-FIDELITY VECTOR SVG RENDER OF THE ASSET) */}
+          {/* VIEW SELECTOR — 2D ORTHOGRAPHIC SHEET */}
+          <div className="grid grid-cols-4 gap-2 mb-3">
+            {(['front','side','rear','top'] as const).map((view) => (
+              <button key={view} onClick={() => setActiveView(view)} className={activeView === view ? 'px-2 py-2 border text-[9px] font-mono font-black uppercase bg-[#2563EB] text-white border-[#2563EB]' : 'px-2 py-2 border text-[9px] font-mono font-black uppercase bg-white text-[#475569] border-[#CBD5E1] hover:border-[#2563EB]'}>{view}</button>
+            ))}
+          </div>
+
+          {/* MAIN HERO ARTWORK (2D DESIGN SHEET / ORTHOGRAPHIC VIEW) */}
           <div className="relative z-10 my-2 sm:my-6 flex items-center justify-center min-h-[320px] sm:min-h-[420px] bg-[#FBFBFB] border border-[#F1F5F9]">
+            {activeView === 'front' ? (
             <svg
               id="certified-2d-sheet-svg"
               viewBox="0 0 900 520"
@@ -463,7 +474,19 @@ export const Beyond2DDesignSheetViewport: React.FC<Beyond2DDesignSheetViewportPr
                 </text>
               </g>
             </svg>
-          </div>
+            ) : (
+              <svg viewBox="0 0 900 520" className="w-full max-w-3xl h-auto drop-shadow-md select-none">
+                <rect x="0" y="0" width="900" height="520" fill="#FBFBFB" />
+                <text x="450" y="48" textAnchor="middle" fill="#64748B" fontSize="12" fontFamily="monospace" fontWeight="700">{activeView.toUpperCase()} // ORTHOGRAPHIC VIEW</text>
+                <g transform="translate(450 270)" fill="none" stroke="#2563EB" strokeWidth="3">
+                  {activeView === 'side' ? <path d="M-260 30 C-180 -70 80 -95 260 10 C150 85 -120 95 -260 30 Z" /> : activeView === 'rear' ? <ellipse rx="190" ry="125" /> : <ellipse rx="260" ry="125" />}
+                  <line x1="-260" y1="0" x2="260" y2="0" stroke="#94A3B8" strokeWidth="1" strokeDasharray="6 6" />
+                  <circle r="24" stroke="#059669" />
+                </g>
+                <text x="450" y="475" textAnchor="middle" fill="#0F172A" fontSize="14" fontFamily="monospace" fontWeight="900">{item.name}</text>
+                <text x="450" y="495" textAnchor="middle" fill="#64748B" fontSize="10" fontFamily="monospace">{item.modelCode} • CERTIFIED 2126</text>
+              </svg>
+            )}          </div>
 
           {/* 3. MINI ORTHOGRAPHIC PERSPECTIVE THUMBNAILS (FRONT, SIDE, REAR, TOP) */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-[#E2E8F0]">
