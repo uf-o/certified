@@ -835,43 +835,18 @@ export const Header: React.FC = () => {
                 </div>
               )}
 
-              {/* MODULE 3: MÉDIATHÈQUE 3D // BEYOND 2126 */}
+              {/* MODULE 3: OFFICIAL TUTORIALS (01 TO 12) */}
               {module === 'tutorial' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {BEYOND_CATEGORIES.map(cat => (
-                    <div
-                      key={cat.id}
-                      id={`vertical-mediatheque-cat-${cat.id}`}
-                      onClick={() => {
-                        setModule('market'); setMarketView('mediatheque');
-                        setIsStepsExpanded(false);
-                      }}
-                      className="flex items-start justify-between p-3 border border-[#CBD5E1] hover:border-[#2563EB] bg-white hover:bg-[#F8FAFC] transition-all cursor-pointer shadow-2xs"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[9px] font-mono font-bold bg-[#EFF6FF] text-[#2563EB] px-1.5 py-0.5 border border-[#2563EB]">
-                            {cat.badge}
-                          </span>
-                          <h4 className="font-mono font-black text-xs uppercase text-[#0F172A]">
-                            {cat.name}
-                          </h4>
-                        </div>
-                        <p className="text-[10px] font-mono text-[#64748B] mt-1 leading-snug">
-                          {cat.description}
-                        </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {tutorialSteps.map(step => (
+                    <button key={step.id} onClick={() => { setTutorialStep(step.id); setIsStepsExpanded(false); }}
+                      className={`text-left p-3 border transition-all ${tutorialStep === step.id ? 'bg-[#EFF6FF] border-[#2563EB]' : 'bg-white border-[#CBD5E1] hover:border-[#2563EB]'}`}>
+                      <div className="flex items-center gap-2">
+                        <span className="px-1.5 py-0.5 bg-[#F8FAFC] border border-[#CBD5E1] text-[9px] font-mono font-black text-[#2563EB]">{step.code}</span>
+                        <span className="text-xs font-mono font-black text-[#0F172A]">{step.label}</span>
                       </div>
-
-                      <div className="shrink-0 ml-2">
-                        <button
-                          type="button"
-                          className="px-2 py-1 font-mono font-bold text-[10px] uppercase bg-white hover:bg-[#2563EB] text-[#2563EB] hover:text-white border border-[#2563EB] flex items-center gap-1 cursor-pointer"
-                        >
-                          <span>{isFr ? 'Explorer 3D' : 'Explore 3D'}</span>
-                          <ArrowRight className="w-3 h-3" />
-                        </button>
-                      </div>
-                    </div>
+                      <p className="text-[10px] font-mono text-[#64748B] mt-1">{step.desc}</p>
+                    </button>
                   ))}
                 </div>
               )}
