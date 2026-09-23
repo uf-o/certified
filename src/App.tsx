@@ -88,7 +88,7 @@ const MainContent: React.FC = () => {
       {/* Subtle background typography watermark */}
       <div className="absolute right-0 top-1/3 -translate-y-1/2 opacity-[0.025] select-none pointer-events-none overflow-hidden">
         <span className="text-[26vw] font-black leading-none tracking-[-0.08em] text-[#0F172A] uppercase">
-          {module === 'market' ? (marketPhase === 0 ? 'TUTORIAL' : 'STUDIO') : module === 'pay' ? 'LEDGER' : 'TUTORIAL'}
+          {module === 'market' ? 'STUDIO' : module === 'pay' ? 'LEDGER' : module === 'mediatheque' ? 'MEDIA' : 'TUTORIAL'}
         </span>
       </div>
 
