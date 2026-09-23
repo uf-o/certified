@@ -12,6 +12,7 @@ import { sanitizeEmailForDisplay } from '../utils/sanitizeEmail.js';
 import {
   ModuleType,
   MarketPhase,
+  MarketView,
   LanguageCode,
   Company,
   Sector,
@@ -100,6 +101,8 @@ interface AppContextType {
   // Certified-Market State (User-Isolated Workspace)
   marketPhase: MarketPhase;
   setMarketPhase: (p: MarketPhase) => void;
+  marketView: MarketView;
+  setMarketView: (view: MarketView) => void;
   companies: Company[];
   sectors: Sector[];
   countries: Country[];
@@ -317,6 +320,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   // User-Specific Workspace State (Isolated per user)
   const [marketPhase, setMarketPhase] = useState<MarketPhase>(1);
+  const [marketView, setMarketView] = useState<MarketView>('workflow');
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<CreativeSkill | null>(null);
   const [customDiscipline, setCustomDiscipline] = useState<string>('');
@@ -849,7 +853,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const setMarketPhaseAndPersist = (p: MarketPhase) => {
     setMarketPhase(p);
+    setMarketView('workflow');
     persistUserWorkspace({ marketPhase: p });
+  };
+
+  const setMarketViewAndPersist = (view: MarketView) => {
+    setMarketView(view);
+    persistUserWorkspace({ marketView: view });
   };
 
   const setPayTabAndPersist = (tab: 'swap' | 'payment_link' | 'transfer' | 'receive' | 'history' | 'profile' | 'guarantee' | 'swan') => {
@@ -1777,6 +1787,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         logout,
         marketPhase,
         setMarketPhase: setMarketPhaseAndPersist,
+        marketView,
+        setMarketView: setMarketViewAndPersist,
         companies,
         sectors,
         countries,
