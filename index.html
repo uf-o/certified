@@ -22,6 +22,25 @@
   </head>
   <body class="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-[#2563EB] selection:text-white">
     <div id="root"></div>
+    <script>
+      // Emergency cache recovery: prevent an outdated PWA/service-worker cache
+      // from keeping a broken JavaScript bundle on screen.
+      (function () {
+        try {
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function (registrations) {
+              registrations.forEach(function (registration) { registration.unregister(); });
+            }).catch(function () {});
+          }
+          if ('caches' in window) {
+            caches.keys().then(function (keys) {
+              keys.filter(function (key) { return key.indexOf('certified-pwa-') === 0; })
+                  .forEach(function (key) { caches.delete(key); });
+            }).catch(function () {});
+          }
+        } catch (_) {}
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
