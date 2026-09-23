@@ -47,6 +47,8 @@ export const Header: React.FC = () => {
     setModule,
     marketPhase,
     setMarketPhase,
+    marketView,
+    setMarketView,
     selectedCompany,
     selectedOpportunity,
     projectBrief,
@@ -270,9 +272,7 @@ export const Header: React.FC = () => {
       const idx = payHubTabs.findIndex(t => t.id === payTab);
       return idx >= 0 ? Math.round(((idx + 1) / payHubTabs.length) * 100) : 50;
     }
-    if (module === 'mediatheque' || module === 'tutorial') {
-      return 100;
-    }
+    if (module === 'tutorial' || (module === 'market' && marketView === 'mediatheque')) return 100;
     return 50;
   };
 
@@ -294,13 +294,8 @@ export const Header: React.FC = () => {
         count: `${getProgressPercent()}%`
       };
     }
-    if (module === 'mediatheque' || module === 'tutorial') {
-      return {
-        prefix: isFr ? 'Médiathèque 3D :' : '3D Media Library:',
-        badge: 'BEYOND 2126',
-        count: isFr ? '4 Catégories' : '4 Categories'
-      };
-    }
+    if (module === 'tutorial') return { prefix: isFr ? 'Tutoriels :' : 'Tutorials:', badge: 'T-01 → T-12', count: '12' };
+    if (module === 'market' && marketView === 'mediatheque') return { prefix: isFr ? 'Médiathèque :' : 'Media Library:', badge: 'BEYOND 2126', count: '4' };
     return { prefix: 'Menu :', badge: 'Navigation', count: '' };
   };
 
@@ -569,6 +564,8 @@ export const Header: React.FC = () => {
               )}
             </button>
 
+            <button id="btn-desktop-nav-market" onClick={() => { setModule('market'); setMarketView('workflow'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'market' && marketView === 'workflow' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#2563EB] hover:text-[#2563EB]'}`}><Layers className="w-3.5 h-3.5" /><span>Market</span></button>
+            <button id="btn-desktop-nav-tutorials" onClick={() => { setModule('tutorial'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'tutorial' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#0F172A]'}`}><BookOpen className="w-3.5 h-3.5" /><span>Tutorials</span></button>
             {/* DESKTOP DIRECT BUTTON: PAY HUB (Affiché à côté du bouton pour les market steps) */}
             <button
               id="btn-desktop-nav-pay-hub"
@@ -594,31 +591,6 @@ export const Header: React.FC = () => {
               </span>
             </button>
 
-            {/* DESKTOP DIRECT BUTTON: MÉDIATHÈQUE 3D // BEYOND 2126 */}
-            <button
-              id="btn-desktop-nav-mediatheque"
-              onClick={() => {
-                setModule('mediatheque');
-                setIsStepsExpanded(false);
-              }}
-              className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer border ${
-                module === 'mediatheque'
-                  ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-xs'
-                  : 'bg-white hover:bg-[#EFF6FF] text-[#0F172A] hover:text-[#2563EB] border-[#CBD5E1] hover:border-[#2563EB]'
-              }`}
-              title={isFr ? "Ouvrir la Médiathèque Numérique 3D // Beyond 2126" : "Open 3D Media Library // Beyond 2126"}
-            >
-              <Boxes className={`w-3.5 h-3.5 shrink-0 ${module === 'mediatheque' ? 'text-white' : 'text-[#2563EB]'}`} />
-              <span className="font-black text-[11px] sm:text-xs">
-                {isFr ? 'Médiathèque 3D' : '3D Media Library'}
-              </span>
-              <span className={`px-1.5 py-0.2 text-[9px] font-mono font-black ${
-                module === 'mediatheque' ? 'bg-white text-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB]'
-              }`}>
-                BEYOND 2126
-              </span>
-            </button>
-
             <span className="text-[10px] font-mono text-[#64748B] hidden lg:inline">
               {isStepsExpanded
                 ? (isFr ? "← Cliquez pour refermer" : "← Click to collapse")
@@ -630,7 +602,7 @@ export const Header: React.FC = () => {
           <div className="flex items-center space-x-1.5 text-[10px] font-mono text-[#64748B]">
             <span className="hidden sm:inline">{isFr ? "Module actif :" : "Active module:"}</span>
             <span className="px-1.5 py-0.5 bg-white border border-[#CBD5E1] text-[#2563EB] font-black uppercase text-[9px]">
-              {module === 'market' ? 'MARKET (00-05)' : module === 'pay' ? 'PAY HUB (1-9)' : 'MÉDIATHÈQUE 3D'}
+              {module === 'market' ? (marketView === 'mediatheque' ? 'MARKET / MÉDIATHÈQUE' : 'MARKET (00-05)') : module === 'pay' ? 'PAY HUB (1-9)' : 'TUTORIALS (01-12)'}
             </span>
           </div>
         </div>
@@ -673,6 +645,13 @@ export const Header: React.FC = () => {
                   <ChevronUp className="w-3 h-3" />
                 </button>
               </div>
+
+              {module === 'market' && (
+                <div className="mb-3 p-3 border border-[#2563EB] bg-[#EFF6FF] flex items-center justify-between gap-3">
+                  <div><div className="text-[10px] font-mono font-black uppercase tracking-widest text-[#2563EB]">MARKET SUB-TABS</div><div className="text-[11px] font-mono text-[#334155]">Workflow créatif + médiathèque Beyond 2126</div></div>
+                  <button onClick={() => { setMarketView(marketView === 'mediatheque' ? 'workflow' : 'mediatheque'); setIsStepsExpanded(false); }} className="px-3 py-2 bg-[#2563EB] text-white text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-1.5"><Boxes className="w-3.5 h-3.5"/>{marketView === 'mediatheque' ? 'Retour au workflow' : 'Médiathèque'}</button>
+                </div>
+              )}
 
               {/* MODULE 1: MARKET WORKFLOW VERTICAL STEPS (00 TO 05) */}
               {module === 'market' && (
@@ -856,14 +835,14 @@ export const Header: React.FC = () => {
               )}
 
               {/* MODULE 3: MÉDIATHÈQUE 3D // BEYOND 2126 */}
-              {(module === 'mediatheque' || module === 'tutorial') && (
+              {module === 'tutorial' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {BEYOND_CATEGORIES.map(cat => (
                     <div
                       key={cat.id}
                       id={`vertical-mediatheque-cat-${cat.id}`}
                       onClick={() => {
-                        setModule('mediatheque');
+                        setModule('market'); setMarketView('mediatheque');
                         setIsStepsExpanded(false);
                       }}
                       className="flex items-start justify-between p-3 border border-[#CBD5E1] hover:border-[#2563EB] bg-white hover:bg-[#F8FAFC] transition-all cursor-pointer shadow-2xs"
