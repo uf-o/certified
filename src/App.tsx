@@ -7,6 +7,7 @@ import { Phase3ProjectBrief } from './components/market/Phase3ProjectBrief.js';
 import { Phase4PostStudio } from './components/market/Phase4PostStudio.js';
 import { Phase5GetPaid } from './components/market/Phase5GetPaid.js';
 import { CertifiedPayHub } from './components/pay/CertifiedPayHub.js';
+import { CertifiedMediatheque3DPage } from './components/mediatheque/CertifiedMediatheque3DPage.js';
 import { ReceiptModal } from './components/pay/ReceiptModal.js';
 import { PaymentClaimConfirmationModal } from './components/pay/PaymentClaimConfirmationModal.js';
 import { DataManagementModal } from './components/admin/DataManagementModal.js';
@@ -80,7 +81,7 @@ const ToastContainer: React.FC = () => {
 };
 
 const MainContent: React.FC = () => {
-  const { module, marketPhase } = useApp();
+  const { module, marketPhase, marketView } = useApp();
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative">
@@ -93,12 +94,13 @@ const MainContent: React.FC = () => {
 
       {module === 'market' ? (
         <div className="space-y-6 relative z-10">
-          {marketPhase === 0 && <CertifiedTutorialPage />}
-          {marketPhase === 1 && <Phase1CompanySearch />}
-          {marketPhase === 2 && <Phase2IdeasGenerator />}
-          {marketPhase === 3 && <Phase3ProjectBrief />}
-          {marketPhase === 4 && <Phase4PostStudio />}
-          {marketPhase === 5 && <Phase5GetPaid />}
+          {marketView === 'mediatheque' ? <CertifiedMediatheque3DPage /> : null}
+          {marketView === 'workflow' && marketPhase === 0 && <CertifiedTutorialPage />}
+          {marketView === 'workflow' && marketPhase === 1 && <Phase1CompanySearch />}
+          {marketView === 'workflow' && marketPhase === 2 && <Phase2IdeasGenerator />}
+          {marketView === 'workflow' && marketPhase === 3 && <Phase3ProjectBrief />}
+          {marketView === 'workflow' && marketPhase === 4 && <Phase4PostStudio />}
+          {marketView === 'workflow' && marketPhase === 5 && <Phase5GetPaid />}
         </div>
       ) : module === 'pay' ? (
         <div className="relative z-10">
