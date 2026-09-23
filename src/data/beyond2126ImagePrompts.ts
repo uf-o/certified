@@ -19,7 +19,16 @@ export const buildBeyond2126ImagePrompt = (
   category: BeyondCategoryType
 ): string => {
   const master = BEYOND2126_MASTER_PROMPTS[category];
+  const objectAdaptation = [
+    `SELECTED OBJECT: ${item.name}`,
+    `OBJECT DESCRIPTION: ${item.shortDesc}`,
+    `TECHNICAL GRAMMAR: ${item.technicalGrammar.monocoque}; ${item.technicalGrammar.levitation}; ${item.technicalGrammar.biomimicry}; ${item.technicalGrammar.energyCore}; ${item.technicalGrammar.interface}`,
+    `MATERIAL PALETTE: ${item.materials.join(', ')}`,
+    `FORM FACTOR: ${item.dimensions.length} length, ${item.dimensions.width} width, ${item.dimensions.height} height, ${item.dimensions.mass} mass`,
+    'ADAPT THE MASTER PROMPT TO THIS EXACT OBJECT. Preserve its functional identity and make the hero render immediately recognizable as this object.'
+  ].join('\\n');
+
   return master
-    .replace(/\\[OBJET\\]/g, item.name)
-    .replace('[OBJET]', item.name);
+    .replace('[OBJET]', item.name)
+    .concat('\\n\\nOBJECT-SPECIFIC ADAPTATION:\\n', objectAdaptation);
 };
