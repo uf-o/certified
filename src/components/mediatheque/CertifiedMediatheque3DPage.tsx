@@ -1,11 +1,10 @@
 import React, { useState, useMemo } from 'react';
-import {
-  Boxes,
-  CheckCircle2,
-  Filter,
-  Info,
-  Search
-} from 'lucide-react';
+import { useApp } from '../../context/AppContext.js';
+import { BEYOND_CATEGORIES, BEYOND_SUB_CATEGORIES, BEYOND_CATALOG_ITEMS } from '../../data/beyond2126Catalog.js';
+import { BeyondCategoryType, Beyond3DItem } from '../../types.js';
+import { Beyond2DDesignSheetViewport } from './Beyond2DDesignSheetViewport.js';
+import { TaxonomyExplorerSection } from './TaxonomyExplorerSection.js';
+import { Boxes, CheckCircle2, Filter, Info, Search } from 'lucide-react';
 
 export const CertifiedMediatheque3DPage: React.FC = () => {
   const { language } = useApp();
@@ -27,7 +26,6 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
   // 5. When item changes, sync default params
   const handleSelectItem = (item: Beyond3DItem) => {
     setSelectedItemId(item.id);
-    setModelParams(item.defaultParams);
   };
 
   // 6. When category changes, update sub-category and first item
