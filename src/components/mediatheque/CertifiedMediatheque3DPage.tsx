@@ -243,7 +243,7 @@ export const CertifiedMediatheque3DPage: React.FC = () => {
             <div className="space-y-2 text-[10px] font-mono text-[#475569]">
               <div><span className="text-[#94A3B8]">ASSET</span><br /><strong className="text-[#0F172A]">{imageSubject}</strong></div>
               <div><span className="text-[#94A3B8]">FAMILY</span><br /><strong className="text-[#0F172A]">{BEYOND2126_CATEGORY_LABELS[activeCategory]}</strong></div>
-              <div><span className="text-[#94A3B8]">FORMAT</span><br /><strong className="text-[#0F172A]">9:16 · 2K · PHOTOREAL</strong></div>
+              <div><span className="text-[#94A3B8]">FORMAT</span><br /><strong className="text-[#0F172A]">4:5 · 2K · PHOTOREAL</strong></div>
               <div><span className="text-[#94A3B8]">COMPOSITION</span><br /><strong className="text-[#0F172A]">HERO + ORTHO INSETS + CALLOUTS</strong></div>
             </div>
           </div>
