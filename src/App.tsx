@@ -8,6 +8,7 @@ import { Phase4PostStudio } from './components/market/Phase4PostStudio.js';
 import { Phase5GetPaid } from './components/market/Phase5GetPaid.js';
 import { CertifiedPayHub } from './components/pay/CertifiedPayHub.js';
 import { CertifiedMediathequePage } from './components/mediatheque/CertifiedMediatheque3DPage.js';
+import { CertifiedAudioLibraryPage } from './components/audio/CertifiedAudioLibraryPage.js';
 import { ReceiptModal } from './components/pay/ReceiptModal.js';
 import { PaymentClaimConfirmationModal } from './components/pay/PaymentClaimConfirmationModal.js';
 import { DataManagementModal } from './components/admin/DataManagementModal.js';
@@ -153,8 +154,11 @@ const MainContent: React.FC = () => {
           <nav aria-label="Market sub-navigation" className="flex flex-wrap items-center gap-2 bg-white border border-[#CBD5E1] p-2">
             <button type="button" onClick={() => setMarketView('workflow')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all ${marketView === 'workflow' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Étapes Market (01→05)</button>
             <button type="button" onClick={() => setMarketView('mediatheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all ${marketView === 'mediatheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Médiathèque</button>
+            <button type="button" onClick={() => setMarketView('audiotheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all ${marketView === 'audiotheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Audiothèque</button>
           </nav>
-          {marketView === 'mediatheque' ? (
+          {marketView === 'audiotheque' ? (
+            <CertifiedAudioLibraryPage />
+          ) : marketView === 'mediatheque' ? (
             mediathequeUnlocked ? (
               <CertifiedMediathequePage />
             ) : (
