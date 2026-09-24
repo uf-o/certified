@@ -169,6 +169,9 @@ const MainContent: React.FC = () => {
   const [mediathequeUnlocked, setMediathequeUnlocked] = React.useState(
     () => sessionStorage.getItem(MEDIATHEQUE_UNLOCK_KEY) === 'true'
   );
+  const [audiothequeUnlocked, setAudiothequeUnlocked] = React.useState(
+    () => sessionStorage.getItem(AUDIOTHEQUE_UNLOCK_KEY) === 'true'
+  );
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative">
@@ -187,7 +190,11 @@ const MainContent: React.FC = () => {
             <button type="button" onClick={() => setMarketView('audiotheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all ${marketView === 'audiotheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Audiothèque</button>
           </nav>
           {marketView === 'audiotheque' ? (
-            <CertifiedAudioLibraryPage />
+            audiothequeUnlocked ? (
+              <CertifiedAudioLibraryPage />
+            ) : (
+              <AudioUnlockScreen onUnlock={() => setAudiothequeUnlocked(true)} />
+            )
           ) : marketView === 'mediatheque' ? (
             mediathequeUnlocked ? (
               <CertifiedMediathequePage />
