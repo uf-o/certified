@@ -8,32 +8,48 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 type SavedAudio = { id:string; files:Array<{name:string,url:string,size:number}>; updatedAt:string };
 type ReferenceTrack = { name:string; mimeType:string; data:string };
 
-const ROOT_PROMPTS:Record<string,string> = {
-  'BOOM BAP':'swung, humanized breakbeat pocket, punchy kick and snare, ghost notes, microtiming, chopped breaks',
-  'TRAP':'bouncy 808 rolls, crisp snare/clap, fast hi-hat subdivisions, triplets, rolls, stutters and controlled negative space',
-  'DRILL':'syncopated kicks, sliding 808 bass, triplet hats, irregular accents, rhythmic displacement and deliberate negative space',
-  'AFROBEAT':'layered interlocking percussion, syncopation, polyrhythm, cross-rhythm, cyclic groove and humanized dance feel'
+
+const pick = (items:string[], index:number) => items.length ? items[index % items.length] : '';
+
+const buildMasterStyleLine = (root:string, genre:string, subgenre:string, element:string, p:any) => {
+ const grammar = getAudioDesignGrammar(root, genre, subgenre);
+ const rg = grammar.root;
+ const gg = grammar.genre;
+ const drum = pick([...rg.rhythm, ...rg.groove], Math.max(0, Math.floor(Number(p.bpm) / 10)));
+ const bass = pick(rg.bass, element.length);
+ const melodicInstrument = gg.characteristicInstruments.includes(element) ? element : pick([element, ...gg.characteristicInstruments], genre.length + subgenre.length);
+ const motif = pick([...gg.melodic, ...gg.motifBehavior], element.length + Number(p.bpm));
+ const harmony = pick([...gg.harmonic, ...rg.harmonic], genre.length);
+ const texture = pick(rg.texture, p.texture.length);
+ const space = pick(rg.spatial, p.spatial.length);
+ const arrangement = pick(rg.arrangement, Number(p.duration));
+ const energyWord = String(p.energy).toLowerCase();
+ const moodWord = String(p.mood).toLowerCase();
+ const densityWord = String(p.density).toLowerCase();
+ return moodWord+' '+(subgenre || genre.toLowerCase())+' with '+drum+', '+bass+', '+melodicInstrument.toLowerCase()+' as the focal melodic voice, '+motif+'; '+harmony+'; '+densityWord+' '+energyWord+' development with '+arrangement+'; '+space+', '+texture+', '+p.effects.toLowerCase()+', and a layered final return.';
 };
-const styleSentence=(root:string)=>root==='TRAP'
-?'Dreamy post-genre trap with bouncy 808 rolls, soft crystal bells, luminous synth layers, ethereal pads, rising synth and distant choir; weightless half-time bridge with a beat drop; wide airy mix with soft tape saturation and layered final chorus.'
-:root==='DRILL'
-?'Dark atmospheric drill with elastic sliding 808s, syncopated kicks, tight triplet hats, haunting melodic motif, spacious negative space, evolving pads, a restrained breakdown and a powerful final return.'
-:root==='BOOM BAP'
-?'Dusty cinematic boom bap with a deep pocket, swung breakbeat drums, chopped melodic motif, warm bass, textured samples, subtle tape character, a stripped bridge and a layered final return.'
-:'Organic futuristic Afrobeat with interlocking percussion, syncopated groove, melodic guitar and keys, deep bass, luminous textures, call-and-response motifs, a spacious breakdown and a celebratory final return.';
 
 const makePrompt=(root:string,genre:string,subgenre:string,element:string,p:any,reference:string)=>{
-return 'CERTIFIED AUDIO MASTER PROMPT — END-TO-END INSTRUMENTAL GENERATION\n\n'+
-'Create an ORIGINAL, finished instrumental composition for the Certified Audio Library.\n\n'+
-'DURATION: approximately '+p.duration+' seconds, strictly within the 2–3 minute range.\nINSTRUMENTAL ONLY: no lead vocals, no lyrics, no spoken words, no vocal performance.\n\n'+
-'TAXONOMY\nDrum Root: '+root+'\nDrum Language: '+ROOT_PROMPTS[root]+'\nMelodic Genre: '+genre+'\nSubgenre: '+subgenre+'\nConcrete Musical Element: '+element+'\nAsset Type: '+p.assetType+'\n\n'+
-'MUSICAL PARAMETERS\nHarmonic Language: '+p.harmonic+'\nMelodic Behavior: '+p.melodicBehavior+'\nBass Language: '+p.bassLanguage+'\nTexture: '+p.texture+'\nSpatial Character: '+p.spatial+'\nEffects: '+p.effects+'\nMood: '+p.mood+'\nEnergy: '+p.energy+'\nDensity: '+p.density+'\nTempo: '+p.bpm+' BPM\n\n'+
-'CORE SONIC IDENTITY\n'+styleSentence(root)+'\n\n'+
-'COMPOSITIONAL LOGIC\nUse the selected drum root as the rhythmic identity and the selected melodic genre/subgenre as the melodic vocabulary. Make the concrete musical element the recognizable sonic focal point. Build original motifs, chord movement, counter-melody and rhythmic variation rather than generic stock loops. Maintain a strong central hook and enough arrangement space for a future vocal.\n\n'+
-'ARRANGEMENT\n[INTRO] establish the sonic world and primary motif.\n[MAIN GROOVE A] introduce the complete drum/bass relationship.\n[DEVELOPMENT] add melodic layers, counter-melody and controlled variation.\n[BREAKDOWN / BRIDGE] reduce density, create contrast and prepare a beat drop or rhythmic return.\n[MAIN GROOVE B] return with stronger bass, drums and layered melodic material.\n[FINAL CHORUS / OUTRO] deliver the fullest variation, then resolve naturally with a clean ending.\nThe sections must feel like one continuous composition rather than unrelated generated fragments.\n\n'+
-'PRODUCTION\nProfessional 44.1 kHz stereo character; controlled low end; punchy transients; coherent dynamics; intentional depth; wide but stable stereo image; tasteful saturation; no clipping; no excessive loudness; clean beginning and ending.\n\n'+
-'REFERENCE TRANSFORMATION\n'+(reference||'No reference track supplied.')+'\nUse reference analysis only as high-level sonic guidance. Do not reproduce identifiable melodies, lyrics, samples, recordings, artist signatures or composition fingerprints.\n\n'+
-'FINAL CONSTRAINT\nGenerate a coherent, original, production-ready instrumental track lasting 2–3 minutes.';
+ const grammar = getAudioDesignGrammar(root, genre, subgenre);
+ const styleLine = buildMasterStyleLine(root, genre, subgenre, element, p);
+ const avoid = grammar.genre.avoid.length ? grammar.genre.avoid.join('; ') : 'none';
+ return 'CERTIFIED AUDIO MASTER PROMPT — MODULAR MUSIC COMPOSITION\\n\\n'+
+ 'Create an ORIGINAL, finished instrumental composition for the Certified Audio Library.\\n\\n'+
+ 'DURATION: approximately '+p.duration+' seconds, strictly within the 2–3 minute range.\\nINSTRUMENTAL ONLY: no lead vocals, no lyrics, no spoken words, no vocal performance.\\n\\n'+
+ 'TAXONOMY\\nDrum Root: '+root+'\\nMelodic Genre: '+genre+'\\nSubgenre: '+subgenre+'\\nConcrete Musical Element: '+element+'\\nAsset Type: '+p.assetType+'\\nDesign Grammar: '+grammar.version+'\\n\\n'+
+ 'MASTER STYLE MODULE\\n'+styleLine+'\\n\\n'+
+ 'MODULE 01 — DRUM IDENTITY\\n'+grammar.root.rhythm.join(', ')+'. Groove: '+grammar.root.groove.join(', ')+'.\\n\\n'+
+ 'MODULE 02 — BASS IDENTITY\\n'+grammar.root.bass.join(', ')+'.\\n\\n'+
+ 'MODULE 03 — HARMONIC LANGUAGE\\n'+grammar.genre.harmonic.join(', ')+'. Selected harmonic language: '+p.harmonic+'.\\n\\n'+
+ 'MODULE 04 — MELODIC LANGUAGE\\n'+grammar.genre.melodic.join(', ')+'. Selected behavior: '+p.melodicBehavior+'. The concrete musical element '+element+' must remain recognizable and central.\\n\\n'+
+ 'MODULE 05 — INSTRUMENTATION\\nUse '+grammar.genre.characteristicInstruments.join(', ')+', adapted around '+element+'. Do not force instruments that conflict with the selected genre grammar.\\n\\n'+
+ 'MODULE 06 — TEXTURE / SPACE / EFFECTS\\nTexture: '+p.texture+'. Spatial character: '+p.spatial+'. Effects: '+p.effects+'. Mood: '+p.mood+'. Energy: '+p.energy+'. Density: '+p.density+'.\\n\\n'+
+ 'MODULE 07 — MOTIF / HOOK\\n'+grammar.genre.motifBehavior.join(', ')+'. Build a memorable central motif, counter-melody and controlled variation. Avoid: '+avoid+'.\\n\\n'+
+ 'COMPOSITIONAL LOGIC\\nThe Drum Root controls rhythmic identity. The Melodic Genre controls harmonic and melodic vocabulary. The Subgenre refines both without overriding them. The Concrete Musical Element is the recognizable focal point. Preserve the selected grammar while varying micro-details, motifs, voicings, fills, transitions and arrangement. Do not collapse every genre into the same generic sound.\\n\\n'+
+ 'ARRANGEMENT MODULES\\n[INTRO] establish the selected texture, space and primary motif.\\n[MAIN GROOVE A] introduce the complete '+root+' drum/bass relationship.\\n[DEVELOPMENT] add '+element+', counter-melody and genre-specific instrumentation.\\n[BREAKDOWN / BRIDGE] reduce '+p.density.toLowerCase()+' density and create contrast before the rhythmic return.\\n[MAIN GROOVE B] return with stronger bass, drums and transformed melodic material.\\n[FINAL CHORUS / OUTRO] deliver the fullest variation using the same musical identity, then resolve naturally with a clean ending.\\n\\n'+
+ 'PRODUCTION\\nProfessional 44.1 kHz stereo character; controlled low end; punchy transients; coherent dynamics; intentional depth; '+p.spatial+'; tasteful '+p.texture.toLowerCase()+' character; no clipping; no excessive loudness; clean beginning and ending.\\n\\n'+
+ 'REFERENCE TRANSFORMATION\\n'+(reference||'No reference track supplied.')+'\\nUse reference analysis only as high-level sonic guidance. Do not reproduce identifiable melodies, lyrics, samples, recordings, artist signatures or composition fingerprints.\\n\\n'+
+ 'FINAL CONSTRAINT\\nGenerate a coherent, original, production-ready instrumental track lasting 2–3 minutes while preserving every selected module and the Certified audio design grammar.';
 };
 
 export const CertifiedAudioLibraryPage:React.FC=()=>{
