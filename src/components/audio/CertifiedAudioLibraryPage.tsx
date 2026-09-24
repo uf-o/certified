@@ -4,6 +4,7 @@ import { Copy, Search, ChevronRight, ChevronDown, Upload, Music2, Check, Downloa
 import { db, getStorage } from '../../lib/firebase.js';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { buildKaizenGuidance, emptyKaizenProfile, kaizenBaseVersion, learnKaizen, type KaizenDimension, type KaizenProfile } from '../../lib/kaizen.js';
 
 type SavedAudio = { id:string; files:Array<{name:string,url:string,size:number}>; updatedAt:string };
 type ReferenceTrack = { name:string; mimeType:string; data:string };
@@ -22,7 +23,7 @@ const styleSentence=(root:string)=>root==='TRAP'
 ?'Dusty cinematic boom bap with a deep pocket, swung breakbeat drums, chopped melodic motif, warm bass, textured samples, subtle tape character, a stripped bridge and a layered final return.'
 :'Organic futuristic Afrobeat with interlocking percussion, syncopated groove, melodic guitar and keys, deep bass, luminous textures, call-and-response motifs, a spacious breakdown and a celebratory final return.';
 
-const makePrompt=(root:string,genre:string,subgenre:string,element:string,p:any,reference:string)=>{
+const makePrompt=(root:string,genre:string,subgenre:string,element:string,p:any,reference:string,kaizenGuidance:string)=>{
 return 'CERTIFIED AUDIO MASTER PROMPT — END-TO-END INSTRUMENTAL GENERATION\n\n'+
 'Create an ORIGINAL, finished instrumental composition for the Certified Audio Library.\n\n'+
 'DURATION: approximately '+p.duration+' seconds, strictly within the 2–3 minute range.\nINSTRUMENTAL ONLY: no lead vocals, no lyrics, no spoken words, no vocal performance.\n\n'+
@@ -33,6 +34,7 @@ return 'CERTIFIED AUDIO MASTER PROMPT — END-TO-END INSTRUMENTAL GENERATION\n\n
 'ARRANGEMENT\n[INTRO] establish the sonic world and primary motif.\n[MAIN GROOVE A] introduce the complete drum/bass relationship.\n[DEVELOPMENT] add melodic layers, counter-melody and controlled variation.\n[BREAKDOWN / BRIDGE] reduce density, create contrast and prepare a beat drop or rhythmic return.\n[MAIN GROOVE B] return with stronger bass, drums and layered melodic material.\n[FINAL CHORUS / OUTRO] deliver the fullest variation, then resolve naturally with a clean ending.\nThe sections must feel like one continuous composition rather than unrelated generated fragments.\n\n'+
 'PRODUCTION\nProfessional 44.1 kHz stereo character; controlled low end; punchy transients; coherent dynamics; intentional depth; wide but stable stereo image; tasteful saturation; no clipping; no excessive loudness; clean beginning and ending.\n\n'+
 'REFERENCE TRANSFORMATION\n'+(reference||'No reference track supplied.')+'\nUse reference analysis only as high-level sonic guidance. Do not reproduce identifiable melodies, lyrics, samples, recordings, artist signatures or composition fingerprints.\n\n'+
+'KAIZEN CONTINUOUS IMPROVEMENT\nThe Certified Kaizen brain may improve micro-details from accumulated feedback, but it MUST NOT change the selected taxonomy, drum-root identity, melodic genre hierarchy, or base audio grammar.\n'+kaizenGuidance+'\n\n'+
 'FINAL CONSTRAINT\nGenerate a coherent, original, production-ready instrumental track lasting 2–3 minutes.';
 };
 
@@ -48,23 +50,27 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
  const [harmonic,setHarmonic]=useState('Minor'); const [melodicBehavior,setMelodicBehavior]=useState('Loop-Based'); const [spatial,setSpatial]=useState('Wide Stereo'); const [effects,setEffects]=useState('Tape Delay');
  const [energy,setEnergy]=useState('Medium'); const [density,setDensity]=useState('Moderate'); const [bpm,setBpm]=useState(140); const [duration,setDuration]=useState(150);
  const [referenceAnalysis,setReferenceAnalysis]=useState(''); const [generatedPrompt,setGeneratedPrompt]=useState('');
+ const [kaizenProfile,setKaizenProfile]=useState<KaizenProfile|null>(null); const [kaizenSaved,setKaizenSaved]=useState(false);
 
  useEffect(()=>{setSubgenre(family.children?.[0]);},[family.id]);
  useEffect(()=>{setElement(subgenre?.elements?.[0]||'Piano');},[subgenre?.id]);
  const currentSubgenres=family.children||[];
  const filteredFamilies=AUDIO_TAXONOMY.genreFamilies.filter(g=>g.title.toLowerCase().includes(query.toLowerCase())||g.children?.some(s=>s.title.toLowerCase().includes(query.toLowerCase())||s.elements?.some(e=>e.toLowerCase().includes(query.toLowerCase()))));
  const params={assetType,mood,texture,harmonic,melodicBehavior,bassLanguage:'deep, rhythmically locked to the selected drum root and complementary to the melodic element',spatial,effects,energy,density,bpm,duration};
- const prompt=useMemo(()=>makePrompt(root.title,family.title,subgenre?.title||'',element,params,referenceAnalysis),[root,family,subgenre,element,assetType,mood,texture,harmonic,melodicBehavior,spatial,effects,energy,density,bpm,duration,referenceAnalysis]);
+ const kaizenScope='audio__'+root.id+'__'+family.id+'__'+(subgenre?.id||'root');
+ const kaizenGuidance=useMemo(()=>buildKaizenGuidance(kaizenProfile,'audio'),[kaizenProfile]);
+ const prompt=useMemo(()=>makePrompt(root.title,family.title,subgenre?.title||'',element,params,referenceAnalysis,kaizenGuidance),[root,family,subgenre,element,assetType,mood,texture,harmonic,melodicBehavior,spatial,effects,energy,density,bpm,duration,referenceAnalysis,kaizenGuidance]);
 
  const loadSaved=async()=>{try{const snap=await getDoc(doc(db,'certified_audio_assets',root.id+'__'+family.id+'__'+(subgenre?.id||'')));if(snap.exists()){const d=snap.data() as any;setFiles(d.files||[]);}}catch(e){console.warn(e);}};
  useEffect(()=>{loadSaved();},[root.id,family.id,subgenre?.id]);
+ useEffect(()=>{(async()=>{try{const snap=await getDoc(doc(db,'certified_kaizen_brain',kaizenScope));if(snap.exists())setKaizenProfile(snap.data() as KaizenProfile);else setKaizenProfile(emptyKaizenProfile(kaizenScope,kaizenBaseVersion('audio')));}catch{setKaizenProfile(emptyKaizenProfile(kaizenScope,kaizenBaseVersion('audio')));}})();},[kaizenScope]);
  const copyPrompt=async()=>{await navigator.clipboard.writeText(generatedPrompt||prompt);setCopied(true);setTimeout(()=>setCopied(false),1400);};
  const readReference=async(file:File):Promise<ReferenceTrack>=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:file.name,mimeType:file.type||'audio/mpeg',data:String(reader.result).split(',')[1]||''});reader.onerror=reject;reader.readAsDataURL(file);});
  const addReferences=async(e:React.ChangeEvent<HTMLInputElement>)=>{const selected=Array.from(e.target.files||[]);if(!selected.length)return;try{const next=await Promise.all(selected.slice(0,4).map(readReference));setReferences(prev=>[...prev,...next].slice(0,4));}catch(err){console.error(err);}finally{e.target.value='';}};
  const generate=async()=>{
   setLoading(true);setGeneratedUrl('');
   try{
-   const response=await fetch('/api/audio/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({root:root.title,genre:family.title,subgenre:subgenre?.title||'',element,assetType,harmonic,melodicBehavior,bassLanguage:params.bassLanguage,texture,spatial,effects,mood,energy,density,bpm,durationSeconds:duration,referenceTracks:references})});
+   const response=await fetch('/api/audio/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({root:root.title,genre:family.title,subgenre:subgenre?.title||'',element,assetType,harmonic,melodicBehavior,bassLanguage:params.bassLanguage,texture,spatial,effects,mood,energy,density,bpm,durationSeconds:duration,referenceTracks:references,kaizenGuidance})});
    const data=await response.json(); if(!response.ok)throw new Error(data.error||'Generation failed');
    setGeneratedPrompt(data.masterPrompt||prompt);setReferenceAnalysis(data.referenceAnalysis||'');
    const blob=await(await fetch('data:'+data.mimeType+';base64,'+data.audioBase64)).blob();
@@ -75,6 +81,7 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
    await setDoc(doc(db,'certified_audio_assets',root.id+'__'+family.id+'__'+(subgenre?.id||'')),{root:root.title,genre:family.title,subgenre:subgenre?.title||'',element,assetType,mood,texture,harmonic,melodicBehavior,spatial,effects,energy,density,bpm,durationTargetSeconds:duration,prompt:data.masterPrompt||prompt,files:next,referenceAnalysis:data.referenceAnalysis||'',updatedAt:new Date().toISOString()},{merge:true}); setFiles(next);
   }catch(err:any){alert(err.message||'Audio generation failed.');}finally{setLoading(false);}
  };
+ const rateKaizen=async(ratings:Partial<Record<KaizenDimension,number>>)=>{const base=kaizenProfile||emptyKaizenProfile(kaizenScope,kaizenBaseVersion('audio'));const next=learnKaizen(base,ratings,kaizenBaseVersion('audio'));setKaizenProfile(next);setKaizenSaved(true);setTimeout(()=>setKaizenSaved(false),1600);try{await setDoc(doc(db,'certified_kaizen_brain',kaizenScope),next,{merge:true});}catch(e){console.warn('Kaizen persistence failed',e);}};
  const upload=async(e:React.ChangeEvent<HTMLInputElement>)=>{const selected=Array.from(e.target.files||[]);if(!selected.length)return;setLoading(true);try{const next=[...files];for(const file of selected){const path='audio-library/'+root.id+'/'+family.id+'/'+(subgenre?.id||'root')+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const snapshot=await uploadBytes(ref(getStorage(),path),file);const url=await getDownloadURL(snapshot.ref);next.push({name:file.name,url,size:file.size});}await setDoc(doc(db,'certified_audio_assets',root.id+'__'+family.id+'__'+(subgenre?.id||'')),{files:next,updatedAt:new Date().toISOString()},{merge:true});setFiles(next);}catch(err){console.error(err);}finally{setLoading(false);e.target.value='';}};
  const exportTaxonomy=()=>{const blob=new Blob([JSON.stringify(AUDIO_TAXONOMY,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='certified-universal-audio-taxonomy.json';a.click();URL.revokeObjectURL(a.href);};
 
@@ -118,7 +125,7 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
      <textarea readOnly value={generatedPrompt||prompt} className="w-full min-h-[330px] border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-[10px] leading-relaxed resize-y"/>
      <button onClick={generate} disabled={loading} className="w-full flex items-center justify-center gap-2 bg-[#2563EB] text-white p-3 text-[11px] font-black uppercase disabled:opacity-50"><Sparkles className="w-4 h-4"/>{loading?'Generating 2–3 minute instrumental...':'Generate Instrumental'}</button>
      <div className="text-[9px] text-[#64748B] uppercase text-center">End-to-End Audio Generation · target duration {Math.floor(duration/60)}:{String(duration%60).padStart(2,'0')} · instrumental only</div>
-     {generatedUrl&&<div className="border border-[#2563EB] bg-[#EFF6FF] p-3"><div className="text-[10px] font-black uppercase text-[#2563EB] mb-2">Generated Instrumental</div><audio controls src={generatedUrl} className="w-full"/><a href={generatedUrl} target="_blank" rel="noreferrer" className="text-[10px] text-[#2563EB]">Open generated audio</a></div>}
+     {generatedUrl&&<div className="border border-[#2563EB] bg-[#EFF6FF] p-3"><div className="text-[10px] font-black uppercase text-[#2563EB] mb-2">Generated Instrumental</div><audio controls src={generatedUrl} className="w-full"/><a href={generatedUrl} target="_blank" rel="noreferrer" className="text-[10px] text-[#2563EB]">Open generated audio</a><div className="mt-4 border-t border-[#CBD5E1] pt-3"><div className="text-[9px] font-black uppercase text-[#2563EB]">KAIZEN BRAIN // LEARN FROM THIS RESULT</div><div className="text-[9px] text-[#64748B] mt-1">Rate the component quality. The base taxonomy and sonic grammar remain immutable; only micro-detail guidance is learned.</div><div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">{([['rhythm','Drums'],['melody','Melody / Harmony'],['texture','Texture / Mix'],['arrangement','Arrangement']] as [KaizenDimension,string][]).map(([dimension,label])=><div key={dimension} className="border border-[#E2E8F0] p-2"><div className="text-[8px] font-black uppercase mb-1">{label}</div><div className="flex gap-1">{[1,2,3,4,5].map(score=><button key={score} onClick={()=>rateKaizen({[dimension]:score})} className="w-5 h-5 border border-[#CBD5E1] text-[8px] hover:bg-[#2563EB] hover:text-white">{score}</button>)}</div></div>)}</div>{kaizenSaved&&<div className="mt-2 text-[9px] font-black text-[#2563EB]">KAIZEN MEMORY UPDATED</div>}</div></div>}
      <label className="flex items-center justify-center gap-2 border border-dashed border-[#CBD5E1] p-3 cursor-pointer text-[10px] font-black uppercase"><Upload className="w-4 h-4"/> Upload existing audio<input type="file" multiple accept="audio/*,.mid,.midi" onChange={upload} className="hidden"/></label>
      {files.length>0&&<div className="space-y-2">{files.map((f,i)=><div key={i} className="border border-[#E2E8F0] p-2"><audio controls src={f.url} className="w-full"/><div className="text-[9px] mt-1">{f.name}</div></div>)}</div>}
     </div>
