@@ -22,6 +22,25 @@ export type GenreGrammar = {
 
 export const AUDIO_DESIGN_GRAMMAR_VERSION = 'AUDIO-DESIGN-GRAMMAR-v1';
 
+/** Mandatory generation-model specification shared by every Certified audio master prompt. */
+export const ACE_STEP_1_5_SPEC = {
+  model: 'ACE-Step 1.5',
+  task: 'text-to-music / instrumental generation',
+  instrumental: true,
+  durationRangeSeconds: [10, 600],
+  certifiedTargetDurationSeconds: [120, 180],
+  bpmRange: [30, 300],
+  captionMaxCharacters: 512,
+  requirements: [
+    'Use ACE-Step 1.5 as the mandatory audio generation model.',
+    'Preserve the selected Drum Root, Melodic Genre, Subgenre and Concrete Musical Element.',
+    'Generate an original full-length instrumental composition, not a short preview.',
+    'Use the selected BPM, key/scale and time signature when supplied.',
+    'Apply the genre-specific Audio Design Grammar without replacing it with a generic style.',
+    'Treat the long Certified master prompt as orchestration context and derive a concise ACE-Step caption of 512 characters or fewer for model inference.'
+  ]
+} as const;
+
 export const DRUM_ROOT_GRAMMAR: Record<string, AudioGrammar> = {
   'BOOM BAP': {
     root: 'BOOM BAP',
