@@ -13,6 +13,7 @@ import {
   getRecentSecurityAuditLogs
 } from './src/server/securityEmailService.js';
 import { GeneratedOpportunity, OpportunityClassification } from './src/types.js';
+import { getAudioDesignGrammar, AUDIO_DESIGN_GRAMMAR_VERSION } from './src/data/audioDesignGrammar.js';
 import { CraftSectorOpportunityEngine } from './src/data/craftSectorOpportunityEngine.js';
 
 dotenv.config();
@@ -85,6 +86,10 @@ async function startServer() {
         referenceAnalysis = analysis.output_text || '';
       }
 
+      const audioGrammar = getAudioDesignGrammar(root, genre, subgenre);
+      const rootGrammar = audioGrammar.root;
+      const genreGrammar = audioGrammar.genre;
+
       const rootIdentity =
         root === 'TRAP'
           ? 'Dreamy post-genre trap with bouncy 808 rolls, soft crystal bells, luminous synth layers, ethereal pads, rising synth and distant choir-like spectral texture; weightless half-time bridge with a beat drop; wide airy mix with soft tape saturation and layered final chorus.'
@@ -121,8 +126,25 @@ Tempo: ${bpm ? bpm + ' BPM' : 'appropriate to the selected root and subgenre'}
 CORE SONIC IDENTITY:
 ${rootIdentity}
 
+AUDIO DESIGN GRAMMAR — ${AUDIO_DESIGN_GRAMMAR_VERSION}
+ROOT RHYTHMIC GRAMMAR:
+- Rhythm: ${rootGrammar.rhythm.join('; ')}
+- Groove: ${rootGrammar.groove.join('; ')}
+- Bass: ${rootGrammar.bass.join('; ')}
+- Root arrangement: ${rootGrammar.arrangement.join('; ')}
+
+MELODIC GENRE GRAMMAR:
+- Harmonic vocabulary: ${genreGrammar.harmonic.join('; ')}
+- Melodic vocabulary: ${genreGrammar.melodic.join('; ')}
+- Characteristic instrumentation: ${genreGrammar.characteristicInstruments.join('; ')}
+- Motif behavior: ${genreGrammar.motifBehavior.join('; ')}
+- Avoid: ${genreGrammar.avoid.join('; ')}
+
+GRAMMAR RULE:
+The Drum Root is the immutable rhythmic identity. The Melodic Genre controls harmonic and melodic vocabulary. The Subgenre refines those grammars without replacing them. The Concrete Musical Element is the focal component. Kaizen may alter execution-level micro-details only.
+
 COMPOSITIONAL GRAMMAR:
-Use the selected drum root as the immutable rhythmic identity and the selected melodic genre/subgenre as the melodic vocabulary. Make the concrete musical element the recognizable sonic focal point. Create original motifs, chord movement, counter-melody and rhythmic variation. Preserve frequency and arrangement space for a future vocal while generating no vocals.
+Use the selected drum root as the rhythmic identity and the selected melodic genre/subgenre as the melodic vocabulary. Make the concrete musical element the recognizable sonic focal point. Create original motifs, chord movement, counter-melody and rhythmic variation. Preserve frequency and arrangement space for a future vocal while generating no vocals.
 
 ARRANGEMENT:
 [INTRO] establish the sonic world and primary motif.
@@ -166,17 +188,87 @@ Generate one coherent, original, production-ready instrumental composition lasti
         return res.status(502).json({ error: 'Lyria did not return an audio payload.', masterPrompt });
       }
 
+      let kaizenDiagnosis: any = null;
+      try {
+        const diagnosis = await ai.interactions.create({
+          model: 'gemini-3.8-flash',
+          input: [
+            { type: 'text', text: 'You are the Certified Kaizen Audio Agent. Analyze the generated instrumental against this immutable Audio Design Grammar. Return JSON only with overallDiagnosis, components {rhythm,melody,texture,arrangement}, microImprovement, grammarSafety, testResult, reason. The microImprovement must be one additive execution-level adjustment. It MUST NOT change Drum Root, Melodic Genre, Subgenre, Concrete Musical Element, or foundational grammar.\n\nGRAMMAR:\n' + JSON.stringify(audioGrammar) + '\n\nMASTER PROMPT:\n' + masterPrompt },
+            { type: 'audio', data: audioBase64, mime_type: mimeType }
+          ]
+        });
+        try { kaizenDiagnosis = JSON.parse(diagnosis.output_text || '{}'); }
+        catch { kaizenDiagnosis = { overallDiagnosis: diagnosis.output_text || '', testResult: 'REJECT', grammarSafety: 'UNKNOWN' }; }
+
+        if (kaizenDiagnosis?.microImprovement) {
+          const validation = await ai.models.generateContent({
+            model: 'gemini-3.8-flash',
+            contents: 'Validate this proposed Kaizen micro-improvement. Immutable grammar:\n' + JSON.stringify(audioGrammar) + '\nProposed adjustment:\n' + kaizenDiagnosis.microImprovement + '\nReturn JSON only: {"testResult":"PASS"|"REJECT","grammarSafety":"EXACTLY_PRESERVED"|"VIOLATION","approvedAdjustment":"...","reason":"..."}',
+            config: { responseMimeType: 'application/json' }
+          });
+          try {
+            const validated = JSON.parse(validation.text?.trim() || '{}');
+            kaizenDiagnosis.validation = validated;
+            if (validated.testResult !== 'PASS') kaizenDiagnosis.microImprovement = '';
+            else kaizenDiagnosis.microImprovement = validated.approvedAdjustment || kaizenDiagnosis.microImprovement;
+          } catch {}
+        }
+      } catch (kaizenError) {
+        console.warn('Kaizen audio analysis skipped:', kaizenError);
+      }
+
       res.json({
         success: true,
         durationTargetSeconds: safeDuration,
         mimeType,
         audioBase64,
         masterPrompt,
-        referenceAnalysis
+        referenceAnalysis,
+        audioDesignGrammarVersion: AUDIO_DESIGN_GRAMMAR_VERSION,
+        audioDesignGrammar: audioGrammar,
+        kaizenDiagnosis
       });
     } catch (err: any) {
       console.error('Audio generation error:', err);
       res.status(500).json({ error: err?.message || 'Audio generation failed.' });
+    }
+  });
+
+
+  // CERTIFIED KAIZEN AGENT — autonomous diagnosis + grammar safety test
+  app.post('/api/kaizen/analyze', async (req, res) => {
+    try {
+      if (!ai) return res.status(503).json({ error: 'Gemini AI is not configured.' });
+      const { domain, asset, masterPrompt, mediaBase64, mimeType, feedback = '' } = req.body || {};
+      if (!domain || !masterPrompt || !mediaBase64 || !mimeType) return res.status(400).json({ error: 'Missing Kaizen analysis inputs.' });
+      const immutableRule = domain === 'audio'
+        ? 'Audio taxonomy, Drum Root, Melodic Genre, Subgenre, Concrete Musical Element and Audio Design Grammar are immutable. Only execution-level micro-details may change.'
+        : 'Visual taxonomy, category, subcategory, Beyond 2126 design grammar, silhouette identity and asset identity are immutable. Only execution-level micro-details may change.';
+      const result = await ai.interactions.create({
+        model: 'gemini-3.8-flash',
+        input: [
+          { type: 'text', text: 'You are the Certified Kaizen Agent. Analyze this generated ' + domain + ' asset and determine the smallest useful improvement for the next generation. ' + immutableRule + '\n\nMASTER PROMPT:\n' + masterPrompt + '\n\nUSER FEEDBACK:\n' + (feedback || 'No explicit feedback. Diagnose automatically.') + '\n\nReturn JSON only with diagnosis, weakComponents, evidence, microImprovement, grammarSafety, testResult. The microImprovement must be one precise additive adjustment. Reject structural drift.' },
+          { type: domain === 'audio' ? 'audio' : 'image', data: mediaBase64, mime_type: mimeType }
+        ]
+      });
+      let parsed:any;
+      try { parsed = JSON.parse(result.output_text || '{}'); }
+      catch { parsed = { diagnosis: result.output_text || '', weakComponents: [], microImprovement: '', grammarSafety: 'UNKNOWN', testResult: 'REJECT' }; }
+      if (parsed.microImprovement) {
+        const check = await ai.models.generateContent({
+          model: 'gemini-3.8-flash',
+          contents: 'Validate this Kaizen adjustment. Immutable rule: ' + immutableRule + '\nAdjustment: ' + parsed.microImprovement + '\nReturn JSON only: {"testResult":"PASS"|"REJECT","grammarSafety":"EXACTLY_PRESERVED"|"VIOLATION","approvedAdjustment":"...","reason":"..."}',
+          config: { responseMimeType: 'application/json' }
+        });
+        try {
+          parsed.validation = JSON.parse(check.text?.trim() || '{}');
+          if (parsed.validation.testResult !== 'PASS') parsed.microImprovement = '';
+          else parsed.microImprovement = parsed.validation.approvedAdjustment || parsed.microImprovement;
+        } catch {}
+      }
+      res.json({ success: true, domain, asset, kaizen: parsed });
+    } catch (err:any) {
+      res.status(500).json({ error: err?.message || 'Kaizen analysis failed.' });
     }
   });
 
