@@ -61,13 +61,11 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
  const [element,setElement]=useState(family.children?.[0]?.elements?.[0]||'Piano');
  const [query,setQuery]=useState(''); const [openRoot,setOpenRoot]=useState(true);
  const [files,setFiles]=useState<SavedAudio['files']>([]); const [references,setReferences]=useState<ReferenceTrack[]>([]);
- const [generatedUrl,setGeneratedUrl]=useState(''); const [copied,setCopied]=useState(false); const [loading,setLoading]=useState(false);
+ const [copied,setCopied]=useState(false); const [loading,setLoading]=useState(false);
  const [assetType,setAssetType]=useState('Full Instrumental Loop'); const [mood,setMood]=useState('Dreamy'); const [texture,setTexture]=useState('Warm');
  const [harmonic,setHarmonic]=useState('Minor'); const [melodicBehavior,setMelodicBehavior]=useState('Loop-Based'); const [spatial,setSpatial]=useState('Wide Stereo'); const [effects,setEffects]=useState('Tape Delay');
  const [energy,setEnergy]=useState('Medium'); const [density,setDensity]=useState('Moderate'); const [bpm,setBpm]=useState(140); const [duration,setDuration]=useState(150);
- const [referenceAnalysis,setReferenceAnalysis]=useState(''); const [generatedPrompt,setGeneratedPrompt]=useState('');
-
- useEffect(()=>{setSubgenre(family.children?.[0]);},[family.id]);
+ const [referenceAnalysis,setReferenceAnalysis]=useState(''); useEffect(()=>{setSubgenre(family.children?.[0]);},[family.id]);
  useEffect(()=>{setElement(subgenre?.elements?.[0]||'Piano');},[subgenre?.id]);
  const currentSubgenres=family.children||[];
  const filteredFamilies=AUDIO_TAXONOMY.genreFamilies.filter(g=>g.title.toLowerCase().includes(query.toLowerCase())||g.children?.some(s=>s.title.toLowerCase().includes(query.toLowerCase())||s.elements?.some(e=>e.toLowerCase().includes(query.toLowerCase()))));
@@ -76,23 +74,9 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
 
  const loadSaved=async()=>{try{const snap=await getDoc(doc(db,'certified_audio_assets',root.id+'__'+family.id+'__'+(subgenre?.id||'')));if(snap.exists()){const d=snap.data() as any;setFiles(d.files||[]);}}catch(e){console.warn(e);}};
  useEffect(()=>{loadSaved();},[root.id,family.id,subgenre?.id]);
- const copyPrompt=async()=>{await navigator.clipboard.writeText(generatedPrompt||prompt);setCopied(true);setTimeout(()=>setCopied(false),1400);};
+ const copyPrompt=async()=>{await navigator.clipboard.writeText(prompt);setCopied(true);setTimeout(()=>setCopied(false),1400);};
  const readReference=async(file:File):Promise<ReferenceTrack>=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:file.name,mimeType:file.type||'audio/mpeg',data:String(reader.result).split(',')[1]||''});reader.onerror=reject;reader.readAsDataURL(file);});
  const addReferences=async(e:React.ChangeEvent<HTMLInputElement>)=>{const selected=Array.from(e.target.files||[]);if(!selected.length)return;try{const next=await Promise.all(selected.slice(0,4).map(readReference));setReferences(prev=>[...prev,...next].slice(0,4));}catch(err){console.error(err);}finally{e.target.value='';}};
- const generate=async()=>{
-  setLoading(true);setGeneratedUrl('');
-  try{
-   const response=await fetch('/api/audio/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({root:root.title,genre:family.title,subgenre:subgenre?.title||'',element,assetType,harmonic,melodicBehavior,bassLanguage:params.bassLanguage,texture,spatial,effects,mood,energy,density,bpm,durationSeconds:duration,referenceTracks:references})});
-   const data=await response.json(); if(!response.ok)throw new Error(data.error||'Generation failed');
-   setGeneratedPrompt(data.masterPrompt||prompt);setReferenceAnalysis(data.referenceAnalysis||'');
-   const blob=await(await fetch('data:'+data.mimeType+';base64,'+data.audioBase64)).blob();
-   const filename='certified-'+root.id+'-'+family.id+'-'+Date.now()+'.mp3';
-   const storagePath='audio-library/generated/'+root.id+'/'+family.id+'/'+(subgenre?.id||'root')+'/'+filename;
-   const snapshot=await uploadBytes(ref(getStorage(),storagePath),blob); const url=await getDownloadURL(snapshot.ref); setGeneratedUrl(url);
-   const next=[...files,{name:filename,url,size:blob.size}];
-   await setDoc(doc(db,'certified_audio_assets',root.id+'__'+family.id+'__'+(subgenre?.id||'')),{root:root.title,genre:family.title,subgenre:subgenre?.title||'',element,assetType,mood,texture,harmonic,melodicBehavior,spatial,effects,energy,density,bpm,durationTargetSeconds:duration,prompt:data.masterPrompt||prompt,files:next,referenceAnalysis:data.referenceAnalysis||'',updatedAt:new Date().toISOString()},{merge:true}); setFiles(next);
-  }catch(err:any){alert(err.message||'Audio generation failed.');}finally{setLoading(false);}
- };
  const upload=async(e:React.ChangeEvent<HTMLInputElement>)=>{const selected=Array.from(e.target.files||[]);if(!selected.length)return;setLoading(true);try{const next=[...files];for(const file of selected){const path='audio-library/'+root.id+'/'+family.id+'/'+(subgenre?.id||'root')+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const snapshot=await uploadBytes(ref(getStorage(),path),file);const url=await getDownloadURL(snapshot.ref);next.push({name:file.name,url,size:file.size});}await setDoc(doc(db,'certified_audio_assets',root.id+'__'+family.id+'__'+(subgenre?.id||'')),{files:next,updatedAt:new Date().toISOString()},{merge:true});setFiles(next);}catch(err){console.error(err);}finally{setLoading(false);e.target.value='';}};
  const exportTaxonomy=()=>{const blob=new Blob([JSON.stringify(AUDIO_TAXONOMY,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='certified-universal-audio-taxonomy.json';a.click();URL.revokeObjectURL(a.href);};
 
@@ -133,7 +117,7 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
     </div>
     <div className="border border-[#CBD5E1] p-4 space-y-3">
      <div className="flex items-center justify-between gap-2"><div><div className="text-[10px] font-black uppercase text-[#2563EB]">Master Prompt</div><div className="text-xs font-black uppercase">{element}</div></div><button onClick={copyPrompt} className="px-2 py-1 border border-[#2563EB] text-[#2563EB] text-[10px]">{copied?<Check className="w-3 h-3 inline"/>:<Copy className="w-3 h-3 inline"/>} {copied?'Copied':'Copy Prompt'}</button></div>
-     <textarea readOnly value={generatedPrompt||prompt} className="w-full min-h-[330px] border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-[10px] leading-relaxed resize-y"/>
+     <textarea readOnly value={prompt} className="w-full min-h-[330px] border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-[10px] leading-relaxed resize-y"/>
      <button onClick={generate} disabled={loading} className="w-full flex items-center justify-center gap-2 bg-[#2563EB] text-white p-3 text-[11px] font-black uppercase disabled:opacity-50"><Sparkles className="w-4 h-4"/>{loading?'Generating 2–3 minute instrumental...':'Generate Instrumental'}</button>
      <div className="text-[9px] text-[#64748B] uppercase text-center">End-to-End Audio Generation · target duration {Math.floor(duration/60)}:{String(duration%60).padStart(2,'0')} · instrumental only</div>
      {generatedUrl&&<div className="border border-[#2563EB] bg-[#EFF6FF] p-3"><div className="text-[10px] font-black uppercase text-[#2563EB] mb-2">Generated Instrumental</div><audio controls src={generatedUrl} className="w-full"/><a href={generatedUrl} target="_blank" rel="noreferrer" className="text-[10px] text-[#2563EB]">Open generated audio</a></div>}
