@@ -4,7 +4,8 @@ import { useApp } from '../../context/AppContext.js';
 import { db, getStorage } from '../../lib/firebase.js';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { Copy, Search, ChevronDown, ChevronRight, Boxes, Check, Upload, ImageIcon, Trash2 } from 'lucide-react';
+import { Copy, Search, ChevronDown, ChevronRight, Boxes, Check, Upload, ImageIcon, Trash2, Sparkles } from 'lucide-react';
+import { buildKaizenGuidance, emptyKaizenProfile, kaizenBaseVersion, learnKaizen, type KaizenDimension, type KaizenProfile } from '../../lib/kaizen.js';
 
 type AssetEntry = {
   id: string;
@@ -75,6 +76,8 @@ export const CertifiedMediathequePage: React.FC = () => {
   const [assetImages, setAssetImages] = useState<Record<string, string[]>>({});
   const [loadingImages, setLoadingImages] = useState<Record<string, boolean>>({});
   const [uploadingImages, setUploadingImages] = useState<Record<string, boolean>>({});
+  const [kaizenProfiles, setKaizenProfiles] = useState<Record<string, KaizenProfile>>({});
+  const [kaizenSaved, setKaizenSaved] = useState<Record<string, boolean>>({});
 
   const subCategories = useMemo(
     () => UNIVERSAL_TAXONOMY_2126.filter(sub => sub.categoryId === category),
@@ -91,6 +94,44 @@ export const CertifiedMediathequePage: React.FC = () => {
         .some(value => value.toLowerCase().includes(q));
     });
   }, [category, subCategoryId, search]);
+
+  const getKaizenScope = (asset: AssetEntry) => `visual__${asset.id}`;
+
+  const loadKaizenProfile = async (asset: AssetEntry) => {
+    const scope = getKaizenScope(asset);
+    if (kaizenProfiles[scope]) return kaizenProfiles[scope];
+    try {
+      const snap = await getDoc(doc(db, 'certified_kaizen_brain', scope));
+      const profile = snap.exists()
+        ? snap.data() as KaizenProfile
+        : emptyKaizenProfile(scope, kaizenBaseVersion('visual'));
+      setKaizenProfiles(prev => ({ ...prev, [scope]: profile }));
+      return profile;
+    } catch (_) {
+      const profile = emptyKaizenProfile(scope, kaizenBaseVersion('visual'));
+      setKaizenProfiles(prev => ({ ...prev, [scope]: profile }));
+      return profile;
+    }
+  };
+
+  const rateKaizen = async (asset: AssetEntry, ratings: Partial<Record<KaizenDimension, number>>) => {
+    const scope = getKaizenScope(asset);
+    const base = kaizenProfiles[scope] || await loadKaizenProfile(asset);
+    const next = learnKaizen(base, ratings, kaizenBaseVersion('visual'));
+    setKaizenProfiles(prev => ({ ...prev, [scope]: next }));
+    setKaizenSaved(prev => ({ ...prev, [asset.id]: true }));
+    window.setTimeout(() => setKaizenSaved(prev => ({ ...prev, [asset.id]: false })), 1600);
+    try {
+      await setDoc(doc(db, 'certified_kaizen_brain', scope), next, { merge: true });
+    } catch (e) {
+      console.warn('Kaizen persistence failed', e);
+    }
+  };
+
+  const getLearnedPrompt = (asset: AssetEntry) => {
+    const profile = kaizenProfiles[getKaizenScope(asset)];
+    return `${asset.masterPrompt}\n\nKAIZEN CONTINUOUS IMPROVEMENT — IMMUTABLE BASE GRAMMAR\nThe Certified Kaizen brain may improve only component-level details from accumulated feedback. It MUST NOT change the selected visual category, sub-category, Beyond 2126 design grammar, or asset identity.\n${buildKaizenGuidance(profile, 'visual')}`;
+  };
 
   const copyTechnicalPrompt = async (asset: AssetEntry) => {
     try { await navigator.clipboard.writeText(asset.technicalPrompt); setTechnicalCopiedId(asset.id); window.setTimeout(() => setTechnicalCopiedId(null), 1600); } catch { setTechnicalCopiedId(null); }
@@ -160,6 +201,7 @@ export const CertifiedMediathequePage: React.FC = () => {
   const loadAssetImages = async (asset: AssetEntry) => {
     setLoadingImages(prev => ({ ...prev, [asset.id]: true }));
     try {
+      await loadKaizenProfile(asset);
       const localImages = await readLocalImages(asset.id);
       if (localImages.length) setAssetImages(prev => ({ ...prev, [asset.id]: localImages }));
     } catch (_) {}
@@ -260,7 +302,7 @@ export const CertifiedMediathequePage: React.FC = () => {
 
   const copyPrompt = async (asset: AssetEntry) => {
     try {
-      await navigator.clipboard.writeText(asset.masterPrompt);
+      await navigator.clipboard.writeText(getLearnedPrompt(asset));
       setCopiedId(asset.id);
       window.setTimeout(() => setCopiedId(null), 1600);
     } catch {
@@ -347,11 +389,33 @@ export const CertifiedMediathequePage: React.FC = () => {
                 {open && (
                   <div className="border-t border-[#E2E8F0] p-3 sm:p-4 bg-[#F8FAFC]">
                     <div className="text-[9px] font-mono font-black uppercase text-[#64748B] mb-1">MASTER PROMPT UNIQUE</div>
-                    <pre className="whitespace-pre-wrap text-[11px] leading-relaxed font-mono text-[#334155]">{asset.masterPrompt}</pre>
+                    <pre className="whitespace-pre-wrap text-[11px] leading-relaxed font-mono text-[#334155]">{getLearnedPrompt(asset)}</pre>
                     <button type="button" onClick={() => copyPrompt(asset)} className="mt-3 px-3 py-2 bg-[#2563EB] text-white text-[10px] font-mono font-black uppercase inline-flex items-center gap-2">
                       {copiedId === asset.id ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                       {copiedId === asset.id ? 'Copié' : 'Copier le prompt maître'}
                     </button>
+
+                    <div className="mt-4 border border-[#2563EB] bg-[#EFF6FF] p-3">
+                      <div className="flex items-center gap-2 text-[9px] font-mono font-black uppercase text-[#2563EB]">
+                        <Sparkles className="w-3.5 h-3.5" /> KAIZEN BRAIN // AMÉLIORATION CONTINUE
+                      </div>
+                      <p className="mt-1 text-[9px] font-mono text-[#475569]">
+                        La taxonomie et la grammaire Beyond 2126 restent immuables. Le cerveau apprend uniquement quels détails de géométrie, matière, composition et fidélité doivent être renforcés.
+                      </p>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+                        {([['geometry','Geometry'],['material','Material'],['composition','Composition'],['fidelity','Style Fidelity']] as [KaizenDimension,string][]).map(([dimension,label]) => (
+                          <div key={dimension} className="border border-[#CBD5E1] bg-white p-2">
+                            <div className="text-[8px] font-black uppercase mb-1">{label}</div>
+                            <div className="flex gap-1">
+                              {[1,2,3,4,5].map(score => (
+                                <button key={score} type="button" onClick={() => rateKaizen(asset, {[dimension]: score})} className="w-5 h-5 border border-[#CBD5E1] text-[8px] hover:bg-[#2563EB] hover:text-white">{score}</button>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      {kaizenSaved[asset.id] && <div className="mt-2 text-[9px] font-mono font-black text-[#2563EB]">KAIZEN MEMORY UPDATED</div>}
+                    </div>
 
                     <div className="mt-5 border-t border-[#CBD5E1] pt-4">
                       <div className="text-[9px] font-mono font-black uppercase text-[#64748B] mb-2">IMAGES À LIER À L’ASSET</div>
