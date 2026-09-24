@@ -21,7 +21,7 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
-  app.use(express.json({ limit: '15mb' }));
+  app.use(express.json({ limit: '25mb' }));
   app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
   // Initialize Gemini AI SDK (server-side only)
@@ -44,6 +44,100 @@ async function startServer() {
   // ==========================================
   // CERTIFIED-MARKET API ROUTES
   // ==========================================
+
+  // ==========================================
+  // CERTIFIED AUDIO GENERATION — END-TO-END
+  // Reference analysis → master prompt synthesis → Lyria 3.5 generation
+  // ==========================================
+  app.post('/api/audio/generate', async (req, res) => {
+    try {
+      if (!ai) return res.status(503).json({ error: 'Gemini AI is not configured. Add GEMINI_API_KEY to the server environment.' });
+      const { root, genre, subgenre, element, assetType, harmonic, melodicBehavior, bassLanguage, texture, spatial, effects, mood, energy, density, bpm, durationSeconds = 150, referenceTracks = [] } = req.body || {};
+      if (!root || !genre || !subgenre || !element) return res.status(400).json({ error: 'Missing audio taxonomy selection.' });
+      const safeDuration = Math.min(180, Math.max(120, Number(durationSeconds) || 150));
+      const refs = Array.isArray(referenceTracks) ? referenceTracks.slice(0, 4) : [];
+
+      let referenceAnalysis = '';
+      if (refs.length) {
+        const inputs:any[] = [{
+          type: 'text',
+          text: `Analyze these reference tracks strictly as production references. Return a concise technical profile covering: drum language, approximate tempo, groove/microtiming, bass behavior, harmonic language, melodic motifs, instrumentation, arrangement/form, texture, spatial image, effects, dynamics, energy curve and distinctive sonic character. Do not identify or reproduce lyrics. Do not imitate an artist. Do not copy a melody or composition. Extract high-level production characteristics that can be transformed into an original instrumental. The target taxonomy is ${{root} → ${{genre} → ${{subgenre} → ${{element}.`
+        }];
+        for (const ref of refs) {
+          if (!ref?.data || !ref?.mimeType) continue;
+          inputs.push({ type:'audio', data: ref.data, mime_type: ref.mimeType });
+        }
+        const analysis = await ai.interactions.create({ model: 'gemini-3.8-flash', input: inputs });
+        referenceAnalysis = analysis.output_text || '';
+      }
+
+      const masterPrompt = `Create an ORIGINAL instrumental track for the Certified Audio Library.
+
+DURATION: target a coherent full-length arrangement of approximately ${{safeDuration} seconds (2–3 minutes), never a short clip or loop-only preview.
+INSTRUMENTAL ONLY: no lead vocals, no lyrics, no spoken words, no vocal performance.
+
+TAXONOMY:
+Drum Root: ${{root}
+Melodic Genre: ${{genre}
+Subgenre: ${{subgenre}
+Concrete Musical Element: ${{element}
+Asset Type: ${{assetType || 'Full Instrumental Loop'}
+
+MUSICAL PARAMETERS:
+Harmonic Language: ${{harmonic || 'choose a coherent scale/mode consistent with the selected genre'}
+Melodic Behavior: ${{melodicBehavior || 'memorable, motif-driven, loop-aware, with controlled variation'}
+Bass Language: ${{bassLanguage || 'deep and rhythmically locked to the root drum language'}
+Texture: ${{texture || 'detailed and cohesive'}
+Spatial Character: ${{spatial || 'wide but controlled stereo image'}
+Effects: ${{effects || 'tasteful reverb and delay with clear transient definition'}
+Mood: ${{mood || 'Dreamy'}
+Energy: ${{energy || 'Medium'}
+Density: ${{density || 'Moderate'}
+Tempo: ${{bpm ? bpm + ' BPM' : 'choose an appropriate BPM for the selected root and subgenre'}
+
+CORE STYLE:
+${{root === 'TRAP' ? 'Dreamy post-genre trap with bouncy 808 rolls, soft crystal bells, luminous synth layers, ethereal pads, rising synth and distant choir; weightless half-time bridge with a beat drop; wide airy mix with soft tape saturation and layered final chorus.' : root === 'DRILL' ? 'Dark atmospheric drill with elastic sliding 808s, syncopated kicks, tight triplet hats, haunting melodic motif, spacious negative space, evolving pads, a restrained breakdown and a powerful final return.' : root === 'BOOM BAP' ? 'Dusty cinematic boom bap with a deep pocket, swung breakbeat drums, punchy snare, chopped melodic motif, warm bass, textured samples, subtle tape character, a stripped bridge and a layered final return.' : 'Organic futuristic Afrobeat with interlocking percussion, syncopated groove, melodic guitar/keys, deep bass, luminous textures, call-and-response motifs, a spacious breakdown and a celebratory final return.'}
+
+ARRANGEMENT:
+[0:00–0:15] distinctive intro establishing the sonic world and primary motif.
+[0:15–0:50] first main groove with the primary drum language clearly established.
+[0:50–1:20] melodic development with additional layers and controlled variation.
+[1:20–1:40] breakdown / bridge that changes density and creates contrast.
+[1:40–2:15] main return with stronger bass, drums and layered melodic material.
+[2:15–2:30+] final variation / outro, resolving naturally.
+Adapt timestamps proportionally if the target duration is longer than 150 seconds.
+
+COMPOSITION:
+Create original motifs, chord movement and rhythmic details. Avoid generic stock loops. Preserve a clear central hook, memorable counter-melody and purposeful transitions. Leave usable frequency and arrangement space for a future vocal, even though this generation itself must remain instrumental.
+
+PRODUCTION:
+Professional stereo mix, controlled low end, punchy transients, coherent dynamics, intentional stereo depth, no clipping, no excessive loudness, clean ending.
+
+REFERENCE TRANSFORMATION:
+${{referenceAnalysis || 'No reference track supplied.'}
+Use the reference analysis only as high-level sonic guidance. Do not reproduce any identifiable melody, lyrics, arrangement fingerprint or recording.
+
+FINAL CONSTRAINT:
+The result must sound like one coherent finished instrumental composition, not a collection of unrelated generated sections.`;
+
+      const generated = await ai.models.generateContent({ model: 'lyria-3.5', contents: masterPrompt });
+      let audioBase64 = '';
+      let mimeType = 'audio/mpeg';
+      for (const part of generated.candidates?.[0]?.content?.parts || []) {
+        if ((part as any).inlineData?.data) {
+          audioBase64 = (part as any).inlineData.data;
+          mimeType = (part as any).inlineData.mimeType || mimeType;
+          break;
+        }
+      }
+      if (!audioBase64) return res.status(502).json({ error: 'Lyria did not return an audio payload.', masterPrompt });
+      res.json({ success:true, durationTargetSeconds:safeDuration, mimeType, audioBase64, masterPrompt, referenceAnalysis });
+    } catch (err:any) {
+      console.error('Audio generation error:', err);
+      res.status(500).json({ error: err?.message || 'Audio generation failed.' });
+    }
+  });
+
 
   app.get('/api/market/sectors', (req, res) => {
     res.json({ sectors: masterDb.getSectors() });
