@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AUDIO_TAXONOMY, ASSET_TYPES, EFFECTS, HARMONIC_LANGUAGES, MELODIC_BEHAVIORS, MUSICAL_MOODS, SPATIAL_CHARACTER, TEXTURES } from '../../data/universalAudioTaxonomy.js';
-import { getAudioDesignGrammar, ACE_STEP_1_5_SPEC } from '../../data/audioDesignGrammar.js';
+import { getAudioDesignGrammar } from '../../data/audioDesignGrammar.js';
 import { Copy, Search, ChevronRight, ChevronDown, Upload, Music2, Check, Download, Sparkles, X } from 'lucide-react';
 import { db, getStorage } from '../../lib/firebase.js';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
@@ -36,7 +36,7 @@ const makePrompt=(root:string,genre:string,subgenre:string,element:string,p:any,
  const avoid = grammar.genre.avoid.length ? grammar.genre.avoid.join('; ') : 'none';
  return 'CERTIFIED AUDIO MASTER PROMPT — MODULAR MUSIC COMPOSITION\\n\\n'+
  'Create an ORIGINAL, finished instrumental composition for the Certified Audio Library.\\n\\n'+
- 'GENERATION MODEL — '+ACE_STEP_1_5_SPEC.model+'\\n'+ACE_STEP_1_5_SPEC.requirements.join('\\n')+'\\nACE-Step duration capability: 10–600 seconds; Certified target: 120–180 seconds.\\nACE-Step BPM capability: 30–300 BPM.\\nACE-Step caption limit: 512 characters; derive the final inference caption from this master prompt without losing taxonomy identity.\\n\\n'+
+ 'GENERATION MODEL: ACE-Step 1.5\\nUse ACE-Step 1.5 to generate the final instrumental. Apply all musical instructions below exactly as the generation specification. ACE-Step 1.5 supports long-form music generation; target a finished 2–3 minute instrumental. Respect the selected BPM, key/scale and time signature when specified. Preserve the selected Drum Root, Melodic Genre, Subgenre and Concrete Musical Element.\\n\\n'+
  'DURATION: approximately '+p.duration+' seconds, strictly within the 2–3 minute range.\\nINSTRUMENTAL ONLY: no lead vocals, no lyrics, no spoken words, no vocal performance.\\n\\n'+
  'TAXONOMY\\nDrum Root: '+root+'\\nMelodic Genre: '+genre+'\\nSubgenre: '+subgenre+'\\nConcrete Musical Element: '+element+'\\nAsset Type: '+p.assetType+'\\nDesign Grammar: '+grammar.version+'\\n\\n'+
  'MASTER STYLE MODULE\\n'+styleLine+'\\n\\n'+
