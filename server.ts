@@ -13,7 +13,7 @@ import {
   getRecentSecurityAuditLogs
 } from './src/server/securityEmailService.js';
 import { GeneratedOpportunity, OpportunityClassification } from './src/types.js';
-import { getAudioDesignGrammar, AUDIO_DESIGN_GRAMMAR_VERSION } from './src/data/audioDesignGrammar.js';
+import { getAudioDesignGrammar, AUDIO_DESIGN_GRAMMAR_VERSION, ACE_STEP_1_5_SPEC } from './src/data/audioDesignGrammar.js';
 import { CraftSectorOpportunityEngine } from './src/data/craftSectorOpportunityEngine.js';
 
 dotenv.config();
@@ -99,7 +99,7 @@ async function startServer() {
           ? 'Dusty cinematic boom bap with a deep pocket, swung breakbeat drums, punchy snare, chopped melodic motif, warm bass, textured samples, subtle tape character, a stripped bridge and a layered final return.'
           : 'Organic futuristic Afrobeat with interlocking percussion, syncopated groove, melodic guitar and keys, deep bass, luminous textures, call-and-response motifs, a spacious breakdown and a celebratory final return.';
 
-      const masterPrompt = `Create an ORIGINAL, finished instrumental composition for the Certified Audio Library.
+      const masterPrompt = `GENERATION MODEL — ${ACE_STEP_1_5_SPEC.model}\n${ACE_STEP_1_5_SPEC.requirements.join('\\n')}\nACE-Step native duration capability: 10–600 seconds; Certified target: 120–180 seconds.\nACE-Step native BPM capability: 30–300 BPM.\nACE-Step caption limit: 512 characters; derive a concise final inference caption from this master prompt while preserving the selected taxonomy.\n\nCreate an ORIGINAL, finished instrumental composition for the Certified Audio Library.
 
 DURATION: target approximately ${safeDuration} seconds. The result must be a coherent full-length composition within the 2–3 minute range, never a short clip or loop-only preview.
 INSTRUMENTAL ONLY: no lead vocals, no lyrics, no spoken words, no human vocal performance.
