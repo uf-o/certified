@@ -168,74 +168,44 @@ export const Header: React.FC = () => {
       badge: '1000$'
     },
     {
-      id: 'swan',
+      id: 'transfer',
       num: 3,
       code: 'P-03',
-      label: isFr ? 'Swan Card & Account' : 'Swan Card & Account',
-      fullLabel: isFr ? '3. Swan Card & Account' : '3. Swan Card & Account',
-      desc: isFr ? 'Compte bancaire Swan, IBAN nominatif certifié et carte virtuelle/physique' : 'Swan banking account, dedicated SEPA IBAN & Mastercard',
-      icon: CreditCard,
-      badge: 'IBAN'
-    },
-    {
-      id: 'transfer',
-      num: 4,
-      code: 'P-04',
       label: isFr ? 'P2P Transfer' : 'P2P Transfer',
-      fullLabel: isFr ? '4. P2P Transfer' : '4. P2P Transfer',
+      fullLabel: isFr ? '3. P2P Transfer' : '3. P2P Transfer',
       desc: isFr ? 'Virement instantané entre comptes certifiés par code identifiant' : 'Instant fee-free peer-to-peer transfers by Certified ID',
       icon: Send,
       badge: '0%'
     },
     {
       id: 'receive',
-      num: 5,
-      code: 'P-05',
+      num: 4,
+      code: 'P-04',
       label: isFr ? 'Receive & ID' : 'Receive & ID',
-      fullLabel: isFr ? '5. Receive & ID' : '5. Receive & ID',
+      fullLabel: isFr ? '4. Receive & ID' : '4. Receive & ID',
       desc: isFr ? 'Votre Code Certifié officiel, coordonnées bancaires et QR Code de réception' : 'Your unique Certified ID, receiving QR Code & payment details',
       icon: QrCode,
       badge: 'QR'
     },
     {
       id: 'history',
-      num: 6,
-      code: 'P-06',
+      num: 5,
+      code: 'P-05',
       label: isFr ? 'Ledger & Receipts' : 'Ledger & Receipts',
-      fullLabel: isFr ? '6. Ledger & Receipts' : '6. Ledger & Receipts',
+      fullLabel: isFr ? '5. Ledger & Receipts' : '5. Ledger & Receipts',
       desc: isFr ? 'Grand livre comptable immuable, reçu cryptographique scellé par SHA-256' : 'Immutable audit ledger, cryptographic receipts with SHA-256 seal',
       icon: FileText,
       badge: 'ACID'
     },
     {
       id: 'profile',
-      num: 7,
-      code: 'P-07',
+      num: 6,
+      code: 'P-06',
       label: isFr ? 'Multi-Currency Vault' : 'Multi-Currency Vault',
-      fullLabel: isFr ? '7. Multi-Currency Vault' : '7. Multi-Currency Vault',
+      fullLabel: isFr ? '6. Multi-Currency Vault' : '6. Multi-Currency Vault',
       desc: isFr ? 'Coffre-fort multidevises sécurisé ($ USD, EUR, GBP, FCFA, Points CTR)' : 'Multi-currency treasury holding USD, EUR, FCFA, GBP & CTR',
       icon: Wallet,
       badge: 'VAULT'
-    },
-    {
-      id: 'guarantee',
-      num: 8,
-      code: 'P-08',
-      label: isFr ? '0% Fee Guarantee' : '0% Fee Guarantee',
-      fullLabel: isFr ? '8. 0% Fee Guarantee' : '8. 0% Fee Guarantee',
-      desc: isFr ? 'Contrat de non-prélèvement, engagement 0% frais sur tous les règlements' : 'Zero deduction contractual guarantee across all settlements',
-      icon: ShieldCheck,
-      badge: '100%'
-    },
-    {
-      id: 'swan_guide',
-      num: 9,
-      code: 'P-09',
-      label: isFr ? 'Swan Interactive Guide' : 'Swan Interactive Guide',
-      fullLabel: isFr ? '9. Swan Interactive Guide' : '9. Swan Interactive Guide',
-      desc: isFr ? 'Guide complet de prise en main du compte bancaire et des fonctionnalités Swan' : 'Complete interactive walkthrough for Swan banking integration',
-      icon: BookOpen,
-      badge: 'GUIDE'
     }
   ];
 
@@ -740,7 +710,7 @@ export const Header: React.FC = () => {
                 </div>
               )}
 
-              {/* MODULE 2: PAY HUB VERTICAL TABS (9 FINANCIAL SERVICES) */}
+              {/* MODULE 2: PAY HUB VERTICAL TABS (6 FINANCIAL SERVICES) */}
               {module === 'pay' && (
                 <div className="flex flex-col space-y-2">
                   {payHubTabs.map(tab => {
@@ -752,11 +722,7 @@ export const Header: React.FC = () => {
                         key={tab.id}
                         id={`vertical-paytab-${tab.id}`}
                         onClick={() => {
-                          if (tab.id === 'swan_guide') {
-                            setPayTab('swan');
-                          } else {
-                            setPayTab(tab.id as any);
-                          }
+                          setPayTab(tab.id as any);
                           setIsStepsExpanded(false);
                         }}
                         className={`flex items-start sm:items-center justify-between p-2.5 sm:p-3 border transition-all cursor-pointer ${

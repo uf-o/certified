@@ -3,9 +3,7 @@ import { useApp } from '../../context/AppContext.js';
 import { SwapCard } from './SwapCard.js';
 import { PaymentLinkCard } from './PaymentLinkCard.js';
 import { TransferCard } from './TransferCard.js';
-import { SwanBankingHub } from './SwanBankingHub.js';
-import { SwanInteractiveTour } from './SwanInteractiveTour.js';
-import { MobileMoneyOfframpHub } from './MobileMoneyOfframpHub.js';
+import { PayHubInteractiveTour } from './PayHubInteractiveTour.js';
 import { OfficialCertificationBadge } from '../OfficialCertificationBadge.js';
 import { sanitizeEmailForDisplay } from '../../utils/sanitizeEmail.js';
 import { ErrorBoundary } from '../ErrorBoundary.js';
@@ -32,7 +30,8 @@ import {
   Twitter,
   Instagram,
   HelpCircle,
-  Sparkles
+  Sparkles,
+  Banknote
 } from 'lucide-react';
 import { Transaction } from '../../types.js';
 
@@ -40,6 +39,8 @@ export const CertifiedPayHub: React.FC = () => {
   const {
     payTab = 'swap',
     setPayTab,
+    showPayHubTour,
+    setShowPayHubTour,
     currentUser,
     balances = [],
     transactions = [],
@@ -52,8 +53,12 @@ export const CertifiedPayHub: React.FC = () => {
 
   const isFr = language === 'fr';
 
-  // Interactive Tour for Pay Hub (Auto-activates on entry per user request)
-  const [showSwanTour, setShowSwanTour] = useState<boolean>(true);
+  // Fallback to 'swap' if payTab was previously saved as one of the retired tabs
+  useEffect(() => {
+    if (['swan', 'offramp', 'guarantee', 'swan_guide'].includes(payTab as string)) {
+      setPayTab('swap');
+    }
+  }, [payTab, setPayTab]);
 
   const [historyFilter, setHistoryFilter] = useState<'ALL' | 'SWAP' | 'TRANSFER_P2P' | 'MARKET_PAYOUT' | 'OFFRAMP_WITHDRAWAL'>('ALL');
   const [historySearch, setHistorySearch] = useState('');
@@ -224,48 +229,45 @@ export const CertifiedPayHub: React.FC = () => {
             </div>
           </div>
 
-          {/* Swan Embedded Finance Quick Action Banner */}
-          <div className="mt-4 p-4 bg-gradient-to-r from-[#0F172A] to-[#1E293B] text-white border border-[#334155] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+          {/* Cashless Electronic Money Division Quick Banner */}
+          <div className="mt-4 p-3.5 bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#0F172A] text-white border border-[#334155] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center space-x-3">
-              <div className="w-9 h-9 bg-[#2563EB]/20 border border-[#2563EB] flex items-center justify-center shrink-0">
-                <CreditCard className="w-5 h-5 text-[#38BDF8]" />
+              <div className="w-8 h-8 bg-[#2563EB]/25 border border-[#2563EB] flex items-center justify-center shrink-0">
+                <Banknote className="w-4 h-4 text-[#38BDF8]" />
               </div>
               <div>
-                <div className="flex items-center space-x-2 text-[10px] text-[#38BDF8] font-black uppercase tracking-wider">
+                <div className="flex items-center space-x-2 text-[10px] text-[#38BDF8] font-mono font-bold uppercase tracking-wider">
                   <OfficialCertificationBadge size="xs" />
-                  <span>{isFr ? "FINANCE EMBARQUÉE SWAN.IO" : "SWAN.IO EMBEDDED FINANCE"}</span>
+                  <span>{isFr ? "INFRASTRUCTURE MONÉTIQUE SANS ESPÈCES" : "CASHLESS ELECTRONIC MONEY DIVISION"}</span>
                 </div>
                 <div className="text-xs font-bold text-slate-100">
                   {isFr
-                    ? "Compte bancaire dédié, IBAN Français & Mastercard Google Pay à 0% de frais."
-                    : "Dedicated account, French IBAN & Google Pay Mastercard with 0% fees."}
+                    ? "Le pay Hub est la section monétique de l'application Certified. Elle permet d'effectuer des transactions sans avoir besoin d'espèces."
+                    : "The Pay Hub is the application's dedicated electronic money section. It allows you to carry out transactions without needing physical cash."}
                 </div>
               </div>
             </div>
 
             <button
-              onClick={() => setPayTab('swan')}
-              className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-black text-xs uppercase tracking-wider transition-all cursor-pointer shrink-0 shadow-xs flex items-center justify-center space-x-1.5"
+              onClick={() => setShowPayHubTour(true)}
+              className="px-3.5 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-bold text-[11px] uppercase tracking-wider transition-all cursor-pointer shrink-0 shadow-2xs flex items-center justify-center space-x-1.5"
             >
-              <span>{isFr ? "Accéder à ma Carte Swan" : "Open Swan Card & Account"}</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <Sparkles className="w-3 h-3 text-amber-300" />
+              <span>{isFr ? "Comprendre les 6 Onglets" : "Explore 6 Tabs"}</span>
             </button>
           </div>
         </div>
 
         {/* Certified-Pay Navigation Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E2E8F0] pb-3">
           <div className="flex flex-wrap items-center gap-2">
             {[
               { id: 'swap', label: isFr ? 'Conversion Instantanée' : 'Instant Conversion', icon: Zap },
-              { id: 'offramp', label: isFr ? 'Retrait Mobile Money' : 'Mobile Money Off-Ramp', icon: Smartphone, highlight: true },
               { id: 'payment_link', label: isFr ? 'Lien de Paiement' : 'Payment Link', icon: Link2 },
-              { id: 'swan', label: isFr ? 'Carte & Compte Swan' : 'Swan Card & Account', icon: CreditCard },
               { id: 'transfer', label: isFr ? 'Virement P2P' : 'P2P Transfer', icon: Send },
               { id: 'receive', label: isFr ? 'Recevoir & ID' : 'Receive & ID', icon: QrCode },
               { id: 'history', label: isFr ? 'Grand Livre & Reçus' : 'Ledger & Receipts', icon: History },
-              { id: 'profile', label: isFr ? 'Coffre Multi-Devises' : 'Multi-Currency Vault', icon: User },
-              { id: 'guarantee', label: isFr ? 'Garantie 0% Frais' : '0% Fee Guarantee', icon: ShieldCheck }
+              { id: 'profile', label: isFr ? 'Coffre Multi-Devises' : 'Multi-Currency Vault', icon: User }
             ].map(tab => {
               const Icon = tab.icon;
               const isActive = payTab === tab.id;
@@ -285,9 +287,6 @@ export const CertifiedPayHub: React.FC = () => {
               } else if (isActive) {
                 tabClasses = 'bg-[#2563EB] text-white shadow-xs font-black';
                 iconClasses = 'text-white';
-              } else if (tab.highlight) {
-                tabClasses = 'bg-blue-50 text-[#2563EB] hover:bg-blue-100 border border-[#2563EB]/40 font-black';
-                iconClasses = 'text-[#2563EB]';
               }
 
               return (
@@ -310,9 +309,6 @@ export const CertifiedPayHub: React.FC = () => {
                       {isFr ? 'LIEN RAPIDE' : 'QUICK LINK'}
                     </span>
                   )}
-                  {tab.highlight && !isActive && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] animate-ping ml-0.5"></span>
-                  )}
                 </button>
               );
             })}
@@ -320,40 +316,30 @@ export const CertifiedPayHub: React.FC = () => {
 
           {/* Interactive Tutorial Launcher Button */}
           <button
-            onClick={() => setShowSwanTour(true)}
-            className="flex items-center space-x-2 px-3.5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-black uppercase tracking-wider shadow-sm transition-all cursor-pointer rounded-xs"
-            title={isFr ? "Lancer le tutoriel interactif Swan" : "Launch Swan Interactive Tutorial"}
+            id="btn-launch-payhub-tour"
+            onClick={() => setShowPayHubTour(true)}
+            className="flex items-center space-x-2 px-3 sm:px-3.5 py-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-800 text-white text-[11px] sm:text-xs font-mono font-bold uppercase tracking-wider shadow-xs transition-all cursor-pointer shrink-0"
+            title={isFr ? "Lancer le tutoriel interactif du Pay Hub" : "Launch Pay Hub interactive tutorial"}
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
-            <span>{isFr ? "Tutoriel Interactif Swan" : "Swan Interactive Guide"}</span>
+            <span>{isFr ? "Guide Interactif Pay Hub" : "Pay Hub Interactive Tour"}</span>
           </button>
         </div>
 
-        {/* Swan Interactive Step-by-Step Tour */}
-        <SwanInteractiveTour
+        {/* Pay Hub Interactive Tour Modal */}
+        <PayHubInteractiveTour
           isFr={isFr}
-          isOpen={showSwanTour}
-          onClose={() => setShowSwanTour(false)}
-          onNavigateToSwanTab={() => setPayTab('swan')}
+          isOpen={showPayHubTour}
+          onClose={() => setShowPayHubTour(false)}
+          onNavigateToTab={(tab) => setPayTab(tab)}
+          currentActiveTab={payTab}
         />
 
         {/* Tab Views with Error Boundary */}
         <ErrorBoundary fallbackTitle={isFr ? "Erreur dans cette vue" : "Error in this view"}>
-          {payTab === 'swan' && (
-            <div className="py-2">
-              <SwanBankingHub />
-            </div>
-          )}
-
           {payTab === 'swap' && (
             <div className="py-2">
               <SwapCard />
-            </div>
-          )}
-
-          {payTab === 'offramp' && (
-            <div className="py-2">
-              <MobileMoneyOfframpHub />
             </div>
           )}
 
@@ -630,36 +616,6 @@ export const CertifiedPayHub: React.FC = () => {
                       <ExternalLink className="w-3 h-3 opacity-60" />
                     </a>
                   </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {payTab === 'guarantee' && (
-            <div className="max-w-3xl mx-auto bg-white border border-[#E2E8F0] p-8 shadow-sm space-y-6">
-              <div className="text-center space-y-2 border-b border-[#E2E8F0] pb-6">
-                <OfficialCertificationBadge size="lg" className="mx-auto" />
-                <h2 className="text-3xl font-display font-black text-[#0F172A] uppercase tracking-tight mt-2">
-                  {isFr ? "GARANTIE PROTOCOLE CERTIFIED" : "CERTIFIED PROTOCOL GUARANTEE"}
-                </h2>
-                <p className="text-xs text-[#2563EB] font-black uppercase tracking-widest">
-                  {isFr ? "0.00% FRAIS DE TRANSACTION • SOUVERAINETÉ CRÉATIVE TOTALE" : "0.00% TRANSACTION FEES • TOTAL CREATIVE SOVEREIGNTY"}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <div className="bg-[#F8FAFC] p-4 border border-[#E2E8F0] space-y-2">
-                  <div className="font-bold text-[#0F172A] uppercase text-sm">{isFr ? "Zéro Frais Cachés" : "Zero Hidden Fees"}</div>
-                  <p className="text-[#475569] leading-relaxed text-[11px]">
-                    {isFr ? "100% de la valeur de vos missions vous revient. Aucun pourcentage, aucune commission sur les transferts P2P ou paiements d'entreprises." : "100% of your mission compensation goes directly to you. No commission on P2P transfers or enterprise payouts."}
-                  </p>
-                </div>
-
-                <div className="bg-[#F8FAFC] p-4 border border-[#E2E8F0] space-y-2">
-                  <div className="font-bold text-[#0F172A] uppercase text-sm">{isFr ? "Preuve & Reçu Juridique" : "Legal Proof & Receipt"}</div>
-                  <p className="text-[#475569] leading-relaxed text-[11px]">
-                    {isFr ? "Chaque opération génère un reçu officiel doté d'une cocarde crantée et d'un hachage de conformité pour vos déclarations fiscales." : "Every operation generates an official receipt with certified cockade badge and SHA-256 compliance hash for your accounting records."}
-                  </p>
                 </div>
               </div>
             </div>

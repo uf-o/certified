@@ -149,6 +149,8 @@ interface AppContextType {
   getTotalPortfolioInCurrency: (targetCurrency?: string) => { total: number; formatted: string; totalUsd: number };
   payTab: 'swap' | 'payment_link' | 'transfer' | 'receive' | 'history' | 'profile' | 'guarantee' | 'swan' | 'offramp';
   setPayTab: (tab: 'swap' | 'payment_link' | 'transfer' | 'receive' | 'history' | 'profile' | 'guarantee' | 'swan' | 'offramp') => void;
+  showPayHubTour: boolean;
+  setShowPayHubTour: (show: boolean) => void;
   balances: UserBalance[];
   currencies: Currency[];
   transactions: Transaction[];
@@ -422,6 +424,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   }, [displayCurrency, convertAmountFromUsd, formatCurrencyAmount]);
 
   const [payTab, setPayTab] = useState<'swap' | 'payment_link' | 'transfer' | 'receive' | 'history' | 'profile' | 'guarantee' | 'swan' | 'offramp'>('swap');
+  const [showPayHubTour, setShowPayHubTour] = useState<boolean>(false);
   const [balances, setBalances] = useState<UserBalance[]>([]);
 
   // Calculate total user portfolio value converted dynamically into any target currency (default: displayCurrency)
@@ -670,7 +673,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         if (data.projectBrief) setProjectBrief(data.projectBrief);
         if (data.postStudioAsset) setPostStudioAsset(data.postStudioAsset);
         if (data.userDossiers) setUserDossiers(data.userDossiers);
-        if (data.payTab) setPayTab(data.payTab);
+        if (data.payTab) {
+          if (['swan', 'offramp', 'guarantee', 'swan_guide'].includes(data.payTab)) {
+            setPayTab('swap');
+          } else {
+            setPayTab(data.payTab);
+          }
+        }
         if (data.marketView === 'mediatheque' || data.marketView === 'workflow') setMarketView(data.marketView);
         if (data.module === 'mediatheque') {
           setModule('market');
@@ -747,7 +756,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         setModule(urlModule);
       }
       if (urlPayTab) {
-        setPayTab(urlPayTab);
+        if (!['swan', 'offramp', 'guarantee', 'swan_guide'].includes(urlPayTab)) {
+          setPayTab(urlPayTab);
+        } else {
+          setPayTab('swap');
+        }
       }
       if (urlPhase && !isNaN(Number(urlPhase))) {
         setMarketPhase(Number(urlPhase) as MarketPhase);
@@ -1839,6 +1852,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         getTotalPortfolioInCurrency,
         payTab,
         setPayTab: setPayTabAndPersist,
+        showPayHubTour,
+        setShowPayHubTour,
         balances,
         currencies,
         transactions,

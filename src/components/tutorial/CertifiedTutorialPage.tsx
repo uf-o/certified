@@ -24,7 +24,14 @@ import {
   Award,
   Check,
   MousePointerClick,
-  Info
+  Info,
+  Banknote,
+  Coins,
+  Wallet,
+  QrCode,
+  Link2,
+  User,
+  History
 } from 'lucide-react';
 import { OfficialCertificationBadge } from '../OfficialCertificationBadge.js';
 
@@ -52,6 +59,8 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
   const {
     setModule,
     setMarketPhase,
+    setPayTab,
+    setShowPayHubTour,
     setShowGoogleAuthModal,
     tutorialStep,
     setTutorialStep,
@@ -884,6 +893,167 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
               <span className="text-[#64748B] block text-[10px]">INVOICING</span>
               <span className="font-bold text-[#0F172A] text-sm">Cryptographically Sealed</span>
             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* DISTINCTIVE INTRODUCTORY CARD: SECTION MONÉTIQUE & PAIEMENTS DÉMATÉRIALISÉS (PAY HUB) */}
+      <div id="certified-payhub-cashless-intro-card" className="bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0A0F1D] border-2 border-[#2563EB] rounded-xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden space-y-6">
+        {/* Subtle background illustration */}
+        <div className="absolute -right-8 -top-8 opacity-10 pointer-events-none select-none">
+          <Banknote className="w-56 h-56 text-[#38BDF8]" />
+        </div>
+        <div className="absolute right-1/4 -bottom-10 opacity-5 pointer-events-none select-none">
+          <Wallet className="w-48 h-48 text-[#2563EB]" />
+        </div>
+
+        <div className="relative z-10 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-[#0F172A] font-mono text-[10px] font-black uppercase tracking-wider rounded-xs flex items-center space-x-1.5 shadow-xs">
+                  <Banknote className="w-3.5 h-3.5 text-[#0F172A]" />
+                  <span>{isFr ? "SECTION MONÉTIQUE • DÉMATÉRIALISATION TOTALE" : "ELECTRONIC MONEY DIVISION • 100% CASHLESS"}</span>
+                </span>
+                <span className="text-xs font-mono text-[#38BDF8]">
+                  {isFr ? "• 0% Besoin d'Espèces" : "• Zero Cash Required"}
+                </span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-display font-black text-white uppercase tracking-tight flex items-center space-x-2.5">
+                <Wallet className="w-7 h-7 text-[#38BDF8] shrink-0" />
+                <span>{isFr ? "Le Pay Hub : La Section Monétique de l'Appli" : "The Pay Hub: The App's Electronic Money Core"}</span>
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                id="btn-tutorial-open-payhub-tour"
+                onClick={() => {
+                  if (onClose) onClose();
+                  setModule('pay');
+                  setShowPayHubTour(true);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="px-4 py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-bold text-xs uppercase tracking-wider flex items-center space-x-2 rounded shadow-sm hover:shadow-blue-500/25 transition-all cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4 text-amber-300" />
+                <span>{isFr ? "Lancer le Guide Monétique" : "Launch Cashless Guide"}</span>
+              </button>
+
+              <button
+                id="btn-tutorial-goto-payhub"
+                onClick={() => {
+                  if (onClose) onClose();
+                  setModule('pay');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-mono font-bold text-xs uppercase tracking-wider flex items-center space-x-2 rounded transition-all cursor-pointer"
+              >
+                <span>{isFr ? "Accéder au Pay Hub" : "Open Pay Hub"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Core Explanatory Narrative requested by user */}
+          <div className="p-4 bg-white/5 border border-white/10 rounded-lg text-slate-200 text-xs sm:text-sm leading-relaxed space-y-2">
+            <p className="font-semibold text-white">
+              {isFr
+                ? "Le pay Hub est la section monétique de l'application Certified. Elle permet d'effectuer des transactions sans avoir besoin d'espèces."
+                : "The Pay Hub is the application's dedicated electronic money section. It allows you to carry out transactions without needing physical cash."}
+            </p>
+            <p className="text-slate-300 text-xs">
+              {isFr
+                ? "Chaque règlement s'exécute de solde à solde instantanément à 0.00% de frais déduits, adossé à un grand livre d'audit certifié et à des reçus cryptographiques scellés par empreinte SHA-256."
+                : "Every settlement executes balance-to-balance instantly with 0.00% deducted fees, backed by an immutable audit ledger and SHA-256 cryptographically sealed receipts."}
+            </p>
+          </div>
+
+          {/* 6 Tabs breakdown interactive cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2">
+            {[
+              {
+                id: 'swap' as const,
+                title: isFr ? '1. Instant Conversion' : '1. Instant Conversion',
+                role: isFr
+                  ? 'Convertissez instantanément vos soldes entre devises ($ USD, EUR, FCFA, GBP, CTR) sans bureau de change physique.'
+                  : 'Instantly convert balances across currencies ($ USD, EUR, FCFA, GBP, CTR) with zero spread.',
+                icon: Zap,
+                color: 'text-amber-400'
+              },
+              {
+                id: 'payment_link' as const,
+                title: isFr ? '2. Payment Link' : '2. Payment Link',
+                role: isFr
+                  ? 'Générez des liens de paiement monétiques partageables pour encaisser vos clients à distance sans manipulation d’espèces.'
+                  : 'Generate shareable electronic payment links to invoice and collect from clients remotely without cash.',
+                icon: Link2,
+                color: 'text-blue-400'
+              },
+              {
+                id: 'transfer' as const,
+                title: isFr ? '3. P2P Transfer' : '3. P2P Transfer',
+                role: isFr
+                  ? 'Transférez des fonds immédiatement à n’importe quel créateur via son Code ID unique, à 0% de frais et sans liquide.'
+                  : 'Transfer funds immediately to any creator via their unique Certified ID at 0% fees with zero physical cash.',
+                icon: Send,
+                color: 'text-indigo-400'
+              },
+              {
+                id: 'receive' as const,
+                title: isFr ? '4. Receive & ID' : '4. Receive & ID',
+                role: isFr
+                  ? 'Partagez votre QR Code officiel et votre Code ID pour être payé par simple scan sans échanger de monnaie physique.'
+                  : 'Share your official QR code and Certified ID to get paid via simple scan without exchanging physical currency.',
+                icon: QrCode,
+                color: 'text-violet-400'
+              },
+              {
+                id: 'history' as const,
+                title: isFr ? '5. Ledger & Receipts' : '5. Ledger & Receipts',
+                role: isFr
+                  ? 'Grand livre comptable infalsifiable et reçus juridiques officiels scellés SHA-256 pour votre comptabilité sans papier.'
+                  : 'Immutable accounting ledger and legally verifiable receipts sealed with SHA-256 for paperless accounting.',
+                icon: History,
+                color: 'text-emerald-400'
+              },
+              {
+                id: 'profile' as const,
+                title: isFr ? '6. Multi-Currency Vault' : '6. Multi-Currency Vault',
+                role: isFr
+                  ? 'Visualisez et pilotez votre trésorerie globale avec isolation cryptographique souveraine de vos soldes.'
+                  : 'Monitor and control your multi-currency treasury with sovereign cryptographic balance isolation.',
+                icon: User,
+                color: 'text-cyan-400'
+              }
+            ].map(service => {
+              const Icon = service.icon;
+              return (
+                <button
+                  key={service.id}
+                  onClick={() => {
+                    if (onClose) onClose();
+                    setModule('pay');
+                    setPayTab(service.id);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#2563EB]/50 rounded-lg text-left transition-all group cursor-pointer space-y-1.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      <Icon className={`w-4 h-4 ${service.color}`} />
+                      <span className="font-bold text-white text-xs font-mono group-hover:text-[#38BDF8] transition-colors">
+                        {service.title}
+                      </span>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                  </div>
+                  <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
+                    {service.role}
+                  </p>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

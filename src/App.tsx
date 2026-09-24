@@ -223,7 +223,8 @@ const MainContent: React.FC = () => {
 };
 
 const AppFooter: React.FC = () => {
-  const { openTutorial, setShowTutorialModal } = useApp() as any;
+  const { openTutorial, setShowTutorialModal, language } = useApp() as any;
+  const isFr = language === 'fr';
 
   return (
     <footer id="main-app-footer" className="border-t border-[#E2E8F0] bg-white py-8 text-xs font-mono text-[#64748B] shadow-sm">
@@ -305,7 +306,11 @@ const AppFooter: React.FC = () => {
         {/* Legal Ownership Mention */}
         <div id="footer-ownership-notice" className="pt-4 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#64748B] font-mono gap-2 text-center sm:text-left">
           <p className="tracking-wide">
-            <span className="font-semibold text-[#0F172A]">All assets, corporate entities, and content within this application are the exclusive property of Jean-Christophe Nseke. Any unauthorized use may result in legal proceedings.</span>
+            <span className="font-semibold text-[#0F172A]">
+              {isFr
+                ? "Appli libre d'utilisation pour tous. Sa propriété juridique appartient à Jean-Christophe Nseke."
+                : "App free to use for all. Legal ownership belongs to Jean-Christophe Nseke."}
+            </span>
           </p>
           <span className="text-[10px] text-[#94A3B8] uppercase tracking-wider">
             © CERTIFIED NETWORK • TOUS DROITS RÉSERVÉS
