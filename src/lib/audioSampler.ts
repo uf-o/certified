@@ -16,6 +16,37 @@ export type MelodySample = {
 
 type DrumRoot = 'BOOM BAP' | 'TRAP' | 'DRILL' | 'AFROBEAT';
 
+export type DrumSample = {
+  id: string;
+  root: DrumRoot;
+  steps: Array<{ kick?: number; snare?: number; hat?: number; perc?: number }>;
+  description: string;
+};
+
+const DRUM_SAMPLES: Record<DrumRoot, DrumSample[]> = {
+  'BOOM BAP': [{ id:'boom-bap-break-01', root:'BOOM BAP', steps:[
+    {kick:1},{hat:.65},{snare:.95},{hat:.75},{kick:.85},{hat:.65},{snare:.95},{hat:.75},
+    {kick:.65},{hat:.65},{snare:.85},{hat:.75},{kick:.85},{hat:.65},{snare:.95},{hat:.8}
+  ], description:'swung breakbeat pocket with kick/snare backbeat and ghost-like hat movement'}],
+  'TRAP': [{ id:'trap-groove-01', root:'TRAP', steps:[
+    {kick:1},{hat:.65},{hat:.5},{hat:.7},{kick:.9},{hat:.6},{snare:1},{hat:.7},
+    {hat:.5},{kick:.85},{hat:.65},{hat:.8},{kick:.9},{hat:.55},{hat:.85},{hat:.65}
+  ], description:'half-time trap groove with syncopated kick, snare anchor and rapid hat subdivisions'}],
+  'DRILL': [{ id:'drill-groove-01', root:'DRILL', steps:[
+    {kick:1},{hat:.6},{hat:.75},{snare:.95},{kick:.9},{hat:.65},{hat:.8},{hat:.55},
+    {kick:.85},{hat:.7},{snare:1},{hat:.65},{kick:.8},{hat:.75},{hat:.85},{perc:.6}
+  ], description:'syncopated drill groove with displaced kick, triplet-oriented hat accents and sparse percussion'}],
+  'AFROBEAT': [{ id:'afrobeat-groove-01', root:'AFROBEAT', steps:[
+    {kick:.9},{perc:.7},{hat:.6},{perc:.8},{snare:.65},{perc:.85},{hat:.65},{perc:.7},
+    {kick:.8},{perc:.75},{hat:.7},{perc:.85},{snare:.6},{perc:.8},{hat:.65},{perc:.9}
+  ], description:'interlocking Afrobeat percussion cycle with syncopated kick, shaker-like hats and layered percussion'}]
+};
+
+export function sampleDrums(root: DrumRoot, seed = 0): DrumSample {
+  const bank = DRUM_SAMPLES[root];
+  return bank[Math.abs(seed) % bank.length];
+}
+
 const GENRE_SAMPLES: Record<string, Omit<MelodySample, 'genre'>[]> = {
   'Classical / Art Music': [{ id:'classical-ostinato-01', scale:[0,2,4,5,7,9,11], notes:[{semitone:0,beats:1},{semitone:4,beats:1},{semitone:7,beats:2},{semitone:5,beats:1},{semitone:2,beats:1},{semitone:0,beats:2}], waveform:'triangle', octave:4, description:'ornamental modal ostinato' }],
   Blues: [{ id:'blues-turnaround-01', scale:[0,3,5,6,7,10], notes:[{semitone:0,beats:1},{semitone:3,beats:1},{semitone:5,beats:1},{semitone:6,beats:1},{semitone:7,beats:2},{semitone:5,beats:1},{semitone:3,beats:1}], waveform:'triangle', octave:4, description:'blue-note call-and-response phrase' }],
@@ -208,10 +239,11 @@ export async function renderSampledInstrumental(options: {
   bpm: number;
   durationSeconds: number;
   keySemitone?: number;
-}): Promise<{ blob: Blob; sample: MelodySample; durationSeconds: number }> {
+}): Promise<{ blob: Blob; sample: MelodySample; drumSample: DrumSample; durationSeconds: number }> {
   const durationSeconds = Math.max(120, Math.min(180, options.durationSeconds));
   const bpm = Math.max(60, Math.min(220, options.bpm));
   const sample = sampleMelody(options.genre, options.subgenre, options.keySemitone || 0);
+  const drumSample = sampleDrums(options.root, hashString(options.root + '|' + options.genre + '|' + options.subgenre));
   const sampleRate = 44100;
   const ctx = new OfflineAudioContext(2, Math.ceil(sampleRate * durationSeconds), sampleRate);
   const master = ctx.createGain();
@@ -242,15 +274,22 @@ export async function renderSampledInstrumental(options: {
       const pan = ((bar % 4) - 1.5) * .08;
       if (noteStart < durationSeconds) scheduleTone(ctx, melodyBus, noteStart, Math.min(noteDuration, durationSeconds-noteStart), midiToHz(midi), sample.waveform, (note.velocity || .8) * .55, pan);
     }
-    const subdivisions = rootIsDense(options.root) ? 8 : 8;
-    for (let step = 0; step < subdivisions; step++) {
-      scheduleDrums(ctx, drumBus, options.root, barStart, step * .5, beatDuration);
-    }
+    // The drum source is a sampled drum pattern from the selected primary Drum Root.
+    // Both melodic and percussion samples are quantized to the same common BPM.
+    const subdivisions = drumSample.steps.length;
+    const stepDuration = barDuration / subdivisions;
+    drumSample.steps.forEach((step, index) => {
+      const t = barStart + index * stepDuration;
+      if (step.kick) scheduleKick(ctx, drumBus, t, step.kick);
+      if (step.snare) scheduleSnare(ctx, drumBus, t, step.snare);
+      if (step.hat) scheduleHat(ctx, drumBus, t, step.hat);
+      if (step.perc) schedulePercussion(ctx, drumBus, t, options.root === 'AFROBEAT' ? 950 : 1100, step.perc);
+    });
   }
 
   const rendered = await ctx.startRendering();
   const blob = audioBufferToWav(rendered);
-  return { blob, sample, durationSeconds };
+  return { blob, sample, drumSample, durationSeconds };
 }
 
 function rootIsDense(root: DrumRoot): boolean {
