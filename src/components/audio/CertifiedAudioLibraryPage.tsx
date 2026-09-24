@@ -5,7 +5,7 @@ import { db, getStorage } from '../../lib/firebase.js';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { buildKaizenGuidance, emptyKaizenProfile, kaizenBaseVersion, learnKaizen, type KaizenDimension, type KaizenProfile } from '../../lib/kaizen.js';
-import { renderSampledInstrumental, type MelodySample } from '../../lib/audioSampler.js';
+import { renderSampledInstrumental, type MelodySample, type DrumSample } from '../../lib/audioSampler.js';
 
 type SavedAudio = { id:string; files:Array<{name:string,url:string,size:number}>; updatedAt:string };
 
@@ -19,8 +19,10 @@ const ROOT_PROMPTS:Record<string,string> = {
 const makeCompositionBlueprint=(root:string,genre:string,subgenre:string,element:string,p:any,kaizenGuidance:string)=>{
   return 'CERTIFIED AUDIO COMPOSITION BLUEPRINT — MELODY SAMPLE + DRUM APPLICATION\\n\\n'+
   'Do NOT generate a new melody with an AI model.\\n'+
-  'MELODY SOURCE: select an existing Certified melodic motif from the selected melodic genre/subgenre bank, then apply it as the melodic source material.\\n'+
-  'DRUM SOURCE: apply the fixed drum grammar of the selected Drum Root.\\n\\n'+
+  'MELODY SOURCE: SAMPLE one existing Certified melodic sample from the selected melodic genre/subgenre bank. Do not compose or generate a new melody.\\n'+
+  'DRUM SOURCE: SAMPLE one existing Certified percussion/drum pattern from the selected PRIMARY DRUM ROOT category. Do not synthesize or invent a new drum pattern.\\n'+
+  'TEMPO SYNCHRONIZATION: assign one COMMON BPM to both sampled sources. Time-stretch/quantize the melody sample and drum sample as needed so both follow the exact same tempo, bar length and downbeat grid.\\n'+
+  'JOINING: combine the sampled melodic source and sampled percussion source into one synchronized instrumental while preserving the identity of each source.\\n\\n'+
   'TAXONOMY\\nDrum Root: '+root+'\\nDrum Language: '+ROOT_PROMPTS[root]+'\\nMelodic Genre: '+genre+'\\nSubgenre: '+subgenre+'\\nConcrete Musical Element: '+element+'\\nAsset Type: '+p.assetType+'\\n\\n'+
   'MUSICAL PARAMETERS\\nHarmonic Language: '+p.harmonic+'\\nMelodic Behavior: '+p.melodicBehavior+'\\nBass Language: '+p.bassLanguage+'\\nTexture: '+p.texture+'\\nSpatial Character: '+p.spatial+'\\nEffects: '+p.effects+'\\nMood: '+p.mood+'\\nEnergy: '+p.energy+'\\nDensity: '+p.density+'\\nTempo: '+p.bpm+' BPM\\nDuration: '+p.duration+' seconds\\n\\n'+
   'APPLICATION LOGIC\\n1. Sample one melodic motif belonging to the selected melodic genre.\\n2. Preserve the sampled motif identity; do not invent a replacement melody.\\n3. Adapt only key, octave and playback placement when necessary.\\n4. Apply the selected Drum Root rhythmic grammar underneath the sampled melody.\\n5. Keep melody and drums locked to the selected BPM.\\n6. Preserve the selected genre/subgenre identity throughout the arrangement.\\n'+
@@ -39,7 +41,7 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
  const [harmonic,setHarmonic]=useState('Minor'); const [melodicBehavior,setMelodicBehavior]=useState('Loop-Based'); const [spatial,setSpatial]=useState('Wide Stereo'); const [effects,setEffects]=useState('Tape Delay');
  const [energy,setEnergy]=useState('Medium'); const [density,setDensity]=useState('Moderate'); const [bpm,setBpm]=useState(140); const [duration,setDuration]=useState(150);
  const [copied,setCopied]=useState(false); const [compositionPrompt,setCompositionPrompt]=useState('');
- const [sampledMelody,setSampledMelody]=useState<MelodySample|null>(null);
+ const [sampledMelody,setSampledMelody]=useState<MelodySample|null>(null); const [sampledDrums,setSampledDrums]=useState<DrumSample|null>(null);
  const [kaizenProfile,setKaizenProfile]=useState<KaizenProfile|null>(null); const [kaizenSaved,setKaizenSaved]=useState(false);
 
  useEffect(()=>{setSubgenre(family.children?.[0]);},[family.id]);
@@ -61,7 +63,7 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
   setLoading(true); setComposedUrl('');
   try{
    const result=await renderSampledInstrumental({genre:family.title,subgenre:subgenre?.title||'',root:root.title as 'BOOM BAP'|'TRAP'|'DRILL'|'AFROBEAT',bpm,durationSeconds:duration});
-   setSampledMelody(result.sample);
+   setSampledMelody(result.sample); setSampledDrums(result.drumSample);
    setCompositionPrompt(compositionPrompt);
    const filename='certified-'+root.id+'-'+family.id+'-'+result.sample.id+'-'+Date.now()+'.wav';
    const storagePath='audio-library/composed/'+root.id+'/'+family.id+'/'+(subgenre?.id||'root')+'/'+filename;
@@ -71,7 +73,7 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
    const next=[...files,{name:filename,url,size:result.blob.size}];
    await setDoc(doc(db,'certified_audio_assets',root.id+'__'+family.id+'__'+(subgenre?.id||'')),{
     root:root.title,genre:family.title,subgenre:subgenre?.title||'',element,assetType,mood,texture,harmonic,melodicBehavior,spatial,effects,energy,density,bpm,durationTargetSeconds:duration,
-    compositionMethod:'MELODY_SAMPLE + DRUM_ROOT_APPLICATION',sampledMelodyId:result.sample.id,sampledMelodyDescription:result.sample.description,prompt:compositionPrompt,files:next,updatedAt:new Date().toISOString()
+    compositionMethod:'MELODY_SAMPLE + DRUM_ROOT_APPLICATION',sampledMelodyId:result.sample.id,sampledMelodyDescription:result.sample.description,sampledDrumId:result.drumSample.id,sampledDrumDescription:result.drumSample.description,commonBpm:bpm,tempoSynchronization:'COMMON BPM / SHARED BAR GRID',prompt:compositionPrompt,files:next,updatedAt:new Date().toISOString()
    },{merge:true});
    setFiles(next);
   }catch(err:any){console.error(err);alert(err.message||'Composition failed.');}
@@ -132,9 +134,9 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
     <div className="border border-[#CBD5E1] p-4 space-y-3">
      <div className="flex items-center justify-between gap-2"><div><div className="text-[10px] font-black uppercase text-[#2563EB]">Composition Blueprint</div><div className="text-xs font-black uppercase">{element}</div></div><button onClick={copyPrompt} className="px-2 py-1 border border-[#2563EB] text-[#2563EB] text-[10px]">{copied?<Check className="w-3 h-3 inline"/>:<Copy className="w-3 h-3 inline"/>} {copied?'Copied':'Copy Blueprint'}</button></div>
      <textarea readOnly value={compositionPrompt} className="w-full min-h-[300px] border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-[10px] leading-relaxed resize-y"/>
-     <button onClick={composeInstrumental} disabled={loading} className="w-full flex items-center justify-center gap-2 bg-[#0F172A] text-white p-3 text-[11px] font-black uppercase disabled:opacity-50"><Music2 className="w-4 h-4"/>{loading?'Sampling melody + applying drums...':'Sample Melody + Apply Drums'}</button>
-     <div className="text-[9px] text-[#64748B] uppercase text-center">No AI melody generation · local melodic sample bank · fixed Drum Root grammar · {Math.floor(duration/60)}:{String(duration%60).padStart(2,'0')}</div>
-     {sampledMelody&&<div className="border border-[#2563EB] bg-[#EFF6FF] p-3"><div className="text-[9px] font-black uppercase text-[#2563EB]">MELODY SAMPLE SELECTED</div><div className="text-[11px] font-black mt-1">{sampledMelody.id}</div><div className="text-[9px] text-[#475569] mt-1">{sampledMelody.description}</div><div className="mt-2 text-[8px] font-mono uppercase">Genre: {sampledMelody.genre} · Drum Root: {root.title}</div></div>}
+     <button onClick={composeInstrumental} disabled={loading} className="w-full flex items-center justify-center gap-2 bg-[#0F172A] text-white p-3 text-[11px] font-black uppercase disabled:opacity-50"><Music2 className="w-4 h-4"/>{loading?'Sampling melody + drums + synchronizing...':'Sample Melody + Sample Drums + Sync'}</button>
+     <div className="text-[9px] text-[#64748B] uppercase text-center">No AI generation · melodic sample bank + Drum Root sample bank · common BPM synchronization · {Math.floor(duration/60)}:{String(duration%60).padStart(2,'0')}</div>
+     {(sampledMelody||sampledDrums)&&<div className="border border-[#2563EB] bg-[#EFF6FF] p-3"><div className="text-[9px] font-black uppercase text-[#2563EB]">SAMPLED SOURCES // SYNCHRONIZED</div>{sampledMelody&&<div className="mt-2"><div className="text-[8px] font-black uppercase text-[#2563EB]">Melody Sample</div><div className="text-[11px] font-black mt-1">{sampledMelody.id}</div><div className="text-[9px] text-[#475569]">{sampledMelody.description}</div></div>}{sampledDrums&&<div className="mt-3"><div className="text-[8px] font-black uppercase text-[#2563EB]">Drum / Percussion Sample</div><div className="text-[11px] font-black mt-1">{sampledDrums.id}</div><div className="text-[9px] text-[#475569]">{sampledDrums.description}</div></div>}<div className="mt-3 text-[8px] font-mono uppercase">Common BPM: {bpm} · Shared 4/4 bar grid · Primary Drum Root: {root.title}</div></div>}
      {composedUrl&&<div className="border border-[#2563EB] bg-[#EFF6FF] p-3"><div className="text-[10px] font-black uppercase text-[#2563EB] mb-2">Composed Instrumental</div><audio controls src={composedUrl} className="w-full"/><a href={composedUrl} target="_blank" rel="noreferrer" className="text-[10px] text-[#2563EB]">Open composed audio</a><div className="mt-4 border-t border-[#CBD5E1] pt-3"><div className="text-[9px] font-black uppercase text-[#2563EB]">KAIZEN BRAIN // LEARN FROM THIS RESULT</div><div className="text-[9px] text-[#64748B] mt-1">The taxonomy, sampled melody source and Drum Root grammar remain immutable; only micro-detail guidance is learned.</div><div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">{([['rhythm','Drums'],['melody','Melody / Harmony'],['texture','Texture / Mix'],['arrangement','Arrangement']] as [KaizenDimension,string][]).map(([dimension,label])=><div key={dimension} className="border border-[#E2E8F0] p-2"><div className="text-[8px] font-black uppercase mb-1">{label}</div><div className="flex gap-1">{[1,2,3,4,5].map(score=><button key={score} onClick={()=>rateKaizen({[dimension]:score})} className="w-5 h-5 border border-[#CBD5E1] text-[8px] hover:bg-[#2563EB] hover:text-white">{score}</button>)}</div></div>)}</div>{kaizenSaved&&<div className="mt-2 text-[9px] font-black text-[#2563EB]">KAIZEN MEMORY UPDATED</div>}</div></div>}
      <label className="flex items-center justify-center gap-2 border border-dashed border-[#CBD5E1] p-3 cursor-pointer text-[10px] font-black uppercase"><Upload className="w-4 h-4"/> Upload existing audio<input type="file" multiple accept="audio/*,.mid,.midi" onChange={upload} className="hidden"/></label>
      {files.length>0&&<div className="space-y-2">{files.map((f,i)=><div key={i} className="border border-[#E2E8F0] p-2"><audio controls src={f.url} className="w-full"/><div className="text-[9px] mt-1">{f.name}</div></div>)}</div>}
