@@ -40,7 +40,7 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
  const [assetType,setAssetType]=useState('Full Instrumental Loop'); const [mood,setMood]=useState('Dreamy'); const [texture,setTexture]=useState('Warm');
  const [harmonic,setHarmonic]=useState('Minor'); const [melodicBehavior,setMelodicBehavior]=useState('Loop-Based'); const [spatial,setSpatial]=useState('Wide Stereo'); const [effects,setEffects]=useState('Tape Delay');
  const [energy,setEnergy]=useState('Medium'); const [density,setDensity]=useState('Moderate'); const [bpm,setBpm]=useState(140); const [duration,setDuration]=useState(150);
- const [copied,setCopied]=useState(false); const [compositionPrompt,setCompositionPrompt]=useState('');
+ const [copied,setCopied]=useState(false);
  const [sampledMelody,setSampledMelody]=useState<MelodySample|null>(null); const [sampledDrums,setSampledDrums]=useState<DrumSample|null>(null);
  const [kaizenProfile,setKaizenProfile]=useState<KaizenProfile|null>(null); const [kaizenSaved,setKaizenSaved]=useState(false);
 
@@ -64,7 +64,6 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
   try{
    const result=await renderSampledInstrumental({genre:family.title,subgenre:subgenre?.title||'',root:root.title as 'BOOM BAP'|'TRAP'|'DRILL'|'AFROBEAT',bpm,durationSeconds:duration});
    setSampledMelody(result.sample); setSampledDrums(result.drumSample);
-   setCompositionPrompt(compositionPrompt);
    const filename='certified-'+root.id+'-'+family.id+'-'+result.sample.id+'-'+Date.now()+'.wav';
    const storagePath='audio-library/composed/'+root.id+'/'+family.id+'/'+(subgenre?.id||'root')+'/'+filename;
    const snapshot=await uploadBytes(ref(getStorage(),storagePath),result.blob);
