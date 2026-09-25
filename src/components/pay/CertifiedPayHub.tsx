@@ -521,6 +521,10 @@ export const CertifiedPayHub: React.FC = () => {
                 ) : (
                   filteredTransactions.map(tx => {
                     const isPositive = tx.recipient_id === currentUser?.id && tx.type !== 'SWAP';
+                    const originalAmount = Number(tx.amount ?? tx.source_amount ?? tx.destination_amount ?? 0);
+                    const originalCurrency = String(tx.currency_code ?? tx.source_currency ?? tx.destination_currency ?? 'USD').toUpperCase();
+                    const convertedAmount = convertCurrency(originalAmount, originalCurrency, displayCurrency);
+                    const displayAmount = formatCurrencyAmount(convertedAmount, displayCurrency);
                     return (
                       <div
                         key={tx.id || Math.random().toString()}
@@ -573,7 +577,11 @@ export const CertifiedPayHub: React.FC = () => {
 
                         <div className="text-left sm:text-right">
                           <div className={`text-sm font-black ${isPositive ? 'text-emerald-600' : 'text-[#0F172A]'}`}>
-                            {isPositive ? '+' : ''}{Number(tx.amount || 0).toLocaleString()} {tx.currency_code || 'USD'}
+                            {isPositive ? '+' : ''}{displayAmount}
+                          </div>
+                          <div className="text-[9px] text-[#64748B] mt-0.5">
+                            {Number.isFinite(originalAmount) ? originalAmount.toLocaleString(isFr ? 'fr-FR' : 'en-US') : '0'} {originalCurrency}
+                            {originalCurrency !== displayCurrency ? ' → ' + displayCurrency : ''}
                           </div>
                           <div className="text-[10px] text-[#2563EB] font-bold uppercase flex items-center sm:justify-end space-x-1">
                             <ReceiptIcon className="w-3 h-3" />
