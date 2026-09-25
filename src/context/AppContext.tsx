@@ -531,27 +531,21 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const formatCurrencyAmount = useCallback((amount: number, currencyCode?: string): string => {
     const target = (currencyCode || displayCurrency).toUpperCase();
-    if (target === 'FCFA' || target === 'XAF') {
-      return `${Math.round(amount).toLocaleString('fr-FR')} FCFA`;
+    if (target === 'CTR') return `${Math.round(amount).toLocaleString('fr-FR')} CTR`;
+    if (target === 'FCFA' || target === 'XAF') return `${Math.round(amount).toLocaleString('fr-FR')} FCFA`;
+    if (target === 'XOF') return `${Math.round(amount).toLocaleString('fr-FR')} CFA`;
+    try {
+      const zeroDecimal = new Set(['JPY', 'KRW', 'VND', 'UGX', 'RWF', 'CLP', 'PYG', 'VUV']);
+      const locale = target === 'EUR' || target === 'CHF' ? 'fr-FR' : 'en-US';
+      return new Intl.NumberFormat(locale, {
+        style: 'currency', currency: target, currencyDisplay: 'symbol',
+        minimumFractionDigits: zeroDecimal.has(target) ? 0 : 2,
+        maximumFractionDigits: zeroDecimal.has(target) ? 0 : 2
+      }).format(amount);
+    } catch (_) {
+      return `${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${target}`;
     }
-    if (target === 'XOF') {
-      return `${Math.round(amount).toLocaleString('fr-FR')} CFA`;
-    }
-    if (target === 'EUR') {
-      return `${amount.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
-    }
-    if (target === 'GBP') {
-      return `£${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    }
-    if (target === 'CTR') {
-      return `${Math.round(amount).toLocaleString('fr-FR')} CTR`;
-    }
-    if (target === 'JPY') {
-      return `¥${Math.round(amount).toLocaleString('ja-JP')}`;
-    }
-    return `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }, [displayCurrency]);
-
   const formatMoney = useCallback((amountInUsd: number, targetCurrency?: string): string => {
     const target = (targetCurrency || displayCurrency).toUpperCase();
     const converted = convertAmountFromUsd(amountInUsd, target);
