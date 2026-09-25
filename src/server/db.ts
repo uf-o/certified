@@ -69,6 +69,7 @@ class MasterDatabase {
     this.seedDatabase();
     this.loadPersistedStorageSync();
     this.initCloudPersistenceAsync();
+    this.initFinancialLedgerAsync();
   }
 
   private loadPersistedStorageSync() {
@@ -88,6 +89,20 @@ class MasterDatabase {
       }
     } catch (e) {
       console.warn('[MasterDb] Local storage load notice:', e);
+    }
+  }
+
+  private async initFinancialLedgerAsync() {
+    try {
+      const persistedTransactions = await PersistedStorageManager.loadFinancialTransactions();
+      for (const transaction of persistedTransactions) {
+        this.transactions.set(transaction.id, transaction);
+      }
+      if (persistedTransactions.length > 0) {
+        console.log(`[MasterDb] Hydrated ${persistedTransactions.length} immutable financial transactions from Cloud Firestore.`);
+      }
+    } catch (err) {
+      console.warn('[MasterDb] Financial ledger hydration notice:', err);
     }
   }
 
@@ -602,6 +617,7 @@ class MasterDatabase {
       { id: 'CVE', code: 'CVE', name: 'Escudo du Cap-Vert', symbol: 'CVE', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' },
       { id: 'CLP', code: 'CLP', name: 'Peso chilien', symbol: 'CLP', decimals: 0, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' },
       { id: 'CNY', code: 'CNY', name: 'Yuan renminbi', symbol: '¥', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' },
+      { id: 'COP', code: 'COP', name: 'Peso colombiano', symbol: 'COP', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' },
       { id: 'KMF', code: 'KMF', name: 'Franc comorien', symbol: 'KMF', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' },
       { id: 'CDF', code: 'CDF', name: 'Franc congolais', symbol: 'CDF', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' },
       { id: 'KPW', code: 'KPW', name: 'Won nord-coréen', symbol: 'KPW', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' },
@@ -817,6 +833,7 @@ class MasterDatabase {
       PYG: 5930.440212,
       QAR: 3.64,
       RON: 4.638303,
+      SAR: 3.75,
       RSD: 103.292365,
       RUB: 84.485696,
       RWF: 1478.460561,
@@ -1680,6 +1697,7 @@ class MasterDatabase {
     };
 
     this.transactions.set(txId, tx);
+    void PersistedStorageManager.appendFinancialTransaction(tx);
     const receipt = this.createReceiptFromTransaction(tx);
 
     this.logAudit('SWAP_EXECUTED', userId, `Swapped ${amount} ${fromCurrency} for ${destinationAmountMajor} ${toCurrency} (Tx: ${txId})`);
