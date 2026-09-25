@@ -459,6 +459,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     PYG: 5930.440212,
     QAR: 3.64,
     RON: 4.638303,
+    SAR: 3.75,
     RSD: 103.292365,
     RUB: 84.485696,
     RWF: 1478.460561,
