@@ -11,22 +11,25 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
       id: 'school-eagle',
       title: 'Eagle Sound School',
       url: 'https://eagle-sound-school.vercel.app/',
+      role: isFr ? 'École de Son & Audio' : 'Sound & Audio School',
       description: isFr
-        ? "Formation d'excellence aux métiers sonores et de création, perfectionnement et leadership dans les ICC."
-        : "Sound design and creative industry training, leadership, and talent development."
+        ? "Formation d'excellence aux métiers sonores et de création, mixage, sound design et production musicale."
+        : "Sound design and creative industry training, audio engineering, and music production."
     },
     {
       id: 'school-wrld',
       title: 'WRLD Image School',
       url: 'https://wrld-image-school.vercel.app/',
+      role: isFr ? 'École d’Image & 3D' : 'Visual Arts & 3D School',
       description: isFr
         ? "Direction artistique, imagerie numérique, identité visuelle et design contemporain."
         : "Art direction, digital imaging, visual identity, and contemporary design."
     },
     {
       id: 'eco-industrial-3d',
-      title: isFr ? 'Industrie Écologique & Conception Numérique' : 'Ecological Industry & CAD/CAM Design',
+      title: isFr ? 'Industrie Écologique & CAO' : 'Ecological Industry & CAD/CAM',
       url: 'https://heroes-azure-two.vercel.app/',
+      role: isFr ? 'Ingénierie 3D Zéro Déchet' : 'Zero-Waste 3D CAD',
       description: isFr
         ? "Ingénierie de conception numérique industrielle, éco-conception et fabrication additive 3D zéro déchet."
         : "Digital industrial design, eco-engineering, and zero-waste 3D additive manufacturing."
@@ -35,6 +38,7 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
       id: 'eco-gaming-studio',
       title: 'Certified Gaming Studio',
       url: 'https://certified-gaming.vercel.app/',
+      role: isFr ? 'Studio & École Jeu Vidéo' : 'Game Studio & Academy',
       description: isFr
         ? "Création et production de jeux vidéo, univers virtuels interactifs et divertissement numérique."
         : "Video game creation, interactive virtual worlds, and digital entertainment engineering."
@@ -43,6 +47,7 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
       id: 'partner-certi-protect',
       title: 'Certi Protect',
       url: 'https://certi-protect.vercel.app/',
+      role: isFr ? 'Protection Droit d’Auteur' : 'Copyright & IP Protection',
       description: isFr
         ? "Protection juridique, certification de droits d'auteur, brevets d'actifs créatifs et cyber-sécurisation."
         : "Legal copyright protection, intellectual property certification, and creative asset cyber-security."
@@ -51,6 +56,7 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
       id: 'partner-mark-devops',
       title: 'Mark DevOps',
       url: 'https://mark-devops.vercel.app/',
+      role: isFr ? 'Infrastructure Cloud & CI/CD' : 'DevOps & Cloud Infra',
       description: isFr
         ? "Infrastructure cloud DevOps, automatisation CI/CD, déploiements scalables et supervision d'architectures."
         : "DevOps cloud infrastructure, CI/CD automation, scalable deployments, and system architecture monitoring."
@@ -59,6 +65,7 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
       id: 'partner-thangs',
       title: 'Thangs 3D',
       url: 'https://thangs.com/',
+      role: isFr ? 'Sourcing Géométrique 3D' : '3D Geometric Sourcing',
       description: isFr
         ? "Plateforme mondiale et communauté de modèles 3D géométriques, impression 3D et collaboration CAO."
         : "Global 3D community platform, geometric model search, 3D printing, and CAD collaboration."
@@ -67,9 +74,19 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
       id: 'partner-say-no-to-addictions',
       title: 'Say No To Addictions',
       url: 'https://say-no-to-addictions.base44.app/',
+      role: isFr ? 'Santé Mentale & Nomadisme' : 'Mental Wellness & Nomadism',
       description: isFr
         ? "Plateforme d'accompagnement, prévention des addictions, soutien communautaire et bien-être mental."
         : "Support platform for addiction prevention, recovery resources, community help, and mental wellness."
+    },
+    {
+      id: 'partner-meta-ai',
+      title: 'Meta.AI',
+      url: 'https://www.meta.ai/',
+      role: isFr ? 'IA de Recherche & Idéation' : 'AI Research & Ideation',
+      description: isFr
+        ? "Partenaire d'intelligence artificielle pour l'assistance à l'idéation, le diagnostic d'entreprises et les modèles multimodaux."
+        : "AI research partner for assisted ideation, rapid enterprise diagnostics, and multimodal creative workflows."
     }
   ];
 
@@ -87,7 +104,7 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {partners.map(partner => (
           <a
             key={partner.id}
@@ -95,17 +112,24 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
             href={partner.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group block p-2.5 bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#2563EB] transition-colors"
+            className="group block p-3 bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] hover:border-[#2563EB] transition-colors"
           >
             <div className="flex items-center justify-between gap-1 mb-1">
-              <h4 className="font-bold text-xs text-[#0F172A] group-hover:text-[#2563EB] truncate transition-colors">
-                {partner.title}
-              </h4>
+              <span className="text-[9px] font-black uppercase px-1.5 py-0.5 bg-white border border-[#CBD5E1] text-[#2563EB]">
+                {partner.role}
+              </span>
               <ExternalLink className="w-3 h-3 text-[#94A3B8] group-hover:text-[#2563EB] shrink-0 transition-colors" />
             </div>
-            <p className="text-[10px] text-[#64748B] leading-snug line-clamp-2">
+            <h4 className="font-bold text-xs text-[#0F172A] group-hover:text-[#2563EB] truncate transition-colors mt-1">
+              {partner.title}
+            </h4>
+            <p className="text-[10px] text-[#64748B] leading-snug line-clamp-2 mt-1">
               {partner.description}
             </p>
+            <div className="mt-2 text-[9px] text-[#2563EB] font-bold uppercase flex items-center gap-1 group-hover:underline">
+              <span>{isFr ? 'Visiter le site officiel' : 'Visit official website'}</span>
+              <span>→</span>
+            </div>
           </a>
         ))}
       </div>

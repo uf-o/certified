@@ -354,7 +354,7 @@ export const GoogleAuthModal: React.FC = () => {
             <div className="bg-emerald-50 border-b border-emerald-400 p-3 flex items-center space-x-3 text-emerald-900">
               <Sparkles className="w-5 h-5 text-emerald-600 shrink-0" />
               <div className="text-xs leading-tight min-w-0">
-                <span className="font-bold block uppercase">{isFr ? `Avoir de ${formattedClaim} en attente` : `${formattedClaim} pending payout`}</span>
+                <span className="font-bold block uppercase">{isFr ? `Avoir de ${formattedClaim} en attente` : `${formattedClaim} pending P2P settlement`}</span>
                 <span className="text-[10px] text-emerald-700">{isFr ? "Connectez-vous pour créditer automatiquement ces fonds." : "Log in to claim."}</span>
               </div>
             </div>

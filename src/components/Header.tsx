@@ -38,7 +38,8 @@ import {
   FolderPlus,
   CheckSquare,
   Building2,
-  Palette
+  Palette,
+  Compass
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -69,7 +70,8 @@ export const Header: React.FC = () => {
     openTutorial,
     setShowTutorialModal,
     logout,
-    lockApp
+    lockApp,
+    setViewMode
   } = useApp() as any;
 
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -139,7 +141,7 @@ export const Header: React.FC = () => {
       code: '05',
       label: isFr ? 'Règlement' : 'Settlement',
       fullLabel: isFr ? '05. Règlement 0% Frais' : '05. Settlement (0% Fee)',
-      desc: isFr ? 'Virement bancaire 0% frais, coordonnées Swan IBAN et facture scellée' : 'Zero-fee payout, Swan IBAN and sealed invoice',
+      desc: isFr ? 'Règlement P2P 0% frais, virement instantané dans le Pay Hub et facture scellée' : 'Zero-fee P2P settlement, instant Pay Hub transfer and sealed invoice',
       unlocked: !!projectBrief,
       icon: ShieldCheck
     }
@@ -221,7 +223,7 @@ export const Header: React.FC = () => {
     { id: 8, code: 'T-08', label: 'Choose a Concept', desc: isFr ? 'Sélection du Concept Créatif Idéal' : 'Optimal Creative Concept Selection' },
     { id: 9, code: 'T-09', label: 'Confirm Brief', desc: isFr ? 'Établissement du Cahier des Charges & Devis' : 'Structured Scope of Work & Pricing Brief' },
     { id: 10, code: 'T-10', label: 'Validate Recap', desc: isFr ? 'Validation du Récapitulatif du Projet' : 'Project Summary & Deliverable Validation' },
-    { id: 11, code: 'T-11', label: 'Claim Payment', desc: isFr ? 'Règlement 0% Frais & Virement Immédiat' : 'Zero-Fee Payment Payout & Direct Credit' },
+    { id: 11, code: 'T-11', label: 'Claim Payment', desc: isFr ? 'Règlement P2P 0% Frais & Virement Immédiat' : 'Zero-Fee P2P Settlement & Direct Credit' },
     { id: 12, code: 'T-12', label: 'Verify Invoice', desc: isFr ? 'Facture Certifiée Conforme & IBAN Swan' : 'Sealed Invoice Verification & Swan IBAN' }
   ];
 
@@ -544,6 +546,7 @@ export const Header: React.FC = () => {
             <button id="btn-desktop-nav-market" onClick={() => { setModule('market'); setMarketView('workflow'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'market' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#2563EB] hover:text-[#2563EB]'}`}><Layers className="w-3.5 h-3.5" /><span>Market</span></button>
             <button id="btn-desktop-nav-pay-hub" onClick={() => { setModule('pay'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'pay' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-emerald-500 hover:text-emerald-700'}`}><CreditCard className={`w-3.5 h-3.5 shrink-0 ${module === 'pay' ? 'text-white' : 'text-emerald-600'}`} /><span>Pay Hub</span></button>
             <button id="btn-desktop-nav-tutorials" onClick={() => { setModule('tutorial'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'tutorial' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#0F172A]'}`}><BookOpen className="w-3.5 h-3.5" /><span>Tutorials</span></button>
+            <button id="btn-desktop-nav-landing-hub" onClick={() => { if (setViewMode) setViewMode('landing'); setIsStepsExpanded(false); }} className="hidden md:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE] transition-colors" title={isFr ? "Consulter la présentation du Hub et des partenaires" : "View Ecosystem Presentation & Partners"}><Compass className="w-3.5 h-3.5 text-[#2563EB]" /><span>{isFr ? "Hub Écosystème" : "Ecosystem Hub"}</span></button>
             {/* The three buttons above are the only primary module navigation. Market sub-tabs live inside Market. */}
 
             <span className="text-[10px] font-mono text-[#64748B] hidden lg:inline">

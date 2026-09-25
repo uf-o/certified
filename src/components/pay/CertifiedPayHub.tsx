@@ -65,7 +65,7 @@ export const CertifiedPayHub: React.FC = () => {
     }
   }, [payTab, setPayTab]);
 
-  const [historyFilter, setHistoryFilter] = useState<'ALL' | 'SWAP' | 'TRANSFER_P2P' | 'MARKET_PAYOUT' | 'OFFRAMP_WITHDRAWAL'>('ALL');
+  const [historyFilter, setHistoryFilter] = useState<'ALL' | 'SWAP' | 'TRANSFER_P2P'>('ALL');
   const [historySearch, setHistorySearch] = useState('');
 
   const safeBalances = Array.isArray(balances) ? balances : [];
@@ -88,7 +88,9 @@ export const CertifiedPayHub: React.FC = () => {
 
   const filteredTransactions = safeTransactions.filter(tx => {
     if (!tx) return false;
-    const matchesType = historyFilter === 'ALL' || tx.type === historyFilter;
+    const matchesType = historyFilter === 'ALL'
+      || (historyFilter === 'TRANSFER_P2P' && (tx.type === 'TRANSFER_P2P' || tx.type === 'MARKET_PAYOUT'))
+      || (historyFilter === 'SWAP' && tx.type === 'SWAP');
     const searchLower = (historySearch || '').trim().toLowerCase();
     if (!searchLower) return matchesType;
 
@@ -190,8 +192,8 @@ export const CertifiedPayHub: React.FC = () => {
                   </h2>
                   <p className="text-xs text-[#64748B] mt-1 max-w-2xl">
                     {isFr
-                      ? "Accédez à votre coffre multi-devises personnalisé, recevez directement les règlements de vos projets créatifs sans commission et transférez des fonds en temps réel."
-                      : "Access your personalized multi-currency vault, receive creative project payouts with zero commission, and transfer funds in real time."}
+                      ? "Accédez à votre coffre multi-devises personnalisé, recevez directement les règlements P2P de vos projets créatifs sans commission et effectuez vos transferts en temps réel."
+                      : "Access your personalized multi-currency vault, receive creative project P2P settlements with zero commission, and transfer funds in real time."}
                   </p>
                 </div>
 
@@ -479,7 +481,7 @@ export const CertifiedPayHub: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {(['ALL', 'SWAP', 'OFFRAMP_WITHDRAWAL', 'TRANSFER_P2P', 'MARKET_PAYOUT'] as const).map(f => (
+                  {(['ALL', 'TRANSFER_P2P', 'SWAP'] as const).map(f => (
                     <button
                       key={f}
                       onClick={() => setHistoryFilter(f)}
@@ -490,14 +492,10 @@ export const CertifiedPayHub: React.FC = () => {
                       }`}
                     >
                       {f === 'ALL'
-                        ? (isFr ? 'Tous' : 'All')
-                        : f === 'OFFRAMP_WITHDRAWAL'
-                        ? (isFr ? 'Mobile Money' : 'Mobile Money')
+                        ? (isFr ? 'Tous les flux P2P' : 'All P2P Flows')
                         : f === 'TRANSFER_P2P'
-                        ? (isFr ? 'Virements' : 'Transfers')
-                        : f === 'SWAP'
-                        ? 'Swaps'
-                        : (isFr ? 'Paiements' : 'Payouts')}
+                        ? (isFr ? 'Virements P2P' : 'P2P Transfers')
+                        : (isFr ? 'Conversions Multi-Devises' : 'Currency Swaps')}
                     </button>
                   ))}
                 </div>
@@ -537,18 +535,14 @@ export const CertifiedPayHub: React.FC = () => {
                         <div className="flex items-center space-x-3">
                           <div
                             className={`w-9 h-9 border flex items-center justify-center shrink-0 ${
-                              tx.type === 'MARKET_PAYOUT'
-                                ? 'bg-[#2563EB]/10 text-[#2563EB] border-[#2563EB]/30'
-                                : tx.type === 'OFFRAMP_WITHDRAWAL'
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                                : tx.type === 'SWAP'
+                              tx.type === 'SWAP'
                                 ? 'bg-amber-50 text-amber-700 border-amber-300'
-                                : 'bg-[#F1F5F9] text-[#0F172A] border-[#CBD5E1]'
+                                : isPositive
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                                : 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]'
                             }`}
                           >
-                            {tx.type === 'OFFRAMP_WITHDRAWAL' ? (
-                              <Smartphone className="w-4 h-4 text-emerald-600" />
-                            ) : tx.type === 'SWAP' ? (
+                            {tx.type === 'SWAP' ? (
                               <Zap className="w-4 h-4 text-[#2563EB]" />
                             ) : isPositive ? (
                               <ArrowDownLeft className="w-4 h-4 text-emerald-600" />
@@ -560,10 +554,10 @@ export const CertifiedPayHub: React.FC = () => {
                           <div>
                             <div className="flex items-center space-x-2 flex-wrap">
                               <h4 className="text-sm font-display font-black text-[#0F172A] uppercase tracking-tight">
-                                {tx.description || 'Transaction'}
+                                {tx.description || (tx.type === 'SWAP' ? 'Conversion de Devise' : 'Virement P2P')}
                               </h4>
-                              <span className="text-[9px] uppercase bg-[#F1F5F9] text-[#475569] px-1.5 py-0.5 border border-[#E2E8F0]">
-                                {tx.type || 'P2P'}
+                              <span className="text-[9px] uppercase bg-[#F1F5F9] text-[#2563EB] font-bold px-1.5 py-0.5 border border-[#E2E8F0]">
+                                {tx.type === 'SWAP' ? 'CONVERSION' : 'P2P DIRECT'}
                               </span>
                             </div>
                             <div className="flex items-center space-x-2 text-[11px] text-[#64748B] mt-0.5 flex-wrap">

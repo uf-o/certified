@@ -28,7 +28,7 @@
       "sizes": "any"
     }
   ],
-  "start_url": "/",
+  "start_url": "/?mode=app",
   "scope": "/",
   "background_color": "#FFFFFF",
   "theme_color": "#2563EB",

@@ -263,9 +263,9 @@ const TOUR_STEPS: WalkthroughStepConfig[] = [
     subtitleEn: 'Consolidate visual campaign identity (social post on X is optional)',
     subtitleFr: 'Consolidez l’identité visuelle (le partage sur X est facultatif)',
     descriptionEn:
-      'In Phase 4 (Post Studio), check the visual creative summary and campaign deliverables. Click "Valider & Réclamer le Paiement (Phase 5)" to unlock instant payout.',
+      'In Phase 4 (Post Studio), check the visual creative summary and campaign deliverables. Click "Valider & Réclamer le Règlement P2P (Phase 5)" to unlock instant P2P settlement in Pay Hub.',
     descriptionFr:
-      'En Phase 4 (Post Studio), vérifiez le récapitulatif visuel et les livrables. Cliquez sur "Valider & Réclamer le Paiement (Phase 5)" pour débloquer le règlement instantané.',
+      'En Phase 4 (Post Studio), vérifiez le récapitulatif visuel et les livrables. Cliquez sur "Valider & Réclamer le Règlement P2P (Phase 5)" pour débloquer le virement P2P instantané.',
     highlightActionEn: 'Seal in Post Studio',
     highlightActionFr: 'Sceller dans Post Studio',
     actionCallback: (app) => {
@@ -281,16 +281,16 @@ const TOUR_STEPS: WalkthroughStepConfig[] = [
     targetFallbackId: 'phase5-settlement-card',
     requiredModule: 'market',
     requiredMarketPhase: 5,
-    titleEn: '11. Claim Payment Before Starting Work',
-    titleFr: '11. Réclamer le Paiement Avant de Commencer',
-    subtitleEn: '0.00% zero-fee settlement instantly credited to your creator balance',
-    subtitleFr: 'Règlement garanti sans frais crédité immédiatement sur votre solde',
+    titleEn: '11. Claim P2P Settlement Before Starting Work',
+    titleFr: '11. Valider le Règlement P2P Avant de Commencer',
+    subtitleEn: '0.00% zero-fee settlement instantly credited to your Pay Hub wallet',
+    subtitleFr: 'Règlement P2P garanti 0% frais crédité immédiatement sur votre portefeuille Pay Hub',
     descriptionEn:
-      'In Phase 5, select your preferred currency (USD, EUR, CTR, etc.) and click "Réclamer le Paiement". Funds are immediately deposited into your balance with 0.00% platform commission.',
+      'In Phase 5, select your preferred currency (USD, EUR, CTR, etc.) and click "Réclamer le Règlement P2P". Funds are immediately deposited into your Pay Hub wallet with 0.00% platform commission.',
     descriptionFr:
-      'En Phase 5, choisissez votre devise (USD, EUR, CTR, etc.) et cliquez sur "Réclamer le Paiement". Les fonds sont instantanément crédités sur votre compte avec 0.00% de commission.',
-    highlightActionEn: 'Claim Payout Demo',
-    highlightActionFr: 'Réclamer le Règlement',
+      'En Phase 5, choisissez votre devise (USD, EUR, CTR, etc.) et cliquez sur "Réclamer le Règlement P2P". Les fonds sont instantanément crédités en P2P sur votre portefeuille Pay Hub avec 0.00% de commission.',
+    highlightActionEn: 'Claim P2P Settlement Demo',
+    highlightActionFr: 'Valider le Règlement P2P',
     actionCallback: (app) => {
       app.depositMarketPayout(4500, 'USD');
     },

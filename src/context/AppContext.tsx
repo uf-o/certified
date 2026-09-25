@@ -43,6 +43,8 @@ interface Toast {
 
 interface AppContextType {
   // Global & Navigation
+  viewMode: 'landing' | 'app';
+  setViewMode: (mode: 'landing' | 'app') => void;
   module: ModuleType;
   setModule: (m: ModuleType) => void;
   language: LanguageCode;
@@ -193,6 +195,42 @@ const AUTO_WALKTHROUGH_STORAGE_KEY = 'certified_auto_walkthrough_enabled';
 
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   // Navigation & UI
+  const isPwaOrDirectApp = () => {
+    if (typeof window === 'undefined') return false;
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as any).standalone === true ||
+      Boolean(document.referrer && document.referrer.includes('android-app://'));
+    const urlParams = new URLSearchParams(window.location.search);
+    const isDirectMode =
+      urlParams.get('mode') === 'app' ||
+      urlParams.get('app') === 'true' ||
+      window.location.hash === '#app' ||
+      window.location.pathname.startsWith('/app');
+    return isStandalone || isDirectMode;
+  };
+
+  const [viewMode, setViewModeState] = useState<'landing' | 'app'>(() => {
+    return isPwaOrDirectApp() ? 'app' : 'landing';
+  });
+
+  const setViewMode = useCallback((mode: 'landing' | 'app') => {
+    setViewModeState(mode);
+    try {
+      if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href);
+        if (mode === 'app') {
+          url.searchParams.set('mode', 'app');
+        } else {
+          url.searchParams.delete('mode');
+          url.searchParams.delete('app');
+          if (url.hash === '#app') url.hash = '';
+        }
+        window.history.pushState({}, '', url.toString());
+      }
+    } catch (_) {}
+  }, []);
+
   const [module, setModule] = useState<ModuleType>('market');
   const [language, setLanguage] = useState<LanguageCode>('en');
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -321,7 +359,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [missions, setMissions] = useState<Mission[]>([]);
 
   // User-Specific Workspace State (Isolated per user)
-  const [marketPhase, setMarketPhase] = useState<MarketPhase>(0);
+  const [marketPhase, setMarketPhase] = useState<MarketPhase>(1);
   const [marketView, setMarketView] = useState<MarketView>('workflow');
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<CreativeSkill | null>(null);
@@ -355,153 +393,17 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   // Official Forex & Native Token Exchange Rates based on current market parities (1 USD reference)
-  // Reference FX snapshot (USD base, updated 25 Sep 2026). CTR remains a Certified native point.
   const OFFICIAL_USD_RATES: Record<string, number> = {
-    USD: 1,
-    AED: 3.6725,
-    AFN: 64.531374,
-    ALL: 80.467083,
-    AMD: 363.256102,
-    AOA: 925.465385,
-    ARS: 1518.7415,
-    AUD: 1.425481,
-    AZN: 1.700001,
-    BAM: 1.718549,
-    BBD: 2,
-    BDT: 122.901617,
-    BGN: 1.718549,
-    BHD: 0.376,
-    BIF: 3009.68652,
-    BND: 1.279844,
-    BOB: 11.719574,
-    BRL: 5.175224,
-    BSD: 1,
-    BTN: 96.014729,
-    BWP: 13.861506,
-    BYN: 3.035096,
-    BZD: 2,
-    CAD: 1.412849,
-    CDF: 2305.026044,
-    CHF: 0.827673,
-    CLP: 962.564037,
-    CNY: 6.717253,
-    COP: 3264.540762,
-    CRC: 453.412987,
-    CUP: 24,
-    CVE: 96.887675,
-    CZK: 21.449687,
-    DJF: 177.721,
-    DKK: 6.573952,
-    DZD: 133.86951,
-    EGP: 51.695271,
-    ERN: 15,
-    ETB: 162.672934,
-    EUR: 0.878683,
-    FJD: 2.228479,
-    GBP: 0.756444,
-    GEL: 2.615639,
-    GHS: 11.567306,
-    GMD: 74.356088,
-    GNF: 8790.848827,
-    GTQ: 7.638394,
-    GYD: 209.086098,
-    HNL: 26.862493,
-    HTG: 130.799796,
-    HUF: 321.477045,
-    IDR: 17907.213907,
-    ILS: 3.045338,
-    INR: 96.015075,
-    IQD: 1308.959349,
-    IRR: 1536627.294437,
-    ISK: 121.349266,
-    JMD: 158.031472,
-    JOD: 0.709,
-    JPY: 158.686572,
-    KES: 129.489487,
-    KGS: 87.470081,
-    KHR: 4049.978473,
-    KMF: 432.282332,
-    KRW: 1368.604976,
-    KWD: 0.308632,
-    KZT: 442.659279,
-    LAK: 22323.358814,
-    LBP: 89500,
-    LKR: 329.812449,
-    LRD: 172.714483,
-    LSL: 16.431365,
-    LYD: 6.375085,
-    MAD: 9.617225,
-    MDL: 17.637083,
-    MGA: 4389.151244,
-    MKD: 53.729511,
-    MMK: 2101.755178,
-    MNT: 3594.269569,
-    MRU: 40.235803,
-    MUR: 47.749092,
-    MVR: 15.443442,
-    MWK: 1744.976034,
-    MXN: 17.672855,
-    MYR: 4.082814,
-    MZN: 63.904337,
-    NAD: 16.431365,
-    NGN: 1327.932392,
-    NIO: 36.83104,
-    NOK: 9.502777,
-    NPR: 153.623567,
-    NZD: 1.766275,
-    OMR: 0.384497,
-    PAB: 1,
-    PEN: 3.397195,
-    PGK: 4.480682,
-    PHP: 62.812802,
-    PKR: 277.385539,
-    PLN: 3.849843,
-    PYG: 5930.440212,
-    QAR: 3.64,
-    RON: 4.638303,
-    SAR: 3.75,
-    RSD: 103.292365,
-    RUB: 84.485696,
-    RWF: 1478.460561,
-    SBD: 8.009882,
-    SCR: 14.4194,
-    SDG: 511.441709,
-    SEK: 9.917909,
-    SGD: 1.279702,
-    SLE: 24.613943,
-    SOS: 571.475866,
-    SRD: 37.903506,
-    SSP: 5663.182152,
-    STN: 21.527665,
-    SYP: 121.779993,
-    SZL: 16.431365,
-    THB: 33.447329,
-    TJS: 9.235901,
-    TMT: 3.497978,
-    TND: 2.953357,
-    TOP: 2.386171,
-    TRY: 48.894398,
-    TTD: 6.799067,
-    TWD: 31.825346,
-    TZS: 2643.738394,
-    UAH: 44.954765,
-    UGX: 3843.269469,
-    UYU: 40.160304,
-    UZS: 11818.419528,
-    VES: 855.6625,
-    VND: 25950.539882,
-    VUV: 118.235438,
-    WST: 2.726815,
-    XAF: 576.376442,
-    XCD: 2.7,
-    XOF: 576.376442,
-    YER: 236.573578,
-    ZAR: 16.431387,
-    ZMW: 19.659658,
-    ZWG: 26.6347,
-    KPW: 900,
-    FCFA: 576.376442,
-    CTR: 0.576376442
+    USD: 1.0,
+    EUR: 0.92,
+    GBP: 0.79,
+    FCFA: 605.0,
+    XAF: 605.0,
+    XOF: 605.0,
+    CTR: 0.605, // Parité garantie plateforme: 1 CTR = 1 000 FCFA (605 / 1000 = 0.605)
+    CHF: 0.90,
+    CAD: 1.36,
+    JPY: 154.5
   };
 
   const convertAmountFromUsd = useCallback((amountInUsd: number, targetCurrency?: string): number => {
@@ -532,21 +434,27 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const formatCurrencyAmount = useCallback((amount: number, currencyCode?: string): string => {
     const target = (currencyCode || displayCurrency).toUpperCase();
-    if (target === 'CTR') return `${Math.round(amount).toLocaleString('fr-FR')} CTR`;
-    if (target === 'FCFA' || target === 'XAF') return `${Math.round(amount).toLocaleString('fr-FR')} FCFA`;
-    if (target === 'XOF') return `${Math.round(amount).toLocaleString('fr-FR')} CFA`;
-    try {
-      const zeroDecimal = new Set(['JPY', 'KRW', 'VND', 'UGX', 'RWF', 'CLP', 'PYG', 'VUV']);
-      const locale = target === 'EUR' || target === 'CHF' ? 'fr-FR' : 'en-US';
-      return new Intl.NumberFormat(locale, {
-        style: 'currency', currency: target, currencyDisplay: 'symbol',
-        minimumFractionDigits: zeroDecimal.has(target) ? 0 : 2,
-        maximumFractionDigits: zeroDecimal.has(target) ? 0 : 2
-      }).format(amount);
-    } catch (_) {
-      return `${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${target}`;
+    if (target === 'FCFA' || target === 'XAF') {
+      return `${Math.round(amount).toLocaleString('fr-FR')} FCFA`;
     }
+    if (target === 'XOF') {
+      return `${Math.round(amount).toLocaleString('fr-FR')} CFA`;
+    }
+    if (target === 'EUR') {
+      return `${amount.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+    }
+    if (target === 'GBP') {
+      return `£${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+    if (target === 'CTR') {
+      return `${Math.round(amount).toLocaleString('fr-FR')} CTR`;
+    }
+    if (target === 'JPY') {
+      return `¥${Math.round(amount).toLocaleString('ja-JP')}`;
+    }
+    return `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }, [displayCurrency]);
+
   const formatMoney = useCallback((amountInUsd: number, targetCurrency?: string): string => {
     const target = (targetCurrency || displayCurrency).toUpperCase();
     const converted = convertAmountFromUsd(amountInUsd, target);
@@ -822,8 +730,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     } catch (e) {
       console.warn('Workspace load notice:', e);
     }
-    // Default initial workspace reset: always open on the Certified landing page.
-    setMarketPhase(0);
+    // Default initial workspace reset
+    setMarketPhase(1);
     setSelectedOpportunity(null);
     setProjectBrief(null);
     setPostStudioAsset(null);
@@ -2011,7 +1919,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         unlockAppWithPassword,
         lockApp,
         isVerifyingSecurity,
-        securityUnlockInfo
+        securityUnlockInfo,
+        viewMode,
+        setViewMode
       }}
     >
       {children}

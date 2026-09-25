@@ -152,17 +152,17 @@ export const translationsFr = {
   p4_validation_title: 'Validation & Publication',
   p4_proceed_phase5: 'VALIDER ET PASSER AU RÈGLEMENT (ÉTAPE 05)',
 
-  // Phase 5 (Get Paid & Payout)
-  p5_header_tag: 'ÉTAPE 05 / 05 — RÈGLEMENT INSTANTANÉ & CONVERSION DEVISE',
-  p5_title: 'RÈGLEMENT SÉCURISÉ & DÉPÔT',
-  p5_subtitle: 'Exécutez le paiement instantané de la mission avec 0% de frais garantis.',
-  p5_total_payout: 'MONTANT NET À PERCEVOIR',
-  p5_zero_fees: '0.00% Frais • Débit Superadmin Garanti',
-  p5_deposit_btn: 'Exécuter le Virement Instantané vers Pay Hub',
-  p5_success_title: 'Virement Exécuté avec Succès',
+  // Phase 5 (Get Paid & P2P Settlement)
+  p5_header_tag: 'ÉTAPE 05 / 05 — RÈGLEMENT P2P INSTANTANÉ & CONVERSION DEVISE',
+  p5_title: 'RÈGLEMENT SÉCURISÉ P2P',
+  p5_subtitle: 'Exécutez le virement P2P instantané de la mission dans le Pay Hub avec 0% de frais garantis.',
+  p5_total_payout: 'MONTANT NET DU RÈGLEMENT P2P',
+  p5_zero_fees: '0.00% Frais • Débit Garanti 0% Frais',
+  p5_deposit_btn: 'Exécuter le Virement P2P vers Pay Hub',
+  p5_success_title: 'Virement P2P Exécuté avec Succès',
   p5_success_desc: 'Les fonds ont été transférés instantanément sur votre solde Pay Hub.',
   p5_view_wallet: 'Consulter mon Solde dans Pay Hub',
-  p5_guarantee_badge: 'Garantie ACID 0% Frais',
+  p5_guarantee_badge: 'Garantie P2P ACID 0% Frais',
 
   // Pay Module & Hub
   pay_header_title: 'GRAND LIVRE MULTI-DEVISES & SETTLEMENT CERTIFIED-PAY',
@@ -331,7 +331,7 @@ export const translationsEn: Record<TranslationKey, string> = {
   // Phase 3 (Project Brief)
   p3_header_tag: 'STEP 03 / 05 — PROJECT BRIEF & SPECIFICATIONS',
   p3_title: 'PROJECT SPECIFICATIONS BRIEF',
-  p3_subtitle: 'Full requirements, timeline, milestones, and guaranteed payout budget.',
+  p3_subtitle: 'Full requirements, timeline, milestones, and guaranteed P2P budget.',
   p3_tab_overview: 'Overview',
   p3_tab_deliverables: 'Deliverables & Milestones',
   p3_tab_contract: 'Contract & IP Transfer',
@@ -361,17 +361,17 @@ export const translationsEn: Record<TranslationKey, string> = {
   p4_validation_title: 'Approval & Publishing',
   p4_proceed_phase5: 'APPROVE & PROCEED TO SETTLEMENT (STEP 05)',
 
-  // Phase 5 (Get Paid & Payout)
-  p5_header_tag: 'STEP 05 / 05 — INSTANT SETTLEMENT & CURRENCY CONVERSION',
-  p5_title: 'SECURE SETTLEMENT & PAYOUT',
-  p5_subtitle: 'Execute instant mission payout with 0.00% guaranteed platform fees.',
-  p5_total_payout: 'NET PAYOUT AMOUNT',
-  p5_zero_fees: '0.00% Fees • Superadmin Guaranteed Debit',
-  p5_deposit_btn: 'Execute Instant Deposit to Pay Hub',
-  p5_success_title: 'Transfer Completed Successfully',
+  // Phase 5 (Get Paid & P2P Settlement)
+  p5_header_tag: 'STEP 05 / 05 — INSTANT P2P SETTLEMENT & CURRENCY CONVERSION',
+  p5_title: 'SECURE P2P SETTLEMENT',
+  p5_subtitle: 'Execute instant peer-to-peer mission settlement with 0.00% guaranteed platform fees.',
+  p5_total_payout: 'NET P2P SETTLEMENT AMOUNT',
+  p5_zero_fees: '0.00% Fees • Guaranteed Zero-Fee Debit',
+  p5_deposit_btn: 'Execute Instant P2P Transfer to Pay Hub',
+  p5_success_title: 'P2P Settlement Completed Successfully',
   p5_success_desc: 'Funds have been credited instantly to your Pay Hub wallet.',
   p5_view_wallet: 'View Balance in Pay Hub',
-  p5_guarantee_badge: 'ACID 0% Fee Guarantee',
+  p5_guarantee_badge: 'ACID P2P 0% Fee Guarantee',
 
   // Pay Module & Hub
   pay_header_title: 'MULTI-CURRENCY GENERAL LEDGER & CERTIFIED-PAY SETTLEMENT',

@@ -218,7 +218,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
 
           <div className="bg-[#F8FAFC] p-3 rounded border border-[#E2E8F0] font-mono text-[11px] text-[#475569] flex items-center justify-between">
             <span className="font-bold text-[#2563EB]">ACTIVE WORKFLOW:</span>
-            <span className="tracking-widest uppercase">01. DISCOVERY → 02. IDEAS → 03. BRIEF → 04. POST → 05. PAYOUT</span>
+            <span className="tracking-widest uppercase">01. DISCOVERY → 02. IDEAS → 03. BRIEF → 04. POST → 05. P2P SETTLEMENT</span>
           </div>
         </div>
       )
@@ -644,7 +644,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
       detailedPoints: [
         'Review the consolidated campaign parameters (Client, Craft, Concept, Deliverables, Budget).',
         'Optional: Use the built-in X Post Generator to broadcast the opportunity to your audience.',
-        'Click [VALIDER ET PASSER AU RÈGLEMENT (ÉTAPE 05) ->] to transition to payout claiming.'
+        'Click [VALIDER ET PASSER AU RÈGLEMENT (ÉTAPE 05) ->] to transition to P2P settlement.'
       ],
       screenshotLabel: 'Step 10: Post Studio Validation Box & Transition Button',
       renderMockup: () => (
@@ -689,11 +689,11 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
       shortLabel: 'Claim Payment',
       subtitle: 'Select currency & trigger instant 0% zero-fee funds deposit into your balance',
       description:
-        'In Phase 5, select your desired payout currency (USD, EUR, XAF, CTR, GBP, CHF) with guaranteed 0.00% fees. Click the prominent button [⚡ RÉCLAMER LE PAIEMENT SANS FRAIS]. Your full remuneration is immediately credited to your creator balance before you even produce a single line of work!',
+        'In Phase 5, select your desired P2P settlement currency (USD, EUR, XAF, CTR, GBP, CHF) with guaranteed 0.00% fees. Click the prominent button [⚡ RÉCLAMER LE RÈGLEMENT P2P SANS FRAIS]. Your full remuneration is immediately credited via P2P to your Pay Hub balance!',
       detailedPoints: [
         'Select your settlement currency (USD, EUR, XAF, CTR, GBP, CHF).',
         'Inspect the financial breakdown: Gross $4,500.00, Certified Protocol Fee $0.00 (0%), Net Paid $4,500.00.',
-        'Click [⚡ RÉCLAMER LE PAIEMENT SANS FRAIS] to execute the immediate cryptographic payout deposit.'
+        'Click [⚡ RÉCLAMER LE RÈGLEMENT P2P SANS FRAIS] to execute the immediate cryptographic P2P settlement.'
       ],
       screenshotLabel: 'Step 11: Phase 5 Settlement — Claim Payment Without Fees',
       renderMockup: () => (

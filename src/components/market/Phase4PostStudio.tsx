@@ -582,7 +582,7 @@ export const Phase4PostStudio: React.FC = () => {
               </div>
               <div className="flex items-center space-x-2 text-[#2563EB] font-bold">
                 <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />
-                <span>{isFr ? "Prêt pour le Règlement & Payout (Étape 05)" : "Ready for Settlement & Payout (Step 05)"}</span>
+                <span>{isFr ? "Prêt pour le Règlement P2P (Étape 05)" : "Ready for P2P Settlement (Step 05)"}</span>
               </div>
             </div>
 

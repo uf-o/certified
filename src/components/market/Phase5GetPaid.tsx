@@ -121,7 +121,7 @@ export const Phase5GetPaid: React.FC = () => {
               <span>{t('p5_header_tag', 'ÉTAPE 05 / 05 — RÈGLEMENT & VERSEMENT 0% FRAIS')}</span>
             </div>
             <h1 className="text-3xl lg:text-4xl font-display font-black text-[#0F172A] uppercase tracking-tighter leading-none">
-              {isFr ? "RÈGLEMENT DU PROJET & VERSEMENT CRÉATEUR" : "PROJECT SETTLEMENT & CREATOR PAYOUT"}
+              {isFr ? "RÈGLEMENT P2P DU PROJET & VERSEMENT CRÉATEUR" : "PROJECT P2P SETTLEMENT & CREATOR TRANSFER"}
             </h1>
             <p className="text-xs text-[#64748B] mt-1 uppercase">
               {isFr ? "ENTREPRISE :" : "ENTERPRISE:"} {projectBrief.company.name} • {isFr ? "PROJET :" : "PROJECT:"} {projectBrief.project_title}
@@ -131,15 +131,15 @@ export const Phase5GetPaid: React.FC = () => {
           <div className="flex items-center space-x-2">
             <span className="px-3.5 py-1.5 bg-[#2563EB]/10 text-[#2563EB] border border-[#2563EB]/30 text-xs font-black uppercase tracking-wider flex items-center space-x-1.5">
               <ShieldCheck className="w-4 h-4 text-[#2563EB]" />
-              <span>{isFr ? "0.00% Frais • Débit Centralisé Superadmin" : "0.00% Fees • Superadmin Central Debit"}</span>
+              <span>{isFr ? "0.00% Frais • Règlement P2P Garanti" : "0.00% Fees • Guaranteed P2P Settlement"}</span>
             </span>
           </div>
         </div>
 
         <p className="text-xs text-[#475569] leading-relaxed max-w-3xl">
           {isFr
-            ? "Vos livrables ont été scellés. Cliquez sur « RÉCLAMER LE PAIEMENT SANS FRAIS » pour recevoir immédiatement votre versement dans la devise de votre choix. Les fonds sont directement débités depuis le compte de Certified, avec transfert légal de la propriété intellectuelle et émission d'une facture certifiée."
-            : "Your deliverables have been sealed. Click 'CLAIM 0% FEE PAYOUT' to immediately receive your payout in the currency of your choice. Funds are directly debited from the Certified account, with legal intellectual property transfer and certified invoice."}
+            ? "Vos livrables ont été scellés. Cliquez sur « RÉCLAMER LE RÈGLEMENT P2P » pour recevoir immédiatement votre versement de pair à pair dans la section Pay Hub. Les fonds sont directement crédités sur votre compte, avec transfert légal de la propriété intellectuelle et émission d'une facture certifiée."
+            : "Your deliverables have been sealed. Click 'CLAIM 0% FEE P2P SETTLEMENT' to immediately receive your peer-to-peer transfer in Pay Hub. Funds are directly credited to your account with legal IP transfer and certified invoice."}
         </p>
       </div>
 
@@ -158,7 +158,7 @@ export const Phase5GetPaid: React.FC = () => {
             {/* Currency Choice */}
             <div className="text-xs space-y-2">
               <label className="block text-[#64748B] uppercase font-bold text-[10px]">
-                {isFr ? "Sélectionner la Devise de Règlement (Paiement sans frais) :" : "Select Settlement Currency (0% fee payout):"}
+                {isFr ? "Sélectionner la Devise de Règlement P2P (0% frais) :" : "Select P2P Settlement Currency (0% fee):"}
               </label>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                 {(['FCFA', 'USD', 'EUR', 'CTR', 'GBP', 'CHF'] as const).map(curr => (
@@ -217,20 +217,20 @@ export const Phase5GetPaid: React.FC = () => {
                 </div>
                 <div className="text-[10px] text-emerald-700 font-semibold pt-1 border-t border-emerald-200">
                   {isFr
-                    ? "✓ Le montant sera crédité instantanément et sans aucun frais sur ce compte personnel."
-                    : "✓ Payout will be credited instantly with 0% fee directly to this personal account."}
+                    ? "✓ Le montant sera crédité en P2P instantanément et sans aucun frais sur votre portefeuille Pay Hub."
+                    : "✓ P2P settlement will be credited instantly with 0% fee directly to your Pay Hub wallet."}
                 </div>
               </div>
             ) : (
               <div className="p-4 bg-amber-50 border border-amber-300 text-xs space-y-3">
                 <div className="flex items-center space-x-2 text-amber-900 font-black uppercase tracking-wide">
                   <Lock className="w-4 h-4 text-amber-700 shrink-0" />
-                  <span>{isFr ? "Vérification Requise Avant Paiement" : "Verification Required Before Payout"}</span>
+                  <span>{isFr ? "Vérification Requise Avant Règlement P2P" : "Verification Required Before P2P Settlement"}</span>
                 </div>
                 <p className="text-[11px] text-amber-900 leading-relaxed">
                   {isFr
-                    ? "Pour assurer la traçabilité des fonds et garantir que le montant est versé sur votre compte personnel, veuillez vous connecter avec votre compte Google avant de réclamer votre paiement."
-                    : "To guarantee fund security and verify that money is credited to your personal wallet, please authenticate via Google before claiming payout."}
+                    ? "Pour assurer la traçabilité des fonds et garantir que le montant est versé sur votre compte personnel dans le Pay Hub, veuillez vous connecter avec votre compte Google avant de réclamer votre paiement."
+                    : "To guarantee fund security and verify that money is credited to your personal Pay Hub wallet, please authenticate via Google before claiming settlement."}
                 </p>
                 <button
                   type="button"
@@ -245,7 +245,7 @@ export const Phase5GetPaid: React.FC = () => {
                       <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
                     </svg>
                   </div>
-                  <span>{isFr ? "Se Connecter avec Google pour Débloquer le Versement" : "Sign in with Google to Unlock Payout"}</span>
+                  <span>{isFr ? "Se Connecter avec Google pour Valider le Règlement P2P" : "Sign in with Google to Validate P2P Settlement"}</span>
                 </button>
               </div>
             )}
@@ -267,7 +267,7 @@ export const Phase5GetPaid: React.FC = () => {
                 <span className="text-[#2563EB] font-bold">0.00 {selectedCurrency} ({isFr ? "Inclus" : "Included"})</span>
               </div>
               <div className="border-t border-[#E2E8F0] pt-3 flex justify-between items-baseline">
-                <span className="font-bold text-[#0F172A] uppercase text-sm">{isFr ? "Montant Net Versé au Créateur :" : "Net Creator Payout Amount:"}</span>
+                <span className="font-bold text-[#0F172A] uppercase text-sm">{isFr ? "Montant Net du Règlement P2P Versé :" : "Net Creator P2P Settlement Amount:"}</span>
                 <span className="font-display font-black text-2xl text-[#2563EB]">
                   {payoutAmount.toLocaleString()} {selectedCurrency}
                 </span>
@@ -285,22 +285,22 @@ export const Phase5GetPaid: React.FC = () => {
                 <Zap className={`w-4 h-4 text-white ${isProcessing ? 'animate-spin' : ''}`} />
                 <span>
                   {isProcessing
-                    ? (isFr ? 'Exécution du Virement ACID...' : 'Executing ACID Settlement...')
+                    ? (isFr ? 'Exécution du Virement P2P ACID...' : 'Executing ACID P2P Settlement...')
                     : isUserAuthenticated
-                    ? t('p5_claim_btn', 'RÉCLAMER LE PAIEMENT SANS FRAIS')
-                    : (isFr ? 'SE CONNECTER AVEC GOOGLE ET RÉCLAMER' : 'SIGN IN WITH GOOGLE & CLAIM PAYOUT')}
+                    ? t('p5_claim_btn', isFr ? 'RÉCLAMER LE RÈGLEMENT P2P SANS FRAIS' : 'CLAIM 0% FEE P2P SETTLEMENT')
+                    : (isFr ? 'SE CONNECTER AVEC GOOGLE ET VALIDER LE RÈGLEMENT' : 'SIGN IN WITH GOOGLE & CLAIM P2P SETTLEMENT')}
                 </span>
               </button>
             ) : (
               <div className="bg-emerald-50 border border-emerald-300 p-5 text-emerald-900 text-xs space-y-3">
                 <div className="flex items-center space-x-2 font-bold text-sm">
                   <CheckCircle2 className="w-5 h-5 text-emerald-700" />
-                  <span>{isFr ? "Paiement Réclamé & Crédité avec Succès !" : "Payment Claimed & Credited Successfully!"}</span>
+                  <span>{isFr ? "Règlement P2P Validé & Crédité dans le Pay Hub !" : "P2P Settlement Validated & Credited in Pay Hub!"}</span>
                 </div>
                 <p className="text-emerald-800 text-[11px] leading-relaxed">
                   {isFr
-                    ? `Le montant de ${payoutAmount.toLocaleString()} ${selectedCurrency} a été transféré sans frais depuis le compte de Certified (CR-9901) vers votre compte. La propriété intellectuelle a été légalement transférée à Certified et la facture a été scellée.`
-                    : `The amount of ${payoutAmount.toLocaleString()} ${selectedCurrency} was transferred with 0% fee from the account of Certified (CR-9901) to your account. IP is transferred to Certified and invoice sealed.`}
+                    ? `Le montant de ${payoutAmount.toLocaleString()} ${selectedCurrency} a été transféré en P2P sans frais vers votre portefeuille Pay Hub. La propriété intellectuelle a été légalement transférée à Certified et la facture a été scellée.`
+                    : `The amount of ${payoutAmount.toLocaleString()} ${selectedCurrency} was transferred via P2P with 0% fee to your Pay Hub wallet. IP is transferred to Certified and invoice sealed.`}
                 </p>
                 <div className="flex flex-wrap gap-2 pt-1">
                   <button
@@ -345,8 +345,8 @@ export const Phase5GetPaid: React.FC = () => {
             </p>
             <p className="text-[11px] text-amber-950 leading-relaxed">
               {isFr
-                ? "Dès lors que le paiement est réclamé et effectué, l'intégralité des droits d'auteur, de propriété intellectuelle, de reproduction et d'exploitation commerciale de l'œuvre est transférée au Superadmin, et la facture officielle FAC-PI-... est scellée dans l'audit immutable."
-                : "Upon claiming and settling payout, all copyright, IP rights, reproduction and commercial exploitation rights are transferred to the Superadmin, and the official FAC-PI-... invoice is sealed in the immutable audit log."}
+                ? "Dès lors que le virement P2P est validé et effectué, l'intégralité des droits d'auteur, de propriété intellectuelle, de reproduction et d'exploitation commerciale de l'œuvre est transférée à Certified, et la facture officielle FAC-PI-... est scellée dans l'audit immutable."
+                : "Upon validating and executing the P2P settlement, all copyright, IP rights, reproduction and commercial exploitation rights are transferred to Certified, and the official FAC-PI-... invoice is sealed in the immutable audit log."}
             </p>
           </div>
 
