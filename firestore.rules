@@ -20,7 +20,8 @@ service cloud.firestore {
 
     match /certified_financial_ledger/{transactionId} {
       // Ledger records are append-only: they can be created and read, never updated or deleted.
-      allow read, create: if true;
+      allow read: if true;
+      allow create: if request.resource.data.immutable == true;
       allow update, delete: if false;
     }
 
