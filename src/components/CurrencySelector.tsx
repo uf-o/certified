@@ -132,7 +132,7 @@ export const CURRENCY_OPTIONS = [
   { code: 'TZS', symbol: 'TZS', label: 'Shilling tanzanien', flag: '🌐', rateLabel: 'Taux de référence USD' },
   { code: 'CZK', symbol: 'CZK', label: 'Couronne tchèque', flag: '🌐', rateLabel: 'Taux de référence USD' },
   { code: 'THB', symbol: '฿', label: 'Baht', flag: '🌐', rateLabel: 'Taux de référence USD' },
-  { code: 'TOP', symbol: 'TOP', label: 'Pa'anga', flag: '🌐', rateLabel: 'Taux de référence USD' },
+  { code: 'TOP', symbol: 'TOP', label: 'Pa\'anga', flag: '🌐', rateLabel: 'Taux de référence USD' },
   { code: 'TTD', symbol: 'TTD', label: 'Dollar de Trinité-et-Tobago', flag: '🌐', rateLabel: 'Taux de référence USD' },
   { code: 'TND', symbol: 'TND', label: 'Dinar tunisien', flag: '🌐', rateLabel: 'Taux de référence USD' },
   { code: 'TMT', symbol: 'TMT', label: 'Manat turkmène', flag: '🌐', rateLabel: 'Taux de référence USD' },
