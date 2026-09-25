@@ -473,6 +473,9 @@ export const CertifiedPayHub: React.FC = () => {
                   <p className="text-xs text-[#64748B] mt-0.5 uppercase">
                     {isFr ? "Chaque transaction est signée et archivée dans le catalogue immutable." : "Each transaction is cryptographically signed and archived in the immutable ledger."}
                   </p>
+                  <div className="mt-2 inline-flex items-center gap-2 px-2 py-1 bg-[#EFF6FF] border border-[#2563EB]/20 text-[9px] font-mono font-black uppercase text-[#2563EB]">
+                    {isFr ? 'Affichage en ' + displayCurrency : 'Displaying in ' + displayCurrency}
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5">
