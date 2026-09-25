@@ -697,7 +697,7 @@ class MasterDatabase {
       { id: 'TZS', code: 'TZS', name: 'Shilling tanzanien', symbol: 'TZS', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' },
       { id: 'CZK', code: 'CZK', name: 'Couronne tchèque', symbol: 'CZK', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' },
       { id: 'THB', code: 'THB', name: 'Baht', symbol: '฿', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' },
-      { id: 'TOP', code: 'TOP', name: 'Pa'anga', symbol: 'TOP', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' },
+      { id: 'TOP', code: 'TOP', name: 'Pa\'anga', symbol: 'TOP', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' },
       { id: 'TTD', code: 'TTD', name: 'Dollar de Trinité-et-Tobago', symbol: 'TTD', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' },
       { id: 'TND', code: 'TND', name: 'Dinar tunisien', symbol: 'TND', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' },
       { id: 'TMT', code: 'TMT', name: 'Manat turkmène', symbol: 'TMT', decimals: 2, is_native_points: false, is_fiat: true, flag_emoji: '🌐', status: 'active' },
