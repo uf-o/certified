@@ -321,7 +321,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [missions, setMissions] = useState<Mission[]>([]);
 
   // User-Specific Workspace State (Isolated per user)
-  const [marketPhase, setMarketPhase] = useState<MarketPhase>(1);
+  const [marketPhase, setMarketPhase] = useState<MarketPhase>(0);
   const [marketView, setMarketView] = useState<MarketView>('workflow');
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<CreativeSkill | null>(null);
@@ -821,8 +821,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     } catch (e) {
       console.warn('Workspace load notice:', e);
     }
-    // Default initial workspace reset
-    setMarketPhase(1);
+    // Default initial workspace reset: always open on the Certified landing page.
+    setMarketPhase(0);
     setSelectedOpportunity(null);
     setProjectBrief(null);
     setPostStudioAsset(null);
