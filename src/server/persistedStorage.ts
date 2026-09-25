@@ -1,8 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getFirestore, doc, setDoc, getDoc, collection, getDocs } from 'firebase/firestore';
-import { Company } from '../types.js';
+import { getFirestore, doc, setDoc, getDoc, collection, getDocs, runTransaction } from 'firebase/firestore';
+import { Company, Transaction } from '../types.js';
 import { CompleteOpportunityChain } from '../data/opportunityChainGenerator.js';
 
 // Resolve project data directory
@@ -42,6 +42,55 @@ function getFirestoreInstance() {
 
 export class PersistedStorageManager {
   private static isSyncingToFirestore = false;
+
+  /**
+   * Append a financial transaction to the immutable cloud ledger.
+   * Existing transaction IDs are never overwritten.
+   */
+  public static async appendFinancialTransaction(transaction: Transaction): Promise<boolean> {
+    const db = getFirestoreInstance();
+    if (!db) return false;
+
+    try {
+      const ref = doc(db, 'certified_financial_ledger', transaction.id);
+      await runTransaction(db, async (ledgerTx) => {
+        const existing = await ledgerTx.get(ref);
+        if (existing.exists()) return;
+        ledgerTx.set(ref, {
+          ...transaction,
+          immutable: true,
+          ledger_version: 1,
+          persisted_at: new Date().toISOString()
+        });
+      });
+      return true;
+    } catch (err) {
+      console.error('[Storage] Error appending immutable financial transaction:', err);
+      return false;
+    }
+  }
+
+  /**
+   * Restore the complete append-only financial ledger after a server restart.
+   */
+  public static async loadFinancialTransactions(): Promise<Transaction[]> {
+    const db = getFirestoreInstance();
+    if (!db) return [];
+
+    try {
+      const snapshot = await getDocs(collection(db, 'certified_financial_ledger'));
+      const transactions = snapshot.docs
+        .map((snap) => snap.data() as Transaction)
+        .filter((tx) => !!tx?.id && !!tx?.created_at)
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+      console.log(`[Storage] Restored ${transactions.length} immutable financial ledger records.`);
+      return transactions;
+    } catch (err) {
+      console.error('[Storage] Error loading immutable financial ledger:', err);
+      return [];
+    }
+  }
 
   /**
    * Save companies to local disk storage atomically
