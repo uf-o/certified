@@ -144,6 +144,28 @@ export const CertifiedPayHub: React.FC = () => {
                 </div>
               </div>
 
+              <div className="bg-white border border-[#E2E8F0] p-3 flex items-center gap-3">
+                <div className="min-w-0">
+                  <div className="text-[9px] font-black uppercase tracking-widest text-[#64748B]">
+                    {isFr ? "Monnaie d'affichage" : "Display Currency"}
+                  </div>
+                  <div className="text-[10px] font-mono text-[#2563EB] font-black uppercase">
+                    {isFr ? "Tous les montants du grand livre" : "All ledger amounts"}
+                  </div>
+                </div>
+                <select
+                  value={displayCurrency}
+                  onChange={(e) => setDisplayCurrency(e.target.value)}
+                  className="min-w-[150px] max-w-[220px] px-2.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[11px] font-black text-[#0F172A] outline-none focus:border-[#2563EB] cursor-pointer"
+                  aria-label={isFr ? "Monnaie d'affichage" : "Display currency"}
+                >
+                  {currencies.map((currency) => (
+                    <option key={currency.code} value={currency.code}>
+                      {currency.code} — {currency.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
               {/* Guaranteed Fee Badge */}
               <div className="bg-[#F8FAFC] border border-[#E2E8F0] p-4 flex items-center space-x-4">
                 <OfficialCertificationBadge size="md" />
