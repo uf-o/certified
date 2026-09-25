@@ -1698,6 +1698,7 @@ class MasterDatabase {
 
     this.transactions.set(txId, tx);
     void PersistedStorageManager.appendFinancialTransaction(tx);
+    void PersistedStorageManager.appendFinancialTransaction(tx);
     const receipt = this.createReceiptFromTransaction(tx);
 
     this.logAudit('SWAP_EXECUTED', userId, `Swapped ${amount} ${fromCurrency} for ${destinationAmountMajor} ${toCurrency} (Tx: ${txId})`);
@@ -1810,6 +1811,7 @@ class MasterDatabase {
     };
 
     this.transactions.set(txId, tx);
+    void PersistedStorageManager.appendFinancialTransaction(tx);
     const receipt = this.createReceiptFromTransaction(tx);
 
     this.logAudit('P2P_TRANSFER', sender.id, `Transferred ${amount} ${currency} to @${recipient.username} (${recipient.code}) (Tx: ${txId})`);
@@ -1994,6 +1996,7 @@ class MasterDatabase {
     };
 
     this.transactions.set(txId, tx);
+    void PersistedStorageManager.appendFinancialTransaction(tx);
     const receipt = this.createReceiptFromTransaction(tx);
 
     this.logAudit('PAYMENT_LINK_CLAIMED', recipient.id, `Claimed ${link.amount} ${link.currency} from link ${link.id} sent by ${link.sender_name} (Tx: ${txId})`);
@@ -2100,6 +2103,7 @@ class MasterDatabase {
     };
 
     this.transactions.set(txId, tx);
+    void PersistedStorageManager.appendFinancialTransaction(tx);
     const receipt = this.createReceiptFromTransaction(tx);
 
     this.logAudit(
@@ -2339,6 +2343,7 @@ class MasterDatabase {
     };
 
     this.transactions.set(txId, tx);
+    void PersistedStorageManager.appendFinancialTransaction(tx);
     const receipt = this.createReceiptFromTransaction(tx);
 
     this.logAudit(
