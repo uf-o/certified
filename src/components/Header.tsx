@@ -341,7 +341,7 @@ export const Header: React.FC = () => {
                 : 'Google Auth'}
             </span>
             {currentUser && (
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 animate-pulse" title="Session active" />
+              <span className="w-1.5 h-1.5 rounded-full bg-purple-400 shrink-0 animate-pulse" title="Session active" />
             )}
           </button>
 
@@ -634,7 +634,7 @@ export const Header: React.FC = () => {
                           isCurrent
                             ? 'bg-[#EFF6FF] border-[#2563EB] ring-2 ring-[#2563EB]/20 shadow-xs cursor-pointer'
                             : isPassed
-                            ? 'bg-white hover:bg-emerald-50/40 border-[#CBD5E1] hover:border-emerald-400 cursor-pointer'
+                            ? 'bg-white hover:bg-purple-50/40 border-[#CBD5E1] hover:border-purple-400 cursor-pointer'
                             : isUnlocked
                             ? 'bg-white hover:bg-[#F8FAFC] border-[#CBD5E1] hover:border-[#2563EB] cursor-pointer'
                             : 'bg-[#F8FAFC] border-[#E2E8F0] opacity-50 cursor-not-allowed'
@@ -646,13 +646,13 @@ export const Header: React.FC = () => {
                               isCurrent
                                 ? 'bg-[#2563EB] text-white border-[#2563EB]'
                                 : isPassed
-                                ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                ? 'bg-purple-100 text-purple-800 border-purple-300'
                                 : isUnlocked
                                 ? 'bg-[#F1F5F9] text-[#1E293B] border-[#CBD5E1]'
                                 : 'bg-[#E2E8F0] text-[#94A3B8] border-[#CBD5E1]'
                             }`}
                           >
-                            {isPassed ? <CheckCircle2 className="w-4 h-4 text-emerald-700" /> : step.code}
+                            {isPassed ? <CheckCircle2 className="w-4 h-4 text-purple-700" /> : step.code}
                           </div>
 
                           <div className="min-w-0">
@@ -670,7 +670,7 @@ export const Header: React.FC = () => {
                                 </span>
                               )}
                               {isPassed && (
-                                <span className="px-1.5 py-0.2 bg-emerald-100 text-emerald-800 font-mono text-[8px] font-black uppercase tracking-wider">
+                                <span className="px-1.5 py-0.2 bg-purple-100 text-purple-800 font-mono text-[8px] font-black uppercase tracking-wider">
                                   {isFr ? 'TERMINÉ' : 'DONE'}
                                 </span>
                               )}
