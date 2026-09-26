@@ -267,7 +267,7 @@ export const SwanBankingHub: React.FC = () => {
                 {isFr ? "COMPOSANT OFFICIEL D'ONBOARDING SWAN (<swan-onboarding>)" : "OFFICIAL SWAN ONBOARDING COMPONENT (<swan-onboarding>)"}
               </h3>
             </div>
-            <span className="text-[10px] px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold uppercase border border-emerald-300">
+            <span className="text-[10px] px-2 py-0.5 bg-purple-100 text-purple-800 font-bold uppercase border border-purple-300">
               {isFr ? "KYC 100% Autonome" : "100% Autonomous KYC"}
             </span>
           </div>
@@ -291,7 +291,7 @@ export const SwanBankingHub: React.FC = () => {
                   setOnboardingStatus('verified_active');
                   addToast('success', isFr ? 'Compte Swan Validé !' : 'Swan Account Verified!', isFr ? 'Votre IBAN et votre carte virtuelle sont désormais prêts.' : 'Your IBAN and card are active.');
                 }}
-                className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs transition-colors"
+                className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs transition-colors"
               >
                 {isFr ? "Simuler la Validation Instantanée (Mode Démo)" : "Simulate Instant Verification (Demo Mode)"}
               </button>
@@ -382,10 +382,10 @@ export const SwanBankingHub: React.FC = () => {
               {lastWebhookPayload && (
                 <div className="pt-3 border-t border-[#E2E8F0] space-y-1.5">
                   <span className="text-[10px] text-[#64748B] uppercase font-bold flex items-center space-x-1">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                    <CheckCircle2 className="w-3 h-3 text-purple-600" />
                     <span>{isFr ? "Dernier Payload Webhook Transmis :" : "Last Webhook Payload Sent:"}</span>
                   </span>
-                  <pre className="text-[10px] bg-[#0F172A] text-emerald-400 p-2.5 rounded overflow-x-auto">
+                  <pre className="text-[10px] bg-[#0F172A] text-purple-400 p-2.5 rounded overflow-x-auto">
                     {JSON.stringify(lastWebhookPayload, null, 2)}
                   </pre>
                 </div>
@@ -403,8 +403,8 @@ export const SwanBankingHub: React.FC = () => {
                     {isFr ? "WIDGET DE CARTE & COMPTE SWAN" : "SWAN CARD & ACCOUNT WIDGET"}
                   </span>
                 </div>
-                <div className="flex items-center space-x-1 text-[11px] text-emerald-700 font-bold shrink-0">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <div className="flex items-center space-x-1 text-[11px] text-purple-700 font-bold shrink-0">
+                  <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse"></span>
                   <span>{isFr ? "Connecté en Direct" : "Live Connected"}</span>
                 </div>
               </div>
@@ -413,7 +413,7 @@ export const SwanBankingHub: React.FC = () => {
               <div className="bg-[#F8FAFC] p-4 border border-[#E2E8F0] flex items-center justify-between">
                 <div>
                   <span className="text-[10px] text-[#64748B] uppercase font-bold block">{isFr ? "Solde Réel Swan (SEPA)" : "Live Swan Balance (SEPA)"}</span>
-                  <div className="text-2xl font-display font-black text-emerald-600">
+                  <div className="text-2xl font-display font-black text-purple-600">
                     {swanBalance.toFixed(2)} €
                   </div>
                 </div>
@@ -479,7 +479,7 @@ export const SwanBankingHub: React.FC = () => {
                   onClick={handlePushToGooglePay}
                   className={`w-full py-3 px-4 font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-2.5 transition-all cursor-pointer shadow-sm ${
                     isGooglePayAdded
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-purple-600 text-white'
                       : 'bg-black hover:bg-zinc-800 text-white'
                   }`}
                 >
