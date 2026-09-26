@@ -5,7 +5,7 @@ import {
   BookOpen, Layers, CreditCard, Search, Sparkles, FileText, Wallet,
   ArrowRight, Lock, Globe2, Languages, UserCheck, Smartphone, FileDown,
   Database, Image, Music, QrCode, History, RefreshCw, Send, Link2,
-  ShieldCheck, HelpCircle
+  ShieldCheck, HelpCircle, Gift
 } from 'lucide-react';
 
 type LearnItem = {
@@ -176,6 +176,18 @@ export const CertifiedLearnPage: React.FC = () => {
         'Prépare le montant demandé.',
         'Génère le lien.',
         'Copie-le et partage-le avec la personne concernée.'
+      ]
+    },
+    {
+      icon: Gift,
+      title: 'Referral & Rewards — parrainer et gagner des récompenses',
+      simple: 'Cette section permet d’utiliser ton code ou ton lien de parrainage pour inviter de nouvelles personnes et suivre les récompenses liées au programme.',
+      steps: [
+        'Ouvre « Referral & Rewards ».',
+        'Copie ton code ou ton lien de parrainage personnel.',
+        'Partage-le avec la personne que tu souhaites inviter.',
+        'Lorsque la personne s’inscrit avec ton parrainage, son inscription est associée à ton compte selon les règles du programme.',
+        'Retourne dans « Referral & Rewards » pour suivre les parrainages et les récompenses disponibles.'
       ]
     },
     {
@@ -379,6 +391,18 @@ export const CertifiedLearnPage: React.FC = () => {
       icon: Link2, title: 'Payment Link',
       simple: 'Create a payment link that you can share.',
       steps: ['Money → Payment Link.', 'Prepare the requested amount.', 'Generate the link.', 'Copy and share it.']
+    },
+    {
+      icon: Gift,
+      title: 'Referral & Rewards — invite and earn rewards',
+      simple: 'This section lets you use your personal referral code or link to invite new people and track rewards connected to the referral program.',
+      steps: [
+        'Open “Referral & Rewards”.',
+        'Copy your personal referral code or link.',
+        'Share it with the person you want to invite.',
+        'When that person signs up through your referral, the referral is associated with your account according to the program rules.',
+        'Return to “Referral & Rewards” to track referrals and available rewards.'
+      ]
     },
     {
       icon: Send, title: 'P2P Transfer',
