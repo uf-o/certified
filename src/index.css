@@ -19,7 +19,7 @@
   --bordure-forte: #CBD5E1;
 
   /* Texture Wax Accompagnement (Le bleu #2563EB initial ne change pas, le jaune texturé l'accompagne) */
-  --blanc-texture: #FFFFFF;
+  --jaune-texture: #FDE047;
   --voile-noir: rgba(0, 0, 0, 0.25);
 
   /* Typographies */
@@ -68,11 +68,11 @@
 .wax-surface {
   background-color: var(--bleu-roi) !important;
   background-image:
-    radial-gradient(circle at 15% 25%, transparent 12px, var(--blanc-texture) 13px, var(--blanc-texture) 22px, transparent 23px),
-    radial-gradient(circle at 85% 75%, transparent 18px, var(--blanc-texture) 19px, var(--blanc-texture) 28px, transparent 29px),
-    radial-gradient(circle at 50% 50%, var(--blanc-texture) 8%, transparent 9%),
-    repeating-radial-gradient(ellipse at 0% 0%, transparent, transparent 15px, var(--blanc-texture) 16px, var(--blanc-texture) 28px, transparent 29px, transparent 50px),
-    repeating-radial-gradient(ellipse at 100% 100%, transparent, transparent 20px, var(--blanc-texture) 21px, var(--blanc-texture) 35px, transparent 36px, transparent 60px) !important;
+    radial-gradient(circle at 15% 25%, transparent 12px, var(--jaune-texture) 13px, var(--jaune-texture) 22px, transparent 23px),
+    radial-gradient(circle at 85% 75%, transparent 18px, var(--jaune-texture) 19px, var(--jaune-texture) 28px, transparent 29px),
+    radial-gradient(circle at 50% 50%, var(--jaune-texture) 8%, transparent 9%),
+    repeating-radial-gradient(ellipse at 0% 0%, transparent, transparent 15px, var(--jaune-texture) 16px, var(--jaune-texture) 28px, transparent 29px, transparent 50px),
+    repeating-radial-gradient(ellipse at 100% 100%, transparent, transparent 20px, var(--jaune-texture) 21px, var(--jaune-texture) 35px, transparent 36px, transparent 60px) !important;
   background-size: 150px 150px, 150px 150px, 150px 150px, 200px 200px, 200px 200px !important;
   position: relative;
   z-index: 1;
@@ -104,11 +104,11 @@
 .panel-blue {
   background-color: var(--bleu-roi);
   background-image:
-    radial-gradient(circle at 15% 25%, transparent 12px, var(--blanc-texture) 13px, var(--blanc-texture) 22px, transparent 23px),
-    radial-gradient(circle at 85% 75%, transparent 18px, var(--blanc-texture) 19px, var(--blanc-texture) 28px, transparent 29px),
-    radial-gradient(circle at 50% 50%, var(--blanc-texture) 8%, transparent 9%),
-    repeating-radial-gradient(ellipse at 0% 0%, transparent, transparent 15px, var(--blanc-texture) 16px, var(--blanc-texture) 28px, transparent 29px, transparent 50px),
-    repeating-radial-gradient(ellipse at 100% 100%, transparent, transparent 20px, var(--blanc-texture) 21px, var(--blanc-texture) 35px, transparent 36px, transparent 60px);
+    radial-gradient(circle at 15% 25%, transparent 12px, var(--jaune-texture) 13px, var(--jaune-texture) 22px, transparent 23px),
+    radial-gradient(circle at 85% 75%, transparent 18px, var(--jaune-texture) 19px, var(--jaune-texture) 28px, transparent 29px),
+    radial-gradient(circle at 50% 50%, var(--jaune-texture) 8%, transparent 9%),
+    repeating-radial-gradient(ellipse at 0% 0%, transparent, transparent 15px, var(--jaune-texture) 16px, var(--jaune-texture) 28px, transparent 29px, transparent 50px),
+    repeating-radial-gradient(ellipse at 100% 100%, transparent, transparent 20px, var(--jaune-texture) 21px, var(--jaune-texture) 35px, transparent 36px, transparent 60px);
   background-size: 150px 150px, 150px 150px, 150px 150px, 200px 200px, 200px 200px;
   position: relative;
   isolation: isolate;
@@ -324,154 +324,3 @@ a[class~="bg-[#2563EB]"],
 
 
 
-/* ==========================================================
-   6. PALETTE CERTIFIED — BLEU & BLANC UNIQUEMENT
-   ----------------------------------------------------------
-   Cette couche harmonise les anciens accents verts/jaunes avec
-   la charte bleu et blanc, sans modifier les fonctionnalités.
-   ========================================================== */
-:root {
-  --bleu-principal: #2563EB;
-  --bleu-fonce: #1D4ED8;
-  --bleu-clair: #EFF6FF;
-  --bleu-bordure: #BFDBFE;
-  --blanc: #FFFFFF;
-  --texte-bleu-fonce: #1E3A8A;
-}
-
-/* Remplacement visuel des anciens accents verts/jaunes */
-[class*="bg-[#059669]"],
-[class*="bg-[#10B981]"],
-[class*="bg-[#22C55E]"],
-[class*="bg-[#16A34A]"],
-[class*="bg-[#FDE047]"],
-[class*="bg-[#FACC15]"],
-[class*="bg-[#EAB308]"],
-[class*="bg-[#CA8A04]"],
-[class*="bg-[#2563EB]"],
-[class*="bg-[#1D4ED8]"] {
-  background-color: var(--bleu-principal) !important;
-  color: var(--blanc) !important;
-}
-
-[class*="text-[#059669]"],
-[class*="text-[#10B981]"],
-[class*="text-[#22C55E]"],
-[class*="text-[#16A34A]"],
-[class*="text-[#FDE047]"],
-[class*="text-[#FACC15]"],
-[class*="text-[#EAB308]"],
-[class*="text-[#CA8A04]"],
-[class*="text-[#2563EB]"],
-[class*="text-[#1D4ED8]"] {
-  color: var(--bleu-principal) !important;
-}
-
-[class*="border-[#059669]"],
-[class*="border-[#10B981]"],
-[class*="border-[#22C55E]"],
-[class*="border-[#16A34A]"],
-[class*="border-[#FDE047]"],
-[class*="border-[#FACC15]"],
-[class*="border-[#EAB308]"],
-[class*="border-[#CA8A04]"],
-[class*="border-[#2563EB]"],
-[class*="border-[#BFDBFE]"] {
-  border-color: var(--bleu-bordure) !important;
-}
-
-/* Anciens fonds pastel : blanc / bleu très clair */
-[class*="bg-[#EFF6FF]"],
-[class*="bg-[#ECFDF5]"],
-[class*="bg-[#FEFCE8]"],
-[class*="bg-[#FEF9C3]"],
-[class*="bg-[#DCFCE7]"],
-[class*="bg-[#D1FAE5]"] {
-  background-color: var(--bleu-clair) !important;
-  color: var(--texte-bleu-fonce) !important;
-}
-
-/* Classes Tailwind sémantiques héritées */
-[class*="bg-blue-"],
-[class*="bg-green-"],
-[class*="bg-emerald-"],
-[class*="bg-yellow-"],
-[class*="bg-amber-"] {
-  background-color: var(--bleu-principal) !important;
-  color: var(--blanc) !important;
-}
-
-[class*="text-blue-"],
-[class*="text-green-"],
-[class*="text-emerald-"],
-[class*="text-yellow-"],
-[class*="text-amber-"] {
-  color: var(--bleu-principal) !important;
-}
-
-[class*="border-blue-"],
-[class*="border-green-"],
-[class*="border-emerald-"],
-[class*="border-yellow-"],
-[class*="border-amber-"] {
-  border-color: var(--bleu-bordure) !important;
-}
-
-[class*="hover:bg-blue-"]:hover,
-[class*="hover:bg-green-"]:hover,
-[class*="hover:bg-emerald-"]:hover,
-[class*="hover:bg-yellow-"]:hover,
-[class*="hover:bg-amber-"]:hover,
-[class*="hover:bg-[#1D4ED8]"]:hover,
-[class*="hover:bg-[#2563EB]"]:hover {
-  background-color: var(--bleu-fonce) !important;
-  color: var(--blanc) !important;
-}
-
-[class*="hover:text-blue-"]:hover,
-[class*="hover:text-green-"]:hover,
-[class*="hover:text-emerald-"]:hover,
-[class*="hover:text-yellow-"]:hover,
-[class*="hover:text-amber-"]:hover {
-  color: var(--bleu-fonce) !important;
-}
-
-/* Inline styles hérités : les accents restent bleus */
-[style*="#059669"],
-[style*="#10B981"],
-[style*="#22C55E"],
-[style*="#16A34A"],
-[style*="#FDE047"],
-[style*="#FACC15"],
-[style*="#EAB308"],
-[style*="#CA8A04"] {
-  color: var(--bleu-principal) !important;
-}
-
-/* Composants principaux : bleu profond + texte blanc */
-.btn-primary,
-.tab-active,
-.badge-blue,
-.panel-blue,
-.wax-surface {
-  background-color: var(--bleu-principal) !important;
-  color: var(--blanc) !important;
-}
-
-.btn-primary:hover,
-[class*="hover:bg-[#1D4ED8]"]:hover {
-  background-color: var(--bleu-fonce) !important;
-  color: var(--blanc) !important;
-}
-
-.panel-blue .font-display,
-.btn-primary .font-display,
-.tab-active .font-display {
-  color: var(--blanc) !important;
-}
-
-/* La texture décorative utilise désormais uniquement bleu + blanc */
-.wax-surface {
-  background-color: var(--bleu-principal) !important;
-  color: var(--blanc) !important;
-}
