@@ -10,8 +10,8 @@
   --bleu-roi: #2563EB;
   --bleu-hover: #1D4ED8;
   --bleu-ciel-teinte: #EFF6FF;
-  --vert-succes: #059669;
-  --vert-succes-bg: #ECFDF5;
+  --accent-succes: #7C3AED;
+  --accent-succes-bg: #F5F3FF;
   --texte-titre: #0F172A;
   --texte-courant: #334155;
   --texte-secondaire: #64748B;
@@ -231,8 +231,8 @@
 
 /* 4.5 — Badges Succès / Règlements (Vert) — Sans Texture Wax */
 .badge-success {
-  background-color: var(--vert-succes-bg);
-  color: var(--vert-succes);
+  background-color: var(--accent-succes-bg);
+  color: var(--accent-succes);
   border-radius: 0px !important;
   padding: 3px 8px;
   font-family: var(--font-mono);
@@ -240,7 +240,7 @@
   font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  border: 1px solid rgba(5, 150, 105, 0.2);
+  border: 1px solid rgba(124, 58, 237, 0.2);
   display: inline-flex;
   align-items: center;
   gap: 4px;
