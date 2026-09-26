@@ -35,7 +35,7 @@ export const BEYOND_CATEGORIES: BeyondCategoryMeta[] = [
     nameEn: 'Augmented Characters',
     iconName: 'UserCheck',
     badge: 'HUMANITÉ 2126 // 02',
-    colorHex: '#059669',
+    colorHex: '#7C3AED',
     description: 'Silhouettes élancées, combinaisons techniques blanches monopièces, interfaces neurales cliniques et lignes de flux bleu roi.',
     descriptionEn: 'Slender silhouettes, seamless technical white suits, clinical neural implants, and royal blue data lines.',
     designPillars: [
@@ -193,7 +193,7 @@ export const BEYOND_SUB_CATEGORIES: BeyondSubCategory[] = [
     iconName: 'Fish',
     description: 'Raies manta lévitantes, calmars photoniques et cétacés aériens naviguant dans les strates denses.',
     descriptionEn: 'Levitating manta rays, photonic squids, and aerial cetaceans gliding through dense atmospheres.',
-    designRules: 'Bord d’attaque effilé, ondulation sinusoïdale pure, bioluminescence vert émeraude #059669.'
+    designRules: 'Bord d’attaque effilé, ondulation sinusoïdale pure, bioluminescence vert émeraude #7C3AED.'
   },
   {
     id: 'anim_oiseaux',
@@ -244,7 +244,7 @@ export const BEYOND_SUB_CATEGORIES: BeyondSubCategory[] = [
     nameEn: 'Bio-Ecological Domes & Arches',
     iconName: 'Tent',
     description: 'Biosphères protégées en polymère transparent fumé, arches de transition atmosphérique et serres suspendues.',
-    descriptionEn: 'Protected smoked-polymer biospheres, atmospheric transition arches, and suspended greenhouse pods.',
+    descriptionEn: 'Protected smoked-polymer biospheres, atmospheric transition arches, and suspended purplehouse pods.',
     designRules: 'Courbures paraboliques continues, membrures extérieures blanches sans boulons, brume lumineuse interne.'
   },
   {
@@ -274,12 +274,12 @@ export const BEYOND_CATALOG_ITEMS: Beyond3DItem[] = [
     statusTag: 'OFFICIEL // CERTIFIÉ',
     year: '2126',
     shortDesc: 'Vaisseau monocoque d’exploration longue portée propulsé par deux anneaux de lévitation magnétique et un réacteur à singularité émeraude.',
-    shortDescEn: 'Long-range monocoque exploration vessel propelled by dual magnetic levitation rings and an emerald singularity core.',
+    shortDescEn: 'Long-range monocoque exploration vessel propelled by dual magnetic levitation rings and an purple singularity core.',
     technicalGrammar: {
       monocoque: 'Fuselage moulé continu en composite céramique-polymère blanc perle (#FFFFFF), zéro jointure, zéro visserie.',
       levitation: 'Double anneau torique supraconducteur avant/arrière générant un champ répulsif à 450 kHz.',
       biomimicry: 'Aérodynamisme inspiré de la raie aigle et du fuselage hydrodynamique des cétacés.',
-      energyCore: 'Noyau sphérique central émettant une résonance vert succès (#059669) à zéro émission.',
+      energyCore: 'Noyau sphérique central émettant une résonance vert succès (#7C3AED) à zéro émission.',
       interface: 'Verrière monobloc en verre noir fumé avec lentille photonique frontale à balayage bleu (#2563EB).'
     },
     dimensions: { length: '12.4 m', width: '4.8 m', height: '2.6 m', mass: '3 850 kg' },
@@ -392,7 +392,7 @@ export const BEYOND_CATALOG_ITEMS: Beyond3DItem[] = [
       monocoque: 'Corps moulé blanc en polymère haute densité rappelant la silhouette hydrodynamique d’un calmar.',
       levitation: 'Émetteur avant monté sur anneau gyroscopique flottant à alignement inertiel.',
       biomimicry: 'Tentacules stabilisatrices rigides canalisant le gradient électromagnétique.',
-      energyCore: 'Cellule centrale cylindrique à plasma froid vert Certified (#059669).',
+      energyCore: 'Cellule centrale cylindrique à plasma froid vert Certified (#7C3AED).',
       interface: 'Déclencheur capacitif biométrique sensitif intégré dans la masse de la crosse.'
     },
     dimensions: { length: '0.68 m', width: '0.18 m', height: '0.24 m', mass: '2.1 kg' },
@@ -408,7 +408,7 @@ export const BEYOND_CATALOG_ITEMS: Beyond3DItem[] = [
       coreType: 'cylindrical',
       coreIntensity: 1.4,
       materialFinish: 'pearl_white',
-      energyColor: 'success_green',
+      energyColor: 'success_purple',
       wireframe: false,
       levitationAnimation: false,
       pulseAnimation: true
@@ -468,7 +468,7 @@ export const BEYOND_CATALOG_ITEMS: Beyond3DItem[] = [
       monocoque: 'Anneau de mesure extérieur entièrement monobloc en titane blanc médical sans vis.',
       levitation: 'Sonde de focalisation centrale en lévitation continue au milieu de l’anneau.',
       biomimicry: 'Disposition des capteurs en spirale logarithmique inspirée de la coquille du nautile.',
-      energyCore: 'Cristal photonique pulsant en vert émeraude (#059669) indiquant la calibration.',
+      energyCore: 'Cristal photonique pulsant en vert émeraude (#7C3AED) indiquant la calibration.',
       interface: 'Affichage des données sur écran tactile translucide en verre borosilicaté poli.'
     },
     dimensions: { length: '0.45 m', width: '0.45 m', height: '0.12 m', mass: '1.4 kg' },
@@ -484,7 +484,7 @@ export const BEYOND_CATALOG_ITEMS: Beyond3DItem[] = [
       coreType: 'crystalline',
       coreIntensity: 1.3,
       materialFinish: 'pearl_white',
-      energyColor: 'success_green',
+      energyColor: 'success_purple',
       wireframe: false,
       levitationAnimation: true,
       pulseAnimation: true
@@ -659,7 +659,7 @@ export const BEYOND_CATALOG_ITEMS: Beyond3DItem[] = [
       monocoque: 'Tunique drapée thermoformée en microfibres de céramique blanche.',
       levitation: 'Pad holographique palmaire en flottaison constante à 10 cm de la main gauche.',
       biomimicry: 'Élégance anatomique fluide avec posture droite et équilibrée.',
-      energyCore: 'Pendentif d’authentification quantique émettant une pulsation verte (#059669).',
+      energyCore: 'Pendentif d’authentification quantique émettant une pulsation verte (#7C3AED).',
       interface: 'Lentille de contact électronique médicale projetant les tenseurs d’espace-temps.'
     },
     dimensions: { length: '0.42 m', width: '0.52 m', height: '1.76 m', mass: '58 kg' },
@@ -675,7 +675,7 @@ export const BEYOND_CATALOG_ITEMS: Beyond3DItem[] = [
       coreType: 'crystalline',
       coreIntensity: 1.3,
       materialFinish: 'pearl_white',
-      energyColor: 'success_green',
+      energyColor: 'success_purple',
       wireframe: false,
       levitationAnimation: false,
       pulseAnimation: true
@@ -728,7 +728,7 @@ export const BEYOND_CATALOG_ITEMS: Beyond3DItem[] = [
     statusTag: 'CERTIFIÉ // CONFORME',
     year: '2126',
     shortDesc: 'Entité cybernétique civile au châssis blanc perle sans traits agressifs, cœur énergétique vert succès régulé.',
-    shortDescEn: 'Civic synthetic entity with a smooth pearl-white facial mask, regulated success green energy core.',
+    shortDescEn: 'Civic synthetic entity with a smooth pearl-white facial mask, regulated success purple energy core.',
     technicalGrammar: {
       monocoque: 'Enveloppe corporelle monobloc en élastomère de silice blanche polie miroir.',
       levitation: 'Marche assistée par micro-compensateurs de gravité dans les chevilles.',
@@ -749,7 +749,7 @@ export const BEYOND_CATALOG_ITEMS: Beyond3DItem[] = [
       coreType: 'spherical',
       coreIntensity: 1.4,
       materialFinish: 'pearl_white',
-      energyColor: 'success_green',
+      energyColor: 'success_purple',
       wireframe: false,
       levitationAnimation: false,
       pulseAnimation: true
@@ -843,12 +843,12 @@ export const BEYOND_CATALOG_ITEMS: Beyond3DItem[] = [
     statusTag: 'FAUNE SYNTHÉTIQUE // 2126',
     year: '2126',
     shortDesc: 'Créature majestueuse aux ailes monocoques évasées glissant silencieusement dans les courants atmosphériques grâce à un cœur émeraude.',
-    shortDescEn: 'Majestic creature with flaring monocoque wings gliding silently through atmospheric currents via an emerald core.',
+    shortDescEn: 'Majestic creature with flaring monocoque wings gliding silently through atmospheric currents via an purple core.',
     technicalGrammar: {
       monocoque: 'Envergure d’un seul tenant en polymère translucide blanc nacré sans aucune jointure.',
       levitation: 'Ondulation des extrémités alaires créant une onde de sustentation électromagnétique.',
       biomimicry: 'Reproduction exacte de l’ondulation pélagique de la raie Manta birostris.',
-      energyCore: 'Sphère ventrale vert émeraude (#059669) visible par transparence.',
+      energyCore: 'Sphère ventrale vert émeraude (#7C3AED) visible par transparence.',
       interface: 'Sillon dorsal recevant les liaisons télémétriques de guidage écologique.'
     },
     dimensions: { length: '3.4 m', width: '5.2 m', height: '0.65 m', mass: '110 kg' },
@@ -864,7 +864,7 @@ export const BEYOND_CATALOG_ITEMS: Beyond3DItem[] = [
       coreType: 'spherical',
       coreIntensity: 1.4,
       materialFinish: 'pearl_white',
-      energyColor: 'success_green',
+      energyColor: 'success_purple',
       wireframe: false,
       levitationAnimation: true,
       pulseAnimation: true
@@ -1002,7 +1002,7 @@ export const BEYOND_CATALOG_ITEMS: Beyond3DItem[] = [
       monocoque: 'Tore d’habitat géant monobloc moulé sans jointures de dilatation mécanique externe.',
       levitation: 'Flotte en orbite géosynchrone stable sans propulseurs à combustion chimique.',
       biomimicry: 'Architecture circulaire inspirée de la division cellulaire et des anneaux planétaires.',
-      energyCore: 'Puits d’énergie central fusionnelle à pulsation ultraviolette et vert Certified (#059669).',
+      energyCore: 'Puits d’énergie central fusionnelle à pulsation ultraviolette et vert Certified (#7C3AED).',
       interface: 'Baies d’amarrage magnétiques guidées par balises lumineuses bleu roi (#2563EB).'
     },
     dimensions: { length: '2 400 m', width: '2 400 m', height: '320 m', mass: '12 800 000 t' },
@@ -1041,7 +1041,7 @@ export const BEYOND_CATALOG_ITEMS: Beyond3DItem[] = [
       monocoque: 'Voûte parabolique autoporteuse sans poteaux intérieurs, d’un blanc éclatant (#FFFFFF).',
       levitation: 'Couronne périphérique sur coussin d’air électrostatique isolant des séismes.',
       biomimicry: 'Courbures inspirées de la coquille d’œuf d’oiseau et des coraux hermatypiques.',
-      energyCore: 'Arbre central énergétique bioluminescent vert (#059669) régulant la photosynthèse.',
+      energyCore: 'Arbre central énergétique bioluminescent vert (#7C3AED) régulant la photosynthèse.',
       interface: 'Sas d’accès pneumatiques automatisés à filtration moléculaire continue.'
     },
     dimensions: { length: '320 m', width: '320 m', height: '110 m', mass: '85 000 t' },
@@ -1057,7 +1057,7 @@ export const BEYOND_CATALOG_ITEMS: Beyond3DItem[] = [
       coreType: 'crystalline',
       coreIntensity: 1.2,
       materialFinish: 'pearl_white',
-      energyColor: 'success_green',
+      energyColor: 'success_purple',
       wireframe: false,
       levitationAnimation: false,
       pulseAnimation: true
