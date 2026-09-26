@@ -56,14 +56,14 @@ export const ReceiptModal: React.FC = () => {
               <p className="text-xs text-slate-300 mt-0.5 uppercase">
                 {isFr ? "REÇU N°" : "RECEIPT #"} <span className="text-white font-bold">{selectedReceipt.receipt_id}</span>
                 {selectedReceipt.invoice_number && (
-                  <span className="ml-3 text-emerald-400 font-bold">
+                  <span className="ml-3 text-purple-400 font-bold">
                     • {isFr ? "FACTURE N°" : "INVOICE #"} {selectedReceipt.invoice_number}
                   </span>
                 )}
               </p>
             </div>
-            <span className="inline-flex items-center px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-black uppercase">
-              <CheckCircle2 className="w-3 h-3 mr-1 text-emerald-400" />
+            <span className="inline-flex items-center px-2.5 py-1 bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[10px] font-black uppercase">
+              <CheckCircle2 className="w-3 h-3 mr-1 text-purple-400" />
               {isFr ? "ACID COMPLÉTÉ" : "ACID COMPLETED"}
             </span>
           </div>
@@ -81,7 +81,7 @@ export const ReceiptModal: React.FC = () => {
               <span className="text-[9px] bg-[#2563EB]/10 text-[#2563EB] border border-[#2563EB]/30 font-black px-2.5 py-0.5 uppercase">
                 {isFr ? "0.00% Frais (Garanti Sans Frais)" : "0.00% Fees (Guaranteed 0% Fee)"}
               </span>
-              <span className="text-[9px] bg-emerald-50 text-emerald-700 border border-emerald-300 font-black px-2.5 py-0.5 uppercase">
+              <span className="text-[9px] bg-purple-50 text-purple-700 border border-purple-300 font-black px-2.5 py-0.5 uppercase">
                 {isFr ? "Débit Centralisé Garanti" : "Guaranteed Centralized Debit"}
               </span>
             </div>
@@ -154,7 +154,7 @@ export const ReceiptModal: React.FC = () => {
               </p>
               <div className="pt-1 text-[9px] text-amber-800 font-bold uppercase flex items-center justify-between">
                 <span>{isFr ? "Cessionnaire Unique : Certified (CR-9901)" : "Sole Transferee: Certified (CR-9901)"}</span>
-                <span className="text-emerald-700">{isFr ? "✓ Enregistrement Légal Validé" : "✓ Legal Registration Validated"}</span>
+                <span className="text-purple-700">{isFr ? "✓ Enregistrement Légal Validé" : "✓ Legal Registration Validated"}</span>
               </div>
             </div>
           )}
