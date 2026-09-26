@@ -293,6 +293,36 @@ export const CertifiedLearnPage: React.FC = () => {
         'Utilise « Lancer la visite guidée » pour suivre les étapes dans l’interface.',
         'Dans Money, utilise aussi le guide interactif du Money/Pay Hub pour découvrir ses services.'
       ]
+    },
+    {
+      icon: Compass,
+      title: 'Hub & présentation de l’écosystème',
+      simple: 'Ce bouton ouvre la page qui présente CERTIFIED, son écosystème et ses partenaires.',
+      steps: [
+        'Dans l’en-tête, clique sur « Hub Écosystème ».',
+        'Lis la présentation et les différentes sections.',
+        'Utilise « Lancer l’application » pour revenir à CERTIFIED.'
+      ]
+    },
+    {
+      icon: UserCheck,
+      title: 'Menu profil — compte et réglages',
+      simple: 'Le menu profil regroupe les actions importantes liées à ton compte.',
+      steps: [
+        'Clique sur ton avatar en haut à droite.',
+        'Consulte ton profil et tes soldes.',
+        'Depuis ce menu, tu peux aussi ouvrir le générateur, le manuel PDF ou verrouiller l’application.'
+      ]
+    },
+    {
+      icon: Layers,
+      title: 'Navigation principale',
+      simple: 'Les trois grandes catégories servent à passer rapidement d’une partie de CERTIFIED à une autre.',
+      steps: [
+        'Market = créer et suivre un projet.',
+        'Money = gérer les opérations financières.',
+        'Learn = apprendre à utiliser toutes les fonctions de l’application.'
+      ]
     }
   ] : [
     {
@@ -404,6 +434,24 @@ export const CertifiedLearnPage: React.FC = () => {
       icon: HelpCircle, title: 'Guided tours',
       simple: 'Guided tours show you where to click inside the application.',
       steps: ['Use the 12 existing tutorial steps from Learn.', 'Launch the guided tour to follow the interface.', 'Use the Money/Pay Hub interactive tour for its financial services.']
+    },
+    {
+      icon: Compass,
+      title: 'Ecosystem Hub & presentation',
+      simple: 'This button opens the page that presents CERTIFIED, its ecosystem and partners.',
+      steps: ['Click Ecosystem Hub in the header.', 'Read the presentation sections.', 'Use Launch App to return to CERTIFIED.']
+    },
+    {
+      icon: UserCheck,
+      title: 'Profile menu — account and settings',
+      simple: 'The profile menu groups the main actions related to your account.',
+      steps: ['Click your avatar in the top-right corner.', 'Review your profile and balances.', 'From this menu you can also open the generator, PDF manual or lock the app.']
+    },
+    {
+      icon: Layers,
+      title: 'Main navigation',
+      simple: 'The three main categories let you move quickly through CERTIFIED.',
+      steps: ['Market = create and manage a project.', 'Money = manage financial operations.', 'Learn = learn how to use every part of the application.']
     }
   ];
 
