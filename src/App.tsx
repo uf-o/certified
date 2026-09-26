@@ -17,6 +17,7 @@ import { OfficialCertificationBadge } from './components/OfficialCertificationBa
 import { MobileFloatingNav } from './components/MobileFloatingNav.js';
 import { PartnerSchoolsSection } from './components/PartnerSchoolsSection.js';
 import { CertifiedTutorialPage, TutorialModal } from './components/tutorial/CertifiedTutorialPage.js';
+import { CertifiedLearnPage } from './components/tutorial/CertifiedLearnPage.js';
 import { AppWalkthroughTour } from './components/tutorial/AppWalkthroughTour.js';
 import { DesignSystemModal } from './components/admin/DesignSystemModal.js';
 import { CertifiedLandingPage } from './components/landing/CertifiedLandingPage.js';
@@ -224,7 +225,7 @@ const MainContent: React.FC = () => {
         </div>
       ) : (
         <div className="relative z-10">
-          <CertifiedTutorialPage />
+          <CertifiedLearnPage />
         </div>
       )}
     </main>
