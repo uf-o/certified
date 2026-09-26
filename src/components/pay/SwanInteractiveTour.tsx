@@ -62,7 +62,7 @@ export const SwanInteractiveTour: React.FC<SwanInteractiveTourProps> = ({
           </p>
           <div className="p-3 bg-white border border-[#E2E8F0] rounded-sm space-y-1.5">
             <div className="flex items-center space-x-2 text-[#2563EB] font-bold text-[11px] uppercase">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
               <span>{isFr ? "Gestion 100% Autonome par Swan" : "100% Autonomous Management by Swan"}</span>
             </div>
             <p className="text-[11px] text-[#64748B]">
@@ -114,8 +114,8 @@ export const SwanInteractiveTour: React.FC<SwanInteractiveTourProps> = ({
             </div>
           </div>
 
-          <div className="p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-950 font-bold text-[11px] flex items-center space-x-2">
-            <Lock className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div className="p-2.5 bg-blue-50 border border-blue-200 text-blue-950 font-bold text-[11px] flex items-center space-x-2">
+            <Lock className="w-4 h-4 text-blue-600 shrink-0" />
             <span>
               {isFr
                 ? "Confidentialité totale : aucune de vos informations bancaires ou personnelles ne transite par les serveurs de l'application."
@@ -132,9 +132,9 @@ export const SwanInteractiveTour: React.FC<SwanInteractiveTourProps> = ({
         ? "Votre IBAN, carte et solde apparaissent automatiquement"
         : "Your IBAN, Card & Balance Appear Automatically",
       icon: CreditCard,
-      iconColor: "text-emerald-600",
-      bgColor: "bg-emerald-50",
-      borderColor: "border-emerald-200",
+      iconColor: "text-blue-600",
+      bgColor: "bg-blue-50",
+      borderColor: "border-blue-200",
       content: (
         <div className="space-y-3 text-xs leading-relaxed text-[#334155]">
           <p className="font-semibold text-[#0F172A]">
@@ -265,7 +265,7 @@ export const SwanInteractiveTour: React.FC<SwanInteractiveTourProps> = ({
                   s.step === currentStep
                     ? 'bg-[#2563EB] scale-125'
                     : s.step < currentStep
-                    ? 'bg-emerald-500'
+                    ? 'bg-blue-500'
                     : 'bg-slate-300'
                 }`}
                 title={`Aller à l'étape ${s.step}`}
@@ -328,7 +328,7 @@ export const SwanInteractiveTour: React.FC<SwanInteractiveTourProps> = ({
                     onNavigateToSwanTab();
                   }
                 }}
-                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider flex items-center space-x-1.5 shadow-md transition-colors cursor-pointer"
+                className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider flex items-center space-x-1.5 shadow-md transition-colors cursor-pointer"
               >
                 <Check className="w-4 h-4 text-white" />
                 <span>{isFr ? "Compris & Ouvrir Swan" : "Got it & Open Swan"}</span>
