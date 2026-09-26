@@ -214,8 +214,8 @@ export const DataManagementModal: React.FC = () => {
                     <div className="mt-2 text-[10px] text-[#2563EB] font-bold tracking-wider">
                       SECTORS → COUNTRIES → COMPANIES → MISSIONS → PROBLEMS → CREATIVE_SKILLS → CREATIVE_TASKS → SERVICES → OPPORTUNITIES → PROJECTS → GET PAID → CERTIFIED-PAY
                     </div>
-                    <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-mono font-bold">
-                      <Database className="w-3 h-3 text-emerald-600" />
+                    <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-purple-50 text-purple-800 border border-purple-300 text-[10px] font-mono font-bold">
+                      <Database className="w-3 h-3 text-purple-600" />
                       <span>{isFr ? "Sauvegarde Durable Active : Cloud Firestore & Disque Local" : "Durable Storage Active: Cloud Firestore & Local Disk"}</span>
                     </div>
                   </div>
