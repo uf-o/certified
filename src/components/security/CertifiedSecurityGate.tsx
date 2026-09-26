@@ -104,7 +104,7 @@ export const CertifiedSecurityGate: React.FC<SecurityGateProps> = ({ onUnlocked 
         <div className="text-center mb-6">
           <div className="inline-flex items-center justify-center w-14 h-14 bg-[#EFF6FF] border border-[#2563EB] text-[#2563EB] mb-3 shadow-xs">
             {isSuccessUnlocked ? (
-              <Unlock className="w-7 h-7 text-[#059669] animate-bounce" />
+              <Unlock className="w-7 h-7 text-[#7C3AED] animate-bounce" />
             ) : (
               <Lock className="w-7 h-7 text-[#2563EB]" />
             )}
@@ -130,11 +130,11 @@ export const CertifiedSecurityGate: React.FC<SecurityGateProps> = ({ onUnlocked 
         {/* Success Feedback Screen */}
         {isSuccessUnlocked ? (
           <div className="py-6 text-center space-y-4 animate-in fade-in duration-300">
-            <div className="w-12 h-12 bg-emerald-50 border border-emerald-500 text-emerald-600 mx-auto flex items-center justify-center">
+            <div className="w-12 h-12 bg-purple-50 border border-purple-500 text-purple-600 mx-auto flex items-center justify-center">
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="font-mono font-black text-base uppercase text-emerald-700">
+              <h3 className="font-mono font-black text-base uppercase text-purple-700">
                 Accès Autorisé & Déverrouillé
               </h3>
               <p className="text-xs font-mono text-[#64748B] mt-1">
@@ -238,8 +238,8 @@ export const CertifiedSecurityGate: React.FC<SecurityGateProps> = ({ onUnlocked 
             <span>Mobile & Desktop Prêt</span>
           </div>
 
-          <div className="flex items-center space-x-1 text-[#059669] font-bold">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#059669]" />
+          <div className="flex items-center space-x-1 text-[#7C3AED] font-bold">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#7C3AED]" />
             <span>Serveur Certifié En Ligne</span>
           </div>
         </div>
