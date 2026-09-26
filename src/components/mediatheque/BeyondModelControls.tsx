@@ -90,7 +90,7 @@ export const BeyondModelControls: React.FC<BeyondModelControlsProps> = ({
             <div className="grid grid-cols-2 gap-1.5">
               {[
                 { id: 'royal_blue', label: 'Bleu Roi Certified', hex: '#2563EB', desc: 'Interface / Flux' },
-                { id: 'success_green', label: 'Vert Succès', hex: '#059669', desc: 'Réacteur 0-Fee' },
+                { id: 'success_purple', label: 'Vert Succès', hex: '#7C3AED', desc: 'Réacteur 0-Fee' },
                 { id: 'ultraviolet', label: 'Ultraviolet', hex: '#8B5CF6', desc: 'Champ Quantique' },
                 { id: 'pure_white', label: 'Lumière Pure', hex: '#FFFFFF', desc: 'Singularité' }
               ].map((c) => (
@@ -117,7 +117,7 @@ export const BeyondModelControls: React.FC<BeyondModelControlsProps> = ({
         {/* Group 2: Core Reactor & Levitation Rings */}
         <div className="space-y-3">
           <div className="flex items-center gap-1.5 text-[11px] font-mono font-black text-[#0F172A] uppercase tracking-wider">
-            <Activity className="w-3.5 h-3.5 text-[#059669]" />
+            <Activity className="w-3.5 h-3.5 text-[#7C3AED]" />
             <span>RÉACTEUR & LÉVITATION MAGNÉTIQUE</span>
           </div>
 
@@ -138,7 +138,7 @@ export const BeyondModelControls: React.FC<BeyondModelControlsProps> = ({
                   onClick={() => updateParam('coreType', shape.id as any)}
                   className={`py-1 text-center text-[10px] font-mono font-bold uppercase border transition-all cursor-pointer ${
                     params.coreType === shape.id
-                      ? 'bg-[#059669] text-white border-[#059669]'
+                      ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
                       : 'bg-white text-[#334155] border-[#CBD5E1] hover:bg-slate-50'
                   }`}
                 >
@@ -161,7 +161,7 @@ export const BeyondModelControls: React.FC<BeyondModelControlsProps> = ({
               step="0.1"
               value={params.coreIntensity}
               onChange={(e) => updateParam('coreIntensity', parseFloat(e.target.value))}
-              className="w-full h-1.5 bg-[#E2E8F0] accent-[#059669] cursor-pointer"
+              className="w-full h-1.5 bg-[#E2E8F0] accent-[#7C3AED] cursor-pointer"
             />
           </div>
 
@@ -271,7 +271,7 @@ export const BeyondModelControls: React.FC<BeyondModelControlsProps> = ({
                 type="checkbox"
                 checked={params.pulseAnimation}
                 onChange={(e) => updateParam('pulseAnimation', e.target.checked)}
-                className="w-4 h-4 accent-[#059669] cursor-pointer"
+                className="w-4 h-4 accent-[#7C3AED] cursor-pointer"
               />
             </label>
           </div>
