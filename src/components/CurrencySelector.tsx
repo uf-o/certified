@@ -97,7 +97,7 @@ export const CurrencySelector: React.FC<{ className?: string; variant?: 'pill' |
 
           <div className="px-3 py-1.5 bg-[#F8FAFC] text-[9px] text-[#64748B] flex items-center justify-between font-bold uppercase">
             <span>{isFr ? "Frais de conversion" : "Conversion Fees"}</span>
-            <span className="text-emerald-600 font-black">0% (ACID Protocol)</span>
+            <span className="text-purple-600 font-black">0% (ACID Protocol)</span>
           </div>
         </div>
       )}
