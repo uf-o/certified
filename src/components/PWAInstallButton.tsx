@@ -141,7 +141,7 @@ export const PWAInstallButton: React.FC = () => {
               {/* Android (Samsung, Xiaomi, Pixel, Huawei, Oppo, etc.) */}
               <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0]">
                 <div className="flex items-center space-x-2 text-xs font-black text-[#0F172A] uppercase mb-1.5">
-                  <Smartphone className="w-4 h-4 text-[#059669]" />
+                  <Smartphone className="w-4 h-4 text-[#7C3AED]" />
                   <span>{isFr ? 'Android (Samsung, Xiaomi, Pixel, Oppo, Huawei)' : 'Android (Samsung, Xiaomi, Pixel, etc.)'}</span>
                 </div>
                 <ol className="text-[11px] text-[#475569] space-y-1 list-decimal list-inside pl-1">
