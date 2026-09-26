@@ -320,3 +320,134 @@ a[class~="bg-[#2563EB]"],
   background: #2563EB;
 }
 
+
+
+/* ==========================================================
+   6. PALETTE AFRICAINE — REMPLACEMENT DES ACCENTS BLEU/VERT/JAUNE
+   ----------------------------------------------------------
+   Les accents visuels utilisent désormais un marron terre chaud.
+   Les surfaces foncées utilisent du texte clair et les surfaces
+   claires utilisent du texte brun foncé pour conserver un contraste
+   élevé et une lecture confortable.
+   ========================================================== */
+:root {
+  --marron-principal: #7A4B2A;
+  --marron-fonce: #5A321B;
+  --marron-hover: #633A20;
+  --marron-clair: #F3E7DC;
+  --marron-bordure: #D7B79D;
+  --texte-sur-marron: #FFFFFF;
+  --texte-sur-fond-marron-clair: #4A2816;
+}
+
+/* Surfaces et textes utilisant les anciens accents */
+[class*="bg-[#2563EB]"],
+[class*="bg-[#1D4ED8]"],
+[class*="bg-[#059669]"],
+[class*="bg-[#10B981]"],
+[class*="bg-[#22C55E]"],
+[class*="bg-[#16A34A]"],
+[class*="bg-[#FDE047]"],
+[class*="bg-[#FACC15]"],
+[class*="bg-[#EAB308]"],
+[class*="bg-[#CA8A04]"] {
+  background-color: var(--marron-principal) !important;
+  color: var(--texte-sur-marron) !important;
+}
+
+[class*="text-[#2563EB]"],
+[class*="text-[#1D4ED8]"],
+[class*="text-[#059669]"],
+[class*="text-[#10B981]"],
+[class*="text-[#22C55E]"],
+[class*="text-[#16A34A]"],
+[class*="text-[#EAB308]"],
+[class*="text-[#CA8A04]"],
+[class*="text-[#FDE047]"],
+[class*="text-[#FACC15]"] {
+  color: var(--marron-principal) !important;
+}
+
+[class*="border-[#2563EB]"],
+[class*="border-[#BFDBFE]"],
+[class*="border-[#059669]"],
+[class*="border-[#10B981]"],
+[class*="border-[#22C55E]"],
+[class*="border-[#16A34A]"],
+[class*="border-[#EAB308]"],
+[class*="border-[#CA8A04]"],
+[class*="border-[#FDE047]"],
+[class*="border-[#FACC15]"] {
+  border-color: var(--marron-bordure) !important;
+}
+
+/* Anciens fonds pastel associés aux accents */
+[class*="bg-[#EFF6FF]"],
+[class*="bg-[#ECFDF5]"],
+[class*="bg-[#FEFCE8]"],
+[class*="bg-[#FEF9C3]"],
+[class*="bg-[#DCFCE7]"],
+[class*="bg-[#D1FAE5]"] {
+  background-color: var(--marron-clair) !important;
+  color: var(--texte-sur-fond-marron-clair) !important;
+}
+
+/* Hover : conserver une hiérarchie marron lisible */
+[class*="hover:bg-[#1D4ED8]"]:hover,
+[class*="hover:bg-[#2563EB]"]:hover,
+[class*="hover:bg-[#059669]"]:hover,
+[class*="hover:bg-[#16A34A]"]:hover,
+[class*="hover:bg-[#EAB308]"]:hover {
+  background-color: var(--marron-hover) !important;
+  color: #FFFFFF !important;
+}
+
+[class*="hover:text-[#2563EB]"]:hover,
+[class*="hover:text-[#059669]"]:hover,
+[class*="hover:text-[#16A34A]"]:hover,
+[class*="hover:text-[#EAB308]"]:hover {
+  color: var(--marron-fonce) !important;
+}
+
+/* Icônes et SVG dont la couleur était définie inline */
+[style*="#2563EB"],
+[style*="#1D4ED8"],
+[style*="#059669"],
+[style*="#10B981"],
+[style*="#22C55E"],
+[style*="#16A34A"],
+[style*="#EAB308"],
+[style*="#CA8A04"],
+[style*="#FDE047"],
+[style*="#FACC15"] {
+  color: var(--marron-principal) !important;
+}
+
+/* Les composants primaires restent toujours lisibles */
+.btn-primary,
+.tab-active,
+.badge-blue,
+.panel-blue,
+.wax-surface {
+  background-color: var(--marron-principal) !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,.85);
+}
+
+.btn-primary:hover,
+[class*="hover:bg-[#1D4ED8]"]:hover {
+  background-color: var(--marron-hover) !important;
+}
+
+/* Le texte blanc reste blanc sur les surfaces marron */
+.bg-brown,
+.panel-blue .font-display,
+.btn-primary .font-display,
+.tab-active .font-display {
+  color: #FFFFFF !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar-thumb:hover {
+  background: var(--marron-principal) !important;
+}
