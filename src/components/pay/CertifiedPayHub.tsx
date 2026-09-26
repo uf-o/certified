@@ -538,14 +538,14 @@ export const CertifiedPayHub: React.FC = () => {
                               tx.type === 'SWAP'
                                 ? 'bg-amber-50 text-amber-700 border-amber-300'
                                 : isPositive
-                                ? 'bg-purple-50 text-purple-700 border-purple-300'
+                                ? 'bg-blue-50 text-blue-700 border-blue-300'
                                 : 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]'
                             }`}
                           >
                             {tx.type === 'SWAP' ? (
                               <Zap className="w-4 h-4 text-[#2563EB]" />
                             ) : isPositive ? (
-                              <ArrowDownLeft className="w-4 h-4 text-purple-600" />
+                              <ArrowDownLeft className="w-4 h-4 text-blue-600" />
                             ) : (
                               <ArrowUpRight className="w-4 h-4 text-[#2563EB]" />
                             )}
@@ -573,7 +573,7 @@ export const CertifiedPayHub: React.FC = () => {
                         </div>
 
                         <div className="text-left sm:text-right">
-                          <div className={`text-sm font-black ${isPositive ? 'text-purple-600' : 'text-[#0F172A]'}`}>
+                          <div className={`text-sm font-black ${isPositive ? 'text-blue-600' : 'text-[#0F172A]'}`}>
                             {isPositive ? '+' : ''}{displayAmount}
                           </div>
                           <div className="text-[9px] text-[#64748B] mt-0.5">
