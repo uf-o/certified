@@ -175,7 +175,7 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
                 <h3 className="font-display font-black text-lg text-[#0F172A] tracking-tight uppercase">
                   {isFr ? 'Générateur de Lien de Paiement' : 'Payment Link Generator'}
                 </h3>
-                <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 border border-emerald-300 uppercase">
+                <span className="bg-purple-100 text-purple-800 text-[10px] font-black px-2 py-0.5 border border-purple-300 uppercase">
                   {parsedAmount > 0 ? formatLinkAmount(parsedAmount, currency) : `0 ${currency}`}
                 </span>
               </div>
@@ -188,8 +188,8 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
           </div>
 
           <div className="flex items-center space-x-2 shrink-0">
-            <span className="text-[10px] bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#059669] font-bold uppercase flex items-center space-x-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#059669]" />
+            <span className="text-[10px] bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#7C3AED] font-bold uppercase flex items-center space-x-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#7C3AED]" />
               <span>0% Frais • Avoir Garanti</span>
             </span>
           </div>
@@ -236,7 +236,7 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
                   {isFr ? 'Solde disponible :' : 'Available balance:'}{' '}
                   <strong className="text-[#0F172A] font-bold">{availableBalance} {currency}</strong>
                 </span>
-                <div className="text-[#059669] font-bold uppercase flex items-center space-x-1">
+                <div className="text-[#7C3AED] font-bold uppercase flex items-center space-x-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>{isFr ? 'Vérifié' : 'Verified'}</span>
                 </div>
@@ -358,17 +358,17 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
 
         {/* Latest Generated Link Showcase */}
         {latestGeneratedLink && (
-          <div className="mt-5 p-4 bg-emerald-50 border-2 border-emerald-500 space-y-3 animate-in fade-in duration-300">
+          <div className="mt-5 p-4 bg-purple-50 border-2 border-purple-500 space-y-3 animate-in fade-in duration-300">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <div className="flex items-center space-x-2 text-xs font-black text-emerald-800 uppercase tracking-wider">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <div className="flex items-center space-x-2 text-xs font-black text-purple-800 uppercase tracking-wider">
+                <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
                 <span>
                   {isFr
                     ? `LIEN DE ${latestGeneratedLink.amount.toLocaleString('en-US')} $ ${latestGeneratedLink.currency} PRÊT À ÊTRE ENVOYÉ`
                     : `$${latestGeneratedLink.amount.toLocaleString('en-US')} ${latestGeneratedLink.currency} LINK READY TO SEND`}
                 </span>
               </div>
-              <span className="text-[10px] bg-emerald-200 text-emerald-900 font-bold px-2 py-0.5">
+              <span className="text-[10px] bg-purple-200 text-purple-900 font-bold px-2 py-0.5">
                 {latestGeneratedLink.amount.toLocaleString('en-US')} $ {latestGeneratedLink.currency}
               </span>
             </div>
@@ -378,13 +378,13 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
                 type="text"
                 readOnly
                 value={getFullShareUrl(latestGeneratedLink.token)}
-                className="w-full bg-white border border-emerald-300 px-3 py-2 text-xs text-[#0F172A] font-mono select-all focus:outline-hidden"
+                className="w-full bg-white border border-purple-300 px-3 py-2 text-xs text-[#0F172A] font-mono select-all focus:outline-hidden"
               />
 
               <div className="flex items-center space-x-2 w-full sm:w-auto shrink-0">
                 <button
                   onClick={() => copyToClipboard(latestGeneratedLink.token, latestGeneratedLink.amount, latestGeneratedLink.currency)}
-                  className="flex-1 sm:flex-none px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap flex items-center justify-center space-x-1.5 shadow-xs"
+                  className="flex-1 sm:flex-none px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap flex items-center justify-center space-x-1.5 shadow-xs"
                 >
                   {justCopiedToken === latestGeneratedLink.token ? (
                     <>
@@ -401,16 +401,16 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
 
                 <button
                   onClick={() => handleNativeShare(latestGeneratedLink.token, latestGeneratedLink.amount, latestGeneratedLink.currency)}
-                  className="px-3 py-2 bg-white hover:bg-emerald-100 border border-emerald-400 text-emerald-800 text-xs font-bold uppercase transition-colors cursor-pointer flex items-center space-x-1"
+                  className="px-3 py-2 bg-white hover:bg-purple-100 border border-purple-400 text-purple-800 text-xs font-bold uppercase transition-colors cursor-pointer flex items-center space-x-1"
                   title={isFr ? "Partager le lien" : "Share link"}
                 >
-                  <Share2 className="w-3.5 h-3.5 text-emerald-700" />
+                  <Share2 className="w-3.5 h-3.5 text-purple-700" />
                   <span className="hidden sm:inline">{isFr ? 'Partager' : 'Share'}</span>
                 </button>
               </div>
             </div>
 
-            <p className="text-[11px] text-emerald-950 font-sans leading-relaxed">
+            <p className="text-[11px] text-purple-950 font-sans leading-relaxed">
               {isFr
                 ? `Envoyez ce lien à n'importe qui (par email, WhatsApp, SMS). S'il n'a pas encore de compte, l'application enregistre son avoir de ${latestGeneratedLink.amount.toLocaleString('en-US')} $ et le crédite dès son inscription ou sa connexion !`
                 : `Send this link to anyone (via email, WhatsApp, SMS). If they don't have an account yet, the app secures their $${latestGeneratedLink.amount.toLocaleString('en-US')} and credits them upon sign-up or login!`}
@@ -445,8 +445,8 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
           </div>
 
           <div className="bg-white p-3.5 border border-[#E2E8F0] space-y-1.5">
-            <div className="flex items-center space-x-1.5 text-[#059669] font-black uppercase text-[11px]">
-              <span className="w-4 h-4 rounded-full bg-[#059669] text-white flex items-center justify-center text-[10px]">3</span>
+            <div className="flex items-center space-x-1.5 text-[#7C3AED] font-black uppercase text-[11px]">
+              <span className="w-4 h-4 rounded-full bg-[#7C3AED] text-white flex items-center justify-center text-[10px]">3</span>
               <span>{isFr ? 'Confirmation & Reçu P2P' : 'Confirmation & P2P Receipt'}</span>
             </div>
             <p className="text-[11px] text-[#475569] font-sans leading-relaxed">
@@ -490,7 +490,7 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
                       <span
                         className={`text-[9px] font-black uppercase px-2 py-0.5 border ${
                           isClaimed
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                            ? 'bg-purple-50 text-purple-700 border-purple-300'
                             : 'bg-blue-50 text-blue-700 border-blue-300'
                         }`}
                       >
@@ -510,7 +510,7 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
                     )}
 
                     {isClaimed && link.claimed_by_name && (
-                      <p className="text-[11px] text-emerald-800 font-bold">
+                      <p className="text-[11px] text-purple-800 font-bold">
                         {isFr ? 'Encaissé par :' : 'Claimed by:'} {link.claimed_by_name} {link.claimed_at && `le ${new Date(link.claimed_at).toLocaleDateString()}`}
                       </p>
                     )}
@@ -524,8 +524,8 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
                     >
                       {justCopiedToken === link.token ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          <span className="text-emerald-700">{isFr ? 'Copié' : 'Copied'}</span>
+                          <Check className="w-3.5 h-3.5 text-purple-600" />
+                          <span className="text-purple-700">{isFr ? 'Copié' : 'Copied'}</span>
                         </>
                       ) : (
                         <>
