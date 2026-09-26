@@ -225,8 +225,8 @@ export const Phase1CompanySearch: React.FC = () => {
 
             {/* Durable Persistence Status */}
             <div className="mt-3 flex items-center gap-2 flex-wrap">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-300 text-[11px] font-mono font-bold shadow-2xs">
-                <Database className="w-3.5 h-3.5 text-emerald-600" />
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-purple-50 text-purple-800 border border-purple-300 text-[11px] font-mono font-bold shadow-2xs">
+                <Database className="w-3.5 h-3.5 text-purple-600" />
                 <span>
                   {isFr
                     ? `Base Durable : ${companies.length} Entreprises Sauvegardées (Firestore & Disque)`
@@ -305,13 +305,13 @@ export const Phase1CompanySearch: React.FC = () => {
             onClick={() => setActiveCatalogTab('user_dossiers')}
             className={`flex items-center space-x-2 px-4 py-2.5 text-xs font-mono font-black uppercase tracking-wider transition-all cursor-pointer border ${
               activeCatalogTab === 'user_dossiers'
-                ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
                 : 'bg-[#F8FAFC] text-[#475569] border-[#CBD5E1] hover:bg-[#E2E8F0] hover:text-[#0F172A]'
             }`}
           >
             <FolderCheck className="w-4 h-4" />
             <span>{isFr ? "Mon Catalogue : Mes Dossiers Utilisateur" : "My Catalog: User Dossiers"}</span>
-            <span className={`px-1.5 py-0.2 text-[10px] font-bold ${activeCatalogTab === 'user_dossiers' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}`}>
+            <span className={`px-1.5 py-0.2 text-[10px] font-bold ${activeCatalogTab === 'user_dossiers' ? 'bg-white/20 text-white' : 'bg-purple-100 text-purple-800'}`}>
               {userDossiers.length}
             </span>
           </button>
@@ -320,13 +320,13 @@ export const Phase1CompanySearch: React.FC = () => {
         {activeCatalogTab === 'user_dossiers' ? (
           /* USER DOSSIERS CATALOG VIEW */
           <div className="space-y-6">
-            <div className="bg-emerald-50/70 border border-emerald-200 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="bg-purple-50/70 border border-purple-200 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <div className="flex items-center space-x-2 text-xs font-mono text-emerald-800 font-black uppercase tracking-wider">
-                  <BookmarkCheck className="w-4 h-4 text-emerald-600" />
+                <div className="flex items-center space-x-2 text-xs font-mono text-purple-800 font-black uppercase tracking-wider">
+                  <BookmarkCheck className="w-4 h-4 text-purple-600" />
                   <span>{isFr ? "DOSSIERS UTILISATEUR ENREGISTRÉS DANS VOTRE SESSION" : "USER DOSSIERS SAVED IN YOUR SESSION"}</span>
                 </div>
-                <p className="text-xs text-emerald-950 font-sans leading-relaxed">
+                <p className="text-xs text-purple-950 font-sans leading-relaxed">
                   {isFr
                     ? "Chaque concept ou idée que vous sélectionnez dans l'étape 02 est archivé ici sous forme de dossier utilisateur indépendant, rattaché à votre compte."
                     : "Every concept or idea you select in Phase 02 is archived here as an independent user dossier attached to your account."}
@@ -335,7 +335,7 @@ export const Phase1CompanySearch: React.FC = () => {
 
               <button
                 onClick={() => setMarketPhase(2)}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider flex items-center space-x-1.5 shrink-0 cursor-pointer shadow-xs"
+                className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-black uppercase tracking-wider flex items-center space-x-1.5 shrink-0 cursor-pointer shadow-xs"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{isFr ? "Générer de Nouveaux Concepts (02)" : "Generate Concepts (02)"}</span>
@@ -368,12 +368,12 @@ export const Phase1CompanySearch: React.FC = () => {
                 {userDossiers.map((dossier, idx) => (
                   <div
                     key={dossier.id || idx}
-                    className="bg-white border border-emerald-200 hover:border-emerald-500 p-5 space-y-3.5 transition-all shadow-xs relative group"
+                    className="bg-white border border-purple-200 hover:border-purple-500 p-5 space-y-3.5 transition-all shadow-xs relative group"
                   >
                     <div className="flex items-start justify-between gap-2 border-b border-[#F1F5F9] pb-3">
                       <div>
                         <div className="flex items-center space-x-2">
-                          <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-mono font-black uppercase tracking-wider">
+                          <span className="px-2 py-0.5 bg-purple-100 text-purple-800 text-[10px] font-mono font-black uppercase tracking-wider">
                             {dossier.dossier_code}
                           </span>
                           <span className="text-[10px] text-[#64748B] font-mono">
@@ -418,7 +418,7 @@ export const Phase1CompanySearch: React.FC = () => {
                     </div>
 
                     <div className="pt-3 border-t border-[#F1F5F9] flex items-center justify-between">
-                      <span className="text-[10px] font-mono uppercase text-emerald-700 font-bold">
+                      <span className="text-[10px] font-mono uppercase text-purple-700 font-bold">
                         {dossier.status === 'BRIEF_IN_PROGRESS' ? (isFr ? 'Brief Élaboré' : 'Brief Active') : (isFr ? 'Concept Enregistré' : 'Saved Concept')}
                       </span>
 
