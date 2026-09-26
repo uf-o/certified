@@ -276,7 +276,7 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
       displayUrl: 'say-no-to-addictions.base44.app',
       icon: HeartHandshake,
       badge: 'BIEN-ÊTRE & SANTÉ',
-      color: '#10B981',
+      color: '#2563EB',
       description: isFr
         ? "Plateforme d'accompagnement, de prévention des addictions (écrans, substances, surcharge cognitive) et de soutien psychologique pour préserver la santé mentale et la longévité des créateurs indépendants et nomades."
         : "Support platform for addiction prevention, burnout recovery, cognitive balance, and mental wellness tailored to independent creators.",
@@ -418,7 +418,7 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
       <div className="bg-[#0F172A] text-white text-[10px] font-mono py-1.5 px-4 sm:px-6 border-b border-[#1E293B]">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center space-x-2">
-            <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[#2563EB] animate-pulse" />
             <span className="font-black uppercase tracking-wider text-[#93C5FD]">
               CERTIFIED ECOSYSTEM // THE CREATIVE HUB
             </span>
@@ -835,8 +835,8 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
                           >
                             {isCopied ? (
                               <>
-                                <Check className="w-3 h-3 text-[#10B981]" />
-                                <span className="text-[#10B981]">{isFr ? 'Copié' : 'Copied'}</span>
+                                <Check className="w-3 h-3 text-[#2563EB]" />
+                                <span className="text-[#2563EB]">{isFr ? 'Copié' : 'Copied'}</span>
                               </>
                             ) : (
                               <>
