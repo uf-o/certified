@@ -181,7 +181,7 @@ const MainContent: React.FC = () => {
       {/* Subtle background typography watermark */}
       <div className="absolute right-0 top-1/3 -translate-y-1/2 opacity-[0.025] select-none pointer-events-none overflow-hidden">
         <span className="text-[26vw] font-black leading-none tracking-[-0.08em] text-[#0F172A] uppercase">
-          {module === 'market' ? (marketPhase === 0 ? 'TUTORIAL' : 'STUDIO') : module === 'pay' ? 'LEDGER' : 'TUTORIAL'}
+          {module === 'market' ? (marketPhase === 0 ? 'TUTORIAL' : 'STUDIO') : module === 'pay' ? 'LEDGER' : 'LEARN'}
         </span>
       </div>
 
@@ -265,8 +265,8 @@ const AppFooter: React.FC = () => {
               id="btn-footer-tutorial"
               onClick={() => (openTutorial ? openTutorial(1) : setShowTutorialModal(true))}
               className="w-8 h-8 flex items-center justify-center bg-[#EFF6FF] hover:bg-[#2563EB] text-[#2563EB] hover:text-white border border-[#2563EB] transition-all cursor-pointer shadow-2xs group"
-              title="Tutorial (12 Steps)"
-              aria-label="Tutorial (12 Steps)"
+              title="Learn (12 Steps)"
+              aria-label="Learn (12 Steps)"
             >
               <BookOpen className="w-4 h-4 transition-colors" />
             </button>
