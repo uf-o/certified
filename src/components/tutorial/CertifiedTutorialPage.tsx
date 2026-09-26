@@ -120,7 +120,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
             <div className="flex items-center space-x-2">
               <div className="w-3 h-3 bg-red-500 rounded-full inline-block" />
               <div className="w-3 h-3 bg-yellow-500 rounded-full inline-block" />
-              <div className="w-3 h-3 bg-green-500 rounded-full inline-block" />
+              <div className="w-3 h-3 bg-purple-500 rounded-full inline-block" />
               <span className="text-[#94A3B8] ml-2 text-[11px]">certified.network/auth</span>
             </div>
             <span className="text-[#38BDF8] text-[10px] uppercase font-bold">Protocol v3.0</span>
@@ -498,7 +498,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
           </div>
 
           <div className="bg-[#1E293B] p-3 rounded border border-[#475569] space-y-2">
-            <div className="flex items-center space-x-2 text-[11px] font-mono text-emerald-400">
+            <div className="flex items-center space-x-2 text-[11px] font-mono text-purple-400">
               <Check className="w-3.5 h-3.5" />
               <span>7 Specialized Commercial Concepts Formulated</span>
             </div>
@@ -544,7 +544,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
               <span className="bg-[#2563EB] text-white font-mono text-[10px] font-black px-1.5 py-0.5">#07</span>
               <h5 className="font-bold text-sm text-[#0F172A]">DYNAMIC RESEARCH CANVAS FRAMES</h5>
             </div>
-            <span className="bg-emerald-50 text-emerald-700 text-[10px] font-mono font-bold px-2 py-0.5 border border-emerald-200">
+            <span className="bg-purple-50 text-purple-700 text-[10px] font-mono font-bold px-2 py-0.5 border border-purple-200">
               IMPACT SCORE: 96/100
             </span>
           </div>
@@ -653,7 +653,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
             <span className="text-[10px] font-mono text-[#38BDF8] uppercase font-bold">
               PHASE 04 // POST STUDIO RECAP
             </span>
-            <span className="text-[10px] font-mono text-emerald-400">STATUS: READY FOR SETTLEMENT</span>
+            <span className="text-[10px] font-mono text-purple-400">STATUS: READY FOR SETTLEMENT</span>
           </div>
 
           <div className="bg-[#1E293B] p-3 rounded border border-[#475569] text-xs font-mono space-y-1.5 text-[#CBD5E1]">
@@ -703,7 +703,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
               <ShieldCheck className="w-5 h-5 text-[#2563EB]" />
               <h5 className="font-bold text-base text-[#0F172A]">RÈGLEMENT CRÉATEUR SÉCURISÉ</h5>
             </div>
-            <span className="bg-emerald-100 text-emerald-800 text-xs font-mono font-bold px-2.5 py-1 rounded">
+            <span className="bg-purple-100 text-purple-800 text-xs font-mono font-bold px-2.5 py-1 rounded">
               0.00% ZERO-FEE
             </span>
           </div>
@@ -713,7 +713,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
               <span>Montant Brut Mission:</span>
               <span className="font-bold text-[#0F172A]">4 500,00 USD</span>
             </div>
-            <div className="flex justify-between text-emerald-600">
+            <div className="flex justify-between text-purple-600">
               <span>Frais Protocole Certified:</span>
               <span className="font-bold">0,00 USD (0.00%)</span>
             </div>
@@ -761,10 +761,10 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
       ],
       screenshotLabel: 'Step 12: Cryptographically Sealed Official Invoice & Receipt',
       renderMockup: () => (
-        <div className="bg-[#0F172A] text-white p-5 rounded-lg border-2 border-emerald-500 shadow-2xl font-mono text-xs space-y-4">
+        <div className="bg-[#0F172A] text-white p-5 rounded-lg border-2 border-purple-500 shadow-2xl font-mono text-xs space-y-4">
           <div className="flex items-center justify-between border-b border-[#334155] pb-3">
-            <div className="flex items-center space-x-2 text-emerald-400 font-bold">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+            <div className="flex items-center space-x-2 text-purple-400 font-bold">
+              <CheckCircle2 className="w-5 h-5 text-purple-400" />
               <span>SETTLED & CRYPTOGRAPHICALLY SEALED</span>
             </div>
             <span className="text-[10px] text-[#94A3B8]">FAC-PI-2026-08819</span>
@@ -779,7 +779,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
               <span className="text-[#94A3B8]">Bénéficiaire:</span>
               <span className="text-white font-bold">{currentUser?.display_name || 'Alexandre Laurent'}</span>
             </div>
-            <div className="flex justify-between text-emerald-400 font-bold text-sm border-t border-[#334155] pt-2">
+            <div className="flex justify-between text-purple-400 font-bold text-sm border-t border-[#334155] pt-2">
               <span>Montant Net Réglé:</span>
               <span>4 500,00 USD (0.00% Frais)</span>
             </div>
@@ -883,7 +883,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
             </div>
             <div className="bg-[#F8FAFC] p-2.5 rounded border border-[#E2E8F0]">
               <span className="text-[#64748B] block text-[10px]">PROTOCOL FEE</span>
-              <span className="font-bold text-emerald-600 text-sm">0.00% Zero-Fee</span>
+              <span className="font-bold text-purple-600 text-sm">0.00% Zero-Fee</span>
             </div>
             <div className="bg-[#F8FAFC] p-2.5 rounded border border-[#E2E8F0]">
               <span className="text-[#64748B] block text-[10px]">PAYMENT TIMING</span>
@@ -911,7 +911,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-[#0F172A] font-mono text-[10px] font-black uppercase tracking-wider rounded-xs flex items-center space-x-1.5 shadow-xs">
+                <span className="px-2.5 py-0.5 bg-gradient-to-r from-purple-500 to-teal-500 text-[#0F172A] font-mono text-[10px] font-black uppercase tracking-wider rounded-xs flex items-center space-x-1.5 shadow-xs">
                   <Banknote className="w-3.5 h-3.5 text-[#0F172A]" />
                   <span>{isFr ? "SECTION MONÉTIQUE • DÉMATÉRIALISATION TOTALE" : "ELECTRONIC MONEY DIVISION • 100% CASHLESS"}</span>
                 </span>
@@ -1015,7 +1015,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
                   ? 'Grand livre comptable infalsifiable et reçus juridiques officiels scellés SHA-256 pour votre comptabilité sans papier.'
                   : 'Immutable accounting ledger and legally verifiable receipts sealed with SHA-256 for paperless accounting.',
                 icon: History,
-                color: 'text-emerald-400'
+                color: 'text-purple-400'
               },
               {
                 id: 'profile' as const,
@@ -1104,7 +1104,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
               onClick={() => setAutoLaunchWalkthrough(!autoLaunchWalkthrough)}
               className={`px-3 py-1 text-[10px] font-black uppercase tracking-wider rounded border transition-all cursor-pointer flex items-center space-x-1.5 ${
                 autoLaunchWalkthrough
-                  ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40 hover:bg-emerald-500/30'
+                  ? 'bg-purple-500/20 text-purple-400 border-purple-500/40 hover:bg-purple-500/30'
                   : 'bg-slate-700 text-[#94A3B8] border-slate-600 hover:text-white'
               }`}
               title={
@@ -1113,7 +1113,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
                   : "Enable/disable automatic tutorial tour launch when the app opens"
               }
             >
-              <span className={`w-2 h-2 rounded-full ${autoLaunchWalkthrough ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`} />
+              <span className={`w-2 h-2 rounded-full ${autoLaunchWalkthrough ? 'bg-purple-400 animate-pulse' : 'bg-slate-500'}`} />
               <span>
                 {autoLaunchWalkthrough ? (isFr ? 'ACTIVÉ (Recommandé)' : 'ENABLED (Default)') : isFr ? 'DÉSACTIVÉ' : 'DISABLED'}
               </span>
@@ -1180,19 +1180,19 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
                 isCurrent
                   ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-[#2563EB]/20'
                   : isCompleted
-                  ? 'bg-white text-[#1E293B] border-emerald-300 hover:border-[#2563EB]'
+                  ? 'bg-white text-[#1E293B] border-purple-300 hover:border-[#2563EB]'
                   : 'bg-white text-[#64748B] border-[#E2E8F0] hover:border-[#CBD5E1]'
               }`}
             >
               <div className="flex items-center justify-between w-full">
                 <span
                   className={`text-[10px] font-mono font-black ${
-                    isCurrent ? 'text-white' : isCompleted ? 'text-emerald-600' : 'text-[#94A3B8]'
+                    isCurrent ? 'text-white' : isCompleted ? 'text-purple-600' : 'text-[#94A3B8]'
                   }`}
                 >
                   STEP {s.id < 10 ? `0${s.id}` : s.id}
                 </span>
-                {isCompleted && <CheckCircle2 className="w-3 h-3 text-emerald-500" />}
+                {isCompleted && <CheckCircle2 className="w-3 h-3 text-purple-500" />}
               </div>
               <span className={`text-[11px] font-bold truncate block ${isCurrent ? 'text-white' : 'text-[#0F172A]'}`}>
                 {s.shortLabel}
@@ -1334,8 +1334,8 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
 
       {/* Celebratory Final Banner: "Now you can start working" */}
       <div className="bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#0F172A] text-white p-8 rounded-xl border border-[#334155] shadow-xl text-center space-y-4">
-        <div className="inline-flex items-center space-x-2 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+        <div className="inline-flex items-center space-x-2 bg-purple-500/20 text-purple-300 border border-purple-500/40 px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider">
+          <CheckCircle2 className="w-4 h-4 text-purple-400" />
           <span>Everything is secured and pre-funded</span>
         </div>
 
