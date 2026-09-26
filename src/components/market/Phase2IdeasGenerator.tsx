@@ -138,7 +138,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
         );
       case 'PHYSICAL PRODUCT':
         return (
-          <span className="flex items-center space-x-1 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-mono font-black uppercase tracking-wider">
+          <span className="flex items-center space-x-1 px-2.5 py-0.5 bg-purple-50 text-purple-700 border border-purple-200 text-[9px] font-mono font-black uppercase tracking-wider">
             <Box className="w-3 h-3" />
             <span>{t('p2_physical_product', 'Produit Physique')}</span>
           </span>
@@ -393,16 +393,16 @@ export const Phase2IdeasGenerator: React.FC = () => {
       <div className="space-y-4 font-mono">
         {/* User Catalog Dossiers Banner if any exist */}
         {userDossiers.length > 0 && (
-          <div className="bg-emerald-50 border border-emerald-200 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+          <div className="bg-purple-50 border border-purple-200 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center space-x-3">
-              <div className="p-2 bg-emerald-500 text-white">
+              <div className="p-2 bg-purple-500 text-white">
                 <FolderCheck className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-xs font-black uppercase text-emerald-950 font-display">
+                <h4 className="text-xs font-black uppercase text-purple-950 font-display">
                   {isFr ? "Catalogue Personnel :" : "Personal Catalog:"} {userDossiers.length} {isFr ? "Dossier(s) Utilisateur Enregistré(s)" : "User Dossier(s) Saved"}
                 </h4>
-                <p className="text-[11px] text-emerald-800 font-sans">
+                <p className="text-[11px] text-purple-800 font-sans">
                   {isFr
                     ? "Vos concepts sélectionnés sont conservés dans votre catalogue sous forme de dossiers de travail complets."
                     : "Your selected concepts are preserved in your personal catalog as full working dossiers."}
@@ -411,7 +411,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
             </div>
             <button
               onClick={() => setMarketPhase(1)}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider flex items-center space-x-1.5 shrink-0 cursor-pointer shadow-xs transition-all"
+              className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-black uppercase tracking-wider flex items-center space-x-1.5 shrink-0 cursor-pointer shadow-xs transition-all"
             >
               <FolderOpen className="w-3.5 h-3.5" />
               <span>{isFr ? "Consulter mes Dossiers (01)" : "View my Dossiers (01)"}</span>
@@ -479,7 +479,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
                 <div
                   key={opp.id || index}
                   className={`bg-white border p-6 transition-all shadow-sm space-y-4 group relative ${
-                    isSaved ? 'border-emerald-500 ring-1 ring-emerald-500/20' : 'border-[#E2E8F0] hover:border-[#2563EB]'
+                    isSaved ? 'border-purple-500 ring-1 ring-purple-500/20' : 'border-[#E2E8F0] hover:border-[#2563EB]'
                   }`}
                 >
                   {/* Header */}
@@ -494,8 +494,8 @@ export const Phase2IdeasGenerator: React.FC = () => {
                         </h3>
                         {getClassificationBadge(opp.product_classification)}
                         {isSaved && (
-                          <span className="inline-flex items-center space-x-1 px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold uppercase tracking-wider">
-                            <BookmarkCheck className="w-3 h-3 text-emerald-600" />
+                          <span className="inline-flex items-center space-x-1 px-2 py-0.5 bg-purple-100 text-purple-800 border border-purple-300 text-[10px] font-bold uppercase tracking-wider">
+                            <BookmarkCheck className="w-3 h-3 text-purple-600" />
                             <span>{isFr ? "Dossier Catalogue" : "Catalog Dossier"}</span>
                           </span>
                         )}
@@ -556,7 +556,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
                         <span>{isFr ? `Tâches Créatives Spécifiques (${selectedSkill?.name || 'Métier'})` : `Specific Creative Tasks (${selectedSkill?.name || 'Craft'})`}</span>
                       </span>
                       <div className="flex items-center space-x-2">
-                        <span className="text-[9px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 font-bold uppercase">
+                        <span className="text-[9px] bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 font-bold uppercase">
                           {isFr ? "Modulaires & Commandables" : "Modular & Actionable"}
                         </span>
                         <span className="text-[9px] bg-blue-100/70 text-[#2563EB] px-2 py-0.5 font-bold uppercase">
@@ -641,7 +641,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
                       }}
                       className={`flex items-center space-x-1.5 px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider border transition-all cursor-pointer ${
                         isSaved
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-400 hover:bg-emerald-100'
+                          ? 'bg-purple-50 text-purple-800 border-purple-400 hover:bg-purple-100'
                           : 'bg-white text-[#334155] border-[#CBD5E1] hover:border-[#2563EB] hover:text-[#2563EB]'
                       }`}
                       title={
@@ -652,7 +652,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
                     >
                       {isSaved ? (
                         <>
-                          <BookmarkCheck className="w-3.5 h-3.5 text-emerald-600" />
+                          <BookmarkCheck className="w-3.5 h-3.5 text-purple-600" />
                           <span>{isFr ? "Dans mon Catalogue" : "In my Catalog"}</span>
                         </>
                       ) : (
