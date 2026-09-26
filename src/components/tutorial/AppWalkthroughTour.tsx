@@ -645,7 +645,7 @@ export const AppWalkthroughTour: React.FC = () => {
               {isLastStep ? (
                 <button
                   onClick={handleFinish}
-                  className="px-3 sm:px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-mono font-black text-[11px] sm:text-xs uppercase tracking-wider flex items-center space-x-1.5 shadow-md transition-all cursor-pointer"
+                  className="px-3 sm:px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-mono font-black text-[11px] sm:text-xs uppercase tracking-wider flex items-center space-x-1.5 shadow-md transition-all cursor-pointer"
                 >
                   <Check className="w-4 h-4" />
                   <span>{isFr ? 'Terminer !' : 'Finish !'}</span>
@@ -685,7 +685,7 @@ export const AppWalkthroughTour: React.FC = () => {
             <span
               className={`text-[8px] sm:text-[9px] font-mono font-black px-1.5 py-0.5 uppercase shrink-0 ${
                 autoLaunchWalkthrough
-                  ? 'bg-emerald-100 text-emerald-800'
+                  ? 'bg-purple-100 text-purple-800'
                   : 'bg-amber-100 text-amber-800'
               }`}
             >
