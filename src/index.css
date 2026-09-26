@@ -451,3 +451,23 @@ a[class~="bg-[#2563EB]"],
 ::-webkit-scrollbar-thumb:hover {
   background: var(--marron-principal) !important;
 }
+
+
+/* Couverture des classes Tailwind sémantiques (blue/green/yellow/emerald/amber) */
+[class*="bg-blue-"], [class*="bg-green-"], [class*="bg-emerald-"], [class*="bg-yellow-"], [class*="bg-amber-"] {
+  background-color: var(--marron-principal) !important;
+  color: #FFFFFF !important;
+}
+[class*="text-blue-"], [class*="text-green-"], [class*="text-emerald-"], [class*="text-yellow-"], [class*="text-amber-"] {
+  color: var(--marron-principal) !important;
+}
+[class*="border-blue-"], [class*="border-green-"], [class*="border-emerald-"], [class*="border-yellow-"], [class*="border-amber-"] {
+  border-color: var(--marron-bordure) !important;
+}
+[class*="hover:bg-blue-"]:hover, [class*="hover:bg-green-"]:hover, [class*="hover:bg-emerald-"]:hover, [class*="hover:bg-yellow-"]:hover, [class*="hover:bg-amber-"]:hover {
+  background-color: var(--marron-hover) !important;
+  color: #FFFFFF !important;
+}
+[class*="hover:text-blue-"]:hover, [class*="hover:text-green-"]:hover, [class*="hover:text-emerald-"]:hover, [class*="hover:text-yellow-"]:hover, [class*="hover:text-amber-"]:hover {
+  color: var(--marron-fonce) !important;
+}
