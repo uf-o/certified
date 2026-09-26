@@ -303,7 +303,7 @@ export const Phase4PostStudio: React.FC = () => {
             <FileText className="w-4 h-4 text-[#2563EB]" />
             <span>{isFr ? "RÉCAPITULATIF DES PARAMÈTRES COLLECTÉS (ÉTAPES 01 À 03)" : "RECAP OF COLLECTED PARAMETERS (STEPS 01 TO 03)"}</span>
           </span>
-          <span className="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold px-2 py-0.5 uppercase">
+          <span className="text-[10px] bg-purple-100 text-purple-800 border border-purple-300 font-bold px-2 py-0.5 uppercase">
             {isFr ? "✓ CONSOLIDÉ POUR PUBLICATION X" : "✓ CONSOLIDATED FOR X PUBLICATION"}
           </span>
         </div>
@@ -320,12 +320,12 @@ export const Phase4PostStudio: React.FC = () => {
             <div className="text-[10px] text-[#64748B] font-bold uppercase">{isFr ? "Étape 02 • Métier & Concept Retenu" : "Step 02 • Craft & Concept"}</div>
             <div className="font-black text-[#2563EB] line-clamp-1">{currentConcept?.name || 'Concept'}</div>
             <div className="text-[11px] text-[#475569] line-clamp-1">Angle: {currentConcept?.creative_skill_angle || 'Design'}</div>
-            <div className="text-[10px] text-emerald-700 font-bold">Impact: {currentConcept?.impact_potential || 95}/100</div>
+            <div className="text-[10px] text-purple-700 font-bold">Impact: {currentConcept?.impact_potential || 95}/100</div>
           </div>
 
           <div className="bg-white p-3 border border-[#E2E8F0] space-y-1">
             <div className="text-[10px] text-[#64748B] font-bold uppercase">{isFr ? "Étape 03 • Budget & Livrables" : "Step 03 • Budget & Deliverables"}</div>
-            <div className="font-black text-emerald-600">${budgetUsd.toLocaleString()} USD ({budgetCtr.toLocaleString()} CTR)</div>
+            <div className="font-black text-purple-600">${budgetUsd.toLocaleString()} USD ({budgetCtr.toLocaleString()} CTR)</div>
             <div className="text-[11px] text-[#475569] line-clamp-1">{isFr ? "Livrable :" : "Deliverable:"} {projectBrief?.deliverables?.[0]?.title || currentConcept?.creative_tasks?.[0]?.deliverable || 'Specifications'}</div>
             <div className="text-[10px] text-[#2563EB] font-bold">{isFr ? "Garantie 0% Frais Débit Superadmin" : "0% Fee Guarantee via Superadmin"}</div>
           </div>
@@ -426,7 +426,7 @@ export const Phase4PostStudio: React.FC = () => {
                     className={`text-[10px] font-bold px-2 py-0.5 border ${
                       isOverLimit
                         ? 'bg-red-50 text-red-700 border-red-300'
-                        : 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                        : 'bg-purple-50 text-purple-700 border-purple-300'
                     }`}
                   >
                     {charCount} / 280 {isFr ? "car." : "chars"}
@@ -506,7 +506,7 @@ export const Phase4PostStudio: React.FC = () => {
                   <span className="flex items-center space-x-1 hover:text-[#2563EB] cursor-pointer">
                     <MessageCircle className="w-4 h-4" /> <span>38</span>
                   </span>
-                  <span className="flex items-center space-x-1 hover:text-emerald-600 cursor-pointer">
+                  <span className="flex items-center space-x-1 hover:text-purple-600 cursor-pointer">
                     <Repeat2 className="w-4 h-4" /> <span>142</span>
                   </span>
                   <span className="flex items-center space-x-1 hover:text-red-600 cursor-pointer">
