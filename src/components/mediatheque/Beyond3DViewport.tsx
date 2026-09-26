@@ -296,7 +296,7 @@ export const Beyond3DViewport: React.FC<Beyond3DViewportProps> = ({ item, params
           <span>•</span>
           <span>FACES: <strong className="text-[#0F172A]">{stats.triangles.toLocaleString()}</strong></span>
           <span>•</span>
-          <span>FPS: <strong className="text-emerald-600">{stats.fps}</strong></span>
+          <span>FPS: <strong className="text-purple-600">{stats.fps}</strong></span>
         </div>
       </div>
 
