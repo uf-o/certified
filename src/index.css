@@ -10,8 +10,8 @@
   --bleu-roi: #2563EB;
   --bleu-hover: #1D4ED8;
   --bleu-ciel-teinte: #EFF6FF;
-  --accent-succes: #7C3AED;
-  --accent-succes-bg: #F5F3FF;
+  --accent-succes: #2563EB;
+  --accent-succes-bg: #EFF6FF;
   --texte-titre: #0F172A;
   --texte-courant: #334155;
   --texte-secondaire: #64748B;
@@ -229,7 +229,7 @@
   gap: 6px;
 }
 
-/* 4.5 — Badges Succès / Règlements (Vert) — Sans Texture Wax */
+/* 4.5 — Badges Succès / Règlements (Bleu) — Sans Texture Wax */
 .badge-success {
   background-color: var(--accent-succes-bg);
   color: var(--accent-succes);
@@ -240,7 +240,7 @@
   font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  border: 1px solid rgba(124, 58, 237, 0.2);
+  border: 1px solid rgba(37, 99, 235, 0.2);
   display: inline-flex;
   align-items: center;
   gap: 4px;
