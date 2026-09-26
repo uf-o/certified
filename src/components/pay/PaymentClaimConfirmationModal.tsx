@@ -62,7 +62,7 @@ export const PaymentClaimConfirmationModal: React.FC = () => {
                 <span className="font-display font-black text-lg text-[#0F172A] uppercase tracking-tight">
                   CERTIFIED PAY
                 </span>
-                <span className="px-2 py-0.5 bg-[#059669] text-white text-[10px] font-black uppercase tracking-wider">
+                <span className="px-2 py-0.5 bg-[#7C3AED] text-white text-[10px] font-black uppercase tracking-wider">
                   {isFr ? 'CRÉDITÉ' : 'CREDITED'}
                 </span>
               </div>
@@ -84,12 +84,12 @@ export const PaymentClaimConfirmationModal: React.FC = () => {
         {/* Body Content */}
         <div className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
           {/* Main Success Announcement Card */}
-          <div className="bg-gradient-to-br from-[#ECFDF5] via-white to-[#F0FDF4] border border-[#A7F3D0] p-5 text-center space-y-2 relative overflow-hidden">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-none mb-1 shadow-2xs">
-              <Sparkles className="w-8 h-8 text-emerald-600" />
+          <div className="bg-gradient-to-br from-[#F5F3FF] via-white to-[#FAF5FF] border border-[#DDD6FE] p-5 text-center space-y-2 relative overflow-hidden">
+            <div className="inline-flex items-center justify-center w-14 h-14 bg-purple-100 text-purple-700 border border-purple-300 rounded-none mb-1 shadow-2xs">
+              <Sparkles className="w-8 h-8 text-purple-600" />
             </div>
 
-            <div className="text-xs text-emerald-700 font-bold uppercase tracking-wider">
+            <div className="text-xs text-purple-700 font-bold uppercase tracking-wider">
               {isFr ? 'FÉLICITATIONS !' : 'CONGRATULATIONS!'}
             </div>
 
@@ -102,13 +102,13 @@ export const PaymentClaimConfirmationModal: React.FC = () => {
                 <>
                   Cette somme de <strong>{claimedReward.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} $ {claimedReward.currency}</strong> a été créditée avec succès sur votre compte{' '}
                   <strong className="text-[#0F172A]">{currentUser?.display_name || 'Utilisateur'}</strong> (
-                  <span className="font-mono text-emerald-700 font-bold">{currentUser?.code || 'CR-XXXX'}</span>).
+                  <span className="font-mono text-purple-700 font-bold">{currentUser?.code || 'CR-XXXX'}</span>).
                 </>
               ) : (
                 <>
                   The amount of <strong>${claimedReward.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} {claimedReward.currency}</strong> has been successfully credited to your account{' '}
                   <strong className="text-[#0F172A]">{currentUser?.display_name || 'User'}</strong> (
-                  <span className="font-mono text-emerald-700 font-bold">{currentUser?.code || 'CR-XXXX'}</span>).
+                  <span className="font-mono text-purple-700 font-bold">{currentUser?.code || 'CR-XXXX'}</span>).
                 </>
               )}
             </p>
