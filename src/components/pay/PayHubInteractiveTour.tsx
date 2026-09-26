@@ -108,7 +108,7 @@ export const PayHubInteractiveTour: React.FC<PayHubInteractiveTourProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
             <div className="p-3 bg-white border border-[#E2E8F0] rounded-md space-y-1">
               <div className="font-bold text-[#0F172A] flex items-center space-x-1.5 text-[11px]">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-purple-600 shrink-0" />
                 <span>{isFr ? 'Zéro Manipulation d’Espèces' : 'Zero Physical Cash Handling'}</span>
               </div>
               <p className="text-[11px] text-[#64748B]">
@@ -120,7 +120,7 @@ export const PayHubInteractiveTour: React.FC<PayHubInteractiveTourProps> = ({
 
             <div className="p-3 bg-white border border-[#E2E8F0] rounded-md space-y-1">
               <div className="font-bold text-[#0F172A] flex items-center space-x-1.5 text-[11px]">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-purple-600 shrink-0" />
                 <span>{isFr ? '0.00% Frais de Protocole' : '0.00% Transaction Fees'}</span>
               </div>
               <p className="text-[11px] text-[#64748B]">
@@ -164,12 +164,12 @@ export const PayHubInteractiveTour: React.FC<PayHubInteractiveTourProps> = ({
             </p>
           </div>
 
-          <div className="p-3 bg-emerald-50/60 border border-emerald-200 rounded-md space-y-1 text-emerald-950">
+          <div className="p-3 bg-purple-50/60 border border-purple-200 rounded-md space-y-1 text-purple-950">
             <div className="font-bold text-[11px] flex items-center space-x-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
               <span>{isFr ? 'Pourquoi sans espèces ?' : 'Why Cashless?'}</span>
             </div>
-            <p className="text-[11px] text-emerald-900 leading-relaxed">
+            <p className="text-[11px] text-purple-900 leading-relaxed">
               {isFr
                 ? "Vous n'avez pas besoin d'aller dans un bureau de change ni de manipuler des liasses de billets. Vos devises sont converties sur votre solde en temps réel au taux interbancaire certifié."
                 : 'No need to visit physical exchange counters or carry banknote bundles. Your balances are converted in real-time at certified reference rates.'}
@@ -208,12 +208,12 @@ export const PayHubInteractiveTour: React.FC<PayHubInteractiveTourProps> = ({
             </p>
           </div>
 
-          <div className="p-3 bg-emerald-50/60 border border-emerald-200 rounded-md space-y-1 text-emerald-950">
+          <div className="p-3 bg-purple-50/60 border border-purple-200 rounded-md space-y-1 text-purple-950">
             <div className="font-bold text-[11px] flex items-center space-x-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
               <span>{isFr ? 'Encaissement 100% Dématérialisé :' : '100% Cashless Collection:'}</span>
             </div>
-            <p className="text-[11px] text-emerald-900 leading-relaxed">
+            <p className="text-[11px] text-purple-900 leading-relaxed">
               {isFr
                 ? "Le client règle le montant en ligne d'un simple clic. Les fonds sont immédiatement crédités sur votre compte Certified, accompagnés de votre facture proforma scellée."
                 : 'The client completes payment digitally in one click. Net funds are instantly credited to your vault, accompanied by a cryptographically sealed invoice.'}
@@ -252,12 +252,12 @@ export const PayHubInteractiveTour: React.FC<PayHubInteractiveTourProps> = ({
             </p>
           </div>
 
-          <div className="p-3 bg-emerald-50/60 border border-emerald-200 rounded-md space-y-1 text-emerald-950">
+          <div className="p-3 bg-purple-50/60 border border-purple-200 rounded-md space-y-1 text-purple-950">
             <div className="font-bold text-[11px] flex items-center space-x-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
               <span>{isFr ? 'Règlement sans espèces :' : 'Zero Cash Settlement:'}</span>
             </div>
-            <p className="text-[11px] text-emerald-900 leading-relaxed">
+            <p className="text-[11px] text-purple-900 leading-relaxed">
               {isFr
                 ? "Aucun échange de billets de main à main ni d'attente de virement bancaire interbancaire de 48 heures. Le virement est atomique, immédiat et garanti à 0% de frais."
                 : 'No physical cash handoffs or 48-hour traditional interbank delays. Settlement is atomic, instant, and guaranteed at 0.00% fees.'}
@@ -296,12 +296,12 @@ export const PayHubInteractiveTour: React.FC<PayHubInteractiveTourProps> = ({
             </p>
           </div>
 
-          <div className="p-3 bg-emerald-50/60 border border-emerald-200 rounded-md space-y-1 text-emerald-950">
+          <div className="p-3 bg-purple-50/60 border border-purple-200 rounded-md space-y-1 text-purple-950">
             <div className="font-bold text-[11px] flex items-center space-x-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
               <span>{isFr ? 'Paiement sans contact sans liquide :' : 'Contactless Cash-Free Receiving:'}</span>
             </div>
-            <p className="text-[11px] text-emerald-900 leading-relaxed">
+            <p className="text-[11px] text-purple-900 leading-relaxed">
               {isFr
                 ? "Présentez simplement votre écran de téléphone ou partagez votre identifiant par message. Votre débiteur n'a qu'à scanner le QR Code pour vous envoyer l'argent directement."
                 : 'Simply show your screen or send your ID via message. The payer scans your QR Code or inputs your ID to credit your account immediately without touching cash.'}
@@ -340,12 +340,12 @@ export const PayHubInteractiveTour: React.FC<PayHubInteractiveTourProps> = ({
             </p>
           </div>
 
-          <div className="p-3 bg-emerald-50/60 border border-emerald-200 rounded-md space-y-1 text-emerald-950">
+          <div className="p-3 bg-purple-50/60 border border-purple-200 rounded-md space-y-1 text-purple-950">
             <div className="font-bold text-[11px] flex items-center space-x-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
               <span>{isFr ? 'Justificatif fiscal sans papier :' : 'Paperless Tax & Accounting Proof:'}</span>
             </div>
-            <p className="text-[11px] text-emerald-900 leading-relaxed">
+            <p className="text-[11px] text-purple-900 leading-relaxed">
               {isFr
                 ? "Remplace définitivement les tickets de caisse en papier et les carnets manuels. Les reçus Certified sont certifiés conformes pour vos déclarations comptables et fiscales."
                 : 'Replaces paper receipts and manual register books. Certified digital receipts serve as verifiable audit proof for tax and accounting compliance.'}
@@ -368,9 +368,9 @@ export const PayHubInteractiveTour: React.FC<PayHubInteractiveTourProps> = ({
         ? 'Gestion sécurisée de votre trésorerie globale et isolation des soldes'
         : 'Consolidated treasury management and isolated multi-currency balances',
       icon: User,
-      iconColor: 'text-emerald-600',
-      bgColor: 'bg-emerald-50',
-      borderColor: 'border-emerald-200',
+      iconColor: 'text-purple-600',
+      bgColor: 'bg-purple-50',
+      borderColor: 'border-purple-200',
       content: (
         <div className="space-y-3 text-xs leading-relaxed text-[#334155]">
           <div className="p-3 bg-white border border-[#E2E8F0] rounded-md space-y-1.5">
@@ -384,12 +384,12 @@ export const PayHubInteractiveTour: React.FC<PayHubInteractiveTourProps> = ({
             </p>
           </div>
 
-          <div className="p-3 bg-emerald-50/60 border border-emerald-200 rounded-md space-y-1 text-emerald-950">
+          <div className="p-3 bg-purple-50/60 border border-purple-200 rounded-md space-y-1 text-purple-950">
             <div className="font-bold text-[11px] flex items-center space-x-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
               <span>{isFr ? 'Trésorerie numérique souveraine :' : 'Sovereign Digital Treasury:'}</span>
             </div>
-            <p className="text-[11px] text-emerald-900 leading-relaxed">
+            <p className="text-[11px] text-purple-900 leading-relaxed">
               {isFr
                 ? "Vos fonds numériques sont cloisonnés sous votre propre identité avec isolation cryptographique. Vous gardez le contrôle direct de vos réserves sans passer par des banques physiques multiples."
                 : 'Your funds are cryptographically isolated under your identity. You maintain direct control over all balances without maintaining complex separate physical bank accounts.'}
@@ -469,7 +469,7 @@ export const PayHubInteractiveTour: React.FC<PayHubInteractiveTourProps> = ({
               >
                 <Icon className="w-3 h-3 shrink-0" />
                 <span>{s.step === 0 ? (isFr ? 'Introduction' : 'Intro') : `${s.step}`}</span>
-                {isCompleted && <Check className="w-2.5 h-2.5 ml-0.5 text-emerald-600" />}
+                {isCompleted && <Check className="w-2.5 h-2.5 ml-0.5 text-purple-600" />}
               </button>
             );
           })}
@@ -546,7 +546,7 @@ export const PayHubInteractiveTour: React.FC<PayHubInteractiveTourProps> = ({
                   onClose();
                   if (onNavigateToTab) onNavigateToTab('swap');
                 }}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-black uppercase tracking-wider shadow-xs flex items-center space-x-1.5 transition-all cursor-pointer"
+                className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-mono font-black uppercase tracking-wider shadow-xs flex items-center space-x-1.5 transition-all cursor-pointer"
               >
                 <Check className="w-4 h-4" />
                 <span>{isFr ? 'Compris & Terminer' : 'Done & Start Using'}</span>
