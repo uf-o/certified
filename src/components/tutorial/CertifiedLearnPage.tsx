@@ -5,7 +5,7 @@ import {
   BookOpen, Layers, CreditCard, Search, Sparkles, FileText, Wallet,
   ArrowRight, Lock, Globe2, Languages, UserCheck, Smartphone, FileDown,
   Database, Image, Music, QrCode, History, RefreshCw, Send, Link2,
-  ShieldCheck, HelpCircle, Gift
+  ShieldCheck, HelpCircle, Gift, Compass
 } from 'lucide-react';
 
 type LearnItem = {
