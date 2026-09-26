@@ -200,22 +200,22 @@ export const Phase5GetPaid: React.FC = () => {
 
             {/* Destination Beneficiary Account Verification (Google SSO) */}
             {isUserAuthenticated ? (
-              <div className="p-4 bg-emerald-50/70 border border-emerald-300 text-xs space-y-2">
-                <div className="flex items-center justify-between text-emerald-950 font-bold">
+              <div className="p-4 bg-purple-50/70 border border-purple-300 text-xs space-y-2">
+                <div className="flex items-center justify-between text-purple-950 font-bold">
                   <span className="flex items-center space-x-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <CheckCircle2 className="w-4 h-4 text-purple-600" />
                     <span>{isFr ? "Compte Bénéficiaire Vérifié (Votre Compte) :" : "Verified Beneficiary Account (Your Account):"}</span>
                   </span>
-                  <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-black border border-emerald-300 uppercase">
+                  <span className="px-2 py-0.5 bg-purple-100 text-purple-800 text-[10px] font-black border border-purple-300 uppercase">
                     {isFr ? "Vérifié Google" : "Google Verified"}
                   </span>
                 </div>
-                <div className="text-[11px] text-emerald-900 grid grid-cols-1 sm:grid-cols-2 gap-1 pt-1">
+                <div className="text-[11px] text-purple-900 grid grid-cols-1 sm:grid-cols-2 gap-1 pt-1">
                   <div>{isFr ? "Bénéficiaire :" : "Beneficiary:"} <span className="font-bold text-[#0F172A]">{currentUser.display_name}</span></div>
                   <div>{isFr ? "Identifiant :" : "Identifier:"} <span className="font-bold text-[#0F172A]">{currentUser.code}</span></div>
-                  <div className="sm:col-span-2">Email de réception: <span className="font-bold text-emerald-700">{sanitizeEmailForDisplay(currentUser.email)}</span></div>
+                  <div className="sm:col-span-2">Email de réception: <span className="font-bold text-purple-700">{sanitizeEmailForDisplay(currentUser.email)}</span></div>
                 </div>
-                <div className="text-[10px] text-emerald-700 font-semibold pt-1 border-t border-emerald-200">
+                <div className="text-[10px] text-purple-700 font-semibold pt-1 border-t border-purple-200">
                   {isFr
                     ? "✓ Le montant sera crédité en P2P instantanément et sans aucun frais sur votre portefeuille Pay Hub."
                     : "✓ P2P settlement will be credited instantly with 0% fee directly to your Pay Hub wallet."}
@@ -292,12 +292,12 @@ export const Phase5GetPaid: React.FC = () => {
                 </span>
               </button>
             ) : (
-              <div className="bg-emerald-50 border border-emerald-300 p-5 text-emerald-900 text-xs space-y-3">
+              <div className="bg-purple-50 border border-purple-300 p-5 text-purple-900 text-xs space-y-3">
                 <div className="flex items-center space-x-2 font-bold text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-700" />
+                  <CheckCircle2 className="w-5 h-5 text-purple-700" />
                   <span>{isFr ? "Règlement P2P Validé & Crédité dans le Pay Hub !" : "P2P Settlement Validated & Credited in Pay Hub!"}</span>
                 </div>
-                <p className="text-emerald-800 text-[11px] leading-relaxed">
+                <p className="text-purple-800 text-[11px] leading-relaxed">
                   {isFr
                     ? `Le montant de ${payoutAmount.toLocaleString()} ${selectedCurrency} a été transféré en P2P sans frais vers votre portefeuille Pay Hub. La propriété intellectuelle a été légalement transférée à Certified et la facture a été scellée.`
                     : `The amount of ${payoutAmount.toLocaleString()} ${selectedCurrency} was transferred via P2P with 0% fee to your Pay Hub wallet. IP is transferred to Certified and invoice sealed.`}
