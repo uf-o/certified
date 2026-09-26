@@ -320,7 +320,22 @@ a[class~="bg-[#2563EB]"],
   background: #2563EB;
 }
 
-
-
-
-
+/* CERTIFIED theme enforcement: all green/emerald UI utilities use the primary blue theme. */
+[class*="text-green-"], [class*="text-emerald-"] {
+  color: #2563EB !important;
+}
+[class*="bg-green-"], [class*="bg-emerald-"] {
+  background-color: #2563EB !important;
+}
+[class*="border-green-"], [class*="border-emerald-"] {
+  border-color: #2563EB !important;
+}
+[class*="ring-green-"], [class*="ring-emerald-"] {
+  --tw-ring-color: #2563EB !important;
+}
+[class*="fill-green-"], [class*="fill-emerald-"] {
+  fill: #2563EB !important;
+}
+[class*="stroke-green-"], [class*="stroke-emerald-"] {
+  stroke: #2563EB !important;
+}
