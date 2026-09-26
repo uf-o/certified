@@ -42,8 +42,8 @@ export const DesignSystemModal: React.FC<DesignSystemModalProps> = ({ isOpen, on
   --bleu-roi: #2563EB;            /* Bleu Roi Certifié primaire (Invariable) */
   --bleu-hover: #1D4ED8;          /* États de survol / focalisation */
   --bleu-ciel-teinte: #EFF6FF;    /* Puces d'information douces */
-  --vert-succes: #059669;         /* 0.00% Zero-Fee & Règlements */
-  --vert-succes-bg: #ECFDF5;      /* Fond badges validés */
+  --vert-succes: #7C3AED;         /* 0.00% Zero-Fee & Règlements */
+  --vert-succes-bg: #F5F3FF;      /* Fond badges validés */
   --texte-titre: #0F172A;         /* Titres majeurs (Slate-900) */
   --texte-courant: #334155;       /* Corps de texte (Slate-700) */
   --texte-secondaire: #64748B;    /* Métadonnées & devises (Slate-500) */
@@ -446,7 +446,7 @@ export const DesignSystemModal: React.FC<DesignSystemModalProps> = ({ isOpen, on
                       <tr className="bg-white hover:bg-[#F8FAFC]">
                         <td className="px-4 py-2.5 font-mono text-[#0F172A] font-bold">TX-2026-0922-8841</td>
                         <td className="px-4 py-2.5 font-mono text-[#0F172A] font-bold">25,000.00 $</td>
-                        <td className="px-4 py-2.5 font-mono text-emerald-600 font-bold">0.00 $ (0.00%)</td>
+                        <td className="px-4 py-2.5 font-mono text-purple-600 font-bold">0.00 $ (0.00%)</td>
                         <td className="px-4 py-2.5 font-mono text-[#2563EB] font-black">25,000.00 $</td>
                         <td className="px-4 py-2.5">
                           <span className="badge-success">EXÉCUTÉ</span>
@@ -497,8 +497,8 @@ export const DesignSystemModal: React.FC<DesignSystemModalProps> = ({ isOpen, on
                   { name: 'Bleu Ciel Teinté', hex: '#EFF6FF', role: 'Puces douces secondaires (sans texture)', textDark: true },
                   { name: 'Fond Principal (Light)', hex: '#F8FAFC', role: 'Arrière-plan global de l\'application', textDark: true },
                   { name: 'Surface Cartes', hex: '#FFFFFF', role: 'Surfaces de premier plan & formulaires', textDark: true },
-                  { name: 'Vert Succès / Règlements', hex: '#059669', role: '0.00% Zero-Fee, statuts validés', textDark: false },
-                  { name: 'Fond Vert Doux', hex: '#ECFDF5', role: 'Arrière-plan badges validés', textDark: true },
+                  { name: 'Vert Succès / Règlements', hex: '#7C3AED', role: '0.00% Zero-Fee, statuts validés', textDark: false },
+                  { name: 'Fond Vert Doux', hex: '#F5F3FF', role: 'Arrière-plan badges validés', textDark: true },
                   { name: 'Texte Titres (Contraste élevé)', hex: '#0F172A', role: 'Titres majeurs, marques, en-têtes', textDark: false },
                   { name: 'Texte Courant', hex: '#334155', role: 'Descriptions, corps de texte général', textDark: false },
                   { name: 'Texte Secondaire', hex: '#64748B', role: 'Métadonnées, devises, horodatages', textDark: false },
@@ -553,7 +553,7 @@ export const DesignSystemModal: React.FC<DesignSystemModalProps> = ({ isOpen, on
         {/* MODAL FOOTER */}
         <div className="px-5 py-3 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between text-xs">
           <div className="text-[11px] text-[#64748B] flex items-center space-x-1.5">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <ShieldCheck className="w-4 h-4 text-purple-600" />
             <span>{isFr ? "Charte Graphique Officielle CERTIFIED — Conforme & Appliquée" : "CERTIFIED Official Graphic Charter — Compliant & Applied"}</span>
           </div>
 
