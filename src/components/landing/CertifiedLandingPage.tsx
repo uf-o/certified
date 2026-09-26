@@ -138,7 +138,7 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
       displayUrl: 'wrld-image-school.vercel.app',
       icon: Palette,
       badge: 'VISUAL & 3D',
-      color: '#059669',
+      color: '#7C3AED',
       description: isFr
         ? "École d'avant-garde dédiée à la direction artistique contemporaine, l'imagerie numérique haute définition, l'identité de marque, la 3D stylisée, l'animation et le design visuel futuriste pour les marques, le divertissement et le web spatial."
         : "Cutting-edge academy for art direction, high-definition digital imaging, brand identity, stylized 3D, animation, and futuristic visual design.",
@@ -696,7 +696,7 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
                   ? "Vous suivez vos cours en ligne tout en effectuant vos premières missions rémunérées en parallèle. Vous êtes libre géographiquement : gagnez des devises fortes et effectuez des transactions P2P directes sans intermédiaire dans le Pay Hub."
                   : "Study online while fulfilling real client milestones in parallel. Enjoy borderless mobility: earn strong global currencies and manage direct P2P transactions without intermediaries in the Pay Hub."}
               </p>
-              <div className="pt-2 text-[10px] text-[#059669] font-black uppercase flex items-center gap-1">
+              <div className="pt-2 text-[10px] text-[#7C3AED] font-black uppercase flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>{isFr ? 'Liberté Financière & Mobilité' : 'Financial Freedom & Mobility'}</span>
               </div>
