@@ -327,6 +327,34 @@ export const CertifiedLearnPage: React.FC = () => {
       ]
     },
     {
+      icon: Wallet,
+      title: 'Budget projet — réclamer et utiliser un budget',
+      simple: 'Chaque projet possède son propre budget, séparé du salaire. Le budget peut être augmenté sans plafond et sert à financer les besoins du projet.',
+      steps: [
+        'Ouvre Pay Hub → Budget projet.',
+        'Sélectionne le projet en cours.',
+        'Entre le montant à allouer puis clique sur « Réclamer budget ».',
+        'Le montant augmente le budget disponible du projet sans modifier ton salaire.',
+        'Pour une dépense, indique le montant, le prestataire, la catégorie et l’objet.',
+        'Génère le lien de paiement et envoie-le au prestataire.',
+        'Le montant reste réservé jusqu’à la validation du lien par le prestataire.',
+        'Après validation, le montant passe de disponible à dépensé et le prestataire est crédité.'
+      ]
+    },
+    {
+      icon: UserCheck,
+      title: 'Réseau professionnel & Chat',
+      simple: 'Le réseau permet de rechercher d’autres utilisateurs, de les ajouter comme professionnels liés et de discuter directement avec eux.',
+      steps: [
+        'Ouvre Pay Hub → Réseau professionnel & Chat.',
+        'Recherche une personne par nom, identifiant ou code CERTIFIED.',
+        'Clique sur « Ajouter » pour créer le lien professionnel.',
+        'Lorsqu’un professionnel est lié, son statut apparaît comme « Lié ».',
+        'Clique sur « Chat » pour ouvrir la conversation.',
+        'Écris ton message puis envoie-le.'
+      ]
+    },
+    {
       icon: Layers,
       title: 'Navigation principale',
       simple: 'Les trois grandes catégories servent à passer rapidement d’une partie de CERTIFIED à une autre.',
@@ -470,6 +498,34 @@ export const CertifiedLearnPage: React.FC = () => {
       title: 'Profile menu — account and settings',
       simple: 'The profile menu groups the main actions related to your account.',
       steps: ['Click your avatar in the top-right corner.', 'Review your profile and balances.', 'From this menu you can also open the generator, PDF manual or lock the app.']
+    },
+    {
+      icon: Wallet,
+      title: 'Project Budget — claim and use a project budget',
+      simple: 'Every project has its own budget, separate from salary. The budget can be increased without a maximum cap and is used to fund project needs.',
+      steps: [
+        'Open Money → Project Budget.',
+        'Select the active project.',
+        'Enter the amount to allocate and click “Claim Budget”.',
+        'The amount increases the project budget without changing your salary.',
+        'For a project expense, enter the amount, provider, category and purpose.',
+        'Generate the payment link and send it to the provider.',
+        'The amount remains reserved until the provider validates the link.',
+        'After validation, the amount moves from available to spent and the provider is credited.'
+      ]
+    },
+    {
+      icon: UserCheck,
+      title: 'Professional Network & Chat',
+      simple: 'The network lets you search for other users, add them as linked professionals and chat with them directly.',
+      steps: [
+        'Open Money → Professional Network & Chat.',
+        'Search by name, username or CERTIFIED code.',
+        'Click “Add” to create a professional link.',
+        'Linked professionals are shown with the “Linked” status.',
+        'Click “Chat” to open the conversation.',
+        'Write and send your message.'
+      ]
     },
     {
       icon: Layers,
