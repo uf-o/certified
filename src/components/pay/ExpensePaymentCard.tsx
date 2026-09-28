@@ -7,6 +7,10 @@ type ExpenseCategory = 'FOOD' | 'TRANSPORT' | 'SERVICES' | 'OTHER';
 export const ExpensePaymentCard: React.FC = () => {
   const { currentUser, currencies, formatCurrencyAmount, addToast, language } = useApp();
   const isFr = language === 'fr';
+  const [projects, setProjects] = useState<any[]>([]);
+  const [projectId, setProjectId] = useState('');
+  const [claimAmount, setClaimAmount] = useState('');
+  const [budgetLoading, setBudgetLoading] = useState(false);
   const [amount, setAmount] = useState('');
   const [currency, setCurrency] = useState('FCFA');
   const [purpose, setPurpose] = useState('');
@@ -17,6 +21,33 @@ export const ExpensePaymentCard: React.FC = () => {
   const [status, setStatus] = useState<'idle'|'active'|'claimed'>('idle');
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (!currentUser) return;
+    fetch(`/api/pay/projects?user_id=${currentUser.id}`).then(r => r.json()).then(d => {
+      if (Array.isArray(d.projects)) {
+        setProjects(d.projects);
+        if (!projectId && d.projects[0]) { setProjectId(d.projects[0].id); setCurrency(d.projects[0].currency || 'USD'); }
+      }
+    }).catch(() => {});
+  }, [currentUser?.id]);
+
+  const selectedProject = projects.find(p => p.id === projectId);
+
+  const claimBudget = async () => {
+    if (!currentUser || !projectId) return;
+    const value = Number(claimAmount);
+    if (!value || value <= 0) return addToast('error', isFr ? 'Montant invalide' : 'Invalid amount', isFr ? 'Entrez le montant à allouer au projet.' : 'Enter the amount to allocate to the project.');
+    setBudgetLoading(true);
+    try {
+      const res = await fetch(`/api/pay/projects/${projectId}/claim-budget`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ user_id: currentUser.id, amount: value, currency: selectedProject?.currency || currency }) });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Unable to allocate budget.');
+      setProjects(prev => prev.map(p => p.id === projectId ? {...p, budget:data.budget} : p));
+      setClaimAmount('');
+      addToast('success', isFr ? 'Budget réclamé' : 'Budget claimed', `${value.toLocaleString()} ${data.budget.currency} ${isFr ? 'alloués au projet.' : 'allocated to the project.'}`);
+    } catch (e:any) { addToast('error', isFr ? 'Échec' : 'Failed', e.message); } finally { setBudgetLoading(false); }
+  };
+
   const categories = [
     { id: 'FOOD', label: isFr ? 'Alimentation' : 'Food', icon: Utensils },
     { id: 'TRANSPORT', label: isFr ? 'Déplacement' : 'Transport', icon: Car },
@@ -25,7 +56,8 @@ export const ExpensePaymentCard: React.FC = () => {
   ] as const;
 
   const generate = async () => {
-    if (!currentUser) return addToast('error', isFr ? 'Connexion requise' : 'Login required', isFr ? 'Connectez-vous pour créer une dépense.' : 'Log in to create an expense.');
+    if (!currentUser) return addToast('error', isFr ? 'Connexion requise' : 'Login required', isFr ? 'Connectez-vous pour gérer le budget.' : 'Log in to manage the budget.');
+    if (!projectId) return addToast('error', isFr ? 'Projet requis' : 'Project required', isFr ? 'Sélectionnez un projet en cours.' : 'Select an active project.');
     const value = Number(amount);
     if (!value || value <= 0 || !purpose.trim() || !provider.trim()) {
       return addToast('error', isFr ? 'Informations manquantes' : 'Missing information', isFr ? 'Renseignez le montant, le motif et le prestataire.' : 'Enter amount, purpose and provider.');
@@ -35,12 +67,13 @@ export const ExpensePaymentCard: React.FC = () => {
       const res = await fetch('/api/pay/create-expense', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id: currentUser.id, amount: value, currency, purpose: purpose.trim(), provider: provider.trim(), category })
+        body: JSON.stringify({ user_id: currentUser.id, project_id: projectId, amount: value, currency: selectedProject?.currency || currency, purpose: purpose.trim(), provider: provider.trim(), category })
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.error || 'Unable to create expense.');
       setPaymentUrl(data.payment_url);
       setExpenseId(data.expense.id);
+      if (data.budget) setProjects(prev => prev.map(p => p.id === projectId ? {...p, budget:data.budget} : p));
       setStatus('active');
       addToast('success', isFr ? 'Lien de dépense généré' : 'Expense payment link generated', isFr ? 'Copiez le lien et envoyez-le au prestataire. Il devra le valider.' : 'Copy the link and send it to the provider. They must validate it.');
     } catch (e: any) {
@@ -59,9 +92,25 @@ export const ExpensePaymentCard: React.FC = () => {
       <div className="bg-white border border-[#CBD5E1] p-5 sm:p-7">
         <div className="flex items-center gap-3 mb-5">
           <div className="w-10 h-10 bg-[#EFF6FF] border border-[#2563EB] flex items-center justify-center"><Link2 className="w-5 h-5 text-[#2563EB]" /></div>
-          <div><div className="text-[10px] font-mono font-black uppercase text-[#2563EB]">PAY HUB / EXPENSE SETTLEMENT</div><h2 className="text-xl font-display font-black uppercase">{isFr ? 'Dépenser le budget' : 'Spend budget'}</h2></div>
+          <div><div className="text-[10px] font-mono font-black uppercase text-[#2563EB]">PAY HUB / PROJECT BUDGET</div><h2 className="text-xl font-display font-black uppercase">{isFr ? 'Budget du projet' : 'Project budget'}</h2></div>
         </div>
-        <p className="text-xs text-[#64748B] mb-6">{isFr ? 'Créez la dépense, générez son lien et envoyez ce lien au prestataire. Le budget reste réservé jusqu’à sa validation.' : 'Create the expense, generate its link and send it to the provider. The budget remains reserved until validation.'}</p>
+        <p className="text-xs text-[#64748B] mb-6">{isFr ? 'Chaque projet en cours possède son propre budget, distinct du salaire. Réclamez des fonds pour le projet puis utilisez-les pour régler les dépenses nécessaires au travail.' : 'Create the expense, generate its link and send it to the provider. The budget remains reserved until validation.'}</p>
+
+        <label className="block text-[10px] font-mono font-black uppercase text-[#475569] mb-4">Projet en cours / Active project
+          <select value={projectId} onChange={e => { setProjectId(e.target.value); const p=projects.find(x=>x.id===e.target.value); if(p) setCurrency(p.currency || 'USD'); }} className="w-full mt-1 border border-[#CBD5E1] px-3 py-3 text-sm bg-white">
+            {projects.length ? projects.map(p => <option key={p.id} value={p.id}>{p.title}{p.company_name ? ' — ' + p.company_name : ''}</option>) : <option value="">Aucun projet disponible</option>}
+          </select>
+        </label>
+        {selectedProject && <div className="grid grid-cols-3 gap-2 mb-5">
+          <div className="border border-[#CBD5E1] p-3"><div className="text-[9px] font-mono uppercase text-[#64748B]">Alloué</div><div className="font-mono font-black text-sm">{selectedProject.budget.allocated_amount.toLocaleString()} {selectedProject.budget.currency}</div></div>
+          <div className="border border-[#CBD5E1] p-3"><div className="text-[9px] font-mono uppercase text-[#64748B]">Dépensé</div><div className="font-mono font-black text-sm">{selectedProject.budget.spent_amount.toLocaleString()} {selectedProject.budget.currency}</div></div>
+          <div className="border border-[#2563EB] bg-[#EFF6FF] p-3"><div className="text-[9px] font-mono uppercase text-[#2563EB]">Disponible</div><div className="font-mono font-black text-sm text-[#2563EB]">{selectedProject.budget.available_amount.toLocaleString()} {selectedProject.budget.currency}</div></div>
+        </div>}
+        <div className="p-4 mb-5 bg-[#F8FAFC] border border-[#CBD5E1]">
+          <div className="flex items-center gap-2 mb-3"><span className="text-xs font-mono font-black uppercase">Réclamer budget</span></div>
+          <div className="flex gap-2"><input type="number" min="0" value={claimAmount} onChange={e=>setClaimAmount(e.target.value)} placeholder="Montant à allouer au projet" className="flex-1 border border-[#CBD5E1] px-3 py-3 text-sm"/><button onClick={claimBudget} disabled={budgetLoading || !selectedProject} className="px-4 bg-[#2563EB] text-white text-[10px] font-mono font-black uppercase disabled:opacity-50">{budgetLoading ? 'Allocation...' : 'Réclamer budget'}</button></div>
+          <p className="text-[10px] text-[#64748B] mt-2">Aucune limite : chaque réclamation augmente le budget du projet. Le budget est distinct du salaire.</p>
+        </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
           {categories.map(c => { const Icon = c.icon; return <button key={c.id} type="button" onClick={() => setCategory(c.id)} className={`p-3 border text-left ${category===c.id ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1]'}`}><Icon className="w-4 h-4 mb-2" /><span className="text-[10px] font-mono font-black uppercase">{c.label}</span></button>; })}
