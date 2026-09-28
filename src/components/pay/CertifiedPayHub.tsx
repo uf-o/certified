@@ -3,6 +3,8 @@ import { useApp } from '../../context/AppContext.js';
 import { SwapCard } from './SwapCard.js';
 import { PaymentLinkCard } from './PaymentLinkCard.js';
 import { TransferCard } from './TransferCard.js';
+import { ExpensePaymentCard } from './ExpensePaymentCard.js';
+import { ProfessionalNetwork } from './ProfessionalNetwork.js';
 import { ReferralRewardsHub } from './ReferralRewardsHub.js';
 import { PayHubInteractiveTour } from './PayHubInteractiveTour.js';
 import { OfficialCertificationBadge } from '../OfficialCertificationBadge.js';
@@ -399,6 +401,14 @@ export const CertifiedPayHub: React.FC = () => {
             <div className="py-2">
               <PaymentLinkCard />
             </div>
+          )}
+
+          {payTab === 'expense' && (
+            <ExpensePaymentCard />
+          )}
+
+          {payTab === 'network' && (
+            <ProfessionalNetwork />
           )}
 
           {payTab === 'referral' && (
