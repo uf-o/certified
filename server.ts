@@ -1339,7 +1339,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
         created_at: new Date().toISOString()
       };
       expenseRecords.set(expense.token, expense);
-      const paymentUrl = `/app?claim_link=${encodeURIComponent(expense.token)}`;
+      const paymentUrl = `/app?expense=${encodeURIComponent(expense.token)}`;
       return res.json({ success:true, expense, payment_url:paymentUrl, updated_balances:masterDb.getUserBalances(user_id) });
     } catch (err:any) {
       return res.status(500).json({ success:false, error:err.message || 'Erreur de création de dépense.' });
