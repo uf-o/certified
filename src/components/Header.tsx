@@ -175,12 +175,12 @@ export const Header: React.FC = () => {
       badge: 'LINK'
     },
     {
-      id: 'expense',
+      id: 'budget',
       num: 3,
       code: 'P-03',
-      label: isFr ? 'Dépenses' : 'Expenses',
+      label: isFr ? 'Budget' : 'Budget',
       fullLabel: isFr ? '3. Dépenses & liens de paiement' : '3. Expenses & payment links',
-      desc: isFr ? 'Créer une dépense, réserver le budget et envoyer le lien au prestataire pour validation' : 'Create an expense, reserve the budget and send the provider a validation link',
+      desc: isFr ? 'Gérer le budget d’un projet et envoyer des liens de paiement aux prestataires' : 'Manage a project budget and send payment links to providers',
       icon: Link2,
       badge: 'BUDGET'
     },
