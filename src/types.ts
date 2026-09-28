@@ -254,8 +254,22 @@ export interface ProjectBrief {
   budget_ctr: number;
   created_at: string;
   updated_at: string;
+  owner_user_id?: string;
+  status?: 'active' | 'completed' | 'archived';
 }
 
+export interface ProjectBudget {
+  id: string;
+  project_id: string;
+  owner_user_id: string;
+  currency: string;
+  allocated_amount: number;
+  spent_amount: number;
+  available_amount: number;
+  status: 'active' | 'closed';
+  created_at: string;
+  updated_at: string;
+}
 
 export interface PostStudioAsset {
   id: string;
