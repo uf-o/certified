@@ -175,6 +175,26 @@ export const Header: React.FC = () => {
       badge: 'LINK'
     },
     {
+      id: 'expense',
+      num: 3,
+      code: 'P-03',
+      label: isFr ? 'Dépenses' : 'Expenses',
+      fullLabel: isFr ? '3. Dépenses & liens de paiement' : '3. Expenses & payment links',
+      desc: isFr ? 'Créer une dépense, réserver le budget et envoyer le lien au prestataire pour validation' : 'Create an expense, reserve the budget and send the provider a validation link',
+      icon: Link2,
+      badge: 'BUDGET'
+    },
+    {
+      id: 'network',
+      num: 4,
+      code: 'P-04',
+      label: isFr ? 'Réseau pro' : 'Pro Network',
+      fullLabel: isFr ? '4. Réseau professionnel & Chat' : '4. Professional Network & Chat',
+      desc: isFr ? 'Découvrir des professionnels, les ajouter comme professionnels liés et discuter' : 'Discover professionals, add professional links and chat',
+      icon: Users,
+      badge: 'SOCIAL'
+    },
+    {
       id: 'referral',
       num: 3,
       code: 'P-03',
