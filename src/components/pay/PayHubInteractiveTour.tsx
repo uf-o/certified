@@ -27,7 +27,7 @@ export interface PayHubInteractiveTourProps {
   isFr: boolean;
   isOpen: boolean;
   onClose: () => void;
-  onNavigateToTab?: (tab: 'swap' | 'payment_link' | 'transfer' | 'receive' | 'history' | 'profile') => void;
+  onNavigateToTab?: (tab: 'swap' | 'payment_link' | 'referral' | 'transfer' | 'receive' | 'history' | 'profile') => void;
   currentActiveTab?: string;
 }
 
@@ -408,7 +408,7 @@ export const PayHubInteractiveTour: React.FC<PayHubInteractiveTourProps> = ({
   const currentStepData = steps[currentStep];
   const StepIcon = currentStepData.icon;
 
-  const handleJumpToTab = (tabId: 'swap' | 'payment_link' | 'transfer' | 'receive' | 'history' | 'profile') => {
+  const handleJumpToTab = (tabId: 'swap' | 'payment_link' | 'referral' | 'transfer' | 'receive' | 'history' | 'profile') => {
     if (onNavigateToTab) {
       onNavigateToTab(tabId);
     }

@@ -1,5 +1,5 @@
 export type ModuleType = 'market' | 'pay' | 'tutorial';
-export type MarketView = 'workflow' | 'mediatheque' | 'audiotheque';
+export type MarketView = 'workflow' | 'mediatheque' | 'audiotheque' | 'deliverables' | 'teams';
 
 export type MarketPhase = 0 | 1 | 2 | 3 | 4 | 5;
 
@@ -482,7 +482,7 @@ export interface BeyondModelParams {
   coreType: 'spherical' | 'toroidal' | 'crystalline' | 'cylindrical';
   coreIntensity: number;
   materialFinish: 'pearl_white' | 'titanium_brushed' | 'obsidian_black';
-  energyColor: 'royal_blue' | 'success_green' | 'ultraviolet' | 'pure_white';
+  energyColor: 'royal_blue' | 'success_purple' | 'success_green' | 'ultraviolet' | 'pure_white';
   wireframe: boolean;
   levitationAnimation: boolean;
   pulseAnimation: boolean;
@@ -535,5 +535,67 @@ export interface Beyond3DItem {
     | 'arch_torus_station'
     | 'arch_biodome'
     | 'arch_pylon_conduit';
+}
+
+// ==========================================
+// REFERRAL MISSIONS & NOTIFICATIONS
+// ==========================================
+
+export interface ReferralMission {
+  id: string;
+  code: string;
+  title: string;
+  titleEn: string;
+  description: string;
+  descriptionEn: string;
+  targetCount: number;
+  currentCount: number;
+  rewardCtr: number;
+  rewardFiat?: {
+    amount: number;
+    currency: string;
+  };
+  bonusBadge?: string;
+  type: 'share' | 'invite_one' | 'invite_three' | 'first_transaction';
+  isCompleted: boolean;
+  isClaimed: boolean;
+  expiresAt: string;
+}
+
+export interface ReferredFriend {
+  id: string;
+  name: string;
+  code: string;
+  date: string;
+  status: 'joined' | 'verified' | 'active_transactor';
+  rewardEarnedCtr: number;
+  rewardEarnedFiat?: string;
+}
+
+export interface UserReferralState {
+  userId: string;
+  referralCode: string;
+  totalFriendsInvited: number;
+  totalEarningsCtr: number;
+  tier: 'bronze' | 'silver' | 'gold' | 'diamond';
+  tierProgress: number; // 0 to 100%
+  nextTierTarget: number;
+  lastDailyReset: string;
+  dailyMissions: ReferralMission[];
+  recentReferrals: ReferredFriend[];
+}
+
+export interface AppNotification {
+  id: string;
+  userId?: string;
+  type: 'referral_missions_daily' | 'referral_reward' | 'payment_link' | 'system';
+  title: string;
+  titleEn?: string;
+  body: string;
+  bodyEn?: string;
+  timestamp: string;
+  read: boolean;
+  actionUrl?: string;
+  icon?: string;
 }
 

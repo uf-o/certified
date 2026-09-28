@@ -14,6 +14,14 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    match /certified_referrals/{userId} {
+      allow read, write: if true;
+    }
+
+    match /certified_notifications/{notificationId} {
+      allow read, write: if true;
+    }
+
     match /certified_shared_briefs/{briefId} {
       allow read, write: if true;
     }

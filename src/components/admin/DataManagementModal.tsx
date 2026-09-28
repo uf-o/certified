@@ -16,9 +16,11 @@ import {
   ArrowRight,
   FileSpreadsheet,
   Check,
-  Link2
+  Link2,
+  FolderGit2
 } from 'lucide-react';
 import { PaymentLinkCard } from '../pay/PaymentLinkCard.js';
+import { AdminProjectAuditView } from './AdminProjectAuditView.js';
 
 export const DataManagementModal: React.FC = () => {
   const {
@@ -37,7 +39,7 @@ export const DataManagementModal: React.FC = () => {
 
   const isFr = language === 'fr';
 
-  const [activeTab, setActiveTab] = useState<'generator' | 'export' | 'import' | 'audit' | 'payment_link'>('generator');
+  const [activeTab, setActiveTab] = useState<'projects_history' | 'generator' | 'export' | 'import' | 'audit' | 'payment_link'>('projects_history');
   const [selectedDataset, setSelectedDataset] = useState('companies');
   const [importJson, setImportJson] = useState('');
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
@@ -141,6 +143,17 @@ export const DataManagementModal: React.FC = () => {
         {/* Tab switcher */}
         <div className="flex border-b border-[#E2E8F0] bg-[#F8FAFC] px-5 pt-2 text-xs overflow-x-auto">
           <button
+            onClick={() => setActiveTab('projects_history')}
+            className={`px-4 py-2 border-b-2 font-black uppercase cursor-pointer tracking-wider flex items-center space-x-1.5 shrink-0 ${
+              activeTab === 'projects_history'
+                ? 'border-[#2563EB] text-[#2563EB] bg-white'
+                : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
+            }`}
+          >
+            <FolderGit2 className="w-3.5 h-3.5 text-[#2563EB]" />
+            <span>{isFr ? "Historique Projets & Dépenses" : "Projects History & Expenses"}</span>
+          </button>
+          <button
             onClick={() => setActiveTab('generator')}
             className={`px-4 py-2 border-b-2 font-black uppercase cursor-pointer tracking-wider flex items-center space-x-1.5 shrink-0 ${
               activeTab === 'generator'
@@ -196,6 +209,10 @@ export const DataManagementModal: React.FC = () => {
 
         {/* Modal content */}
         <div className="p-6 overflow-y-auto flex-1 space-y-6 text-xs text-[#0F172A]">
+          {activeTab === 'projects_history' && (
+            <AdminProjectAuditView />
+          )}
+
           {activeTab === 'generator' && (
             <div className="space-y-6">
               {/* Main Generation Banner */}

@@ -9,6 +9,9 @@ import { Phase5GetPaid } from './components/market/Phase5GetPaid.js';
 import { CertifiedPayHub } from './components/pay/CertifiedPayHub.js';
 import { CertifiedMediathequePage } from './components/mediatheque/CertifiedMediatheque3DPage.js';
 import { CertifiedAudioLibraryPage } from './components/audio/CertifiedAudioLibraryPage.js';
+import { DeliverablesVaultHub } from './components/market/DeliverablesVaultHub.js';
+import { TeamsAndProjectsHub } from './components/market/TeamsAndProjectsHub.js';
+import { RecipientExpenseValidationModal } from './components/market/RecipientExpenseValidationModal.js';
 import { ReceiptModal } from './components/pay/ReceiptModal.js';
 import { PaymentClaimConfirmationModal } from './components/pay/PaymentClaimConfirmationModal.js';
 import { DataManagementModal } from './components/admin/DataManagementModal.js';
@@ -188,11 +191,26 @@ const MainContent: React.FC = () => {
       {module === 'market' ? (
         <div className="space-y-6 relative z-10">
           <nav aria-label="Market sub-navigation" className="flex flex-wrap items-center gap-2 bg-white border border-[#CBD5E1] p-2">
-            <button type="button" onClick={() => setMarketView('workflow')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all ${marketView === 'workflow' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Étapes Market (01→05)</button>
-            <button type="button" onClick={() => setMarketView('mediatheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all ${marketView === 'mediatheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Médiathèque</button>
-            <button type="button" onClick={() => setMarketView('audiotheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all ${marketView === 'audiotheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Audiothèque</button>
+            <button type="button" onClick={() => setMarketView('workflow')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer ${marketView === 'workflow' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Étapes Job (01→05)</button>
+            <button type="button" onClick={() => setMarketView('deliverables')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer flex items-center space-x-1.5 ${marketView === 'deliverables' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE] hover:border-[#2563EB]'}`}>
+              <span>Dépôt & Coffre Livrables (1 Go)</span>
+              <span className="px-1.5 py-0.2 text-[8px] font-black uppercase bg-white text-[#2563EB] border border-[#BFDBFE]">Coffre</span>
+            </button>
+            <button type="button" onClick={() => setMarketView('teams')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer flex items-center space-x-1.5 ${marketView === 'teams' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE] hover:border-[#2563EB]'}`}>
+              <span>Équipes & Projets</span>
+              <span className="px-1.5 py-0.2 text-[8px] font-black uppercase bg-[#2563EB] text-white border border-[#1D4ED8]">Nouveau</span>
+            </button>
+            <button type="button" onClick={() => setMarketView('mediatheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer ${marketView === 'mediatheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Médiathèque</button>
+            <button type="button" onClick={() => setMarketView('audiotheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer ${marketView === 'audiotheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Audiothèque</button>
           </nav>
-          {marketView === 'audiotheque' ? (
+          {marketView === 'teams' ? (
+            <TeamsAndProjectsHub
+              onGoToDeliverables={() => setMarketView('deliverables')}
+              onGoToWorkflow={() => setMarketView('workflow')}
+            />
+          ) : marketView === 'deliverables' ? (
+            <DeliverablesVaultHub />
+          ) : marketView === 'audiotheque' ? (
             audiothequeUnlocked ? (
               <CertifiedAudioLibraryPage />
             ) : (
@@ -390,21 +408,45 @@ class CertifiedErrorBoundary extends React.Component<
 
 const AppContainer: React.FC = () => {
   const { viewMode, setViewMode, language, setLanguage } = useApp() as any;
+  const [urlValidateExpenseCode, setUrlValidateExpenseCode] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('validateExpense');
+      if (code) {
+        setUrlValidateExpenseCode(code);
+      }
+    }
+  }, []);
 
   if (viewMode === 'landing') {
     return (
-      <CertifiedLandingPage
-        onLaunchApp={() => setViewMode('app')}
-        language={language}
-        onToggleLanguage={setLanguage}
-      />
+      <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] tech-grid-subtle flex flex-col font-sans selection:bg-[#2563EB] selection:text-white overflow-x-hidden w-full max-w-full pb-16 sm:pb-20">
+        <CertifiedLandingPage
+          onLaunchApp={() => setViewMode('app')}
+          language={language}
+          onToggleLanguage={setLanguage}
+        />
+        <MobileFloatingNav />
+        <ToastContainer />
+        <ReceiptModal />
+        <PaymentClaimConfirmationModal />
+        <GoogleAuthModal />
+        {urlValidateExpenseCode && (
+          <RecipientExpenseValidationModal
+            paymentCode={urlValidateExpenseCode}
+            onClose={() => setUrlValidateExpenseCode(null)}
+          />
+        )}
+      </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] tech-grid-subtle flex flex-col font-sans selection:bg-[#2563EB] selection:text-white overflow-x-hidden w-full max-w-full">
       <Header />
-      <div className="flex-1 pb-20 md:pb-0">
+      <div className="flex-1 pb-20">
         <MainContent />
       </div>
       <MobileFloatingNav />
@@ -416,6 +458,12 @@ const AppContainer: React.FC = () => {
       <TutorialModal />
       <AppWalkthroughTour />
       <DesignSystemModalContainer />
+      {urlValidateExpenseCode && (
+        <RecipientExpenseValidationModal
+          paymentCode={urlValidateExpenseCode}
+          onClose={() => setUrlValidateExpenseCode(null)}
+        />
+      )}
 
       {/* Clean White & Royal Blue Typography Footer with Partners */}
       <AppFooter />

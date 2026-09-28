@@ -6,6 +6,7 @@ import { LanguageSelector } from './LanguageSelector.js';
 import { CurrencySelector } from './CurrencySelector.js';
 import { generateUserManualPdf } from '../utils/generateUserManualPdf.js';
 import { PWAInstallButton } from './PWAInstallButton.js';
+import { NotificationCenter } from './notifications/NotificationCenter.js';
 import { BEYOND_CATEGORIES } from '../data/beyond2126Catalog.js';
 import {
   ShieldCheck,
@@ -14,6 +15,7 @@ import {
   ChevronUp,
   Sparkles,
   Zap,
+  Gift,
   CheckCircle2,
   ArrowRight,
   UserCheck,
@@ -39,7 +41,10 @@ import {
   CheckSquare,
   Building2,
   Palette,
-  Compass
+  Compass,
+  HardDrive,
+  Users,
+  FolderGit2
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -164,47 +169,57 @@ export const Header: React.FC = () => {
       num: 2,
       code: 'P-02',
       label: isFr ? 'Payment Link' : 'Payment Link',
-      fullLabel: isFr ? '2. Payment Link ($1,000)' : '2. Payment Link ($1,000)',
-      desc: isFr ? 'Génération de lien de paiement et réclamation directe instantanée' : 'Generate $1,000 claim links with single-click settlement',
+      fullLabel: isFr ? '2. Payment Link' : '2. Payment Link',
+      desc: isFr ? 'Génération de lien de paiement et réclamation directe instantanée' : 'Generate payment claim links with single-click settlement',
       icon: Link2,
-      badge: '1000$'
+      badge: 'LINK'
+    },
+    {
+      id: 'referral',
+      num: 3,
+      code: 'P-03',
+      label: isFr ? 'Parrainage & Missions' : 'Referrals & Rewards',
+      fullLabel: isFr ? '3. Parrainage (Missions 24h)' : '3. Referrals (24h Missions)',
+      desc: isFr ? 'Missions quotidiennes de parrainage récompensées, primes cash et dividendes' : 'Daily rewarded referral missions, cash bonuses per friend and dividends',
+      icon: Gift,
+      badge: '24H'
     },
     {
       id: 'transfer',
-      num: 3,
-      code: 'P-03',
+      num: 4,
+      code: 'P-04',
       label: isFr ? 'P2P Transfer' : 'P2P Transfer',
-      fullLabel: isFr ? '3. P2P Transfer' : '3. P2P Transfer',
+      fullLabel: isFr ? '4. P2P Transfer' : '4. P2P Transfer',
       desc: isFr ? 'Virement instantané entre comptes certifiés par code identifiant' : 'Instant fee-free peer-to-peer transfers by Certified ID',
       icon: Send,
       badge: '0%'
     },
     {
       id: 'receive',
-      num: 4,
-      code: 'P-04',
+      num: 5,
+      code: 'P-05',
       label: isFr ? 'Receive & ID' : 'Receive & ID',
-      fullLabel: isFr ? '4. Receive & ID' : '4. Receive & ID',
+      fullLabel: isFr ? '5. Receive & ID' : '5. Receive & ID',
       desc: isFr ? 'Votre Code Certifié officiel, coordonnées bancaires et QR Code de réception' : 'Your unique Certified ID, receiving QR Code & payment details',
       icon: QrCode,
       badge: 'QR'
     },
     {
       id: 'history',
-      num: 5,
-      code: 'P-05',
+      num: 6,
+      code: 'P-06',
       label: isFr ? 'Ledger & Receipts' : 'Ledger & Receipts',
-      fullLabel: isFr ? '5. Ledger & Receipts' : '5. Ledger & Receipts',
+      fullLabel: isFr ? '6. Ledger & Receipts' : '6. Ledger & Receipts',
       desc: isFr ? 'Grand livre comptable immuable, reçu cryptographique scellé par SHA-256' : 'Immutable audit ledger, cryptographic receipts with SHA-256 seal',
       icon: FileText,
       badge: 'ACID'
     },
     {
       id: 'profile',
-      num: 6,
-      code: 'P-06',
+      num: 7,
+      code: 'P-07',
       label: isFr ? 'Multi-Currency Vault' : 'Multi-Currency Vault',
-      fullLabel: isFr ? '6. Multi-Currency Vault' : '6. Multi-Currency Vault',
+      fullLabel: isFr ? '7. Multi-Currency Vault' : '7. Multi-Currency Vault',
       desc: isFr ? 'Coffre-fort multidevises sécurisé ($ USD, EUR, GBP, FCFA, Points CTR)' : 'Multi-currency treasury holding USD, EUR, FCFA, GBP & CTR',
       icon: Wallet,
       badge: 'VAULT'
@@ -244,6 +259,8 @@ export const Header: React.FC = () => {
       const idx = payHubTabs.findIndex(t => t.id === payTab);
       return idx >= 0 ? Math.round(((idx + 1) / payHubTabs.length) * 100) : 50;
     }
+    if (module === 'market' && marketView === 'teams') return 100;
+    if (module === 'market' && marketView === 'deliverables') return 100;
     if (module === 'market' && marketView === 'mediatheque') return 100;
     if (module === 'tutorial') return 100;
     return 50;
@@ -252,16 +269,30 @@ export const Header: React.FC = () => {
   // Label for the active step displayed in the retractable button
   const getActiveAccordionSummary = () => {
     if (module === 'market') {
+      if (marketView === 'teams') {
+        return {
+          prefix: isFr ? 'Job / Équipes :' : 'Job / Teams:',
+          badge: isFr ? 'ÉQUIPES & PROJETS (MAX 3)' : 'TEAMS & PROJECTS (MAX 3)',
+          count: 'TEAMS'
+        };
+      }
+      if (marketView === 'deliverables') {
+        return {
+          prefix: isFr ? 'Job / Livrables :' : 'Job / Deliverables:',
+          badge: isFr ? 'COFFRE LIVRABLES (1 GO)' : 'DELIVERABLES VAULT (1 GB)',
+          count: 'VAULT'
+        };
+      }
       if (marketView === 'mediatheque') {
         return {
-          prefix: isFr ? 'Market / Médiathèque :' : 'Market / Media Library:',
+          prefix: isFr ? 'Job / Médiathèque :' : 'Job / Media Library:',
           badge: '4 CATÉGORIES • 71 SOUS-CATÉGORIES',
           count: '71'
         };
       }
       const active = marketSteps.find(s => s.num === marketPhase) || marketSteps[1];
       return {
-        prefix: isFr ? 'Market :' : 'Market:',
+        prefix: isFr ? 'Job :' : 'Job:',
         badge: `${active.code} ${active.label}`,
         count: `${getProgressPercent()}%`
       };
@@ -269,12 +300,12 @@ export const Header: React.FC = () => {
     if (module === 'pay') {
       const active = payHubTabs.find(t => t.id === payTab) || payHubTabs[0];
       return {
-        prefix: 'Money :',
+        prefix: isFr ? 'Pay Hub :' : 'Pay Hub:',
         badge: `${active.code} ${active.label}`,
         count: `${getProgressPercent()}%`
       };
     }
-    if (module === 'tutorial') return { prefix: 'Learn :', badge: 'T-01 → T-12', count: '12' };
+    if (module === 'tutorial') return { prefix: isFr ? 'Learn :' : 'Learn:', badge: 'GUIDE & 01-12', count: '12' };
     return { prefix: 'Menu :', badge: 'Navigation', count: '' };
   };
 
@@ -362,6 +393,9 @@ export const Header: React.FC = () => {
             <span className="hidden xl:inline text-[10px] uppercase tracking-wider">{isFr ? 'Verrouiller' : 'Lock'}</span>
           </button>
 
+          {/* NOTIFICATION CENTER (PUSH & 24H REFERRAL ALERTS) */}
+          <NotificationCenter />
+
           {/* USER PROFILE DROPDOWN MENU */}
           <div className="relative shrink-0">
             <button
@@ -445,6 +479,29 @@ export const Header: React.FC = () => {
                   >
                     <UserCheck className="w-3 h-3" />
                     <span>{currentUser ? (isFr ? 'Voir Mon Profil & Soldes' : 'View Profile & Balances') : (isFr ? 'Connexion / Inscription' : 'Sign In / Sign Up')}</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setShowProfileMenu(false);
+                      setModule('pay');
+                      setPayTab('referral');
+                    }}
+                    className="w-full py-1.5 px-2 bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-[#0F172A] font-black text-[11px] uppercase tracking-wider flex items-center justify-center space-x-1.5 shadow-2xs border border-amber-600 cursor-pointer"
+                  >
+                    <Gift className="w-3 h-3 text-[#0F172A]" />
+                    <span>{isFr ? "Missions Parrainage (+425 CTR)" : "Referral Missions (+425 CTR)"}</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setShowProfileMenu(false);
+                      setShowDataModal(true);
+                    }}
+                    className="w-full py-1.5 px-2 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] font-bold text-[11px] uppercase tracking-wider flex items-center justify-center space-x-1.5 border border-[#CBD5E1] cursor-pointer"
+                  >
+                    <FolderGit2 className="w-3 h-3 text-[#2563EB]" />
+                    <span>{isFr ? "Audit Projets & Dépenses (Admin)" : "Projects & Budget Audit"}</span>
                   </button>
 
                   <button
@@ -544,9 +601,9 @@ export const Header: React.FC = () => {
             </button>
 
             <button id="btn-desktop-nav-market" onClick={() => { setModule('market'); setMarketView('workflow'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'market' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#2563EB] hover:text-[#2563EB]'}`}><Layers className="w-3.5 h-3.5" /><span>Market</span></button>
-            <button id="btn-desktop-nav-pay-hub" onClick={() => { setModule('pay'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'pay' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#2563EB] hover:text-[#2563EB]'}`}><CreditCard className={`w-3.5 h-3.5 shrink-0 ${module === 'pay' ? 'text-white' : 'text-[#2563EB]'}`} /><span>Money</span></button>
-            <button id="btn-desktop-nav-tutorials" onClick={() => { setModule('tutorial'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'tutorial' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#0F172A]'}`}><BookOpen className="w-3.5 h-3.5" /><span>Learn</span></button>
-            <button id="btn-desktop-nav-landing-hub" onClick={() => { if (setViewMode) setViewMode('landing'); setIsStepsExpanded(false); }} className="hidden md:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE] transition-colors" title={isFr ? "Consulter la présentation du Hub et des partenaires" : "View Ecosystem Presentation & Partners"}><Compass className="w-3.5 h-3.5 text-[#2563EB]" /><span>{isFr ? "Hub Écosystème" : "Ecosystem Hub"}</span></button>
+            <button id="btn-desktop-nav-pay-hub" onClick={() => { setModule('pay'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'pay' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-emerald-500 hover:text-emerald-700'}`}><CreditCard className={`w-3.5 h-3.5 shrink-0 ${module === 'pay' ? 'text-white' : 'text-emerald-600'}`} /><span>Pay Hub</span></button>
+            <button id="btn-desktop-nav-tutorials" onClick={() => { setModule('tutorial'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'tutorial' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#0F172A]'}`} title={isFr ? "Guide d'utilisation et explications de toutes les fonctionnalités" : "Learn: App features & tutorials"}><BookOpen className="w-3.5 h-3.5" /><span>Learn</span></button>
+            <button id="btn-desktop-nav-landing-hub" onClick={() => { if (setViewMode) setViewMode('landing'); setIsStepsExpanded(false); }} className="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE] transition-colors" title={isFr ? "Consulter la présentation du Hub et des partenaires" : "View Ecosystem Presentation & Partners"}><Compass className="w-3.5 h-3.5 text-[#2563EB]" /><span>{isFr ? "Hub Écosystème" : "Ecosystem Hub"}</span></button>
             {/* The three buttons above are the only primary module navigation. Market sub-tabs live inside Market. */}
 
             <span className="text-[10px] font-mono text-[#64748B] hidden lg:inline">
@@ -560,7 +617,7 @@ export const Header: React.FC = () => {
           <div className="flex items-center space-x-1.5 text-[10px] font-mono text-[#64748B]">
             <span className="hidden sm:inline">{isFr ? "Module actif :" : "Active module:"}</span>
             <span className="px-1.5 py-0.5 bg-white border border-[#CBD5E1] text-[#2563EB] font-black uppercase text-[9px]">
-              {module === 'market' ? (marketView === 'mediatheque' ? 'MARKET / MÉDIATHÈQUE' : 'MARKET (00-05)') : module === 'pay' ? 'MONEY (1-6)' : 'LEARN (01-12)'}
+              {module === 'market' ? (marketView === 'deliverables' ? (isFr ? 'JOB / COFFRE LIVRABLES' : 'JOB / DELIVERABLES VAULT') : marketView === 'mediatheque' ? 'JOB / MÉDIATHÈQUE' : 'JOB (00-05)') : module === 'pay' ? 'PAY HUB (1-9)' : 'LEARN (01-12)'}
             </span>
           </div>
         </div>
@@ -581,10 +638,10 @@ export const Header: React.FC = () => {
                   <div>
                     <h3 className="font-mono font-black text-xs sm:text-sm uppercase tracking-wider text-[#0F172A]">
                       {module === 'market'
-                        ? (marketView === 'mediatheque' ? (isFr ? "Médiathèque Market — Taxonomie universelle" : "Market Media Library — Universal Taxonomy") : (isFr ? "Étapes du Marché Créatif (Discovery → Settlement)" : "Market Workflow Steps (Discovery → Settlement)"))
+                        ? (marketView === 'deliverables' ? (isFr ? "Coffre des Livrables de Travail (Upload & Téléchargement jusqu'à 1 Go)" : "Work Deliverables Vault (Upload & Download up to 1 GB)") : marketView === 'mediatheque' ? (isFr ? "Médiathèque Market — Taxonomie universelle" : "Market Media Library — Universal Taxonomy") : (isFr ? "Étapes du Marché Créatif (Discovery → Settlement)" : "Market Workflow Steps (Discovery → Settlement)"))
                         : module === 'pay'
-                        ? (isFr ? "Money & Services Financiers (1 → 6)" : "Money & Financial Services (1 → 6)")
-                        : (isFr ? "Learn — Guide Pas-à-Pas (1 → 12)" : "Step-by-Step Official Tutorial (1 → 12)")}
+                        ? (isFr ? "Onglets Pay Hub & Services Financiers (1 → 9)" : "Pay Hub Services & Financial Tabs (1 → 9)")
+                        : (isFr ? "Guide & Tutoriels Learn (1 → 12)" : "Learn Guide & Step-by-Step Tutorials (1 → 12)")}
                     </h3>
                     <p className="text-[10px] sm:text-[11px] font-mono text-[#64748B]">
                       {isFr
@@ -605,9 +662,41 @@ export const Header: React.FC = () => {
               </div>
 
               {module === 'market' && (
-                <div className="mb-3 p-3 border border-[#2563EB] bg-[#EFF6FF] flex items-center justify-between gap-3">
-                  <div><div className="text-[10px] font-mono font-black uppercase tracking-widest text-[#2563EB]">MARKET SUB-TABS</div><div className="text-[11px] font-mono text-[#334155]">Workflow créatif + médiathèque Beyond 2126</div></div>
-                  <button onClick={() => { setMarketView(marketView === 'mediatheque' ? 'workflow' : 'mediatheque'); setIsStepsExpanded(false); }} className="px-3 py-2 bg-[#2563EB] text-white text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-1.5"><Boxes className="w-3.5 h-3.5"/>{marketView === 'mediatheque' ? 'Retour au workflow' : 'Médiathèque'}</button>
+                <div className="mb-3 p-3 border border-[#2563EB] bg-[#EFF6FF] flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="text-[10px] font-mono font-black uppercase tracking-widest text-[#2563EB]">JOB WORKSPACE SUB-TABS</div>
+                    <div className="text-[11px] font-mono text-[#334155]">Étapes 01→05 • Coffre de Livrables (1 Go) • Équipes & Projets • Médiathèque</div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      onClick={() => { setMarketView('workflow'); setIsStepsExpanded(false); }}
+                      className={`px-3 py-1.5 text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-1.5 border cursor-pointer ${marketView === 'workflow' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#2563EB]'}`}
+                    >
+                      <ListOrdered className="w-3 h-3" />
+                      <span>Étapes Job</span>
+                    </button>
+                    <button
+                      onClick={() => { setMarketView('deliverables'); setIsStepsExpanded(false); }}
+                      className={`px-3 py-1.5 text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-1.5 border cursor-pointer ${marketView === 'deliverables' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#2563EB] border-[#BFDBFE] hover:border-[#2563EB]'}`}
+                    >
+                      <HardDrive className="w-3 h-3 text-[#2563EB]" />
+                      <span>Coffre Livrables (1 Go)</span>
+                    </button>
+                    <button
+                      onClick={() => { setMarketView('teams'); setIsStepsExpanded(false); }}
+                      className={`px-3 py-1.5 text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-1.5 border cursor-pointer ${marketView === 'teams' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#2563EB] border-[#BFDBFE] hover:border-[#2563EB]'}`}
+                    >
+                      <Users className="w-3 h-3 text-[#2563EB]" />
+                      <span>Équipes & Projets</span>
+                    </button>
+                    <button
+                      onClick={() => { setMarketView('mediatheque'); setIsStepsExpanded(false); }}
+                      className={`px-3 py-1.5 text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-1.5 border cursor-pointer ${marketView === 'mediatheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#2563EB]'}`}
+                    >
+                      <Boxes className="w-3.5 h-3.5" />
+                      <span>Médiathèque</span>
+                    </button>
+                  </div>
                 </div>
               )}
 

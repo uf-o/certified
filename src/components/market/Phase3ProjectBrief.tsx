@@ -16,7 +16,8 @@ import {
   Sparkles,
   Download,
   Share2,
-  ShieldCheck
+  ShieldCheck,
+  Users
 } from 'lucide-react';
 
 export const Phase3ProjectBrief: React.FC = () => {
@@ -26,6 +27,7 @@ export const Phase3ProjectBrief: React.FC = () => {
     selectedCompany,
     selectedOpportunity,
     setMarketPhase,
+    setMarketView,
     addToast,
     t,
     language
@@ -120,6 +122,15 @@ export const Phase3ProjectBrief: React.FC = () => {
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>{isFr ? "Concepts (02)" : "Concepts (02)"}</span>
+            </button>
+
+            <button
+              onClick={() => setMarketView('teams')}
+              className="flex items-center space-x-1.5 text-xs uppercase font-bold text-[#2563EB] hover:bg-[#EFF6FF] border border-[#BFDBFE] px-3 py-2 bg-white transition-colors cursor-pointer"
+              title={isFr ? "Gérer l'équipe du projet, inviter des membres ou consulter les rémunérations" : "Manage project team and invites"}
+            >
+              <Users className="w-3.5 h-3.5 text-[#2563EB]" />
+              <span>{isFr ? "Équipe Projet" : "Project Team"}</span>
             </button>
 
             <button

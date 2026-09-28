@@ -33,8 +33,8 @@ export const PWAInstallButton: React.FC = () => {
         className="relative flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-2.5 py-1 bg-[#FACC15] hover:bg-[#EAB308] text-[#713F12] hover:text-[#422006] font-mono font-black text-[10px] sm:text-xs uppercase tracking-wider transition-all cursor-pointer shrink-0 border border-[#CA8A04] shadow-xs hover:shadow-md animate-pulse active:scale-95"
         title={
           isFr
-            ? "Télécharger et installer l'application CERTIFIED (Android, iPhone, PC, Mac)"
-            : "Download & Install CERTIFIED PWA App (Android, iPhone, PC, Mac)"
+            ? "Télécharger et installer l'écosystème complet CERTIFIED (Landing Page, Station de travail, Pay Hub)"
+            : "Download & Install complete CERTIFIED suite (Landing page, Workspace, Pay Hub)"
         }
         aria-label="Download CERTIFIED App"
       >
@@ -69,10 +69,10 @@ export const PWAInstallButton: React.FC = () => {
                     <span className="text-[10px] uppercase font-black tracking-wider bg-[#FEF08A] text-[#854D0E] px-1.5 py-0.5 border border-[#CA8A04]">
                       PWA Universelle
                     </span>
-                    <span className="text-[10px] text-[#64748B] font-bold">Toutes Marques</span>
+                    <span className="text-[10px] text-[#64748B] font-bold">Suite Complète</span>
                   </div>
                   <h3 className="font-display font-black text-base sm:text-lg text-[#0F172A] uppercase tracking-tight mt-0.5">
-                    {isFr ? "Installer l'Appli CERTIFIED" : "Install CERTIFIED Application"}
+                    {isFr ? "Installer la Suite CERTIFIED" : "Install CERTIFIED Full Suite"}
                   </h3>
                 </div>
               </div>
@@ -87,8 +87,8 @@ export const PWAInstallButton: React.FC = () => {
 
             <p className="text-xs text-[#475569] leading-relaxed mb-4">
               {isFr
-                ? "Installez CERTIFIED instantanément comme une application native sans passer par un store. Fonctionne sur tous les téléphones (iPhone, Samsung, Xiaomi, Huawei, etc.) et ordinateurs (Chrome, Edge, Safari, Windows, Mac)."
-                : "Install CERTIFIED instantly as a native standalone app with zero store fees. Works across all smartphone brands (iPhone, Samsung, Xiaomi, etc.) and desktop browsers (Chrome, Safari, Edge, Windows, Mac)."}
+                ? "Installez l'écosystème complet CERTIFIED (portail de présentation, partenaires & écoles, station de travail créative et Pay Hub) directement sur votre appareil. Vous téléchargez tout pour un accès instantané et fluide, même hors ligne."
+                : "Install the complete CERTIFIED ecosystem (presentation portal, partner schools, creative workspace, and Pay Hub) directly on your device. Everything is downloaded for instant seamless access, even offline."}
             </p>
 
             {/* Direct Trigger button if supported on browser */}

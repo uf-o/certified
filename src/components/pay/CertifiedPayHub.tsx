@@ -3,6 +3,7 @@ import { useApp } from '../../context/AppContext.js';
 import { SwapCard } from './SwapCard.js';
 import { PaymentLinkCard } from './PaymentLinkCard.js';
 import { TransferCard } from './TransferCard.js';
+import { ReferralRewardsHub } from './ReferralRewardsHub.js';
 import { PayHubInteractiveTour } from './PayHubInteractiveTour.js';
 import { OfficialCertificationBadge } from '../OfficialCertificationBadge.js';
 import { sanitizeEmailForDisplay } from '../../utils/sanitizeEmail.js';
@@ -10,6 +11,7 @@ import { ErrorBoundary } from '../ErrorBoundary.js';
 import {
   Zap,
   Link2,
+  Gift,
   Send,
   QrCode,
   History,
@@ -293,6 +295,7 @@ export const CertifiedPayHub: React.FC = () => {
             {[
               { id: 'swap', label: isFr ? 'Conversion Instantanée' : 'Instant Conversion', icon: Zap },
               { id: 'payment_link', label: isFr ? 'Lien de Paiement' : 'Payment Link', icon: Link2 },
+              { id: 'referral', label: isFr ? 'Parrainage & Récompenses' : 'Referral & Rewards', icon: Gift, isReferral: true },
               { id: 'transfer', label: isFr ? 'Virement P2P' : 'P2P Transfer', icon: Send },
               { id: 'receive', label: isFr ? 'Recevoir & ID' : 'Receive & ID', icon: QrCode },
               { id: 'history', label: isFr ? 'Grand Livre & Reçus' : 'Ledger & Receipts', icon: History },
@@ -301,11 +304,20 @@ export const CertifiedPayHub: React.FC = () => {
               const Icon = tab.icon;
               const isActive = payTab === tab.id;
               const isPaymentLink = tab.id === 'payment_link';
+              const isReferral = (tab as any).isReferral;
 
               let tabClasses = 'bg-white text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] border border-[#E2E8F0]';
               let iconClasses = 'text-[#2563EB]';
 
-              if (isPaymentLink) {
+              if (isReferral) {
+                if (isActive) {
+                  tabClasses = 'bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-[#0F172A] border-2 border-amber-600 shadow-md ring-2 ring-amber-300 font-black';
+                  iconClasses = 'text-[#0F172A]';
+                } else {
+                  tabClasses = 'bg-gradient-to-r from-amber-50 to-yellow-50 hover:bg-amber-100 text-amber-950 border-2 border-amber-300 shadow-xs font-black';
+                  iconClasses = 'text-amber-700';
+                }
+              } else if (isPaymentLink) {
                 if (isActive) {
                   tabClasses = 'bg-[#FACC15] hover:bg-[#EAB308] text-[#0F172A] border-2 border-[#CA8A04] shadow-md ring-2 ring-[#FDE047]/70 font-black';
                   iconClasses = 'text-[#0F172A]';
@@ -327,6 +339,17 @@ export const CertifiedPayHub: React.FC = () => {
                 >
                   <Icon className={`w-3.5 h-3.5 ${iconClasses}`} />
                   <span>{tab.label}</span>
+                  {isReferral && (
+                    <span
+                      className={`text-[9px] px-1.5 py-0.2 font-mono font-black uppercase tracking-wider border ml-0.5 ${
+                        isActive
+                          ? 'bg-[#0F172A] text-amber-300 border-[#0F172A]'
+                          : 'bg-amber-500 text-white border-amber-600'
+                      }`}
+                    >
+                      {isFr ? '3 MISSIONS 24H' : '3 MISSIONS'}
+                    </span>
+                  )}
                   {isPaymentLink && (
                     <span
                       className={`text-[9px] px-1.5 py-0.2 font-mono font-black uppercase tracking-wider border ml-0.5 ${
@@ -375,6 +398,12 @@ export const CertifiedPayHub: React.FC = () => {
           {payTab === 'payment_link' && (
             <div className="py-2">
               <PaymentLinkCard />
+            </div>
+          )}
+
+          {payTab === 'referral' && (
+            <div className="py-2">
+              <ReferralRewardsHub />
             </div>
           )}
 

@@ -35,6 +35,38 @@
         "companies": { "type": "array" }
       },
       "required": ["chunk_index", "companies"]
+    },
+    "ReferralState": {
+      "title": "ReferralState",
+      "description": "User referral profile, daily missions and earned rewards",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "referral_code": { "type": "string" },
+        "total_friends_invited": { "type": "number" },
+        "total_earnings_ctr": { "type": "number" },
+        "tier": { "type": "string" },
+        "last_daily_reset": { "type": "string" },
+        "daily_missions": { "type": "array" },
+        "recent_referrals": { "type": "array" }
+      },
+      "required": ["user_id", "referral_code"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Push notification delivered to user account",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "user_id": { "type": "string" },
+        "type": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "read": { "type": "boolean" },
+        "action_url": { "type": "string" }
+      },
+      "required": ["id", "title", "body", "timestamp"]
     }
   },
   "firestore": {
@@ -49,6 +81,14 @@
     "/certified_company_catalog/{chunkId}": {
       "schema": "CompanyCatalog",
       "description": "Persisted enterprise batches for durable recovery across app updates"
+    },
+    "/certified_referrals/{userId}": {
+      "schema": "ReferralState",
+      "description": "User referral tracking, daily missions status and cumulative bonuses"
+    },
+    "/certified_notifications/{notificationId}": {
+      "schema": "AppNotification",
+      "description": "Account push alerts including 24h daily referral missions"
     }
   }
 }

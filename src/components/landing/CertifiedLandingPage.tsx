@@ -2,6 +2,10 @@ import React, { useState } from 'react';
 import { OfficialCertificationBadge } from '../OfficialCertificationBadge.js';
 import { PWAInstallButton } from '../PWAInstallButton.js';
 import { generateUserManualPdf } from '../../utils/generateUserManualPdf.js';
+import { CreativeInterviewsSection } from '../interviews/CreativeInterviewsSection.js';
+import { CreativeInterviewWriter } from '../interviews/CreativeInterviewWriter.js';
+import { CreativeInterviewReader } from '../interviews/CreativeInterviewReader.js';
+import { CreativeInterview } from '../../types/creativeInterview.js';
 import {
   Sparkles,
   ArrowRight,
@@ -53,8 +57,43 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [activePartnerFilter, setActivePartnerFilter] = useState<'all' | 'schools' | 'infra' | 'wellness'>('all');
   const [copiedUrlId, setCopiedUrlId] = useState<string | null>(null);
+  const [interviewsMode, setInterviewsMode] = useState<'none' | 'writer' | 'reader'>('none');
+  const [readerSelectedId, setReaderSelectedId] = useState<string | null>(null);
 
   const isFr = lang === 'fr';
+
+  // Subview: Writer
+  if (interviewsMode === 'writer') {
+    return (
+      <CreativeInterviewWriter
+        onBack={() => setInterviewsMode('none')}
+        onInterviewSubmitted={(created) => {
+          setReaderSelectedId(created.id);
+          setInterviewsMode('reader');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        language={lang}
+      />
+    );
+  }
+
+  // Subview: Reader
+  if (interviewsMode === 'reader') {
+    return (
+      <CreativeInterviewReader
+        onBack={() => {
+          setInterviewsMode('none');
+          setReaderSelectedId(null);
+        }}
+        onOpenWriter={() => {
+          setInterviewsMode('writer');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        selectedInterviewId={readerSelectedId}
+        language={lang}
+      />
+    );
+  }
 
   const handleCopyUrl = (id: string, url: string) => {
     navigator.clipboard.writeText(url).then(() => {
@@ -404,11 +443,11 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
     },
     {
       q: isFr
-        ? "Quelle est la différence entre cette landing page et l'application elle-même ?"
-        : "What is the difference between this landing page and the app itself?",
+        ? "Quelle est la relation entre cette landing page et l'application lors du téléchargement ?"
+        : "How do this landing page and the application work together when downloading?",
       a: isFr
-        ? "Cette landing page est le portail d'information public qui présente l'écosystème global, les partenaires et les modalités pratiques. L'application CERTIFIED est la station de travail opérationnelle (moteur de recherche d'entreprises, générateur d'idées, studio de brief, médiathèque 3D, audiothèque et portefeuille financier PayHub). Lorsque vous téléchargez et installez l'application (PWA), seule l'application de travail est installée sur votre appareil pour un lancement direct et instantané sans passer par cette page de présentation."
-        : "This landing page is the public educational portal explaining the ecosystem and partners. The CERTIFIED app is the operating workspace (discovery engine, ideation hub, brief studio, 3D library, audio engine, and PayHub wallet). When you install the app as a PWA, only the workspace itself is downloaded to your device for instant direct access."
+        ? "Cette landing page et l'application CERTIFIED forment désormais un ensemble unifié complet : vous téléchargez TOUT. La landing page constitue le portail d'information et de référence de l'écosystème (présentation globale, écoles et partenaires, guides pratiques, FAQ). L'application constitue la station de travail opérationnelle (moteur de recherche d'entreprises, générateur d'idées, studio de brief, médiathèque 3D, audiothèque et portefeuille financier PayHub). Lorsque vous téléchargez et installez l'application (PWA), l'intégralité de la suite est installée sur votre appareil, incluant la landing page et l'ensemble des modules opérationnels. Vous pouvez basculer instantanément entre la présentation de l'écosystème et votre espace de travail à tout moment, en un seul clic et même hors-ligne."
+        : "This landing page and the CERTIFIED application form a complete unified suite: you download EVERYTHING. The landing page serves as the ecosystem reference portal (full overview, partner schools, practical guides, and FAQ), while the application serves as the operational workspace (company discovery, idea generator, brief studio, 3D media library, audio library, and PayHub wallet). When you download and install the app (PWA), the entire suite is saved to your device, including the landing page and all operational modules. You can toggle seamlessly between the ecosystem hub and your workspace at any time, in one click and even offline."
     }
   ];
 
@@ -491,6 +530,9 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
             </a>
             <a href="#section-requirements" className="hover:text-[#2563EB] transition-colors">
               {isFr ? 'Matériel Requis' : 'Requirements'}
+            </a>
+            <a href="#section-interviews" className="hover:text-[#2563EB] transition-colors">
+              {isFr ? 'Interviews' : 'Interviews'}
             </a>
             <a href="#section-faq" className="hover:text-[#2563EB] transition-colors">
               FAQ
@@ -1331,6 +1373,20 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
         </div>
       </section>
 
+      {/* Section: Creative Interviews (Automated Q&A & Community Stories) */}
+      <CreativeInterviewsSection
+        onOpenWriter={() => {
+          setInterviewsMode('writer');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onOpenReader={(id) => {
+          setReaderSelectedId(id || null);
+          setInterviewsMode('reader');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        language={lang}
+      />
+
       {/* Section: Frequently Asked Questions (FAQ) */}
       <section id="section-faq" className="py-16 sm:py-20 border-b border-[#E2E8F0]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1430,7 +1486,7 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
       </section>
 
       {/* Footer matching exact app styling */}
-      <footer className="border-t border-[#E2E8F0] bg-white py-10 text-xs font-mono text-[#64748B]">
+      <footer className="border-t border-[#E2E8F0] bg-white pt-10 pb-24 sm:pb-28 text-xs font-mono text-[#64748B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-3 text-center sm:text-left">
@@ -1522,11 +1578,33 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
             <span className="text-[10px] text-[#94A3B8] uppercase tracking-wider">
               {isFr ? '© CERTIFIED NETWORK • TOUS DROITS RÉSERVÉS' : '© CERTIFIED NETWORK • ALL RIGHTS RESERVED'}
             </span>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setInterviewsMode('reader');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="text-[#475569] hover:text-[#2563EB] font-bold uppercase text-[10px] cursor-pointer"
+              >
+                {isFr ? 'Lire les Interviews' : 'Read Interviews'}
+              </button>
+              <span className="text-[#CBD5E1]">•</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setInterviewsMode('writer');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="text-[#2563EB] font-black uppercase hover:underline text-[10px] cursor-pointer"
+              >
+                {isFr ? 'Faire Mon Interview' : 'Take My Interview'}
+              </button>
+              <span className="text-[#CBD5E1]">•</span>
               <button
                 type="button"
                 onClick={onLaunchApp}
-                className="text-[#2563EB] font-black uppercase hover:underline text-[10px]"
+                className="text-[#2563EB] font-black uppercase hover:underline text-[10px] cursor-pointer"
               >
                 {isFr ? 'Lancer l’Appli →' : 'Launch App →'}
               </button>

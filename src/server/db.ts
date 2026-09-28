@@ -2115,6 +2115,99 @@ class MasterDatabase {
     return { success: true, transaction: tx, receipt };
   }
 
+  // REFERRAL REWARDS & DAILY MISSIONS CASHOUT
+  public rewardReferralPayout(params: {
+    userId: string;
+    rewardType: 'daily_mission' | 'friend_referral' | 'tier_milestone';
+    missionTitle: string;
+    currency?: string;
+    amount: number;
+    memo?: string;
+  }): { success: boolean; transaction?: Transaction; receipt?: Receipt; updated_balances?: any[]; error?: string } {
+    const { userId, rewardType, missionTitle, currency = 'CTR', amount, memo } = params;
+
+    let user: CertifiedUser | undefined;
+    if (userId) {
+      user = this.users.get(userId) ||
+             this.getUserByUsername(userId) ||
+             this.getUserByCode(userId) ||
+             Array.from(this.users.values()).find(u => u.email?.toLowerCase() === userId.toLowerCase() || u.id.endsWith(userId));
+    }
+    if (!user) {
+      return { success: false, error: 'Compte utilisateur non identifié.' };
+    }
+
+    const curr = this.currencies.get(currency) || this.currencies.get('CTR') || {
+      id: 'CTR',
+      code: 'CTR',
+      name: 'Certified Points',
+      symbol: 'CTR',
+      decimals: 0,
+      is_native_points: true,
+      is_fiat: false,
+      flag_emoji: '💎',
+      status: 'active'
+    };
+
+    const safeAmount = (!isNaN(Number(amount)) && Number(amount) > 0) ? Number(amount) : 50;
+    const factor = Math.pow(10, (curr as any).decimals || 0);
+    const amountMinor = Math.round(safeAmount * factor);
+
+    const userMap = this.balances.get(user.id) || new Map<string, number>();
+    const currentMinor = userMap.get(curr.code) || 0;
+    userMap.set(curr.code, currentMinor + amountMinor);
+    this.balances.set(user.id, userMap);
+
+    const txId = `tx_ref_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+    const tx: Transaction = {
+      id: txId,
+      type: 'MARKET_PAYOUT',
+      status: 'COMPLETED',
+      sender_user_id: SUPERADMIN_ID,
+      sender_username: SUPERADMIN_USERNAME,
+      sender_display_name: `${SUPERADMIN_NAME} (Fonds Parrainage & Récompenses)`,
+      sender_code: SUPERADMIN_CODE,
+      sender_email: SUPERADMIN_EMAIL,
+      recipient_user_id: user.id,
+      recipient_username: user.username,
+      recipient_display_name: user.display_name,
+      recipient_code: user.code,
+      recipient_email: user.email,
+      source_currency: curr.code,
+      destination_currency: curr.code,
+      source_amount: safeAmount,
+      destination_amount: safeAmount,
+      exchange_rate: 1.0,
+      fee_amount: 0,
+      fee_currency: curr.code,
+      memo: memo || `Prime de Parrainage : ${missionTitle} (+${safeAmount} ${curr.code})`,
+      receipt_hash: this.generateReceiptHash(txId, safeAmount, curr.code, SUPERADMIN_CODE, user.code),
+      metadata: {
+        reward_type: rewardType,
+        mission_title: missionTitle,
+        zero_fee_guarantee: '0.00% (Certified Referral Bonus)'
+      },
+      created_at: new Date().toISOString()
+    };
+
+    this.transactions.set(txId, tx);
+    void PersistedStorageManager.appendFinancialTransaction(tx);
+    const receipt = this.createReceiptFromTransaction(tx);
+
+    this.logAudit(
+      'REFERRAL_REWARD_CLAIMED',
+      user.id,
+      `Referral reward of ${safeAmount} ${curr.code} credited to ${user.display_name} (${user.code}) for: ${missionTitle}`
+    );
+
+    return {
+      success: true,
+      transaction: tx,
+      receipt,
+      updated_balances: this.getUserBalances(user.id)
+    };
+  }
+
   // 4 OFF-RAMP SOLUTIONS CONFIGURATION CONSTANTS
   public getOfframpSolutions(): OfframpSolutionConfig[] {
     return [

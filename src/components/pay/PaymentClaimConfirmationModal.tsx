@@ -25,14 +25,19 @@ export const PaymentClaimConfirmationModal: React.FC = () => {
     setShowDataModal,
     currentUser,
     balances,
-    language
-  } = useApp();
+    language,
+    formatCurrencyAmount
+  } = useApp() as any;
 
   const isFr = language === 'fr';
 
   if (!showClaimRewardModal || !claimedReward) return null;
 
-  const usdBalance = balances.find(b => b.currency_code === 'USD')?.balance_formatted || '1,000.00';
+  const formattedClaimedAmount = formatCurrencyAmount
+    ? formatCurrencyAmount(claimedReward.amount, claimedReward.currency)
+    : `${claimedReward.amount.toLocaleString(isFr ? 'fr-FR' : 'en-US')} ${claimedReward.currency}`;
+
+  const usdBalance = balances.find((b: any) => b.currency_code === 'USD')?.balance_formatted || '1,000.00';
 
   const handleGoToPayHub = () => {
     setShowClaimRewardModal(false);
@@ -94,19 +99,19 @@ export const PaymentClaimConfirmationModal: React.FC = () => {
             </div>
 
             <h3 className="text-3xl sm:text-4xl font-display font-black text-[#0F172A] tracking-tight">
-              +{claimedReward.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} $ {claimedReward.currency}
+              +{formattedClaimedAmount}
             </h3>
 
             <p className="text-xs text-[#334155] font-sans">
               {isFr ? (
                 <>
-                  Cette somme de <strong>{claimedReward.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} $ {claimedReward.currency}</strong> a été créditée avec succès sur votre compte{' '}
+                  Cette somme de <strong>{formattedClaimedAmount}</strong> a été créditée avec succès sur votre compte{' '}
                   <strong className="text-[#0F172A]">{currentUser?.display_name || 'Utilisateur'}</strong> (
                   <span className="font-mono text-purple-700 font-bold">{currentUser?.code || 'CR-XXXX'}</span>).
                 </>
               ) : (
                 <>
-                  The amount of <strong>${claimedReward.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} {claimedReward.currency}</strong> has been successfully credited to your account{' '}
+                  The amount of <strong>{formattedClaimedAmount}</strong> has been successfully credited to your account{' '}
                   <strong className="text-[#0F172A]">{currentUser?.display_name || 'User'}</strong> (
                   <span className="font-mono text-purple-700 font-bold">{currentUser?.code || 'CR-XXXX'}</span>).
                 </>

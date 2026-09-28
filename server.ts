@@ -1442,6 +1442,66 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     }
   });
 
+  // CLAIM REFERRAL DAILY MISSION OR INVITE BONUS
+  app.post('/api/pay/referral/claim-reward', (req, res) => {
+    try {
+      const sessionUserId = getAuthUserId(req);
+      const userId = req.body.user_id || sessionUserId;
+      if (!userId) {
+        return res.status(401).json({ success: false, error: 'Connexion requise pour réclamer une récompense de parrainage.' });
+      }
+
+      const { reward_type = 'daily_mission', mission_title, currency = 'CTR', amount = 50, memo } = req.body;
+      const result = masterDb.rewardReferralPayout({
+        userId,
+        rewardType: reward_type,
+        missionTitle: mission_title || 'Mission de Parrainage Quotidienne',
+        currency,
+        amount: Number(amount) || 50,
+        memo
+      });
+
+      if (!result.success) {
+        return res.status(400).json({ success: false, error: result.error });
+      }
+
+      res.json({
+        success: true,
+        transaction: result.transaction,
+        receipt: result.receipt,
+        updated_balances: result.updated_balances
+      });
+    } catch (err: any) {
+      console.error('Error claiming referral reward:', err);
+      res.status(500).json({ success: false, error: err.message || 'Internal server error' });
+    }
+  });
+
+  // BROADCAST NOTIFICATION TO ALL USERS (e.g. 24h Daily Referral Missions)
+  app.post('/api/notifications/broadcast', (req, res) => {
+    try {
+      const { title, body, action_url = '/app?module=pay&tab=referral', type = 'referral_missions_daily' } = req.body;
+      const notification = {
+        id: `notif_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+        type,
+        title: title || '🎁 3 Nouvelles Missions de Parrainage Disponibles !',
+        body: body || 'Invitez vos amis aujourd\'hui et débloquez jusqu\'à 425 CTR et 30 000 FCFA de primes en cash.',
+        timestamp: new Date().toISOString(),
+        read: false,
+        action_url
+      };
+
+      res.json({
+        success: true,
+        notification,
+        message: 'Notification push transmise aux comptes utilisateurs avec succès.'
+      });
+    } catch (err: any) {
+      console.error('Error broadcasting notification:', err);
+      res.status(500).json({ success: false, error: err.message || 'Internal server error' });
+    }
+  });
+
   // TRANSACTION LEDGER & RECEIPTS (Isolated to the requester)
   app.get('/api/pay/history', (req, res) => {
     const sessionUserId = getAuthUserId(req);

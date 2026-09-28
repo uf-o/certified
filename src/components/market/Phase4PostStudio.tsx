@@ -30,7 +30,9 @@ import {
   Check,
   Send,
   HelpCircle,
-  FileText
+  FileText,
+  HardDrive,
+  Upload
 } from 'lucide-react';
 
 export const Phase4PostStudio: React.FC = () => {
@@ -42,6 +44,7 @@ export const Phase4PostStudio: React.FC = () => {
     postStudioAsset,
     savePostStudioAsset,
     setMarketPhase,
+    setMarketView,
     addToast,
     t,
     language
@@ -592,6 +595,24 @@ export const Phase4PostStudio: React.FC = () => {
                 {isFr
                   ? "Copiez le post ci-contre ou cliquez sur « Poster sur X » pour relayer directement l'opportunité auprès des créateurs et partenaires."
                   : "Copy the post on the left or click 'Post on X' to broadcast the opportunity directly to creators and partners."}
+              </p>
+            </div>
+
+            {/* CTA Deliverables Deposit */}
+            <div className="pt-2 border-t border-[#E2E8F0] space-y-2">
+              <button
+                type="button"
+                id="btn-goto-deliverables-vault"
+                onClick={() => {
+                  setMarketView('deliverables');
+                }}
+                className="w-full py-3 bg-white hover:bg-[#F8FAFC] text-[#2563EB] border-2 border-[#2563EB] font-mono font-black text-xs uppercase tracking-wider flex items-center justify-center space-x-2 transition-all cursor-pointer shadow-xs"
+              >
+                <HardDrive className="w-4 h-4 text-[#2563EB]" />
+                <span>{isFr ? "Déposer Livrable dans le Coffre (1 Go)" : "Deposit Deliverable in Vault (1 GB)"}</span>
+              </button>
+              <p className="text-[10px] text-[#64748B] text-center">
+                {isFr ? "Propriété intellectuelle exclusive de l'appli • Max 1 Go par upload" : "Exclusive application IP • Max 1 GB per upload"}
               </p>
             </div>
 

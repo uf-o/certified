@@ -21,9 +21,27 @@ interface PaymentLinkCardProps {
   onLinkCreated?: (url: string) => void;
 }
 
-const DEFAULT_PRESET_AMOUNTS = [100, 250, 500, 1000, 2500, 5000];
-const FCFA_PRESET_AMOUNTS = [25000, 50000, 100000, 250000, 500000, 1000000];
-const SUPPORTED_CURRENCIES = ['FCFA', 'USD', 'EUR', 'GBP', 'CTR'];
+const DEFAULT_PRESET_AMOUNTS = [25, 50, 100, 250, 500, 1000, 2500];
+const FCFA_PRESET_AMOUNTS = [10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+
+const POPULAR_CURRENCIES = [
+  { code: 'USD', name: 'US Dollar', symbol: '$' },
+  { code: 'EUR', name: 'Euro', symbol: '€' },
+  { code: 'FCFA', name: 'Franc CFA', symbol: 'FCFA' },
+  { code: 'XAF', name: 'Franc CFA BEAC', symbol: 'FCFA' },
+  { code: 'XOF', name: 'Franc CFA BCEAO', symbol: 'CFA' },
+  { code: 'CTR', name: 'Certified Points', symbol: 'CTR' },
+  { code: 'GBP', name: 'Livre Sterling', symbol: '£' },
+  { code: 'CAD', name: 'Dollar Canadien', symbol: 'C$' },
+  { code: 'CHF', name: 'Franc Suisse', symbol: 'CHF' },
+  { code: 'JPY', name: 'Yen', symbol: '¥' },
+  { code: 'AUD', name: 'Dollar Australien', symbol: 'A$' },
+  { code: 'SGD', name: 'Dollar Singapour', symbol: 'S$' },
+  { code: 'AED', name: 'Dirham Émirats', symbol: 'AED' },
+  { code: 'BRL', name: 'Real Brésilien', symbol: 'R$' },
+  { code: 'NGN', name: 'Naira Nigérian', symbol: '₦' },
+  { code: 'INR', name: 'Roupie Indienne', symbol: '₹' },
+];
 
 export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
   compact = false,
@@ -39,35 +57,44 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
     setShowGoogleAuthModal,
     addToast,
     balances,
+    currencies,
+    formatCurrencyAmount,
     displayCurrency,
     language
   } = useApp() as any;
 
   const isFr = language === 'fr';
 
-  const [currency, setCurrency] = useState<string>(() => (displayCurrency === 'FCFA' ? 'FCFA' : 'FCFA'));
-  const [amount, setAmount] = useState<string>(() => (currency === 'FCFA' ? '100000' : '1000'));
+  // Merge context currencies with fallback popular currencies
+  const allCurrencies = React.useMemo(() => {
+    if (currencies && currencies.length > 0) {
+      return currencies;
+    }
+    return POPULAR_CURRENCIES;
+  }, [currencies]);
+
+  const [currency, setCurrency] = useState<string>(() => {
+    return displayCurrency || 'USD';
+  });
+  const [amount, setAmount] = useState<string>('100');
   const [memo, setMemo] = useState('');
   const [justCopiedToken, setJustCopiedToken] = useState<string | null>(null);
   const [latestGeneratedLink, setLatestGeneratedLink] = useState<any>(null);
 
-  const activePresets = currency === 'FCFA' ? FCFA_PRESET_AMOUNTS : DEFAULT_PRESET_AMOUNTS;
+  // Selected currency object & symbol
+  const selectedCurrencyObj = allCurrencies.find((c: any) => c.code === currency);
+  const currencySymbol = selectedCurrencyObj?.symbol || currency;
 
-  const handleCurrencyChange = (newCurr: string) => {
-    setCurrency(newCurr);
-    if (newCurr === 'FCFA' && (parseFloat(amount) || 0) <= 5000) {
-      setAmount('100000');
-    } else if (newCurr !== 'FCFA' && (parseFloat(amount) || 0) >= 25000) {
-      setAmount('1000');
-    }
-  };
+  const isHighDenomination = ['FCFA', 'XAF', 'XOF', 'GNF', 'CDF', 'UGX', 'RWF', 'VND', 'IDR'].includes(currency);
+  const activePresets = isHighDenomination ? FCFA_PRESET_AMOUNTS : DEFAULT_PRESET_AMOUNTS;
 
   const formatLinkAmount = (amt: number, curr: string) => {
-    if (curr === 'FCFA') return `${amt.toLocaleString('fr-FR')} FCFA`;
-    if (curr === 'EUR') return `${amt.toLocaleString('fr-FR')} €`;
-    if (curr === 'GBP') return `£${amt.toLocaleString('en-US')}`;
-    if (curr === 'CTR') return `${amt.toLocaleString('fr-FR')} CTR`;
-    return `$${amt.toLocaleString('en-US')}`;
+    if (formatCurrencyAmount) {
+      return formatCurrencyAmount(amt, curr);
+    }
+    const cObj = allCurrencies.find((c: any) => c.code === curr);
+    const sym = cObj?.symbol || curr;
+    return `${amt.toLocaleString(isFr ? 'fr-FR' : 'en-US')} ${sym}`;
   };
 
   useEffect(() => {
@@ -78,7 +105,7 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
 
   const parsedAmount = Math.max(0, parseFloat(amount) || 0);
 
-  const availableBalance = balances?.find((b: any) => b.currency_code === currency)?.balance_formatted || '0.00';
+  const availableBalance = balances?.find((b: any) => (b.currency_code || b.currency) === currency)?.balance_formatted || '0.00';
 
   const getFullShareUrl = (token: string) => {
     if (typeof window === 'undefined') return `?claim1000=${token}`;
@@ -175,7 +202,7 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
                 <h3 className="font-display font-black text-lg text-[#0F172A] tracking-tight uppercase">
                   {isFr ? 'Générateur de Lien de Paiement' : 'Payment Link Generator'}
                 </h3>
-                <span className="bg-purple-100 text-purple-800 text-[10px] font-black px-2 py-0.5 border border-purple-300 uppercase">
+                <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 border border-emerald-300 uppercase">
                   {parsedAmount > 0 ? formatLinkAmount(parsedAmount, currency) : `0 ${currency}`}
                 </span>
               </div>
@@ -188,8 +215,8 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
           </div>
 
           <div className="flex items-center space-x-2 shrink-0">
-            <span className="text-[10px] bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#7C3AED] font-bold uppercase flex items-center space-x-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#7C3AED]" />
+            <span className="text-[10px] bg-white border border-[#CBD5E1] px-2.5 py-1 text-[#059669] font-bold uppercase flex items-center space-x-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#059669]" />
               <span>0% Frais • Avoir Garanti</span>
             </span>
           </div>
@@ -236,7 +263,7 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
                   {isFr ? 'Solde disponible :' : 'Available balance:'}{' '}
                   <strong className="text-[#0F172A] font-bold">{availableBalance} {currency}</strong>
                 </span>
-                <div className="text-[#7C3AED] font-bold uppercase flex items-center space-x-1">
+                <div className="text-[#059669] font-bold uppercase flex items-center space-x-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>{isFr ? 'Vérifié' : 'Verified'}</span>
                 </div>
@@ -256,38 +283,42 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
               </div>
 
               {/* Amount input + Currency Select */}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <div className="relative flex-1">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B]">
-                    {currency === 'FCFA' ? 'FCFA' : currency === 'USD' ? '$' : currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : 'CTR'}
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B] pointer-events-none select-none">
+                    {currencySymbol}
                   </span>
                   <input
                     type="number"
-                    min="1"
+                    min="0.01"
                     step="any"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    placeholder={currency === 'FCFA' ? '100000' : '1000'}
-                    className={`w-full bg-[#F8FAFC] border-2 border-[#CBD5E1] focus:border-[#2563EB] focus:bg-white px-3 py-2.5 ${currency === 'FCFA' ? 'pl-14' : 'pl-8'} text-base font-black text-[#0F172A] font-mono focus:outline-hidden transition-colors`}
+                    placeholder={isFr ? "Saisissez le montant de votre choix..." : "Type custom amount..."}
+                    className="w-full bg-[#F8FAFC] border-2 border-[#CBD5E1] focus:border-[#2563EB] focus:bg-white px-3 py-2.5 pl-14 text-base font-black text-[#0F172A] font-mono focus:outline-hidden transition-colors"
                   />
                 </div>
 
-                <select
-                  value={currency}
-                  onChange={(e) => handleCurrencyChange(e.target.value)}
-                  aria-label={isFr ? "Devise de transfert" : "Transfer currency"}
-                  className="bg-white border-2 border-[#CBD5E1] focus:border-[#2563EB] px-3 py-2.5 text-xs font-black uppercase text-[#0F172A] cursor-pointer focus:outline-hidden"
-                >
-                  {SUPPORTED_CURRENCIES.map(curr => (
-                    <option key={curr} value={curr}>{curr}</option>
-                  ))}
-                </select>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <select
+                    value={currency}
+                    onChange={(e) => setCurrency(e.target.value)}
+                    aria-label={isFr ? "Sélectionner la devise" : "Select currency"}
+                    className="w-full sm:w-auto min-w-[140px] max-w-[280px] bg-white border-2 border-[#CBD5E1] focus:border-[#2563EB] px-3 py-2.5 text-xs font-black uppercase text-[#0F172A] cursor-pointer focus:outline-hidden"
+                  >
+                    {allCurrencies.map((curr: any) => (
+                      <option key={curr.code || curr.id} value={curr.code || curr.id}>
+                        {curr.code || curr.id} — {curr.name || curr.code} {curr.symbol ? `(${curr.symbol})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               {/* Quick Amount Presets */}
               <div className="space-y-1.5">
                 <span className="text-[10px] text-[#64748B] font-bold uppercase tracking-wider block">
-                  {isFr ? 'Montants Rapides :' : 'Quick Presets:'}
+                  {isFr ? 'Montants Rapides (Raccourcis) :' : 'Quick Presets (Shortcuts):'}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {activePresets.map(preset => {
@@ -323,8 +354,8 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
                 onChange={(e) => setMemo(e.target.value)}
                 placeholder={
                   isFr
-                    ? `Ex : Virement de ${parsedAmount > 0 ? parsedAmount.toLocaleString('en-US') : '1 000'} $ pour honorer la mission.`
-                    : `e.g. Payment of $${parsedAmount > 0 ? parsedAmount.toLocaleString('en-US') : '1,000'} to settle project milestone.`
+                    ? `Ex : Virement de ${formatLinkAmount(parsedAmount > 0 ? parsedAmount : 100, currency)} pour honorer la mission.`
+                    : `e.g. Payment of ${formatLinkAmount(parsedAmount > 0 ? parsedAmount : 100, currency)} to settle project milestone.`
                 }
                 className="w-full bg-[#F8FAFC] border border-[#CBD5E1] focus:border-[#2563EB] focus:bg-white px-3 py-2 text-xs text-[#0F172A] focus:outline-hidden font-mono"
               />
@@ -358,18 +389,18 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
 
         {/* Latest Generated Link Showcase */}
         {latestGeneratedLink && (
-          <div className="mt-5 p-4 bg-purple-50 border-2 border-purple-500 space-y-3 animate-in fade-in duration-300">
+          <div className="mt-5 p-4 bg-emerald-50 border-2 border-emerald-500 space-y-3 animate-in fade-in duration-300">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <div className="flex items-center space-x-2 text-xs font-black text-purple-800 uppercase tracking-wider">
-                <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
+              <div className="flex items-center space-x-2 text-xs font-black text-emerald-800 uppercase tracking-wider">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>
                   {isFr
-                    ? `LIEN DE ${latestGeneratedLink.amount.toLocaleString('en-US')} $ ${latestGeneratedLink.currency} PRÊT À ÊTRE ENVOYÉ`
-                    : `$${latestGeneratedLink.amount.toLocaleString('en-US')} ${latestGeneratedLink.currency} LINK READY TO SEND`}
+                    ? `LIEN DE ${formatLinkAmount(Number(latestGeneratedLink.amount), latestGeneratedLink.currency)} PRÊT À ÊTRE ENVOYÉ`
+                    : `${formatLinkAmount(Number(latestGeneratedLink.amount), latestGeneratedLink.currency)} LINK READY TO SEND`}
                 </span>
               </div>
-              <span className="text-[10px] bg-purple-200 text-purple-900 font-bold px-2 py-0.5">
-                {latestGeneratedLink.amount.toLocaleString('en-US')} $ {latestGeneratedLink.currency}
+              <span className="text-[10px] bg-emerald-200 text-emerald-900 font-bold px-2 py-0.5">
+                {formatLinkAmount(Number(latestGeneratedLink.amount), latestGeneratedLink.currency)}
               </span>
             </div>
 
@@ -378,13 +409,13 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
                 type="text"
                 readOnly
                 value={getFullShareUrl(latestGeneratedLink.token)}
-                className="w-full bg-white border border-purple-300 px-3 py-2 text-xs text-[#0F172A] font-mono select-all focus:outline-hidden"
+                className="w-full bg-white border border-emerald-300 px-3 py-2 text-xs text-[#0F172A] font-mono select-all focus:outline-hidden"
               />
 
               <div className="flex items-center space-x-2 w-full sm:w-auto shrink-0">
                 <button
                   onClick={() => copyToClipboard(latestGeneratedLink.token, latestGeneratedLink.amount, latestGeneratedLink.currency)}
-                  className="flex-1 sm:flex-none px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap flex items-center justify-center space-x-1.5 shadow-xs"
+                  className="flex-1 sm:flex-none px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap flex items-center justify-center space-x-1.5 shadow-xs"
                 >
                   {justCopiedToken === latestGeneratedLink.token ? (
                     <>
@@ -401,19 +432,19 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
 
                 <button
                   onClick={() => handleNativeShare(latestGeneratedLink.token, latestGeneratedLink.amount, latestGeneratedLink.currency)}
-                  className="px-3 py-2 bg-white hover:bg-purple-100 border border-purple-400 text-purple-800 text-xs font-bold uppercase transition-colors cursor-pointer flex items-center space-x-1"
+                  className="px-3 py-2 bg-white hover:bg-emerald-100 border border-emerald-400 text-emerald-800 text-xs font-bold uppercase transition-colors cursor-pointer flex items-center space-x-1"
                   title={isFr ? "Partager le lien" : "Share link"}
                 >
-                  <Share2 className="w-3.5 h-3.5 text-purple-700" />
+                  <Share2 className="w-3.5 h-3.5 text-emerald-700" />
                   <span className="hidden sm:inline">{isFr ? 'Partager' : 'Share'}</span>
                 </button>
               </div>
             </div>
 
-            <p className="text-[11px] text-purple-950 font-sans leading-relaxed">
+            <p className="text-[11px] text-emerald-950 font-sans leading-relaxed">
               {isFr
-                ? `Envoyez ce lien à n'importe qui (par email, WhatsApp, SMS). S'il n'a pas encore de compte, l'application enregistre son avoir de ${latestGeneratedLink.amount.toLocaleString('en-US')} $ et le crédite dès son inscription ou sa connexion !`
-                : `Send this link to anyone (via email, WhatsApp, SMS). If they don't have an account yet, the app secures their $${latestGeneratedLink.amount.toLocaleString('en-US')} and credits them upon sign-up or login!`}
+                ? `Envoyez ce lien à n'importe qui (par email, WhatsApp, SMS). S'il n'a pas encore de compte, l'application enregistre son avoir de ${formatLinkAmount(Number(latestGeneratedLink.amount), latestGeneratedLink.currency)} et le crédite dès son inscription ou sa connexion !`
+                : `Send this link to anyone (via email, WhatsApp, SMS). If they don't have an account yet, the app secures their ${formatLinkAmount(Number(latestGeneratedLink.amount), latestGeneratedLink.currency)} and credits them upon sign-up or login!`}
             </p>
           </div>
         )}
@@ -445,8 +476,8 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
           </div>
 
           <div className="bg-white p-3.5 border border-[#E2E8F0] space-y-1.5">
-            <div className="flex items-center space-x-1.5 text-[#7C3AED] font-black uppercase text-[11px]">
-              <span className="w-4 h-4 rounded-full bg-[#7C3AED] text-white flex items-center justify-center text-[10px]">3</span>
+            <div className="flex items-center space-x-1.5 text-[#059669] font-black uppercase text-[11px]">
+              <span className="w-4 h-4 rounded-full bg-[#059669] text-white flex items-center justify-center text-[10px]">3</span>
               <span>{isFr ? 'Confirmation & Reçu P2P' : 'Confirmation & P2P Receipt'}</span>
             </div>
             <p className="text-[11px] text-[#475569] font-sans leading-relaxed">
@@ -490,7 +521,7 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
                       <span
                         className={`text-[9px] font-black uppercase px-2 py-0.5 border ${
                           isClaimed
-                            ? 'bg-purple-50 text-purple-700 border-purple-300'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
                             : 'bg-blue-50 text-blue-700 border-blue-300'
                         }`}
                       >
@@ -510,7 +541,7 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
                     )}
 
                     {isClaimed && link.claimed_by_name && (
-                      <p className="text-[11px] text-purple-800 font-bold">
+                      <p className="text-[11px] text-emerald-800 font-bold">
                         {isFr ? 'Encaissé par :' : 'Claimed by:'} {link.claimed_by_name} {link.claimed_at && `le ${new Date(link.claimed_at).toLocaleDateString()}`}
                       </p>
                     )}
@@ -524,8 +555,8 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
                     >
                       {justCopiedToken === link.token ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-purple-600" />
-                          <span className="text-purple-700">{isFr ? 'Copié' : 'Copied'}</span>
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          <span className="text-emerald-700">{isFr ? 'Copié' : 'Copied'}</span>
                         </>
                       ) : (
                         <>

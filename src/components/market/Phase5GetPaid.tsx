@@ -30,6 +30,7 @@ export const Phase5GetPaid: React.FC = () => {
     setPayTab,
     depositMarketPayout,
     setMarketPhase,
+    setMarketView,
     selectedReceipt,
     setSelectedReceipt,
     t,
@@ -348,6 +349,16 @@ export const Phase5GetPaid: React.FC = () => {
                 ? "Dès lors que le virement P2P est validé et effectué, l'intégralité des droits d'auteur, de propriété intellectuelle, de reproduction et d'exploitation commerciale de l'œuvre est transférée à Certified, et la facture officielle FAC-PI-... est scellée dans l'audit immutable."
                 : "Upon validating and executing the P2P settlement, all copyright, IP rights, reproduction and commercial exploitation rights are transferred to Certified, and the official FAC-PI-... invoice is sealed in the immutable audit log."}
             </p>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => setMarketView('deliverables')}
+                className="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-mono font-black text-xs uppercase tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer shadow-2xs"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>{isFr ? "Accéder au Coffre des Livrables" : "Open Deliverables Vault"}</span>
+              </button>
+            </div>
           </div>
 
           <div className="bg-white border border-[#E2E8F0] p-6 shadow-sm space-y-4 text-xs">

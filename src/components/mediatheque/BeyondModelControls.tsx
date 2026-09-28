@@ -90,7 +90,7 @@ export const BeyondModelControls: React.FC<BeyondModelControlsProps> = ({
             <div className="grid grid-cols-2 gap-1.5">
               {[
                 { id: 'royal_blue', label: 'Bleu Roi Certified', hex: '#2563EB', desc: 'Interface / Flux' },
-                { id: 'success_purple', label: 'Vert Succès', hex: '#7C3AED', desc: 'Réacteur 0-Fee' },
+                { id: 'success_purple', label: 'Pourpre Réacteur', hex: '#7C3AED', desc: 'Réacteur 0-Fee' },
                 { id: 'ultraviolet', label: 'Ultraviolet', hex: '#8B5CF6', desc: 'Champ Quantique' },
                 { id: 'pure_white', label: 'Lumière Pure', hex: '#FFFFFF', desc: 'Singularité' }
               ].map((c) => (
