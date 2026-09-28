@@ -21,6 +21,13 @@ dotenv.config();
 async function startServer() {
   const app = express();
   const PORT = 3000;
+  const expenseRecords = new Map<string, {
+    id: string; token: string; payer_id: string; provider: string; purpose: string;
+    category: string; amount: number; currency: string; status: 'pending'|'validated';
+    created_at: string; validated_at?: string; validated_by?: string;
+  }>();
+  const professionalLinks = new Map<string, { id:string; user_id:string; professional_id:string; status:'connected'; created_at:string }>();
+  const chatMessages = new Map<string, { id:string; sender_id:string; recipient_id:string; body:string; created_at:string }[]>();
 
   app.use(express.json({ limit: '25mb' }));
   app.use(express.urlencoded({ extended: true, limit: '15mb' }));
@@ -1303,6 +1310,48 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   });
 
   // GENERATE 1000$ PAYMENT LINK (Accessible via Catalog section)
+  // EXPENSE BUDGET -> PAYMENT LINK -> PROVIDER VALIDATION
+  app.post('/api/pay/create-expense', (req, res) => {
+    try {
+      const { user_id, amount, currency = 'USD', purpose, provider, category = 'OTHER' } = req.body || {};
+      if (!user_id || !masterDb.getUser(user_id)) return res.status(401).json({ success:false, error:'Utilisateur non identifié.' });
+      const numericAmount = Number(amount);
+      if (!numericAmount || numericAmount <= 0 || !String(purpose || '').trim() || !String(provider || '').trim()) {
+        return res.status(400).json({ success:false, error:'Montant, motif et prestataire requis.' });
+      }
+      const result = masterDb.createPaymentLink({
+        senderId: user_id,
+        amount: numericAmount,
+        currency: String(currency).toUpperCase(),
+        memo: `EXPENSE|category=${category}|provider=${String(provider).trim()}|purpose=${String(purpose).trim()}`
+      });
+      if (!result.success || !result.link) return res.status(400).json({ success:false, error:result.error || 'Budget insuffisant.' });
+      const expense = {
+        id: `expense_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,
+        token: result.link.token,
+        payer_id: user_id,
+        provider: String(provider).trim(),
+        purpose: String(purpose).trim(),
+        category: String(category),
+        amount: numericAmount,
+        currency: String(currency).toUpperCase(),
+        status: 'pending' as const,
+        created_at: new Date().toISOString()
+      };
+      expenseRecords.set(expense.token, expense);
+      const paymentUrl = `/app?claim_link=${encodeURIComponent(expense.token)}`;
+      return res.json({ success:true, expense, payment_url:paymentUrl, updated_balances:masterDb.getUserBalances(user_id) });
+    } catch (err:any) {
+      return res.status(500).json({ success:false, error:err.message || 'Erreur de création de dépense.' });
+    }
+  });
+
+  app.get('/api/pay/expense/:token', (req, res) => {
+    const expense = expenseRecords.get(req.params.token);
+    if (!expense) return res.status(404).json({ success:false, error:'Dépense introuvable ou déjà archivée.' });
+    res.json({ success:true, expense });
+  });
+
   app.post('/api/pay/generate-payment-link', (req, res) => {
     try {
       const senderId = req.body.sender_id || getAuthUserId(req);
@@ -1391,11 +1440,20 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
         return res.status(400).json({ success: false, error: result.error });
       }
 
+      const expense = expenseRecords.get(token);
+      if (expense) {
+        expense.status = 'validated';
+        expense.validated_at = new Date().toISOString();
+        expense.validated_by = recipientUserId;
+        expenseRecords.set(token, expense);
+      }
+
       res.json({
         success: true,
         link: result.link,
         transaction: result.transaction,
         receipt: result.receipt,
+        expense,
         updated_balances: masterDb.getUserBalances(recipientUserId)
       });
     } catch (err: any) {
@@ -1500,6 +1558,47 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
       console.error('Error broadcasting notification:', err);
       res.status(500).json({ success: false, error: err.message || 'Internal server error' });
     }
+  });
+
+  // PROFESSIONAL DISCOVERY, LINKS AND USER-TO-USER CHAT
+  app.get('/api/network/users', (req, res) => {
+    const q = String(req.query.q || '').trim().toLowerCase();
+    const users = masterDb.getAllUsers().filter((u:any) => !q || [u.display_name,u.username,u.code,u.email].some((v:any)=>String(v||'').toLowerCase().includes(q)));
+    res.json({ success:true, users });
+  });
+
+  app.get('/api/network/links', (req, res) => {
+    const userId = String(req.query.user_id || '');
+    const links = Array.from(professionalLinks.values()).filter(l => l.user_id === userId || l.professional_id === userId);
+    res.json({ success:true, links });
+  });
+
+  app.post('/api/network/professionals', (req, res) => {
+    const { user_id, professional_id } = req.body || {};
+    if (!user_id || !professional_id || user_id === professional_id) return res.status(400).json({success:false,error:'Professionnel invalide.'});
+    if (!masterDb.getUser(user_id) || !masterDb.getUser(professional_id)) return res.status(404).json({success:false,error:'Utilisateur introuvable.'});
+    const a = [String(user_id),String(professional_id)].sort();
+    const id = `prolink_${a[0]}_${a[1]}`;
+    const link = { id, user_id:a[0], professional_id:a[1], status:'connected' as const, created_at:new Date().toISOString() };
+    professionalLinks.set(id, link);
+    res.json({success:true,link});
+  });
+
+  app.get('/api/network/messages', (req, res) => {
+    const a = String(req.query.user_id || '');
+    const b = String(req.query.professional_id || '');
+    const key = [a,b].sort().join(':');
+    res.json({success:true,messages:chatMessages.get(key)||[]});
+  });
+
+  app.post('/api/network/messages', (req, res) => {
+    const { sender_id, recipient_id, body } = req.body || {};
+    if (!sender_id || !recipient_id || !String(body||'').trim()) return res.status(400).json({success:false,error:'Message invalide.'});
+    if (!masterDb.getUser(sender_id) || !masterDb.getUser(recipient_id)) return res.status(404).json({success:false,error:'Utilisateur introuvable.'});
+    const key = [String(sender_id),String(recipient_id)].sort().join(':');
+    const message = { id:`msg_${Date.now()}_${Math.random().toString(36).slice(2,8)}`, sender_id:String(sender_id), recipient_id:String(recipient_id), body:String(body).trim().slice(0,4000), created_at:new Date().toISOString() };
+    chatMessages.set(key,[...(chatMessages.get(key)||[]),message].slice(-200));
+    res.json({success:true,message});
   });
 
   // TRANSACTION LEDGER & RECEIPTS (Isolated to the requester)
