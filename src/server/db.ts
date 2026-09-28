@@ -20,6 +20,7 @@ import {
   Receipt,
   AuditLog,
   PaymentLink,
+  ProjectBudget,
   OfframpSolutionConfig,
   OfframpWithdrawalResult
 } from '../types.js';
@@ -62,6 +63,7 @@ class MasterDatabase {
   private transactions: Map<string, Transaction> = new Map();
   private receipts: Map<string, Receipt> = new Map();
   private paymentLinks: Map<string, PaymentLink> = new Map();
+  private projectBudgets: Map<string, ProjectBudget> = new Map();
   private auditLogs: AuditLog[] = [];
   private activeUserId: string = '';
 
@@ -1440,6 +1442,123 @@ class MasterDatabase {
 
   public getOpportunityById(id: string): GeneratedOpportunity | undefined {
     return this.opportunities.get(id);
+  }
+
+  public getAllProjectBriefs(): ProjectBrief[] {
+    return Array.from(this.projects.values()).sort((a,b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
+  }
+
+  public getProjectBudgets(ownerUserId?: string): ProjectBudget[] {
+    return Array.from(this.projectBudgets.values())
+      .filter(b => !ownerUserId || b.owner_user_id === ownerUserId)
+      .sort((a,b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
+  }
+
+  public getProjectBudget(projectId: string): ProjectBudget {
+    const existing = this.projectBudgets.get(projectId);
+    if (existing) return existing;
+    const project = this.projects.get(projectId);
+    const budget: ProjectBudget = {
+      id: `budget_${projectId}`,
+      project_id: projectId,
+      owner_user_id: project?.owner_user_id || '',
+      currency: project?.budget_currency || 'USD',
+      allocated_amount: 0,
+      spent_amount: 0,
+      available_amount: 0,
+      status: 'active',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+    this.projectBudgets.set(projectId, budget);
+    return budget;
+  }
+
+  public claimProjectBudget(params: { projectId: string; ownerUserId: string; amount: number; currency?: string }): { success:boolean; budget?:ProjectBudget; error?:string } {
+    const project = this.projects.get(params.projectId);
+    if (!project) return { success:false, error:'Projet introuvable.' };
+    if (project.owner_user_id && project.owner_user_id !== params.ownerUserId) return { success:false, error:'Vous n’êtes pas le professionnel lié à ce projet.' };
+    const amount = Number(params.amount);
+    if (!Number.isFinite(amount) || amount <= 0) return { success:false, error:'Le montant du budget doit être supérieur à 0.' };
+    const budget = this.getProjectBudget(params.projectId);
+    budget.owner_user_id = params.ownerUserId;
+    budget.currency = params.currency || budget.currency || project.budget_currency || 'USD';
+    budget.allocated_amount += amount;
+    budget.available_amount += amount;
+    budget.updated_at = new Date().toISOString();
+    this.projectBudgets.set(params.projectId, budget);
+    this.logAudit('PROJECT_BUDGET_CLAIMED', params.ownerUserId, `Allocated ${amount} ${budget.currency} to project ${params.projectId}`);
+    return { success:true, budget };
+  }
+
+  public createBudgetPaymentLink(params: { projectId:string; ownerUserId:string; amount:number; currency:string; provider:string; purpose:string; category:string }): {success:boolean; link?:PaymentLink; error?:string} {
+    const project = this.projects.get(params.projectId);
+    if (!project) return {success:false,error:'Projet introuvable.'};
+    if (project.owner_user_id && project.owner_user_id !== params.ownerUserId) return {success:false,error:'Projet non attribué à cet utilisateur.'};
+    const budget = this.getProjectBudget(params.projectId);
+    const amount = Number(params.amount);
+    if (!amount || amount <= 0) return {success:false,error:'Montant invalide.'};
+    if (budget.currency !== params.currency) return {success:false,error:`Le budget de ce projet est en ${budget.currency}.`};
+    if (budget.available_amount < amount) return {success:false,error:`Budget disponible insuffisant : ${budget.available_amount} ${budget.currency}.`};
+    budget.available_amount -= amount;
+    budget.spent_amount += amount;
+    budget.updated_at = new Date().toISOString();
+    const owner = this.users.get(params.ownerUserId);
+    if (!owner) return {success:false,error:'Professionnel introuvable.'};
+    const token = `budgetpay_${Date.now()}_${crypto.randomBytes(6).toString('hex')}`;
+    const link: PaymentLink = {
+      id:`budgetlink_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
+      token,
+      sender_id:owner.id,
+      sender_name:owner.display_name,
+      sender_code:owner.code,
+      sender_email:owner.email,
+      amount,
+      currency:params.currency,
+      memo:`PROJECT_BUDGET|${params.projectId}|${params.category}|${params.provider}|${params.purpose}`,
+      status:'active',
+      created_at:new Date().toISOString()
+    };
+    this.paymentLinks.set(token,link);
+    this.paymentLinks.set(link.id,link);
+    this.logAudit('PROJECT_BUDGET_PAYMENT_LINK_CREATED', owner.id, `Reserved ${amount} ${params.currency} from project budget ${params.projectId}`);
+    return {success:true,link};
+  }
+
+  public claimBudgetPaymentLink(params:{token:string;recipientUserId:string}): {success:boolean;link?:PaymentLink;transaction?:Transaction;receipt?:Receipt;error?:string} {
+    const link=this.paymentLinks.get(params.token);
+    if(!link || !link.memo?.startsWith('PROJECT_BUDGET|')) return {success:false,error:'Lien de budget introuvable.'};
+    if(link.status !== 'active') return {success:false,error:'Ce lien de budget a déjà été validé ou annulé.'};
+    const recipient=this.users.get(params.recipientUserId);
+    if(!recipient) return {success:false,error:'Prestataire introuvable.'};
+    const parts=link.memo.split('|');
+    const projectId=parts[1] || '';
+    const project=this.projects.get(projectId);
+    if(!project) return {success:false,error:'Projet associé introuvable.'};
+    link.status='claimed';
+    link.claimed_by_user_id=recipient.id;
+    link.claimed_by_name=recipient.display_name;
+    link.claimed_at=new Date().toISOString();
+    this.paymentLinks.set(link.token,link);
+    this.paymentLinks.set(link.id,link);
+    const curr=this.currencies.get(link.currency);
+    const factor=Math.pow(10,curr?.decimals ?? 2);
+    const recipientMap=this.balances.get(recipient.id)||new Map<string,number>();
+    recipientMap.set(link.currency,(recipientMap.get(link.currency)||0)+Math.round(link.amount*factor));
+    this.balances.set(recipient.id,recipientMap);
+    const txId=`tx_budget_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+    const tx:Transaction={
+      id:txId,type:'TRANSFER_P2P',status:'COMPLETED',
+      sender_user_id:link.sender_id,sender_display_name:link.sender_name,sender_code:link.sender_code,sender_email:link.sender_email,
+      recipient_user_id:recipient.id,recipient_username:recipient.username,recipient_display_name:recipient.display_name,recipient_code:recipient.code,recipient_email:recipient.email,
+      source_currency:link.currency,destination_currency:link.currency,source_amount:link.amount,destination_amount:link.amount,
+      exchange_rate:1,fee_amount:0,fee_currency:link.currency,memo:link.memo,receipt_hash:this.generateReceiptHash(txId),
+      created_at:new Date().toISOString(),metadata:{funding_type:'PROJECT_BUDGET',project_id:projectId,provider_validation:true}
+    };
+    this.transactions.set(tx.id,tx);
+    const receipt=this.createReceiptFromTransaction(tx);
+    this.receipts.set(tx.id,receipt);
+    return {success:true,link,transaction:tx,receipt};
   }
 
   public saveProjectBrief(brief: ProjectBrief): ProjectBrief {
