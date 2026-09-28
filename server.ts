@@ -697,6 +697,8 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
         solution_statement: `Déployer une implémentation de "${opportunity.name}" mobilisant le métier de ${skill.name} pour résoudre "${problem.title}" et propulser la mission de ${company.name}.`,
         creator_name: creator_name || 'Créateur Partenaire',
         creator_handle: creator_handle || '@creator',
+        owner_user_id: getAuthUserId(req) || undefined,
+        status: 'active',
         deliverables,
         milestones: [
           {
@@ -1310,80 +1312,41 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   });
 
   // GENERATE 1000$ PAYMENT LINK (Accessible via Catalog section)
-  // EXPENSE BUDGET -> PAYMENT LINK -> PROVIDER VALIDATION
+  // PROJECT BUDGETS: every active project has its own independent, unlimited allocation ledger
+  app.get('/api/pay/projects', (req, res) => {
+    const userId = String(req.query.user_id || getAuthUserId(req) || '');
+    const projects = masterDb.getAllProjectBriefs().filter((p:any) => !p.owner_user_id || !userId || p.owner_user_id === userId);
+    const result = projects.map((p:any) => ({ id:p.id, title:p.project_title || p.title || p.id, company_name:p.company?.name, currency:p.budget_currency || 'USD', budget:masterDb.getProjectBudget(p.id) }));
+    res.json({ success:true, projects:result });
+  });
+
+  app.post('/api/pay/projects/:projectId/claim-budget', (req, res) => {
+    try {
+      const ownerUserId = String(req.body.user_id || getAuthUserId(req) || '');
+      const amount = Number(req.body.amount);
+      const currency = String(req.body.currency || 'USD').toUpperCase();
+      if (!ownerUserId) return res.status(401).json({success:false,error:'Connexion requise.'});
+      const result = masterDb.claimProjectBudget({projectId:req.params.projectId,ownerUserId,amount,currency});
+      if (!result.success) return res.status(400).json(result);
+      res.json({success:true,budget:result.budget});
+    } catch(err:any) { res.status(500).json({success:false,error:err.message}); }
+  });
+
+  // PROJECT BUDGET -> PAYMENT LINK -> PROVIDER VALIDATION
   app.post('/api/pay/create-expense', (req, res) => {
     try {
-      const { user_id, amount, currency = 'USD', purpose, provider, category = 'OTHER' } = req.body || {};
-      if (!user_id || !masterDb.getUser(user_id)) return res.status(401).json({ success:false, error:'Utilisateur non identifié.' });
-      const numericAmount = Number(amount);
-      if (!numericAmount || numericAmount <= 0 || !String(purpose || '').trim() || !String(provider || '').trim()) {
-        return res.status(400).json({ success:false, error:'Montant, motif et prestataire requis.' });
-      }
-      const result = masterDb.createPaymentLink({
-        senderId: user_id,
-        amount: numericAmount,
-        currency: String(currency).toUpperCase(),
-        memo: `EXPENSE|category=${category}|provider=${String(provider).trim()}|purpose=${String(purpose).trim()}`
+      const userId = String(req.body.user_id || getAuthUserId(req) || '');
+      const { project_id, amount, currency = 'USD', purpose, provider, category = 'OTHER' } = req.body || {};
+      if (!userId) return res.status(401).json({success:false,error:'Utilisateur non identifié.'});
+      if (!project_id) return res.status(400).json({success:false,error:'Chaque dépense doit être liée à un projet.'});
+      const result = masterDb.createBudgetPaymentLink({
+        projectId:String(project_id), ownerUserId:userId, amount:Number(amount), currency:String(currency).toUpperCase(),
+        provider:String(provider||'').trim(), purpose:String(purpose||'').trim(), category:String(category)
       });
-      if (!result.success || !result.link) return res.status(400).json({ success:false, error:result.error || 'Budget insuffisant.' });
-      const expense = {
-        id: `expense_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,
-        token: result.link.token,
-        payer_id: user_id,
-        provider: String(provider).trim(),
-        purpose: String(purpose).trim(),
-        category: String(category),
-        amount: numericAmount,
-        currency: String(currency).toUpperCase(),
-        status: 'pending' as const,
-        created_at: new Date().toISOString()
-      };
-      expenseRecords.set(expense.token, expense);
-      const paymentUrl = `/app?expense=${encodeURIComponent(expense.token)}`;
-      return res.json({ success:true, expense, payment_url:paymentUrl, updated_balances:masterDb.getUserBalances(user_id) });
-    } catch (err:any) {
-      return res.status(500).json({ success:false, error:err.message || 'Erreur de création de dépense.' });
-    }
-  });
-
-  app.get('/api/pay/expense/:token', (req, res) => {
-    const expense = expenseRecords.get(req.params.token);
-    if (!expense) return res.status(404).json({ success:false, error:'Dépense introuvable ou déjà archivée.' });
-    res.json({ success:true, expense });
-  });
-
-  app.post('/api/pay/generate-payment-link', (req, res) => {
-    try {
-      const senderId = req.body.sender_id || getAuthUserId(req);
-      if (!senderId) {
-        return res.status(401).json({
-          success: false,
-          error: 'Authentification requise : Vous devez être connecté pour générer un lien d\'envoi de 1 000 $.'
-        });
-      }
-
-      const { amount = 1000, currency = 'USD', memo } = req.body;
-      const result = masterDb.createPaymentLink({
-        senderId,
-        amount: Number(amount) || 1000,
-        currency: currency || 'USD',
-        memo
-      });
-
-      if (!result.success) {
-        return res.status(400).json({ success: false, error: result.error });
-      }
-
-      res.json({
-        success: true,
-        link: result.link,
-        token: result.link?.token,
-        updated_balances: masterDb.getUserBalances(senderId)
-      });
-    } catch (err: any) {
-      console.error('Error generating payment link:', err);
-      res.status(500).json({ success: false, error: err.message || 'Erreur lors de la création du lien.' });
-    }
+      if (!result.success || !result.link) return res.status(400).json({success:false,error:result.error});
+      const paymentUrl = `/app?claim_link=${encodeURIComponent(result.link.token)}`;
+      res.json({success:true,expense:{id:result.link.id,project_id,amount:result.link.amount,currency:result.link.currency,provider,purpose,category,status:'pending'},payment_url:paymentUrl,budget:masterDb.getProjectBudget(String(project_id))});
+    } catch(err:any) { res.status(500).json({success:false,error:err.message || 'Erreur de création de paiement budget.'}); }
   });
 
   // GET PAYMENT LINK DETAILS BY TOKEN
@@ -1431,10 +1394,10 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
         });
       }
 
-      const result = masterDb.claimPaymentLink({
-        token,
-        recipientUserId
-      });
+      const budgetLink = masterDb.getPaymentLink(token);
+      const result = budgetLink?.memo?.startsWith('PROJECT_BUDGET|')
+        ? masterDb.claimBudgetPaymentLink({ token, recipientUserId })
+        : masterDb.claimPaymentLink({ token, recipientUserId });
 
       if (!result.success) {
         return res.status(400).json({ success: false, error: result.error });
