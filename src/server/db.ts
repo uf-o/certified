@@ -1465,6 +1465,7 @@ class MasterDatabase {
       currency: project?.budget_currency || 'USD',
       allocated_amount: 0,
       spent_amount: 0,
+      reserved_amount: 0,
       available_amount: 0,
       status: 'active',
       created_at: new Date().toISOString(),
@@ -1501,7 +1502,7 @@ class MasterDatabase {
     if (budget.currency !== params.currency) return {success:false,error:`Le budget de ce projet est en ${budget.currency}.`};
     if (budget.available_amount < amount) return {success:false,error:`Budget disponible insuffisant : ${budget.available_amount} ${budget.currency}.`};
     budget.available_amount -= amount;
-    budget.spent_amount += amount;
+    budget.reserved_amount += amount;
     budget.updated_at = new Date().toISOString();
     const owner = this.users.get(params.ownerUserId);
     if (!owner) return {success:false,error:'Professionnel introuvable.'};
@@ -1539,6 +1540,11 @@ class MasterDatabase {
     link.claimed_by_user_id=recipient.id;
     link.claimed_by_name=recipient.display_name;
     link.claimed_at=new Date().toISOString();
+    const budget = this.getProjectBudget(projectId);
+    budget.reserved_amount = Math.max(0, budget.reserved_amount - link.amount);
+    budget.spent_amount += link.amount;
+    budget.updated_at = new Date().toISOString();
+    this.projectBudgets.set(projectId, budget);
     this.paymentLinks.set(link.token,link);
     this.paymentLinks.set(link.id,link);
     const curr=this.currencies.get(link.currency);
