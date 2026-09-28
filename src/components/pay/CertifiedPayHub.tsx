@@ -403,7 +403,7 @@ export const CertifiedPayHub: React.FC = () => {
             </div>
           )}
 
-          {payTab === 'expense' && (
+          {payTab === 'budget' && (
             <ExpensePaymentCard />
           )}
 
