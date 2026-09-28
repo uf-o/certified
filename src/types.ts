@@ -265,6 +265,7 @@ export interface ProjectBudget {
   currency: string;
   allocated_amount: number;
   spent_amount: number;
+  reserved_amount: number;
   available_amount: number;
   status: 'active' | 'closed';
   created_at: string;
