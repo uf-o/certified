@@ -1552,7 +1552,7 @@ class MasterDatabase {
       sender_user_id:link.sender_id,sender_display_name:link.sender_name,sender_code:link.sender_code,sender_email:link.sender_email,
       recipient_user_id:recipient.id,recipient_username:recipient.username,recipient_display_name:recipient.display_name,recipient_code:recipient.code,recipient_email:recipient.email,
       source_currency:link.currency,destination_currency:link.currency,source_amount:link.amount,destination_amount:link.amount,
-      exchange_rate:1,fee_amount:0,fee_currency:link.currency,memo:link.memo,receipt_hash:this.generateReceiptHash(txId),
+      exchange_rate:1,fee_amount:0,fee_currency:link.currency,memo:link.memo,receipt_hash:this.generateReceiptHash(txId, link.amount, link.currency, link.sender_code, recipient.code),
       created_at:new Date().toISOString(),metadata:{funding_type:'PROJECT_BUDGET',project_id:projectId,provider_validation:true}
     };
     this.transactions.set(tx.id,tx);
