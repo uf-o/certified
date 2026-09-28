@@ -35,7 +35,8 @@ import {
   Instagram,
   HelpCircle,
   Sparkles,
-  Banknote
+  Banknote,
+  Users
 } from 'lucide-react';
 import { Transaction } from '../../types.js';
 
