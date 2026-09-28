@@ -179,7 +179,7 @@ export const Header: React.FC = () => {
       num: 3,
       code: 'P-03',
       label: isFr ? 'Budget' : 'Budget',
-      fullLabel: isFr ? '3. Dépenses & liens de paiement' : '3. Expenses & payment links',
+      fullLabel: isFr ? '3. Budget projet & liens de paiement' : '3. Project budget & payment links',
       desc: isFr ? 'Gérer le budget d’un projet et envoyer des liens de paiement aux prestataires' : 'Manage a project budget and send payment links to providers',
       icon: Link2,
       badge: 'BUDGET'
