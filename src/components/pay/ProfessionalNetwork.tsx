@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext.js';
 import { Search, UserPlus, MessageCircle, Send, Check, Users, Briefcase } from 'lucide-react';
 import { CertifiedUser } from '../../types.js';
@@ -27,7 +27,8 @@ export const ProfessionalNetwork: React.FC = () => {
       if (Array.isArray(l.links)) setLinks(l.links);
     } catch {}
   };
-  useEffect(() => { load(); }, [currentUser?.id]);
+
+  React.useEffect(() => { load(); }, [currentUser?.id]);
 
   const connectedIds = useMemo(() => new Set(links.filter(l=>l.status==='connected').map(l=>l.user_id===currentUser?.id?l.professional_id:l.user_id)), [links,currentUser?.id]);
   const results = users.filter(u => u.id !== currentUser?.id && ((u.display_name||'').toLowerCase().includes(query.toLowerCase()) || (u.username||'').toLowerCase().includes(query.toLowerCase()) || (u.code||'').toLowerCase().includes(query.toLowerCase()))).slice(0,30);
