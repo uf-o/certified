@@ -7,6 +7,7 @@ import { Phase3ProjectBrief } from './components/market/Phase3ProjectBrief.js';
 import { Phase4PostStudio } from './components/market/Phase4PostStudio.js';
 import { Phase5GetPaid } from './components/market/Phase5GetPaid.js';
 import { CertifiedPayHub } from './components/pay/CertifiedPayHub.js';
+import { ExpenseValidationPage } from './components/pay/ExpenseValidationPage.js';
 import { CertifiedMediathequePage } from './components/mediatheque/CertifiedMediatheque3DPage.js';
 import { CertifiedAudioLibraryPage } from './components/audio/CertifiedAudioLibraryPage.js';
 import { DeliverablesVaultHub } from './components/market/DeliverablesVaultHub.js';
@@ -419,6 +420,11 @@ const AppContainer: React.FC = () => {
       }
     }
   }, []);
+
+  const expenseToken = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('expense') : null;
+  if (expenseToken) {
+    return <ExpenseValidationPage />;
+  }
 
   if (viewMode === 'landing') {
     return (
