@@ -30,7 +30,34 @@ const buildMasterStyleLine = (root:string, genre:string, subgenre:string, elemen
  return moodWord+' '+(subgenre || genre.toLowerCase())+' with '+drum+', '+bass+', '+melodicInstrument.toLowerCase()+' as the focal melodic voice, '+motif+'; '+harmony+'; '+densityWord+' '+energyWord+' development with '+arrangement+'; '+space+', '+texture+', '+p.effects.toLowerCase()+', and a layered final return.';
 };
 
-const makePrompt=(root:string,genre:string,subgenre:string,element:string,p:any,reference:string)=>{
+
+const buildMasterCoverPrompt = (root:string, genre:string, subgenre:string, element:string, audioMasterPrompt:string) => {
+ const g = getAudioDesignGrammar(root, genre, subgenre);
+ const audioSignals = [
+  genre,
+  subgenre,
+  element,
+  g.root.rhythm.join(', '),
+  g.root.bass.join(', '),
+  g.genre.harmonic.join(', '),
+  g.genre.melodic.join(', '),
+  g.genre.characteristicInstruments.join(', '),
+  g.root.texture.join(', '),
+  g.root.spatial.join(', ')
+ ].filter(Boolean).join('; ');
+ return 'CERTIFIED VISUAL MASTER PROMPT — SINGLE / ALBUM COVER\\n\\n'+
+ 'Create an ORIGINAL, finished square cover artwork for a music release whose visual identity is derived directly from the sonic master prompt.\\n\\n'+
+ 'SOURCE AUDIO CLASSIFICATION\\nDrum Root: '+root+'\\nMelodic Genre: '+genre+'\\nSubgenre: '+subgenre+'\\nConcrete Musical Element: '+element+'\\n\\n'+
+ 'SONIC CHARACTERISTICS TO TRANSLATE INTO VISUAL LANGUAGE\\n'+audioSignals+'.\\n\\n'+
+ 'VISUAL TRANSLATION\\nTranslate the rhythm into composition, the bass into visual weight and depth, the harmonic language into color relationships, the melodic language into shapes or gestures, the characteristic instruments into subtle visual motifs, and the texture/spatial character into material, atmosphere, lighting and negative space. The artwork must immediately feel coherent with the selected musical genre without using generic music-cover clichés.\\n\\n'+
+ 'GENRE VISUAL IDENTITY\\nCreate a distinctive visual vocabulary appropriate to '+genre+(subgenre?' / '+subgenre:'')+' while preserving the specific identity of the '+root+' rhythmic foundation. Use a sophisticated combination of subject matter, geometry, environment, materiality, lighting, perspective, typography-safe composition and visual rhythm.\\n\\n'+
+ 'ART DIRECTION\\nPremium single-cover / album-cover composition, square 1:1 format, strong focal point, intentional negative space, cinematic depth, refined detail, coherent color palette, tactile materials, controlled contrast, memorable silhouette, contemporary art direction, professional music-industry finish.\\n\\n'+
+ 'TEXT / TITLE SAFETY\\nLeave a clean, intentional area where the artist and release title can be placed later. Do not generate fake logos, random lettering, watermarks or illegible text.\\n\\n'+
+ 'ORIGINALITY\\nDo not imitate an existing artist, album cover, photographer, designer or identifiable artwork. Do not reproduce recognizable characters or copyrighted visual signatures. Create a new visual identity from the musical characteristics above.\\n\\n'+
+ 'AUDIO MASTER PROMPT REFERENCE\\n'+audioMasterPrompt+'\\n\\n'+
+ 'FINAL CONSTRAINT\\nThe final cover must look like the visual counterpart of this exact instrumental: '+genre+' / '+subgenre+' / '+element+' over a '+root+' rhythmic identity, with every major visual decision serving the sonic character rather than decorating it generically.';
+};
+\nconst makePrompt=(root:string,genre:string,subgenre:string,element:string,p:any,reference:string)=>{
  const grammar = getAudioDesignGrammar(root, genre, subgenre);
  const styleLine = buildMasterStyleLine(root, genre, subgenre, element, p);
  const avoid = grammar.genre.avoid.length ? grammar.genre.avoid.join('; ') : 'none';
@@ -71,6 +98,7 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
  const filteredFamilies=AUDIO_TAXONOMY.genreFamilies.filter(g=>g.title.toLowerCase().includes(query.toLowerCase())||g.children?.some(s=>s.title.toLowerCase().includes(query.toLowerCase())||s.elements?.some(e=>e.toLowerCase().includes(query.toLowerCase()))));
  const params={assetType,mood,texture,harmonic,melodicBehavior,bassLanguage:'deep, rhythmically locked to the selected drum root and complementary to the melodic element',spatial,effects,energy,density,bpm,duration};
  const prompt=useMemo(()=>makePrompt(root.title,family.title,subgenre?.title||'',element,params,referenceAnalysis),[root,family,subgenre,element,assetType,mood,texture,harmonic,melodicBehavior,spatial,effects,energy,density,bpm,duration,referenceAnalysis]);
+ const coverPrompt=useMemo(()=>buildMasterCoverPrompt(root.title,family.title,subgenre?.title||'',element,prompt),[root,family,subgenre,element,prompt]);
 
  const loadSaved=async()=>{try{const snap=await getDoc(doc(db,'certified_audio_assets',root.id+'__'+family.id+'__'+(subgenre?.id||'')));if(snap.exists()){const d=snap.data() as any;setFiles(d.files||[]);}}catch(e){console.warn(e);}};
  useEffect(()=>{loadSaved();},[root.id,family.id,subgenre?.id]);
@@ -118,6 +146,11 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
     <div className="border border-[#CBD5E1] p-4 space-y-3">
      <div className="flex items-center justify-between gap-2"><div><div className="text-[10px] font-black uppercase text-[#2563EB]">Master Prompt</div><div className="text-xs font-black uppercase">{element}</div></div><button onClick={copyPrompt} className="px-2 py-1 border border-[#2563EB] text-[#2563EB] text-[10px]">{copied?<Check className="w-3 h-3 inline"/>:<Copy className="w-3 h-3 inline"/>} {copied?'Copied':'Copy Prompt'}</button></div>
      <textarea readOnly value={prompt} className="w-full min-h-[330px] border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-[10px] leading-relaxed resize-y"/>
+     <div className="border-t border-[#E2E8F0] pt-3">
+      <div className="text-[10px] font-black uppercase text-[#2563EB] mb-1">Master Cover Prompt</div>
+      <div className="text-[9px] text-[#64748B] uppercase mb-2">Automatically derived from the instrumental master prompt and its genre characteristics</div>
+      <textarea readOnly value={coverPrompt} className="w-full min-h-[260px] border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-[10px] leading-relaxed resize-y"/>
+     </div>
      <label className="flex items-center justify-center gap-2 border border-dashed border-[#CBD5E1] p-3 cursor-pointer text-[10px] font-black uppercase"><Upload className="w-4 h-4"/> Upload existing audio<input type="file" multiple accept="audio/*,.mid,.midi" onChange={upload} className="hidden"/></label>
      {files.length>0&&<div className="space-y-2">{files.map((f,i)=><div key={i} className="border border-[#E2E8F0] p-2"><audio controls src={f.url} className="w-full"/><div className="text-[9px] mt-1">{f.name}</div></div>)}</div>}
     </div>
