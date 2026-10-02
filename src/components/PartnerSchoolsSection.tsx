@@ -80,6 +80,15 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
         : "Support platform for addiction prevention, recovery resources, community help, and mental wellness."
     },
     {
+      id: 'partner-octree-gamedev',
+      title: 'Octree',
+      url: 'https://octree.ai.studio/',
+      role: isFr ? 'Projet GameDev Officiel' : 'Official GameDev Project',
+      description: isFr
+        ? "Projet officiel de développement de jeux vidéo de la marque créative CERTIFIED, dédié à la création d'univers et d'expériences vidéoludiques interactives."
+        : "Official game development project of the CERTIFIED creative brand, dedicated to creating interactive game worlds and experiences."
+    },
+    {
       id: 'partner-meta-ai',
       title: 'Meta.AI',
       url: 'https://www.meta.ai/',
