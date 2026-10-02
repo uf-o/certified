@@ -145,6 +145,19 @@ export const CertifiedLearnPage: React.FC = () => {
       ]
     },
     {
+      icon: Globe2,
+      title: 'Mondothèque — générateur de mondes 3D & master prompts',
+      simple: 'La Mondothèque synthétise un univers 3D complet à partir de 4 racines fondamentales : Cosmologie, Ancrage, Paradigme et Échelle.',
+      steps: [
+        'Dans Market, clique sur l’onglet « Mondothèque » situé à côté de l’Audiothèque.',
+        'Entre le mot de passe si l’accès est verrouillé.',
+        'Sélectionne les 4 axes : Cosmologie, Ancrage, Paradigme et Échelle pour définir ton univers.',
+        'Ajuste si souhaité les paramètres de climat, relief et énergie dans « Paramètres Climat/Matière ».',
+        'Consulte le Master Prompt de Worldbuilding synthétisé en direct dans le panneau de droite.',
+        'Copie le Master Prompt pour ton moteur 3D ou exporte la fiche monde en JSON.'
+      ]
+    },
+    {
       icon: CreditCard,
       title: 'Money — vue d’ensemble',
       simple: 'Money est la partie financière de CERTIFIED. Elle permet de convertir, envoyer, recevoir et consulter les opérations.',
@@ -404,6 +417,18 @@ export const CertifiedLearnPage: React.FC = () => {
       icon: Music, title: 'Audio Library',
       simple: 'Browse the application’s audio resources.',
       steps: ['Market → Audio Library.', 'Enter the password if locked.', 'Browse the audio resources.', 'Use the available playback controls.']
+    },
+    {
+      icon: Globe2, title: 'Worldbuilder (Mondothèque) — 3D Worlds & Master Prompts',
+      simple: 'The Mondothèque synthesizes a complete 3D world from 4 foundational roots: Cosmology, Grounding, Paradigm, and Scale.',
+      steps: [
+        'In Market, click on the “Mondothèque” tab next to Audio Library.',
+        'Enter the password if locked.',
+        'Select the 4 axes: Cosmology, Grounding, Paradigm, and Scale to shape your world.',
+        'Fine-tune climate, terrain, and energy parameters in “World Parameters”.',
+        'Review the live-synthesized 3D Master Worldbuilding Prompt on the right.',
+        'Copy the Master Prompt or export the complete world configuration in JSON.'
+      ]
     },
     {
       icon: CreditCard, title: 'Money — overview',

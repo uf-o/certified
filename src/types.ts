@@ -1,5 +1,5 @@
 export type ModuleType = 'market' | 'pay' | 'tutorial';
-export type MarketView = 'workflow' | 'mediatheque' | 'audiotheque' | 'deliverables' | 'teams';
+export type MarketView = 'workflow' | 'mediatheque' | 'audiotheque' | 'mondotheque' | 'charatheque' | 'deliverables' | 'teams';
 
 export type MarketPhase = 0 | 1 | 2 | 3 | 4 | 5;
 

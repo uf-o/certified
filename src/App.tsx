@@ -10,6 +10,8 @@ import { CertifiedPayHub } from './components/pay/CertifiedPayHub.js';
 import { ExpenseValidationPage } from './components/pay/ExpenseValidationPage.js';
 import { CertifiedMediathequePage } from './components/mediatheque/CertifiedMediatheque3DPage.js';
 import { CertifiedAudioLibraryPage } from './components/audio/CertifiedAudioLibraryPage.js';
+import { CertifiedMondothequePage } from './components/worldbuilding/CertifiedMondothequePage.js';
+import { CertifiedCharathequePage } from './components/characterbuilding/CertifiedCharathequePage.js';
 import { DeliverablesVaultHub } from './components/market/DeliverablesVaultHub.js';
 import { TeamsAndProjectsHub } from './components/market/TeamsAndProjectsHub.js';
 import { RecipientExpenseValidationModal } from './components/market/RecipientExpenseValidationModal.js';
@@ -47,6 +49,8 @@ import {
 const APP_PASSWORD = 'y1905R3108@';
 const MEDIATHEQUE_UNLOCK_KEY = 'certified-mediatheque-unlocked';
 const AUDIOTHEQUE_UNLOCK_KEY = 'certified-audiotheque-unlocked';
+const MONDOTHEQUE_UNLOCK_KEY = 'certified-mondotheque-unlocked';
+const CHARATHEQUE_UNLOCK_KEY = 'certified-charatheque-unlocked';
 
 const UnlockScreen: React.FC<{ onUnlock: () => void }> = ({ onUnlock }) => {
   const [password, setPassword] = React.useState('');
@@ -126,6 +130,100 @@ const AudioUnlockScreen: React.FC<{ onUnlock: () => void }> = ({ onUnlock }) => 
   );
 };
 
+const MondoUnlockScreen: React.FC<{ onUnlock: () => void }> = ({ onUnlock }) => {
+  const [password, setPassword] = React.useState('');
+  const [error, setError] = React.useState(false);
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (password === APP_PASSWORD) {
+      sessionStorage.setItem(MONDOTHEQUE_UNLOCK_KEY, 'true');
+      onUnlock();
+      return;
+    }
+    setError(true);
+    setPassword('');
+  };
+  return (
+    <div className="min-h-[60vh] bg-[#F8FAFC] flex items-center justify-center p-6 tech-grid-subtle">
+      <div className="w-full max-w-md bg-white border border-[#CBD5E1] shadow-xl p-8">
+        <div className="flex items-center gap-3 mb-8">
+          <OfficialCertificationBadge size="sm" />
+          <div>
+            <div className="font-display font-black text-xl tracking-tight uppercase text-[#0F172A]">CERTIFIED</div>
+            <div className="text-[10px] font-mono font-black uppercase tracking-widest text-[#2563EB]">WORLDBUILDER // LOCKED</div>
+          </div>
+        </div>
+        <div className="mb-6">
+          <h1 className="font-display font-black text-2xl uppercase tracking-tight">Accès Mondothèque</h1>
+          <p className="mt-2 text-sm text-[#64748B]">Entrez le mot de passe pour accéder au générateur de mondes 3D & Master Prompts.</p>
+        </div>
+        <form onSubmit={submit} className="space-y-4">
+          <input
+            autoFocus
+            type="password"
+            value={password}
+            onChange={(e) => { setPassword(e.target.value); setError(false); }}
+            placeholder="Mot de passe"
+            className="w-full border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 font-mono text-sm outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+            aria-label="Mot de passe Mondothèque"
+          />
+          {error && <p className="text-xs font-mono text-red-600">Mot de passe incorrect.</p>}
+          <button type="submit" className="w-full px-4 py-3 bg-[#2563EB] text-white font-mono font-black text-xs uppercase tracking-widest hover:bg-[#1D4ED8] transition-colors">
+            Déverrouiller la Mondothèque
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const CharaUnlockScreen: React.FC<{ onUnlock: () => void }> = ({ onUnlock }) => {
+  const [password, setPassword] = React.useState('');
+  const [error, setError] = React.useState(false);
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (password === APP_PASSWORD) {
+      sessionStorage.setItem(CHARATHEQUE_UNLOCK_KEY, 'true');
+      onUnlock();
+      return;
+    }
+    setError(true);
+    setPassword('');
+  };
+  return (
+    <div className="min-h-[60vh] bg-[#F8FAFC] flex items-center justify-center p-6 tech-grid-subtle">
+      <div className="w-full max-w-md bg-white border border-[#CBD5E1] shadow-xl p-8">
+        <div className="flex items-center gap-3 mb-8">
+          <OfficialCertificationBadge size="sm" />
+          <div>
+            <div className="font-display font-black text-xl tracking-tight uppercase text-[#0F172A]">CERTIFIED</div>
+            <div className="text-[10px] font-mono font-black uppercase tracking-widest text-[#2563EB]">CHARACTERS // LOCKED</div>
+          </div>
+        </div>
+        <div className="mb-6">
+          <h1 className="font-display font-black text-2xl uppercase tracking-tight">Accès Charathèque</h1>
+          <p className="mt-2 text-sm text-[#64748B]">Entrez le mot de passe pour accéder au catalogue de personnages 3D & Master Prompts.</p>
+        </div>
+        <form onSubmit={submit} className="space-y-4">
+          <input
+            autoFocus
+            type="password"
+            value={password}
+            onChange={(e) => { setPassword(e.target.value); setError(false); }}
+            placeholder="Mot de passe"
+            className="w-full border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 font-mono text-sm outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+            aria-label="Mot de passe Charathèque"
+          />
+          {error && <p className="text-xs font-mono text-red-600">Mot de passe incorrect.</p>}
+          <button type="submit" className="w-full px-4 py-3 bg-[#2563EB] text-white font-mono font-black text-xs uppercase tracking-widest hover:bg-[#1D4ED8] transition-colors">
+            Déverrouiller la Charathèque
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
 const ToastContainer: React.FC = () => {
   const { toasts, removeToast } = useApp();
 
@@ -179,6 +277,12 @@ const MainContent: React.FC = () => {
   const [audiothequeUnlocked, setAudiothequeUnlocked] = React.useState(
     () => sessionStorage.getItem(AUDIOTHEQUE_UNLOCK_KEY) === 'true'
   );
+  const [mondothequeUnlocked, setMondothequeUnlocked] = React.useState(
+    () => sessionStorage.getItem(MONDOTHEQUE_UNLOCK_KEY) === 'true'
+  );
+  const [charathequeUnlocked, setCharathequeUnlocked] = React.useState(
+    () => sessionStorage.getItem(CHARATHEQUE_UNLOCK_KEY) === 'true'
+  );
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative">
@@ -203,6 +307,14 @@ const MainContent: React.FC = () => {
             </button>
             <button type="button" onClick={() => setMarketView('mediatheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer ${marketView === 'mediatheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Médiathèque</button>
             <button type="button" onClick={() => setMarketView('audiotheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer ${marketView === 'audiotheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Audiothèque</button>
+            <button type="button" onClick={() => setMarketView('mondotheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer flex items-center space-x-1.5 ${marketView === 'mondotheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE] hover:border-[#2563EB]'}`}>
+              <span>Mondothèque</span>
+              <span className="px-1.5 py-0.2 text-[8px] font-black uppercase bg-[#2563EB] text-white border border-[#1D4ED8]">3D WORLDS</span>
+            </button>
+            <button type="button" onClick={() => setMarketView('charatheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer flex items-center space-x-1.5 ${marketView === 'charatheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE] hover:border-[#2563EB]'}`}>
+              <span>Charathèque</span>
+              <span className="px-1.5 py-0.2 text-[8px] font-black uppercase bg-[#2563EB] text-white border border-[#1D4ED8]">3D CHARACTERS</span>
+            </button>
           </nav>
           {marketView === 'teams' ? (
             <TeamsAndProjectsHub
@@ -216,6 +328,18 @@ const MainContent: React.FC = () => {
               <CertifiedAudioLibraryPage />
             ) : (
               <AudioUnlockScreen onUnlock={() => setAudiothequeUnlocked(true)} />
+            )
+          ) : marketView === 'mondotheque' ? (
+            mondothequeUnlocked ? (
+              <CertifiedMondothequePage />
+            ) : (
+              <MondoUnlockScreen onUnlock={() => setMondothequeUnlocked(true)} />
+            )
+          ) : marketView === 'charatheque' ? (
+            charathequeUnlocked ? (
+              <CertifiedCharathequePage />
+            ) : (
+              <CharaUnlockScreen onUnlock={() => setCharathequeUnlocked(true)} />
             )
           ) : marketView === 'mediatheque' ? (
             mediathequeUnlocked ? (

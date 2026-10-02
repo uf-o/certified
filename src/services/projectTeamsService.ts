@@ -531,9 +531,12 @@ export const spendProjectBudget = (params: {
     };
   }
 
+  const codeToken = `PAY-EXP-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
   const newExpense: ProjectExpense = {
     id: `exp-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
     projectId: team.id,
+    projectTitle: team.projectTitle,
+    companyName: team.companyName,
     amountUsd,
     purpose: purpose.trim(),
     category: category || 'other',
@@ -541,7 +544,11 @@ export const spendProjectBudget = (params: {
     spentBy: spentBy.trim() || 'Lead Projet',
     spentByHandle: spentByHandle?.trim() || '@leader',
     receiptReference: receiptReference?.trim() || `DEP-${Math.floor(1000 + Math.random() * 9000)}`,
-    status: 'settled'
+    paymentLinkCode: codeToken,
+    paymentLinkUrl: `https://certified.app/?validateExpense=${codeToken}`,
+    status: 'settled',
+    validatedAt: new Date().toISOString(),
+    validatedBy: spentBy.trim() || 'Lead Projet'
   };
 
   team.expenses = [newExpense, ...(team.expenses || [])];

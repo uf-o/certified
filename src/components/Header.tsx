@@ -44,7 +44,9 @@ import {
   Compass,
   HardDrive,
   Users,
-  FolderGit2
+  FolderGit2,
+  Globe2,
+  Music2
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -282,6 +284,9 @@ export const Header: React.FC = () => {
     if (module === 'market' && marketView === 'teams') return 100;
     if (module === 'market' && marketView === 'deliverables') return 100;
     if (module === 'market' && marketView === 'mediatheque') return 100;
+    if (module === 'market' && marketView === 'audiotheque') return 100;
+    if (module === 'market' && marketView === 'mondotheque') return 100;
+    if (module === 'market' && marketView === 'charatheque') return 100;
     if (module === 'tutorial') return 100;
     return 50;
   };
@@ -308,6 +313,27 @@ export const Header: React.FC = () => {
           prefix: isFr ? 'Job / Médiathèque :' : 'Job / Media Library:',
           badge: '4 CATÉGORIES • 71 SOUS-CATÉGORIES',
           count: '71'
+        };
+      }
+      if (marketView === 'audiotheque') {
+        return {
+          prefix: isFr ? 'Job / Audiothèque :' : 'Job / Audio Library:',
+          badge: 'MODULAR MUSIC COMPOSITION',
+          count: 'AUDIO'
+        };
+      }
+      if (marketView === 'mondotheque') {
+        return {
+          prefix: isFr ? 'Job / Mondothèque :' : 'Job / Worldbuilder:',
+          badge: '4 RACINES • BEYOND 2126',
+          count: 'WORLDS'
+        };
+      }
+      if (marketView === 'charatheque') {
+        return {
+          prefix: isFr ? 'Job / Charathèque :' : 'Job / Character Engine:',
+          badge: '4 RACINES • 3D CHARACTERS',
+          count: 'CHARA'
         };
       }
       const active = marketSteps.find(s => s.num === marketPhase) || marketSteps[1];
@@ -685,7 +711,7 @@ export const Header: React.FC = () => {
                 <div className="mb-3 p-3 border border-[#2563EB] bg-[#EFF6FF] flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="text-[10px] font-mono font-black uppercase tracking-widest text-[#2563EB]">JOB WORKSPACE SUB-TABS</div>
-                    <div className="text-[11px] font-mono text-[#334155]">Étapes 01→05 • Coffre de Livrables (1 Go) • Équipes & Projets • Médiathèque</div>
+                    <div className="text-[11px] font-mono text-[#334155]">Étapes 01→05 • Coffre de Livrables • Équipes • Médiathèque • Audiothèque • Mondothèque • Charathèque</div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
@@ -700,7 +726,7 @@ export const Header: React.FC = () => {
                       className={`px-3 py-1.5 text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-1.5 border cursor-pointer ${marketView === 'deliverables' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#2563EB] border-[#BFDBFE] hover:border-[#2563EB]'}`}
                     >
                       <HardDrive className="w-3 h-3 text-[#2563EB]" />
-                      <span>Coffre Livrables (1 Go)</span>
+                      <span>Coffre Livrables</span>
                     </button>
                     <button
                       onClick={() => { setMarketView('teams'); setIsStepsExpanded(false); }}
@@ -715,6 +741,27 @@ export const Header: React.FC = () => {
                     >
                       <Boxes className="w-3.5 h-3.5" />
                       <span>Médiathèque</span>
+                    </button>
+                    <button
+                      onClick={() => { setMarketView('audiotheque'); setIsStepsExpanded(false); }}
+                      className={`px-3 py-1.5 text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-1.5 border cursor-pointer ${marketView === 'audiotheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#2563EB]'}`}
+                    >
+                      <Music2 className="w-3.5 h-3.5" />
+                      <span>Audiothèque</span>
+                    </button>
+                    <button
+                      onClick={() => { setMarketView('mondotheque'); setIsStepsExpanded(false); }}
+                      className={`px-3 py-1.5 text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-1.5 border cursor-pointer ${marketView === 'mondotheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE] hover:border-[#2563EB]'}`}
+                    >
+                      <Globe2 className="w-3.5 h-3.5 text-[#2563EB]" />
+                      <span>Mondothèque</span>
+                    </button>
+                    <button
+                      onClick={() => { setMarketView('charatheque'); setIsStepsExpanded(false); }}
+                      className={`px-3 py-1.5 text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-1.5 border cursor-pointer ${marketView === 'charatheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE] hover:border-[#2563EB]'}`}
+                    >
+                      <UserCheck className="w-3.5 h-3.5 text-[#2563EB]" />
+                      <span>Charathèque</span>
                     </button>
                   </div>
                 </div>
