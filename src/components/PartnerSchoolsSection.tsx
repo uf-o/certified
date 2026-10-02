@@ -83,10 +83,10 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
       id: 'partner-octree-gamedev',
       title: 'Octree',
       url: 'https://octree.ai.studio/',
-      role: isFr ? 'Projet GameDev Officiel' : 'Official GameDev Project',
+      role: isFr ? 'Projet de Jeu Vidéo Officiel' : 'Official Video Game Project',
       description: isFr
-        ? "Projet officiel de développement de jeux vidéo de la marque créative CERTIFIED, dédié à la création d'univers et d'expériences vidéoludiques interactives."
-        : "Official game development project of the CERTIFIED creative brand, dedicated to creating interactive game worlds and experiences."
+        ? "Octree est le projet de jeu vidéo officiel de la marque créative CERTIFIED, un univers interactif développé autour de la création de mondes, de personnages et d’expériences vidéoludiques."
+        : "Octree is the official video game project of the CERTIFIED creative brand, an interactive universe built around world, character, and video game experience creation."
     },
     {
       id: 'partner-meta-ai',
