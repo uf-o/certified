@@ -32,7 +32,7 @@ export const DesignSystemModal: React.FC<DesignSystemModalProps> = ({ isOpen, on
 
   const rawCssCode = `/* ==========================================================
    CHARTE GRAPHIQUE CERTIFIED — SPECIFICATIONS CSS
-   Texture Wax Dorée & Conservation Strict du Bleu #2563EB
+   Thème 100% Bleu Roi Officiel (#2563EB) — Zéro Jaune
    ========================================================== */
 
 :root {
@@ -42,6 +42,7 @@ export const DesignSystemModal: React.FC<DesignSystemModalProps> = ({ isOpen, on
   --bleu-roi: #2563EB;            /* Bleu Roi Certifié primaire (Invariable) */
   --bleu-hover: #1D4ED8;          /* États de survol / focalisation */
   --bleu-ciel-teinte: #EFF6FF;    /* Puces d'information douces */
+  --bleu-accent: #3B82F6;         /* Accents et nuances royales */
   --vert-succes: #7C3AED;         /* 0.00% Zero-Fee & Règlements */
   --vert-succes-bg: #F5F3FF;      /* Fond badges validés */
   --texte-titre: #0F172A;         /* Titres majeurs (Slate-900) */
@@ -50,17 +51,13 @@ export const DesignSystemModal: React.FC<DesignSystemModalProps> = ({ isOpen, on
   --bordure: #E2E8F0;             /* Séparateurs géométriques */
   --bordure-forte: #CBD5E1;       /* Encadrements renforcés */
 
-  /* 2. Texture Wax Accompagnement (Sans altérer le bleu) */
-  --jaune-texture: #FDE047;       /* Doré Wax texturé */
-  --voile-noir: rgba(0, 0, 0, 0.25); /* Voile protecteur 25% */
-
-  /* 3. Typographies */
+  /* 2. Typographies */
   --font-display: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
-/* MOTEUR DE TEXTURE WAX (Surfaces Bleues) */
+/* SURFACES ET COMPOSANTS BLEUS OFFICIELS */
 .wax-surface,
 [class~="bg-[#2563EB]"],
 [class~="bg-[#1D4ED8]"],
@@ -70,31 +67,8 @@ export const DesignSystemModal: React.FC<DesignSystemModalProps> = ({ isOpen, on
 .chip-blue,
 .panel-blue {
   background-color: var(--bleu-roi);
-  background-image:
-    radial-gradient(circle at 15% 25%, transparent 12px, var(--jaune-texture) 13px, var(--jaune-texture) 22px, transparent 23px),
-    radial-gradient(circle at 85% 75%, transparent 18px, var(--jaune-texture) 19px, var(--jaune-texture) 28px, transparent 29px),
-    radial-gradient(circle at 50% 50%, var(--jaune-texture) 8%, transparent 9%),
-    repeating-radial-gradient(ellipse at 0% 0%, transparent, transparent 15px, var(--jaune-texture) 16px, var(--jaune-texture) 28px, transparent 29px, transparent 50px),
-    repeating-radial-gradient(ellipse at 100% 100%, transparent, transparent 20px, var(--jaune-texture) 21px, var(--jaune-texture) 35px, transparent 36px, transparent 60px);
-  background-size: 150px 150px, 150px 150px, 150px 150px, 200px 200px, 200px 200px;
   position: relative;
-  isolation: isolate;
   color: #FFFFFF;
-}
-
-.wax-surface::before,
-[class~="bg-[#2563EB]"]::before,
-[class~="bg-[#1D4ED8]"]::before,
-.btn-primary::before,
-.tab-active::before,
-.badge-blue::before,
-.panel-blue::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--voile-noir);
-  z-index: -1;
-  pointer-events: none;
 }
 
 /* BOUTON PRIORITAIRE */
@@ -230,13 +204,13 @@ export const DesignSystemModal: React.FC<DesignSystemModalProps> = ({ isOpen, on
                   CERTIFIED — Charte Graphique & Spécifications CSS
                 </h3>
                 <span className="px-1.5 py-0.5 wax-surface text-white text-[9px] font-black uppercase tracking-widest">
-                  v3.2 WAX
+                  v3.3 BLEU ROI
                 </span>
               </div>
               <p className="text-[11px] text-[#64748B] mt-0.5">
                 {isFr
-                  ? "Texture Wax Dorée (#FDE047) + Voile 25% accompagnant le Bleu Roi Officiel (#2563EB) sans altération."
-                  : "Wax Gold Pattern (#FDE047) + 25% dark veil accompanying Royal Blue (#2563EB) with 0% alteration."}
+                  ? "Thème 100% Bleu Roi Officiel (#2563EB) — Esthétique unifiée et pure sans jaune."
+                  : "100% Royal Blue Official Theme (#2563EB) — Pure unified blue aesthetics with zero yellow."}
               </p>
             </div>
           </div>
@@ -301,9 +275,10 @@ export const DesignSystemModal: React.FC<DesignSystemModalProps> = ({ isOpen, on
 
           <div className="hidden sm:flex items-center space-x-2 text-[10px] text-[#64748B]">
             <span className="font-bold text-[#2563EB]">BLEU #2563EB</span>
-            <span>+</span>
-            <span className="font-bold text-[#EAB308]">WAX #FDE047</span>
-            <span>= 100% CONSERVÉ</span>
+            <span>•</span>
+            <span className="font-bold text-[#1D4ED8]">100% THÈME BLEU</span>
+            <span>•</span>
+            <span className="font-bold text-[#2563EB]">ZÉRO JAUNE</span>
           </div>
         </div>
 
@@ -319,12 +294,12 @@ export const DesignSystemModal: React.FC<DesignSystemModalProps> = ({ isOpen, on
                 <OfficialCertificationBadge size="sm" className="shrink-0 mt-0.5" />
                 <div className="text-xs">
                   <div className="font-bold text-[#0F172A] uppercase tracking-wide">
-                    {isFr ? "Principe de Continuité Chromatique" : "Chromatic Continuity Principle"}
+                    {isFr ? "Principe de Continuité Chromatique Bleue" : "Chromatic Continuity Principle"}
                   </div>
                   <p className="text-[#334155] mt-1 leading-relaxed">
                     {isFr
-                      ? "Le bleu royal #2563EB demeure rigoureusement identique. La texture Wax est générée en superposition via un motif géométrique répété d'anneaux dorés (#FDE047) et un voile sombre à 25% garantissant un contraste optique maximal pour tous les textes blancs."
-                      : "Royal blue #2563EB remains rigorously identical. The Wax texture is layered via repeating geometric gold rings (#FDE047) and a 25% dark veil ensuring optimal contrast for all white text."}
+                      ? "Le bleu royal #2563EB officiel est appliqué de façon souveraine et unifiée sur l'ensemble de l'écosystème. Tout élément jaune a été banni pour garantir un thème bleu cohérent, pur et institutionnel."
+                      : "The official royal blue #2563EB is applied sovereignly and consistently across the entire ecosystem. All yellow elements have been replaced to guarantee a pure, unified blue brand identity."}
                   </p>
                 </div>
               </div>
@@ -422,7 +397,7 @@ export const DesignSystemModal: React.FC<DesignSystemModalProps> = ({ isOpen, on
                   Protocole Économique Sans Frais
                 </h2>
                 <p className="text-white/90 text-xs sm:text-sm font-sans mt-2 max-w-2xl leading-relaxed">
-                  Ce conteneur (.panel-blue ou bg-[#2563EB]) applique le moteur de texture Wax en conservant son fond bleu royal #2563EB avec les anneaux dorés #FDE047 en arrière-plan et un contraste typographique certifié AA.
+                  Ce conteneur (.panel-blue ou bg-[#2563EB]) applique le thème officiel Bleu Roi #2563EB souverain et unifié avec un contraste typographique certifié AA.
                 </p>
               </div>
 
@@ -493,7 +468,7 @@ export const DesignSystemModal: React.FC<DesignSystemModalProps> = ({ isOpen, on
                 {[
                   { name: 'Bleu Roi Certifié (Primaire)', hex: '#2563EB', role: 'Boutons prioritaires, onglets actifs, badges officiels', textDark: false },
                   { name: 'Bleu Foncé Hover / Focus', hex: '#1D4ED8', role: 'Survols, contours actifs', textDark: false },
-                  { name: 'Doré Texture Wax (Motif)', hex: '#FDE047', role: 'Anneaux géométriques accompagnant le bleu roi', textDark: true },
+                  { name: 'Bleu Royal Accent', hex: '#3B82F6', role: 'Accents d\'action et nuances royales vives', textDark: false },
                   { name: 'Bleu Ciel Teinté', hex: '#EFF6FF', role: 'Puces douces secondaires (sans texture)', textDark: true },
                   { name: 'Fond Principal (Light)', hex: '#F8FAFC', role: 'Arrière-plan global de l\'application', textDark: true },
                   { name: 'Surface Cartes', hex: '#FFFFFF', role: 'Surfaces de premier plan & formulaires', textDark: true },

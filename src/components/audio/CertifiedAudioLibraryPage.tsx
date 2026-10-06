@@ -1,10 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AUDIO_TAXONOMY, ASSET_TYPES, EFFECTS, HARMONIC_LANGUAGES, MELODIC_BEHAVIORS, MUSICAL_MOODS, SPATIAL_CHARACTER, TEXTURES } from '../../data/universalAudioTaxonomy.js';
 import { getAudioDesignGrammar } from '../../data/audioDesignGrammar.js';
-import { Copy, Search, ChevronRight, ChevronDown, Upload, Music2, Check, Download, Sparkles, X } from 'lucide-react';
+import { Copy, Search, ChevronRight, ChevronDown, ChevronLeft, Upload, Music2, Check, Download, Sparkles, X, Shuffle, Palette } from 'lucide-react';
 import { db, getStorage } from '../../lib/firebase.js';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { dailyKaizen } from '../../lib/dailyKaizenEngine.js';
+import {
+ COVER_REFERENCE_ARCHETYPES,
+ buildReferenceMasterCoverPrompt,
+ type CoverReferenceArchetype
+} from '../../data/audioCoverReferenceGrammar.js';
 
 type SavedAudio = { id:string; files:Array<{name:string,url:string,size:number}>; updatedAt:string };
 type ReferenceTrack = { name:string; mimeType:string; data:string };
@@ -31,32 +37,10 @@ const buildMasterStyleLine = (root:string, genre:string, subgenre:string, elemen
 };
 
 
-const buildMasterCoverPrompt = (root:string, genre:string, subgenre:string, element:string, audioMasterPrompt:string) => {
- const g = getAudioDesignGrammar(root, genre, subgenre);
- const audioSignals = [
-  genre,
-  subgenre,
-  element,
-  g.root.rhythm.join(', '),
-  g.root.bass.join(', '),
-  g.genre.harmonic.join(', '),
-  g.genre.melodic.join(', '),
-  g.genre.characteristicInstruments.join(', '),
-  g.root.texture.join(', '),
-  g.root.spatial.join(', ')
- ].filter(Boolean).join('; ');
- return 'CERTIFIED VISUAL MASTER PROMPT — SINGLE / ALBUM COVER\\n\\n'+
- 'Create an ORIGINAL, finished square cover artwork for a music release whose visual identity is derived directly from the sonic master prompt.\\n\\n'+
- 'SOURCE AUDIO CLASSIFICATION\\nDrum Root: '+root+'\\nMelodic Genre: '+genre+'\\nSubgenre: '+subgenre+'\\nConcrete Musical Element: '+element+'\\n\\n'+
- 'SONIC CHARACTERISTICS TO TRANSLATE INTO VISUAL LANGUAGE\\n'+audioSignals+'.\\n\\n'+
- 'VISUAL TRANSLATION\\nTranslate the rhythm into composition, the bass into visual weight and depth, the harmonic language into color relationships, the melodic language into shapes or gestures, the characteristic instruments into subtle visual motifs, and the texture/spatial character into material, atmosphere, lighting and negative space. The artwork must immediately feel coherent with the selected musical genre without using generic music-cover clichés.\\n\\n'+
- 'GENRE VISUAL IDENTITY\\nCreate a distinctive visual vocabulary appropriate to '+genre+(subgenre?' / '+subgenre:'')+' while preserving the specific identity of the '+root+' rhythmic foundation. Use a sophisticated combination of subject matter, geometry, environment, materiality, lighting, perspective, typography-safe composition and visual rhythm.\\n\\n'+
- 'ART DIRECTION\\nPremium single-cover / album-cover composition, square 1:1 format, strong focal point, intentional negative space, cinematic depth, refined detail, coherent color palette, tactile materials, controlled contrast, memorable silhouette, contemporary art direction, professional music-industry finish.\\n\\n'+
- 'TEXT / TITLE SAFETY\\nLeave a clean, intentional area where the artist and release title can be placed later. Do not generate fake logos, random lettering, watermarks or illegible text.\\n\\n'+
- 'ORIGINALITY\\nDo not imitate an existing artist, album cover, photographer, designer or identifiable artwork. Do not reproduce recognizable characters or copyrighted visual signatures. Create a new visual identity from the musical characteristics above.\\n\\n'+
- 'AUDIO MASTER PROMPT REFERENCE\\n'+audioMasterPrompt+'\\n\\n'+
- 'FINAL CONSTRAINT\\nThe final cover must look like the visual counterpart of this exact instrumental: '+genre+' / '+subgenre+' / '+element+' over a '+root+' rhythmic identity, with every major visual decision serving the sonic character rather than decorating it generically.';
+const buildMasterCoverPrompt = (root:string, genre:string, subgenre:string, element:string, audioMasterPrompt:string, options?: { forcedArchetypeId?: string; seed?: number }) => {
+ return buildReferenceMasterCoverPrompt(root, genre, subgenre, element, audioMasterPrompt, options).prompt;
 };
+
 const makePrompt=(root:string,genre:string,subgenre:string,element:string,p:any,reference:string)=>{
  const grammar = getAudioDesignGrammar(root, genre, subgenre);
  const styleLine = buildMasterStyleLine(root, genre, subgenre, element, p);
@@ -88,7 +72,7 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
  const [element,setElement]=useState(family.children?.[0]?.elements?.[0]||'Piano');
  const [query,setQuery]=useState(''); const [openRoot,setOpenRoot]=useState(true);
  const [files,setFiles]=useState<SavedAudio['files']>([]); const [references,setReferences]=useState<ReferenceTrack[]>([]);
- const [copied,setCopied]=useState(false); const [loading,setLoading]=useState(false);
+ const [copied,setCopied]=useState(false); const [copiedCover,setCopiedCover]=useState(false); const [loading,setLoading]=useState(false);
  const [assetType,setAssetType]=useState('Full Instrumental Loop'); const [mood,setMood]=useState('Dreamy'); const [texture,setTexture]=useState('Warm');
  const [harmonic,setHarmonic]=useState('Minor'); const [melodicBehavior,setMelodicBehavior]=useState('Loop-Based'); const [spatial,setSpatial]=useState('Wide Stereo'); const [effects,setEffects]=useState('Tape Delay');
  const [energy,setEnergy]=useState('Medium'); const [density,setDensity]=useState('Moderate'); const [bpm,setBpm]=useState(140); const [duration,setDuration]=useState(150);
@@ -96,13 +80,53 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
  useEffect(()=>{setElement(subgenre?.elements?.[0]||'Piano');},[subgenre?.id]);
  const currentSubgenres=family.children||[];
  const filteredFamilies=AUDIO_TAXONOMY.genreFamilies.filter(g=>g.title.toLowerCase().includes(query.toLowerCase())||g.children?.some(s=>s.title.toLowerCase().includes(query.toLowerCase())||s.elements?.some(e=>e.toLowerCase().includes(query.toLowerCase()))));
+ const [genrePage, setGenrePage] = useState(1);
+ const GENRES_PER_PAGE = 7;
+ const totalGenrePages = Math.max(1, Math.ceil(filteredFamilies.length / GENRES_PER_PAGE));
+ const paginatedFamilies = useMemo(() => {
+   const start = (genrePage - 1) * GENRES_PER_PAGE;
+   return filteredFamilies.slice(start, start + GENRES_PER_PAGE);
+ }, [filteredFamilies, genrePage]);
+
+ useEffect(() => {
+   setGenrePage(1);
+ }, [query]);
+
  const params={assetType,mood,texture,harmonic,melodicBehavior,bassLanguage:'deep, rhythmically locked to the selected drum root and complementary to the melodic element',spatial,effects,energy,density,bpm,duration};
- const prompt=useMemo(()=>makePrompt(root.title,family.title,subgenre?.title||'',element,params,referenceAnalysis),[root,family,subgenre,element,assetType,mood,texture,harmonic,melodicBehavior,spatial,effects,energy,density,bpm,duration,referenceAnalysis]);
- const coverPrompt=useMemo(()=>buildMasterCoverPrompt(root.title,family.title,subgenre?.title||'',element,prompt),[root,family,subgenre,element,prompt]);
+ const prompt=useMemo(()=>{
+   const base = makePrompt(root.title,family.title,subgenre?.title||'',element,params,referenceAnalysis);
+   return dailyKaizen.refineAudioPrompt(base);
+ },[root,family,subgenre,element,assetType,mood,texture,harmonic,melodicBehavior,spatial,effects,energy,density,bpm,duration,referenceAnalysis]);
+
+ const [coverSeed, setCoverSeed] = useState(() => Math.floor(Math.random() * 10000));
+ const [selectedArchetypeId, setSelectedArchetypeId] = useState<string>('auto');
+
+ const shuffleCoverSubject = () => {
+   setCoverSeed(prev => prev + 1 + Math.floor(Math.random() * 99));
+ };
+
+ const coverSynthesis = useMemo(() => {
+   return buildReferenceMasterCoverPrompt(
+     root.title,
+     family.title,
+     subgenre?.title || '',
+     element,
+     prompt,
+     {
+       forcedArchetypeId: selectedArchetypeId === 'auto' ? undefined : selectedArchetypeId,
+       seed: coverSeed
+     }
+   );
+ }, [root.title, family.title, subgenre?.title, element, prompt, selectedArchetypeId, coverSeed]);
+
+ const coverPrompt = useMemo(() => {
+   return dailyKaizen.refineCoverPrompt(coverSynthesis.prompt);
+ }, [coverSynthesis.prompt]);
 
  const loadSaved=async()=>{try{const snap=await getDoc(doc(db,'certified_audio_assets',root.id+'__'+family.id+'__'+(subgenre?.id||'')));if(snap.exists()){const d=snap.data() as any;setFiles(d.files||[]);}}catch(e){console.warn(e);}};
  useEffect(()=>{loadSaved();},[root.id,family.id,subgenre?.id]);
  const copyPrompt=async()=>{await navigator.clipboard.writeText(prompt);setCopied(true);setTimeout(()=>setCopied(false),1400);};
+ const copyCoverPrompt=async()=>{await navigator.clipboard.writeText(coverPrompt);setCopiedCover(true);setTimeout(()=>setCopiedCover(false),1400);};
  const readReference=async(file:File):Promise<ReferenceTrack>=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:file.name,mimeType:file.type||'audio/mpeg',data:String(reader.result).split(',')[1]||''});reader.onerror=reject;reader.readAsDataURL(file);});
  const addReferences=async(e:React.ChangeEvent<HTMLInputElement>)=>{const selected=Array.from(e.target.files||[]);if(!selected.length)return;try{const next=await Promise.all(selected.slice(0,4).map(readReference));setReferences(prev=>[...prev,...next].slice(0,4));}catch(err){console.error(err);}finally{e.target.value='';}};
  const upload=async(e:React.ChangeEvent<HTMLInputElement>)=>{const selected=Array.from(e.target.files||[]);if(!selected.length)return;setLoading(true);try{const next=[...files];for(const file of selected){const path='audio-library/'+root.id+'/'+family.id+'/'+(subgenre?.id||'root')+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const snapshot=await uploadBytes(ref(getStorage(),path),file);const url=await getDownloadURL(snapshot.ref);next.push({name:file.name,url,size:file.size});}await setDoc(doc(db,'certified_audio_assets',root.id+'__'+family.id+'__'+(subgenre?.id||'')),{files:next,updatedAt:new Date().toISOString()},{merge:true});setFiles(next);}catch(err){console.error(err);}finally{setLoading(false);e.target.value='';}};
@@ -118,7 +142,36 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
    <div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#64748B]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search genre, subgenre or musical element..." className="w-full pl-9 pr-3 py-2 border border-[#CBD5E1] bg-[#F8FAFC] text-xs"/></div>
    <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
     <div className="border border-[#CBD5E1] p-3 max-h-[520px] overflow-auto"><div className="text-[10px] font-black uppercase text-[#2563EB] mb-2">{root.title} // Drum Families</div>{root.children?.map(c=><button key={c.id} onClick={()=>setElement(c.elements?.[0]||element)} className="w-full text-left px-2 py-2 border-b border-[#E2E8F0] text-[10px]">{c.title}</button>)}</div>
-    <div className="border border-[#CBD5E1] p-3 max-h-[520px] overflow-auto"><div className="text-[10px] font-black uppercase text-[#2563EB] mb-2">Melodic Genre // Family</div>{filteredFamilies.map(g=><button key={g.id} onClick={()=>setFamily(g)} className={'w-full text-left px-2 py-2 border-b border-[#E2E8F0] text-[10px] '+(family.id===g.id?'bg-[#EFF6FF] font-black':'')}>{g.title}<ChevronRight className="inline w-3 h-3 ml-1"/></button>)}</div>
+    <div className="border border-[#CBD5E1] p-3 max-h-[520px] overflow-auto flex flex-col justify-between">
+      <div>
+       <div className="flex items-center justify-between text-[10px] font-black uppercase text-[#2563EB] mb-2">
+        <span>Melodic Genre // Family ({filteredFamilies.length})</span>
+        {totalGenrePages > 1 && <span className="text-[#64748B] font-mono">P. {genrePage}/{totalGenrePages}</span>}
+       </div>
+       {paginatedFamilies.map(g=><button key={g.id} onClick={()=>setFamily(g)} className={'w-full text-left px-2 py-2 border-b border-[#E2E8F0] text-[10px] '+(family.id===g.id?'bg-[#EFF6FF] font-black text-[#2563EB]':'')}>{g.title}<ChevronRight className="inline w-3 h-3 ml-1"/></button>)}
+      </div>
+      {totalGenrePages > 1 && (
+       <div className="flex items-center justify-between pt-2 mt-2 border-t border-[#E2E8F0] text-[9px] font-mono">
+        <button
+         type="button"
+         disabled={genrePage === 1}
+         onClick={() => setGenrePage(p => Math.max(1, p - 1))}
+         className="px-2 py-1 border border-[#CBD5E1] bg-white disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
+        >
+         Précédent
+        </button>
+        <span className="text-[#64748B]">{genrePage} / {totalGenrePages}</span>
+        <button
+         type="button"
+         disabled={genrePage === totalGenrePages}
+         onClick={() => setGenrePage(p => Math.min(totalGenrePages, p + 1))}
+         className="px-2 py-1 border border-[#CBD5E1] bg-white disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
+        >
+         Suivant
+        </button>
+       </div>
+      )}
+     </div>
     <div className="border border-[#CBD5E1] p-3 max-h-[520px] overflow-auto"><div className="text-[10px] font-black uppercase text-[#2563EB] mb-2">{family.title} // Subgenres</div>{currentSubgenres.map(s=><button key={s.id} onClick={()=>setSubgenre(s)} className={'w-full text-left px-2 py-2 border-b border-[#E2E8F0] text-[10px] '+(subgenre?.id===s.id?'bg-[#EFF6FF] font-black':'')}>{s.title}<ChevronDown className="inline w-3 h-3 ml-1"/></button>)}</div>
    </div>
    <div className="grid grid-cols-1 xl:grid-cols-[1fr_1.4fr] gap-4">
@@ -146,10 +199,84 @@ export const CertifiedAudioLibraryPage:React.FC=()=>{
     <div className="border border-[#CBD5E1] p-4 space-y-3">
      <div className="flex items-center justify-between gap-2"><div><div className="text-[10px] font-black uppercase text-[#2563EB]">Master Prompt</div><div className="text-xs font-black uppercase">{element}</div></div><button onClick={copyPrompt} className="px-2 py-1 border border-[#2563EB] text-[#2563EB] text-[10px]">{copied?<Check className="w-3 h-3 inline"/>:<Copy className="w-3 h-3 inline"/>} {copied?'Copied':'Copy Prompt'}</button></div>
      <textarea readOnly value={prompt} className="w-full min-h-[330px] border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-[10px] leading-relaxed resize-y"/>
-     <div className="border-t border-[#E2E8F0] pt-3">
-      <div className="text-[10px] font-black uppercase text-[#2563EB] mb-1">Master Cover Prompt</div>
-      <div className="text-[9px] text-[#64748B] uppercase mb-2">Automatically derived from the instrumental master prompt and its genre characteristics</div>
-      <textarea readOnly value={coverPrompt} className="w-full min-h-[260px] border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-[10px] leading-relaxed resize-y"/>
+     <div className="border-t border-[#E2E8F0] pt-4 space-y-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+       <div>
+        <div className="flex items-center gap-2 flex-wrap">
+         <span className="text-[10px] font-black uppercase text-[#2563EB]">Master Cover Prompt</span>
+         <span className="px-1.5 py-0.5 bg-[#2563EB] text-white text-[8px] font-black uppercase tracking-wider">Style de Référence : Archival & Risographe</span>
+        </div>
+        <div className="text-[9px] text-[#64748B] uppercase mt-0.5">
+         Esthétique xérox, planches scientifiques, cyanotypes et collages zine — Sujet aléatoire adapté au style musical
+        </div>
+       </div>
+       <div className="flex items-center gap-1.5 shrink-0">
+        <button
+         type="button"
+         onClick={shuffleCoverSubject}
+         title="Générer un nouveau sujet aléatoire adapté au style musical"
+         className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-[#CBD5E1] text-[#0F172A] text-[10px] font-black uppercase flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
+        >
+         <Shuffle className="w-3 h-3 text-[#2563EB]" />
+         Nouveau sujet
+        </button>
+        <button onClick={copyCoverPrompt} className="px-2.5 py-1 border border-[#2563EB] bg-[#EFF6FF] text-[#2563EB] hover:bg-[#2563EB] hover:text-white text-[10px] font-black uppercase flex items-center gap-1 cursor-pointer transition-colors">
+         {copiedCover ? <Check className="w-3 h-3 inline"/> : <Copy className="w-3 h-3 inline"/>}
+         {copiedCover ? 'Copié' : 'Copier Cover Prompt'}
+        </button>
+       </div>
+      </div>
+
+      {/* REFERENCE AESTHETIC CONTROLS & BADGE */}
+      <div className="bg-[#EFF6FF]/80 border border-[#BFDBFE] p-2.5 space-y-2 text-[10px]">
+       <div className="flex flex-wrap items-center justify-between gap-1.5">
+        <div className="flex items-center gap-1.5">
+         <Palette className="w-3.5 h-3.5 text-[#2563EB]" />
+         <span className="font-black text-[#0F172A] uppercase">Archétype Visuel :</span>
+         <span className="text-[#2563EB] font-bold">{coverSynthesis.archetype.nameFr}</span>
+        </div>
+        <div className="text-[9px] text-[#64748B]">
+         Palette : <span className="font-mono text-[#334155]">{coverSynthesis.archetype.spotColor}</span>
+        </div>
+       </div>
+
+       {/* Quick Archetype Selectors from the 8 reference images */}
+       <div className="flex flex-wrap items-center gap-1 pt-1.5 border-t border-[#BFDBFE]/60">
+        <button
+         type="button"
+         onClick={() => setSelectedArchetypeId('auto')}
+         className={`px-1.5 py-0.5 text-[8px] font-black uppercase border cursor-pointer transition-colors ${
+          selectedArchetypeId === 'auto'
+           ? 'bg-[#2563EB] text-white border-[#2563EB]'
+           : 'bg-white text-[#475569] border-[#CBD5E1] hover:bg-slate-50'
+         }`}
+        >
+         Auto / Aléatoire
+        </button>
+        {COVER_REFERENCE_ARCHETYPES.map(arch => (
+         <button
+          key={arch.id}
+          type="button"
+          onClick={() => setSelectedArchetypeId(arch.id)}
+          className={`px-1.5 py-0.5 text-[8px] font-black uppercase border cursor-pointer transition-colors ${
+           selectedArchetypeId === arch.id
+            ? 'bg-[#2563EB] text-white border-[#2563EB]'
+            : 'bg-white text-[#475569] border-[#CBD5E1] hover:bg-slate-50'
+          }`}
+         >
+          {arch.nameFr}
+         </button>
+        ))}
+       </div>
+
+       {/* Active Subject Pill */}
+       <div className="text-[9px] text-[#334155] bg-white border border-[#CBD5E1] p-1.5 leading-snug">
+        <span className="font-bold text-[#2563EB] uppercase mr-1">Sujet Musical Actuel :</span>
+        <span className="italic">{coverSynthesis.subject}</span>
+       </div>
+      </div>
+
+      <textarea readOnly value={coverPrompt} className="w-full min-h-[290px] border border-[#CBD5E1] bg-[#F8FAFC] p-3 text-[10px] leading-relaxed resize-y font-mono text-[#334155]"/>
      </div>
      <label className="flex items-center justify-center gap-2 border border-dashed border-[#CBD5E1] p-3 cursor-pointer text-[10px] font-black uppercase"><Upload className="w-4 h-4"/> Upload existing audio<input type="file" multiple accept="audio/*,.mid,.midi" onChange={upload} className="hidden"/></label>
      {files.length>0&&<div className="space-y-2">{files.map((f,i)=><div key={i} className="border border-[#E2E8F0] p-2"><audio controls src={f.url} className="w-full"/><div className="text-[9px] mt-1">{f.name}</div></div>)}</div>}

@@ -120,7 +120,7 @@ export class PersistedStorageManager {
       if (!fs.existsSync(COMPANIES_FILE)) return null;
       const data = fs.readFileSync(COMPANIES_FILE, 'utf-8');
       const parsed = JSON.parse(data);
-      if (Array.isArray(parsed) && parsed.length > 0) {
+      if (Array.isArray(parsed)) {
         console.log(`[Storage] Loaded ${parsed.length} companies from disk (${COMPANIES_FILE})`);
         return parsed;
       }
@@ -305,16 +305,14 @@ export class PersistedStorageManager {
    * Hydrates companies upon server startup.
    * Checks disk first for instant response, then syncs with Cloud Firestore.
    */
-  public static async hydrateInitialCompanies(seedCompanies: Company[]): Promise<{
+  public static async hydrateInitialCompanies(seedCompanies: Company[] = []): Promise<{
     companies: Company[];
     source: 'disk' | 'firestore' | 'seed';
   }> {
     // 1. Check local disk first (instant synchronous-style file read)
     const diskCompanies = this.loadCompaniesFromDisk();
-    if (diskCompanies && diskCompanies.length > seedCompanies.length) {
+    if (diskCompanies !== null) {
       console.log(`[Storage] Hydrated ${diskCompanies.length} companies directly from local disk`);
-      // Firestore sync is opt-in. The local disk catalog is authoritative by default;
-      // this prevents startup from exhausting the project's free Firestore write quota.
       if (process.env.ENABLE_FIRESTORE_CATALOG_SYNC === 'true') {
         setTimeout(() => {
           this.saveCompaniesToFirestore(diskCompanies).catch(e =>
@@ -325,7 +323,7 @@ export class PersistedStorageManager {
       return { companies: diskCompanies, source: 'disk' };
     }
 
-    // 2. If disk had only seeds or was missing (e.g. fresh container rebuild or update), check Cloud Firestore
+    // 2. If disk had only seeds or was missing, check Cloud Firestore
     try {
       const firestoreCompanies = await this.loadCompaniesFromFirestore();
       if (firestoreCompanies && firestoreCompanies.length > seedCompanies.length) {

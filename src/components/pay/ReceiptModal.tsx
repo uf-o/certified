@@ -144,17 +144,17 @@ export const ReceiptModal: React.FC = () => {
 
           {/* Intellectual Property Transfer Clause */}
           {selectedReceipt.ip_transfer_clause && (
-            <div className="p-4 bg-amber-50/70 border border-amber-300/80 rounded-none space-y-2">
-              <div className="flex items-center space-x-2 text-amber-900 font-bold text-[11px] uppercase tracking-wide">
-                <Lock className="w-4 h-4 text-amber-700" />
+            <div className="p-4 bg-[#EFF6FF] border border-[#BFDBFE] rounded-none space-y-2">
+              <div className="flex items-center space-x-2 text-[#1E40AF] font-bold text-[11px] uppercase tracking-wide">
+                <Lock className="w-4 h-4 text-[#2563EB]" />
                 <span>{isFr ? "Cession de Propriété Intellectuelle & Droits d'Exploitation" : "Intellectual Property Transfer & Exploitation Rights"}</span>
               </div>
-              <p className="text-[10px] text-amber-950 leading-relaxed">
+              <p className="text-[10px] text-[#0F172A] leading-relaxed">
                 {selectedReceipt.ip_transfer_clause}
               </p>
-              <div className="pt-1 text-[9px] text-amber-800 font-bold uppercase flex items-center justify-between">
+              <div className="pt-1 text-[9px] text-[#2563EB] font-bold uppercase flex items-center justify-between">
                 <span>{isFr ? "Cessionnaire Unique : Certified (CR-9901)" : "Sole Transferee: Certified (CR-9901)"}</span>
-                <span className="text-purple-700">{isFr ? "✓ Enregistrement Légal Validé" : "✓ Legal Registration Validated"}</span>
+                <span className="text-[#1D4ED8]">{isFr ? "✓ Enregistrement Légal Validé" : "✓ Legal Registration Validated"}</span>
               </div>
             </div>
           )}

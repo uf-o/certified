@@ -154,6 +154,28 @@ export const Phase2IdeasGenerator: React.FC = () => {
     }
   };
 
+  if (!selectedCompany) {
+    return (
+      <div className="bg-white border border-[#CBD5E1] p-10 text-center space-y-4 font-mono shadow-sm">
+        <Building2 className="w-12 h-12 text-[#94A3B8] mx-auto" />
+        <h3 className="font-display font-black text-xl uppercase text-[#0F172A]">
+          {isFr ? 'Aucune Entreprise Sélectionnée' : 'No Enterprise Selected'}
+        </h3>
+        <p className="text-xs text-[#64748B] max-w-md mx-auto">
+          {isFr
+            ? 'Pour générer des opportunités créatives, veuillez d’abord sélectionner ou ajouter un dossier d’entreprise dans l’Étape 01.'
+            : 'To generate creative opportunities, please first select or add an enterprise file in Phase 01.'}
+        </p>
+        <button
+          onClick={() => setMarketPhase(1)}
+          className="px-5 py-2.5 bg-[#2563EB] text-white text-xs font-black uppercase tracking-wider hover:bg-[#1D4ED8] cursor-pointer"
+        >
+          {isFr ? 'Retourner à l’Étape 01 (Découverte)' : 'Return to Phase 01 (Discovery)'}
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       {/* Enterprise Dossier Banner Header */}

@@ -159,7 +159,7 @@ export const BeyondExportPanel: React.FC<BeyondExportPanelProps> = ({ item, para
           <div>
             <div className="flex items-center justify-between">
               <span className="font-mono font-black text-xs text-[#0F172A]">.B3D</span>
-              <span className="text-[9px] font-mono font-bold bg-amber-100 text-amber-900 px-1">
+              <span className="text-[9px] font-mono font-bold bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] px-1">
                 BLITZ3D
               </span>
             </div>

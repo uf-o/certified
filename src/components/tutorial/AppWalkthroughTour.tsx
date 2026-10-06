@@ -614,7 +614,7 @@ export const AppWalkthroughTour: React.FC = () => {
                 }}
                 className="w-full py-2 px-3 bg-[#EFF6FF] hover:bg-[#2563EB] text-[#2563EB] hover:text-white border border-[#2563EB] text-xs font-mono font-black uppercase tracking-wider flex items-center justify-center space-x-2 transition-all cursor-pointer shadow-2xs group"
               >
-                <Zap className="w-3.5 h-3.5 text-[#2563EB] group-hover:text-yellow-300 transition-colors" />
+                <Zap className="w-3.5 h-3.5 text-[#2563EB] group-hover:text-white transition-colors" />
                 <span>{isFr ? currentStepConfig.highlightActionFr : currentStepConfig.highlightActionEn}</span>
                 <ArrowRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100" />
               </button>
@@ -685,8 +685,8 @@ export const AppWalkthroughTour: React.FC = () => {
             <span
               className={`text-[8px] sm:text-[9px] font-mono font-black px-1.5 py-0.5 uppercase shrink-0 ${
                 autoLaunchWalkthrough
-                  ? 'bg-purple-100 text-purple-800'
-                  : 'bg-amber-100 text-amber-800'
+                  ? 'bg-blue-100 text-blue-800'
+                  : 'bg-slate-100 text-slate-700'
               }`}
             >
               {autoLaunchWalkthrough ? (isFr ? 'ACTIVÉ' : 'ON') : isFr ? 'DÉSACTIVÉ' : 'OFF'}

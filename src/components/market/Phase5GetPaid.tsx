@@ -223,12 +223,12 @@ export const Phase5GetPaid: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="p-4 bg-amber-50 border border-amber-300 text-xs space-y-3">
-                <div className="flex items-center space-x-2 text-amber-900 font-black uppercase tracking-wide">
-                  <Lock className="w-4 h-4 text-amber-700 shrink-0" />
+              <div className="p-4 bg-[#EFF6FF] border border-[#BFDBFE] text-xs space-y-3">
+                <div className="flex items-center space-x-2 text-[#1E40AF] font-black uppercase tracking-wide">
+                  <Lock className="w-4 h-4 text-[#2563EB] shrink-0" />
                   <span>{isFr ? "Vérification Requise Avant Règlement P2P" : "Verification Required Before P2P Settlement"}</span>
                 </div>
-                <p className="text-[11px] text-amber-900 leading-relaxed">
+                <p className="text-[11px] text-[#1E40AF] leading-relaxed">
                   {isFr
                     ? "Pour assurer la traçabilité des fonds et garantir que le montant est versé sur votre compte personnel dans le Pay Hub, veuillez vous connecter avec votre compte Google avant de réclamer votre paiement."
                     : "To guarantee fund security and verify that money is credited to your personal Pay Hub wallet, please authenticate via Google before claiming settlement."}
@@ -334,17 +334,17 @@ export const Phase5GetPaid: React.FC = () => {
         {/* Right Column: Instant Guarantee, IP Transfer & Certified Protocol */}
         <div className="lg:col-span-5 space-y-6">
           {/* IP Transfer Legal Notice Card */}
-          <div className="bg-amber-50/70 border border-amber-300 p-6 shadow-sm space-y-3 text-xs">
-            <div className="flex items-center space-x-2 text-amber-900 font-bold uppercase tracking-wide border-b border-amber-200 pb-2">
-              <Lock className="w-4 h-4 text-amber-700" />
+          <div className="bg-[#EFF6FF] border border-[#BFDBFE] p-6 shadow-sm space-y-3 text-xs">
+            <div className="flex items-center space-x-2 text-[#1E40AF] font-bold uppercase tracking-wide border-b border-[#BFDBFE] pb-2">
+              <Lock className="w-4 h-4 text-[#2563EB]" />
               <span>{isFr ? "Cession de Propriété Intellectuelle" : "Intellectual Property Transfer"}</span>
             </div>
-            <p className="text-[11px] text-amber-950 leading-relaxed">
+            <p className="text-[11px] text-[#0F172A] leading-relaxed">
               {isFr
                 ? "Toutes les entreprises générées et l'application appartiennent à Certified."
                 : "All generated enterprises and the application belong to certified."}
             </p>
-            <p className="text-[11px] text-amber-950 leading-relaxed">
+            <p className="text-[11px] text-[#334155] leading-relaxed">
               {isFr
                 ? "Dès lors que le virement P2P est validé et effectué, l'intégralité des droits d'auteur, de propriété intellectuelle, de reproduction et d'exploitation commerciale de l'œuvre est transférée à Certified, et la facture officielle FAC-PI-... est scellée dans l'audit immutable."
                 : "Upon validating and executing the P2P settlement, all copyright, IP rights, reproduction and commercial exploitation rights are transferred to Certified, and the official FAC-PI-... invoice is sealed in the immutable audit log."}
@@ -353,7 +353,7 @@ export const Phase5GetPaid: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setMarketView('deliverables')}
-                className="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-mono font-black text-xs uppercase tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer shadow-2xs"
+                className="w-full py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-black text-xs uppercase tracking-wider flex items-center justify-center space-x-1.5 transition-all cursor-pointer shadow-2xs"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>{isFr ? "Accéder au Coffre des Livrables" : "Open Deliverables Vault"}</span>

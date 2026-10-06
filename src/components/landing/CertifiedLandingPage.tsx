@@ -39,7 +39,8 @@ import {
   Zap,
   Award,
   Copy,
-  Check
+  Check,
+  Code2
 } from 'lucide-react';
 
 interface CertifiedLandingPageProps {
@@ -223,7 +224,7 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
       displayUrl: 'heroes-azure-two.vercel.app',
       icon: Box,
       badge: 'CAD / CAM & ZERO DECHET',
-      color: '#D97706',
+      color: '#2563EB',
       description: isFr
         ? "Pôle d'ingénierie et de conception numérique industrielle (CAD/CAM), modélisation paramétrique, éco-conception circulaire et fabrication additive 3D zéro déchet pour l'industrie physique et le design produit durable."
         : "Digital industrial design, parametric CAD/CAM modeling, circular eco-engineering, and zero-waste 3D additive manufacturing.",
@@ -351,6 +352,52 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
       skillsTaught: isFr
         ? ['Idéation Assistée par IA', 'Diagnostic d’Entreprise Rapide', 'Modèles Multimodaux', 'Workflow Hybride Humain-IA']
         : ['AI-Assisted Ideation', 'Rapid Enterprise Diagnostics', 'Multimodal Models', 'Human-AI Hybrid Workflow']
+    },
+    {
+      id: 'domestika',
+      title: 'Domestika',
+      category: isFr ? 'Plateforme de Cours & Communauté Créative' : 'Creative Learning & Global Community',
+      group: 'schools' as const,
+      url: 'https://www.domestika.org/',
+      displayUrl: 'domestika.org',
+      icon: GraduationCap,
+      badge: 'CREATIVE LEARNING & COMMUNITY',
+      color: '#2563EB',
+      description: isFr
+        ? "Communauté mondiale de créatifs et plateforme internationale de cours pratiques animés par des professionnels réputés : illustration, design graphique, artisanat, animation 3D, typographie, photographie et projets d'atelier concrets."
+        : "Leading international creative community and online courses taught by world-class professionals: illustration, graphic design, craft, 3D animation, typography, photography, and creative project development.",
+      roleInEcosystem: isFr
+        ? "Renforce le savoir-faire technique et artistique des créateurs sur les 91 métiers de l'écosystème CERTIFIED. Les cours et projets guidés permettent d'élever la qualité des livrables pour satisfaire aux exigences des entreprises clientes."
+        : "Expands the technical and artistic skill set of creators across the 91 crafts on CERTIFIED. Guided courses and projects elevate deliverable quality for demanding international clients.",
+      ecosystemSynergy: isFr
+        ? "Suivez des cours de spécialisation sur Domestika pour maîtriser de nouvelles techniques créatives, puis mettez directement votre savoir-faire en pratique en décrochant des briefs rémunérés sur CERTIFIED."
+        : "Master creative techniques and new tools on Domestika, then immediately apply your craft by delivering paid enterprise briefs on CERTIFIED.",
+      skillsTaught: isFr
+        ? ['Design Graphique & Typographie', 'Illustration & Concept Art', 'Création Manuelle & Craft', 'Animation 2D/3D & Motion']
+        : ['Graphic Design & Typography', 'Illustration & Concept Art', 'Craft & Hands-on Creation', '2D/3D Animation & Motion']
+    },
+    {
+      id: 'processing',
+      title: 'Processing Foundation',
+      category: isFr ? 'Art Génératif & Programmation Visuelle' : 'Generative Art & Creative Coding',
+      group: 'infra' as const,
+      url: 'https://processing.org/',
+      displayUrl: 'processing.org',
+      icon: Code2,
+      badge: 'CREATIVE CODING & GENERATIVE ART',
+      color: '#2563EB',
+      description: isFr
+        ? "Environnement et langage de référence mondiale pour les arts visuels numériques, la programmation créative, le design génératif et l'interaction multimédia au service des artistes et designers."
+        : "Flexible software sketchbook and language for learning how to code within the visual arts, creative coding, generative design, and interactive media.",
+      roleInEcosystem: isFr
+        ? "Fournit aux créateurs les outils de programmation créative et de rendu génératif pour concevoir des identités visuelles dynamiques, des œuvres programmées et des simulations interactives pour les marques."
+        : "Equips creators with creative coding tools to build dynamic visual systems, generative artworks, and interactive programmed experiences for global enterprises.",
+      ecosystemSynergy: isFr
+        ? "Programmez vos visuels génératifs et simulations temps réel avec Processing ou p5.js, puis intégrez-les directement aux briefs clients et assets certifiés sur l'application."
+        : "Code generative algorithms, interactive canvas systems, and visual scripts with Processing or p5.js, then monetize your assets and solutions on CERTIFIED.",
+      skillsTaught: isFr
+        ? ['Creative Coding & Algorithmes', 'Design Génératif & Systèmes Visuels', 'Interaction Temps Réel & p5.js', 'Art Numérique Programmable']
+        : ['Creative Coding & Algorithms', 'Generative Design & Visual Systems', 'Real-Time Interaction & p5.js', 'Programmed Digital Art']
     }
   ];
 
@@ -564,8 +611,8 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
               <Sparkles className="w-3.5 h-3.5 animate-spin" style={{ animationDuration: '6s' }} />
               <span>
                 {isFr
-                  ? 'LE CARREFOUR CRÉATIF : ÉCOLES PARTENAIRES • MISSIONS RÉMUNÉRÉES • NOMADISME'
-                  : 'THE CREATIVE HUB: PARTNER SCHOOLS • PAID BRIEFS • NOMADIC LIFE'}
+                  ? 'INCUBATEUR DIGITAL : PRATIQUE DU CRAFT • ÉCOLES PARTENAIRES • REVENUS P2P 0% FRAIS'
+                  : 'DIGITAL INCUBATOR: CRAFT PRACTICE • PARTNER ACADEMIES • 0% FEE P2P REVENUE'}
               </span>
             </div>
 
@@ -573,30 +620,35 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
             <h1 className="font-display font-black text-3xl sm:text-5xl lg:text-6xl text-[#0F172A] tracking-tight uppercase leading-[1.05]">
               {isFr ? (
                 <>
-                  Apprenez auprès des écoles.
+                  Rejoignez notre incubateur digital
                   <br />
                   <span className="text-[#2563EB] underline decoration-4 underline-offset-8">
-                    Gagnez votre vie
-                  </span>{' '}
-                  sur l’application.
+                    et perfectionnez votre craft
+                  </span>
                 </>
               ) : (
                 <>
-                  Learn with top schools.
+                  Join our digital incubator
                   <br />
                   <span className="text-[#2563EB] underline decoration-4 underline-offset-8">
-                    Get paid
-                  </span>{' '}
-                  on the platform.
+                    and get better at your craft
+                  </span>
                 </>
               )}
             </h1>
 
+            {/* Incubator Goal & Mission Statement */}
+            <div className="inline-block px-4 py-2 bg-[#EFF6FF] border border-[#2563EB] text-[#2563EB] text-xs sm:text-sm font-mono font-bold uppercase tracking-wide shadow-2xs">
+              {isFr
+                ? "L'objectif de l'incubateur est d'aider les créatifs à pratiquer leur craft digital et à s'améliorer."
+                : "The goal of the incubator is to help creatives practice their digital craft and get better."}
+            </div>
+
             {/* Subtitle */}
             <p className="text-base sm:text-lg text-[#475569] font-mono leading-relaxed max-w-3xl mx-auto">
               {isFr
-                ? "CERTIFIED est le Hub créatif central qui unit la formation pratique (école de son, école d'image, studio de jeu vidéo, conception 3D) et l'accès direct à des missions professionnelles rémunérées à 100% sans commission (0.00% Zero-Fee). Suivez vos cours tout en monétisant immédiatement votre talent."
-                : "CERTIFIED is the central creative hub bridging specialized partner academies (sound, image, video games, 3D CAD) with direct, zero-fee paid industry missions. Study your craft while building real earnings and a borderless creative portfolio."}
+                ? "L'objectif de l'incubateur est d'aider les créatifs à pratiquer leur craft digital et à s'améliorer. CERTIFIED est le Hub créatif central qui unit la formation pratique (écoles partenaires, masterclasses, creative coding) et l'accès direct à des missions professionnelles rémunérées à 100% sans commission (0.00% Zero-Fee)."
+                : "The goal of the incubator is to help creatives practice their digital craft and get better. CERTIFIED is the central creative hub bridging specialized partner academies (sound, image, video games, 3D CAD, courses) with direct, zero-fee paid industry missions."}
             </p>
 
             {/* Primary Action Buttons */}
@@ -615,7 +667,7 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
                 href="#section-partners"
                 className="w-full sm:w-auto px-6 py-4 bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#CBD5E1] hover:border-[#2563EB] font-black text-sm uppercase tracking-wider transition-colors flex items-center justify-center space-x-2"
               >
-                <span>{isFr ? 'Découvrir les 9 Partenaires' : 'Explore 9 Partners'}</span>
+                <span>{isFr ? `Découvrir les ${partners.length} Partenaires` : `Explore ${partners.length} Partners`}</span>
                 <ChevronDown className="w-4 h-4 text-[#2563EB]" />
               </a>
             </div>
@@ -694,8 +746,8 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
               </h3>
               <p className="text-xs text-[#64748B] leading-relaxed">
                 {isFr
-                  ? "Nos écoles partenaires spécialisées (Eagle Sound School pour le son, WRLD Image School pour l'image, Certified Gaming Studio pour le jeu vidéo, Heroes CAD/CAM pour la 3D industrielle) vous transmettent le savoir-faire technique et artistique le plus exigeant."
-                  : "Partner schools provide technical and artistic mastery in dedicated fields: sound engineering, visual art direction, real-time gaming, and zero-waste industrial CAD."}
+                  ? "Nos écoles et plateformes partenaires spécialisées (Eagle Sound School pour le son, WRLD Image School pour l'image, Certified Gaming Studio pour le jeu vidéo, Heroes CAD/CAM pour la 3D industrielle, Domestika pour les cours et masterclasses créatives) vous transmettent le savoir-faire technique et artistique le plus exigeant."
+                  : "Partner academies and learning platforms provide technical and artistic mastery in dedicated fields: sound engineering, visual art direction, real-time gaming, zero-waste industrial CAD, and Domestika for creative courses and masterclasses."}
               </p>
               <div className="pt-2 text-[10px] text-[#2563EB] font-black uppercase flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -747,7 +799,7 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
         </div>
       </section>
 
-      {/* Section: Partner Details (The 9 Footer Partners In Depth) */}
+      {/* Section: Partner Details (The 11 Footer Partners In Depth) */}
       <section id="section-partners" className="py-16 sm:py-20 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
@@ -756,7 +808,7 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
                 {isFr ? '02 // ÉCOSYSTÈME ASSOCIÉ & LIENS PARTENAIRES' : '02 // ASSOCIATED ECOSYSTEM & PARTNER LINKS'}
               </div>
               <h2 className="font-display font-black text-2xl sm:text-4xl text-[#0F172A] uppercase tracking-tight">
-                {isFr ? 'Les 9 Partenaires Officiels de l’Écosystème CERTIFIED' : 'The 9 Official CERTIFIED Ecosystem Partners'}
+                {isFr ? 'Les 11 Partenaires Officiels de l’Écosystème CERTIFIED' : 'The 11 Official CERTIFIED Ecosystem Partners'}
               </h2>
               <p className="mt-2 text-sm text-[#475569] font-mono max-w-3xl">
                 {isFr
@@ -1043,8 +1095,8 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
               </div>
               <p>
                 {isFr
-                  ? "L'application CERTIFIED reste ouverte dans votre navigateur comme votre station de contrôle opérationnelle : c'est là que vous parcourez les entreprises dans 195 pays, activez des briefs de missions, générez des assets et recevez vos règlements P2P à 0% de commission dans le Pay Hub. En parallèle, ouvrez les liens des écoles (Eagle Sound School, WRLD Image School, Certified Gaming Studio, Heroes CAD/CAM) pour suivre vos cours et acquérir de nouvelles compétences, Certi Protect pour sceller vos droits d'auteur, Mark DevOps pour vos besoins d'infrastructure cloud, Thangs 3D pour sourcer des modèles, Say No To Addictions pour préserver votre équilibre de vie, et Meta.AI pour accélérer vos recherches."
-                  : "Keep the CERTIFIED application open in your browser as your primary workspace: find enterprise briefs across 195 nations, generate deliverables, and receive zero-fee P2P settlements inside the Pay Hub. In parallel tabs, access partner schools (Eagle Sound School, WRLD Image School, Certified Gaming Studio, Heroes CAD/CAM) to build technical skills, Certi Protect for cryptographic copyright timestamps, Mark DevOps for cloud workflows, Thangs 3D for geometric assets, Say No To Addictions for mental wellness, and Meta.AI for accelerated discovery."}
+                  ? "L'application CERTIFIED reste ouverte dans votre navigateur comme votre station de contrôle opérationnelle : c'est là que vous parcourez les entreprises dans 195 pays, activez des briefs de missions, générez des assets et recevez vos règlements P2P à 0% de commission dans le Pay Hub. En parallèle, ouvrez les liens des écoles et plateformes créatives (Eagle Sound School, WRLD Image School, Certified Gaming Studio, Heroes CAD/CAM, Domestika) pour suivre vos cours et acquérir de nouvelles compétences, Certi Protect pour sceller vos droits d'auteur, Mark DevOps pour vos besoins d'infrastructure cloud, Thangs 3D pour sourcer des modèles, Processing pour le creative coding et l'art génératif, Say No To Addictions pour préserver votre équilibre de vie, et Meta.AI pour accélérer vos recherches."
+                  : "Keep the CERTIFIED application open in your browser as your primary workspace: find enterprise briefs across 195 nations, generate deliverables, and receive zero-fee P2P settlements inside the Pay Hub. In parallel tabs, access partner schools and creative platforms (Eagle Sound School, WRLD Image School, Certified Gaming Studio, Heroes CAD/CAM, Domestika) to build technical skills, Certi Protect for cryptographic copyright timestamps, Mark DevOps for cloud workflows, Thangs 3D for geometric assets, Processing for creative coding and generative art, Say No To Addictions for mental wellness, and Meta.AI for accelerated discovery."}
               </p>
             </div>
           </div>

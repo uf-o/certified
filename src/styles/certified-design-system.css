@@ -3,13 +3,12 @@
  * CERTIFIED — CHARTE GRAPHIQUE & DESIGN SYSTEM OFFICIEL (SPECIFICATIONS CSS)
  * ============================================================================
  * Auteur : Jean-Christophe (CERTIFIED OFFICIAL)
- * Version : 3.2.0 (Texture Wax Royale & 0% Altération Bleu #2563EB)
+ * Version : 3.3.0 (Thème 100% Bleu Roi Officiel #2563EB • Zéro Jaune)
  *
  * RÈGLE FONDAMENTALE :
- * Le bleu royal officiel (#2563EB) demeure intact et souverain.
- * La texture Wax (anneaux dorés géométriques #FDE047 et voile 25% rgba(0,0,0,0.25))
- * l'accompagne pour lui conférer une texture artisanale et institutionnelle riche,
- * sans altérer le code hexadécimal du bleu d'origine.
+ * Le bleu royal officiel (#2563EB) et ses nuances royales unifiées
+ * structurent l'ensemble des boutons, onglets et composants.
+ * Thème 100% bleu unifié et souverain sans jaune.
  * ============================================================================
  */
 
@@ -31,9 +30,9 @@
   --bordure: #E2E8F0;             /* Lignes géométriques et séparateurs */
   --bordure-forte: #CBD5E1;       /* Encadrements renforcés */
 
-  /* Texture Wax d'Accompagnement */
-  --jaune-texture: #FDE047;       /* Doré Wax texturé accompagnant le bleu */
-  --voile-noir: rgba(0, 0, 0, 0.25); /* Voile protecteur 25% pour contraste texte */
+  /* Charte Graphique 100% Bleu Roi (Zéro Jaune) */
+  --bleu-accent: #3B82F6;         /* Accents et nuances d'action bleues */
+  --bleu-fonce: #1E40AF;          /* Nuance bleu profonde */
 
   /* Typographies Officielles */
   --font-display: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, sans-serif;
@@ -45,30 +44,12 @@
 }
 
 /* ----------------------------------------------------------------------------
-   2. MOTEUR DE TEXTURE WAX (CLASSE UNIVERSELLE)
+   2. SURFACES ET COMPOSANTS BLEUS OFFICIELS
    ---------------------------------------------------------------------------- */
 .wax-surface {
-  background-color: var(--bleu-roi);
-  background-image:
-    radial-gradient(circle at 15% 25%, transparent 12px, var(--jaune-texture) 13px, var(--jaune-texture) 22px, transparent 23px),
-    radial-gradient(circle at 85% 75%, transparent 18px, var(--jaune-texture) 19px, var(--jaune-texture) 28px, transparent 29px),
-    radial-gradient(circle at 50% 50%, var(--jaune-texture) 8%, transparent 9%),
-    repeating-radial-gradient(ellipse at 0% 0%, transparent, transparent 15px, var(--jaune-texture) 16px, var(--jaune-texture) 28px, transparent 29px, transparent 50px),
-    repeating-radial-gradient(ellipse at 100% 100%, transparent, transparent 20px, var(--jaune-texture) 21px, var(--jaune-texture) 35px, transparent 36px, transparent 60px);
-  background-size: 150px 150px, 150px 150px, 150px 150px, 200px 200px, 200px 200px;
+  background-color: var(--bleu-roi) !important;
   position: relative;
-  z-index: 1;
-  isolation: isolate;
-  color: #FFFFFF;
-}
-
-.wax-surface::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--voile-noir);
-  z-index: -1;
-  pointer-events: none;
+  color: #FFFFFF !important;
 }
 
 /* ----------------------------------------------------------------------------
@@ -82,31 +63,8 @@
 .chip-blue,
 .panel-blue {
   background-color: var(--bleu-roi);
-  background-image:
-    radial-gradient(circle at 15% 25%, transparent 12px, var(--jaune-texture) 13px, var(--jaune-texture) 22px, transparent 23px),
-    radial-gradient(circle at 85% 75%, transparent 18px, var(--jaune-texture) 19px, var(--jaune-texture) 28px, transparent 29px),
-    radial-gradient(circle at 50% 50%, var(--jaune-texture) 8%, transparent 9%),
-    repeating-radial-gradient(ellipse at 0% 0%, transparent, transparent 15px, var(--jaune-texture) 16px, var(--jaune-texture) 28px, transparent 29px, transparent 50px),
-    repeating-radial-gradient(ellipse at 100% 100%, transparent, transparent 20px, var(--jaune-texture) 21px, var(--jaune-texture) 35px, transparent 36px, transparent 60px);
-  background-size: 150px 150px, 150px 150px, 150px 150px, 200px 200px, 200px 200px;
   position: relative;
-  isolation: isolate;
   color: #FFFFFF;
-}
-
-[class~="bg-[#2563EB]"]::before,
-[class~="bg-[#1D4ED8]"]::before,
-.btn-primary::before,
-.tab-active::before,
-.badge-blue::before,
-.chip-blue::before,
-.panel-blue::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--voile-noir);
-  z-index: -1;
-  pointer-events: none;
 }
 
 /* ----------------------------------------------------------------------------

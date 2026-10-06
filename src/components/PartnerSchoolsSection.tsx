@@ -96,6 +96,24 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
       description: isFr
         ? "Partenaire d'intelligence artificielle pour l'assistance à l'idéation, le diagnostic d'entreprises et les modèles multimodaux."
         : "AI research partner for assisted ideation, rapid enterprise diagnostics, and multimodal creative workflows."
+    },
+    {
+      id: 'partner-domestika',
+      title: 'Domestika',
+      url: 'https://www.domestika.org/',
+      role: isFr ? 'Communauté & Cours Créatifs' : 'Creative Learning Community',
+      description: isFr
+        ? "Communauté mondiale et cours créatifs de référence : illustration, design graphique, artisanat, animation 3D et projets pratiques."
+        : "Leading international creative community and practical courses: illustration, design, craft, 3D animation, and hands-on projects."
+    },
+    {
+      id: 'partner-processing',
+      title: 'Processing Foundation',
+      url: 'https://processing.org/',
+      role: isFr ? 'Art Génératif & Creative Coding' : 'Generative Art & Creative Coding',
+      description: isFr
+        ? "Environnement et langage de référence mondiale pour les arts visuels numériques, la programmation créative, le design génératif et l'interactivité."
+        : "Flexible software sketchbook and language for learning how to code within the visual arts, generative design, and interactive media."
     }
   ];
 
@@ -113,7 +131,7 @@ export const PartnerSchoolsSection: React.FC<{ className?: string }> = ({ classN
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
         {partners.map(partner => (
           <a
             key={partner.id}

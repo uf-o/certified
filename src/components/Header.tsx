@@ -393,7 +393,7 @@ export const Header: React.FC = () => {
 
         {/* PRIMARY ACTION CONTROLS: PWA INSTALL, GOOGLE AUTH, PROFILE INFO, CURRENCY & LANGUAGE */}
         <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
-          {/* PWA INSTALL BUTTON (Eye-catching yellow highlight to the left of Google Auth) */}
+          {/* PWA INSTALL BUTTON (Certified Royal Blue) */}
           <PWAInstallButton />
 
           {/* GOOGLE AUTH BUTTON (Official Google Login / Connected Profile Info) */}
@@ -533,9 +533,9 @@ export const Header: React.FC = () => {
                       setModule('pay');
                       setPayTab('referral');
                     }}
-                    className="w-full py-1.5 px-2 bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-[#0F172A] font-black text-[11px] uppercase tracking-wider flex items-center justify-center space-x-1.5 shadow-2xs border border-amber-600 cursor-pointer"
+                    className="w-full py-1.5 px-2 bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#1E40AF] text-white font-black text-[11px] uppercase tracking-wider flex items-center justify-center space-x-1.5 shadow-2xs border border-[#1E40AF] cursor-pointer"
                   >
-                    <Gift className="w-3 h-3 text-[#0F172A]" />
+                    <Gift className="w-3 h-3 text-white" />
                     <span>{isFr ? "Missions Parrainage (+425 CTR)" : "Referral Missions (+425 CTR)"}</span>
                   </button>
 

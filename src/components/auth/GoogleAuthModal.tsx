@@ -339,7 +339,7 @@ export const GoogleAuthModal: React.FC = () => {
               <span>{isFr ? "Déconnexion" : "Logout"}</span>
             </button>
           ) : (
-            <span className="text-[10px] text-amber-300 uppercase font-bold">
+            <span className="text-[10px] text-blue-300 uppercase font-bold">
               {isFr ? "Connexion Requise" : "Login Required"}
             </span>
           )}

@@ -18,10 +18,12 @@ import {
   SlidersHorizontal,
   BookmarkPlus,
   Atom,
-  Share2
+  Share2,
+  ChevronLeft
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.js';
 import { OfficialCertificationBadge } from '../OfficialCertificationBadge.js';
+import { dailyKaizen } from '../../lib/dailyKaizenEngine.js';
 import {
   CERTIFIED_WORLDS_TAXONOMY,
   WorldRoot,
@@ -165,8 +167,25 @@ export const CertifiedMondothequePage: React.FC = () => {
 
   // Synthesize master prompt from the 4 roots
   const synthesizedResult = useMemo(() => {
-    return generateSynthesizedWorldMasterPrompt(selection, worldParams);
+    const raw = generateSynthesizedWorldMasterPrompt(selection, worldParams);
+    return {
+      ...raw,
+      fullMasterPrompt: dailyKaizen.refineWorldPrompt(raw.fullMasterPrompt)
+    };
   }, [selection, worldParams]);
+
+  // Pagination for subcategories list in active root
+  const [worldPage, setWorldPage] = useState(1);
+  const SUBCATS_PER_PAGE = 2;
+  const totalWorldPages = Math.max(1, Math.ceil(filteredSubCategories.length / SUBCATS_PER_PAGE));
+  const paginatedSubCategories = useMemo(() => {
+    const start = (worldPage - 1) * SUBCATS_PER_PAGE;
+    return filteredSubCategories.slice(start, start + SUBCATS_PER_PAGE);
+  }, [filteredSubCategories, worldPage]);
+
+  useEffect(() => {
+    setWorldPage(1);
+  }, [activeRootId, searchQuery]);
 
   // Total count of sub-families across all roots
   const totalWorldSubFamiliesCount = useMemo(() => {
@@ -521,7 +540,7 @@ export const CertifiedMondothequePage: React.FC = () => {
                 {isFr ? 'Aucun sous-type de monde ne correspond à votre recherche.' : 'No matching world type found.'}
               </div>
             ) : (
-              filteredSubCategories.map(subCat => (
+              paginatedSubCategories.map(subCat => (
                 <div key={subCat.id} className="space-y-2">
                   <div className="flex items-center space-x-2 border-b border-[#CBD5E1] pb-1">
                     <span className="text-[10px] font-mono font-black text-[#2563EB]">
@@ -611,6 +630,38 @@ export const CertifiedMondothequePage: React.FC = () => {
               ))
             )}
           </div>
+
+          {/* MONDOTHEQUE PAGINATION CONTROLS */}
+          {totalWorldPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3 text-[10px] font-mono">
+              <span className="text-[#64748B]">
+                {isFr
+                  ? `Catégories ${((worldPage - 1) * SUBCATS_PER_PAGE) + 1}–${Math.min(worldPage * SUBCATS_PER_PAGE, filteredSubCategories.length)} sur ${filteredSubCategories.length}`
+                  : `Categories ${((worldPage - 1) * SUBCATS_PER_PAGE) + 1}–${Math.min(worldPage * SUBCATS_PER_PAGE, filteredSubCategories.length)} of ${filteredSubCategories.length}`}
+              </span>
+              <div className="flex items-center space-x-1">
+                <button
+                  type="button"
+                  disabled={worldPage === 1}
+                  onClick={() => setWorldPage(p => Math.max(1, p - 1))}
+                  className="px-2 py-1 border border-[#CBD5E1] bg-white disabled:opacity-40 hover:bg-slate-50 cursor-pointer flex items-center"
+                >
+                  <ChevronLeft className="w-3 h-3 mr-1" />
+                  {isFr ? 'Précédent' : 'Prev'}
+                </button>
+                <span className="px-2 font-bold text-[#0F172A]">{worldPage} / {totalWorldPages}</span>
+                <button
+                  type="button"
+                  disabled={worldPage === totalWorldPages}
+                  onClick={() => setWorldPage(p => Math.min(totalWorldPages, p + 1))}
+                  className="px-2 py-1 border border-[#CBD5E1] bg-white disabled:opacity-40 hover:bg-slate-50 cursor-pointer flex items-center"
+                >
+                  {isFr ? 'Suivant' : 'Next'}
+                  <ChevronRight className="w-3 h-3 ml-1" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* RIGHT COLUMN: SYNTHESIZED MASTER PROMPT & LIVE OUTPUT (5 cols) */}

@@ -30,7 +30,7 @@ export const PWAInstallButton: React.FC = () => {
       <button
         id="btn-nav-pwa-install"
         onClick={handleButtonClick}
-        className="relative flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-2.5 py-1 bg-[#FACC15] hover:bg-[#EAB308] text-[#713F12] hover:text-[#422006] font-mono font-black text-[10px] sm:text-xs uppercase tracking-wider transition-all cursor-pointer shrink-0 border border-[#CA8A04] shadow-xs hover:shadow-md animate-pulse active:scale-95"
+        className="relative flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-2.5 py-1 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-black text-[10px] sm:text-xs uppercase tracking-wider transition-all cursor-pointer shrink-0 border border-[#1D4ED8] shadow-xs hover:shadow-md animate-pulse active:scale-95"
         title={
           isFr
             ? "Télécharger et installer l'écosystème complet CERTIFIED (Landing Page, Station de travail, Pay Hub)"
@@ -38,11 +38,11 @@ export const PWAInstallButton: React.FC = () => {
         }
         aria-label="Download CERTIFIED App"
       >
-        <ArrowDownToLine className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5] text-[#854D0E] shrink-0" />
+        <ArrowDownToLine className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5] text-white shrink-0" />
         <span className="whitespace-nowrap font-black">
           {isFr ? 'Installer App' : 'Install App'}
         </span>
-        <span className="hidden md:inline-flex px-1 py-0.2 bg-[#854D0E] text-[#FEF08A] font-mono text-[7px] font-black tracking-widest uppercase rounded-2xs">
+        <span className="hidden md:inline-flex px-1 py-0.2 bg-[#1D4ED8] text-[#EFF6FF] font-mono text-[7px] font-black tracking-widest uppercase rounded-2xs">
           PWA
         </span>
       </button>
@@ -55,18 +55,18 @@ export const PWAInstallButton: React.FC = () => {
           onClick={() => setShowUniversalModal(false)}
         >
           <div
-            className="w-full max-w-lg bg-white border-2 border-[#CA8A04] shadow-2xl p-5 sm:p-6 text-left relative overflow-hidden"
+            className="w-full max-w-lg bg-white border-2 border-[#2563EB] shadow-2xl p-5 sm:p-6 text-left relative overflow-hidden"
             onClick={e => e.stopPropagation()}
           >
             {/* Header highlight */}
             <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3 mb-4">
               <div className="flex items-center space-x-2.5">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#FEF08A] border border-[#CA8A04] flex items-center justify-center text-[#854D0E] shrink-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#EFF6FF] border border-[#2563EB] flex items-center justify-center text-[#2563EB] shrink-0">
                   <Download className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center space-x-1.5">
-                    <span className="text-[10px] uppercase font-black tracking-wider bg-[#FEF08A] text-[#854D0E] px-1.5 py-0.5 border border-[#CA8A04]">
+                    <span className="text-[10px] uppercase font-black tracking-wider bg-[#EFF6FF] text-[#2563EB] px-1.5 py-0.5 border border-[#2563EB]">
                       PWA Universelle
                     </span>
                     <span className="text-[10px] text-[#64748B] font-bold">Suite Complète</span>
@@ -93,8 +93,8 @@ export const PWAInstallButton: React.FC = () => {
 
             {/* Direct Trigger button if supported on browser */}
             {isInstallable && (
-              <div className="mb-4 p-3 bg-[#FEF08A]/40 border border-[#CA8A04] flex items-center justify-between gap-2">
-                <div className="text-xs text-[#713F12] font-bold">
+              <div className="mb-4 p-3 bg-[#EFF6FF] border border-[#2563EB] flex items-center justify-between gap-2">
+                <div className="text-xs text-[#1E40AF] font-bold">
                   {isFr ? "Installation automatique détectée !" : "Direct 1-click install available!"}
                 </div>
                 <button
@@ -102,7 +102,7 @@ export const PWAInstallButton: React.FC = () => {
                     await install();
                     setShowUniversalModal(false);
                   }}
-                  className="px-3 py-1.5 bg-[#FACC15] hover:bg-[#EAB308] text-[#713F12] border border-[#CA8A04] font-black text-xs uppercase cursor-pointer transition-colors shadow-2xs"
+                  className="px-3 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white border border-[#1D4ED8] font-black text-xs uppercase cursor-pointer transition-colors shadow-2xs"
                 >
                   {isFr ? 'Installer maintenant' : 'Install now'}
                 </button>

@@ -174,7 +174,7 @@ export const ReferralRewardsHub: React.FC = () => {
         <div className="relative z-10 space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-700 pb-4">
             <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-yellow-600 text-[#0F172A] flex items-center justify-center font-black shadow-md shrink-0">
+              <div className="w-12 h-12 bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white flex items-center justify-center font-black shadow-md shrink-0">
                 <Gift className="w-7 h-7" />
               </div>
               <div>
@@ -182,7 +182,7 @@ export const ReferralRewardsHub: React.FC = () => {
                   <h2 className="font-display font-black text-xl sm:text-2xl tracking-tight uppercase text-white">
                     {isFr ? 'Parrainage & Missions Quotidiennes' : 'Referral Hub & Daily Missions'}
                   </h2>
-                  <span className="px-2 py-0.5 bg-emerald-500 text-white font-mono font-black text-[10px] uppercase tracking-wider">
+                  <span className="px-2 py-0.5 bg-[#2563EB] text-white font-mono font-black text-[10px] uppercase tracking-wider">
                     {isFr ? '0% FRAIS • GAINS IMMÉDIATS' : '0% FEE • INSTANT REWARDS'}
                   </span>
                 </div>
@@ -195,10 +195,10 @@ export const ReferralRewardsHub: React.FC = () => {
             </div>
 
             {/* Quick 24h Countdown Badge */}
-            <div className="bg-slate-900/90 border border-amber-400/50 px-3.5 py-2 flex items-center space-x-2.5 shrink-0">
-              <Clock className="w-4 h-4 text-amber-400 animate-pulse" />
+            <div className="bg-slate-900/90 border border-[#2563EB] px-3.5 py-2 flex items-center space-x-2.5 shrink-0">
+              <Clock className="w-4 h-4 text-blue-400 animate-pulse" />
               <div>
-                <div className="text-[9px] uppercase tracking-widest text-amber-300 font-bold">
+                <div className="text-[9px] uppercase tracking-widest text-blue-300 font-bold">
                   {isFr ? 'Renouvellement des 3 missions dans :' : 'Next 24h Reset In:'}
                 </div>
                 <div className="text-sm font-black text-white font-mono">
@@ -218,17 +218,17 @@ export const ReferralRewardsHub: React.FC = () => {
               <div className="text-xl font-black text-white">
                 {referralState?.totalFriendsInvited || 0}
               </div>
-              <div className="text-[9px] text-emerald-400 font-bold">
+              <div className="text-[9px] text-blue-300 font-bold">
                 {isFr ? '+1 nouveau palier proche' : 'Active referrals'}
               </div>
             </div>
 
             <div className="bg-white/10 backdrop-blur-xs p-3 border border-white/10 space-y-1">
               <div className="text-[10px] text-slate-300 uppercase font-bold flex items-center space-x-1">
-                <Coins className="w-3 h-3 text-amber-400" />
+                <Coins className="w-3 h-3 text-blue-300" />
                 <span>{isFr ? 'Gains Parrainage' : 'Total Referral Earnings'}</span>
               </div>
-              <div className="text-xl font-black text-amber-300">
+              <div className="text-xl font-black text-blue-200">
                 +{referralState?.totalEarningsCtr || 0} CTR
               </div>
               <div className="text-[9px] text-slate-300 font-bold">
@@ -238,10 +238,10 @@ export const ReferralRewardsHub: React.FC = () => {
 
             <div className="bg-white/10 backdrop-blur-xs p-3 border border-white/10 space-y-1">
               <div className="text-[10px] text-slate-300 uppercase font-bold flex items-center space-x-1">
-                <Trophy className="w-3 h-3 text-yellow-400" />
+                <Trophy className="w-3 h-3 text-blue-300" />
                 <span>{isFr ? 'Palier Actuel' : 'VIP Tier'}</span>
               </div>
-              <div className="text-sm font-black text-yellow-300 uppercase">
+              <div className="text-sm font-black text-blue-200 uppercase">
                 {isFr ? currentTier.labelFr : currentTier.labelEn}
               </div>
               <div className="text-[9px] text-slate-300">
@@ -373,7 +373,7 @@ export const ReferralRewardsHub: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
           <div className="space-y-0.5">
             <div className="flex items-center space-x-2">
-              <Flame className="w-5 h-5 text-amber-500" />
+              <Flame className="w-5 h-5 text-[#2563EB]" />
               <h3 className="font-display font-black text-lg text-[#0F172A] uppercase tracking-tight">
                 {isFr ? 'Les 3 Missions du Jour (Renouvellement 24H)' : 'The 3 Daily Missions (24H Reset)'}
               </h3>
@@ -389,10 +389,10 @@ export const ReferralRewardsHub: React.FC = () => {
           <div className="flex items-center space-x-2 flex-wrap gap-y-1">
             <button
               onClick={handleTriggerPushAlert}
-              className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer flex items-center space-x-1.5 shadow-2xs"
+              className="px-3 py-1.5 bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1E40AF] border border-[#BFDBFE] text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer flex items-center space-x-1.5 shadow-2xs"
               title={isFr ? "Envoyer une notification push dans les comptes utilisateurs" : "Broadcast push alert to user accounts"}
             >
-              <Bell className="w-3.5 h-3.5 text-amber-600 animate-wiggle" />
+              <Bell className="w-3.5 h-3.5 text-[#2563EB] animate-wiggle" />
               <span>{isFr ? 'Tester Notification Push' : 'Test Push Notification'}</span>
             </button>
 
@@ -429,7 +429,7 @@ export const ReferralRewardsHub: React.FC = () => {
                   isClaimed
                     ? 'bg-emerald-50/50 border-emerald-400'
                     : canClaim
-                    ? 'bg-amber-50 border-amber-400 shadow-md ring-2 ring-amber-300/60'
+                    ? 'bg-[#EFF6FF] border-[#2563EB] shadow-md ring-2 ring-[#BFDBFE]'
                     : 'bg-[#F8FAFC] border-[#CBD5E1]'
                 }`}
               >
@@ -457,7 +457,7 @@ export const ReferralRewardsHub: React.FC = () => {
                   {/* Rewards preview */}
                   <div className="p-2.5 bg-white border border-[#CBD5E1] flex items-center justify-between text-xs">
                     <div className="flex items-center space-x-1.5">
-                      <Sparkles className="w-4 h-4 text-amber-500" />
+                      <Sparkles className="w-4 h-4 text-[#2563EB]" />
                       <span className="font-black text-[#0F172A] font-mono">
                         +{mission.rewardCtr} CTR
                       </span>
@@ -496,7 +496,7 @@ export const ReferralRewardsHub: React.FC = () => {
                   ) : canClaim ? (
                     <button
                       onClick={() => claimReferralDailyMission(mission.id)}
-                      className="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-[#0F172A] text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-md flex items-center justify-center space-x-1.5 animate-pulse"
+                      className="w-full py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-md flex items-center justify-center space-x-1.5 animate-pulse"
                     >
                       <Gift className="w-4 h-4" />
                       <span>{isFr ? `Réclamer (+${mission.rewardCtr} CTR)` : `Claim (+${mission.rewardCtr} CTR)`}</span>
@@ -529,7 +529,7 @@ export const ReferralRewardsHub: React.FC = () => {
       <div className="bg-white border-2 border-[#CBD5E1] p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
           <div className="flex items-center space-x-2">
-            <Trophy className="w-5 h-5 text-amber-500" />
+            <Trophy className="w-5 h-5 text-[#2563EB]" />
             <h3 className="font-display font-black text-base text-[#0F172A] uppercase tracking-tight">
               {isFr ? 'Paliers Ambassadeurs & Dividendes à Vie' : 'Ambassador Tiers & Lifetime Dividends'}
             </h3>

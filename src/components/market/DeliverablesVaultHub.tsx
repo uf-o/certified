@@ -241,11 +241,11 @@ export const DeliverablesVaultHub: React.FC = () => {
         </div>
 
         {/* The Mandatory Legal Notice required by USER */}
-        <div className="mt-4 p-3.5 bg-amber-500/10 border-l-4 border-amber-500 text-amber-200 text-xs sm:text-sm leading-relaxed">
+        <div className="mt-4 p-3.5 bg-blue-500/10 border-l-4 border-[#2563EB] text-blue-200 text-xs sm:text-sm leading-relaxed">
           <div className="flex items-start space-x-2">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
             <div>
-              <span className="font-black text-amber-300 uppercase tracking-wide block mb-0.5">
+              <span className="font-black text-blue-300 uppercase tracking-wide block mb-0.5">
                 {isFr ? "CLAUSE FORMELLE DE PROPRIÉTÉ INTELLECTUELLE :" : "MANDATORY INTELLECTUAL PROPERTY CLAUSE:"}
               </span>
               <p className="font-bold text-white">
@@ -253,7 +253,7 @@ export const DeliverablesVaultHub: React.FC = () => {
                   ? "« Ce livrable est la propriété intellectuelle exclusive de l'application CERTIFIED. Toute utilisation en dehors du contexte officiel de la marque constituera une infraction formelle et une violation des droits d'auteur. »"
                   : '"This deliverable is the exclusive intellectual property of the CERTIFIED application. Any use outside the official context of the brand will constitute an infringement and copyright violation."'}
               </p>
-              <p className="text-[11px] text-amber-300/80 mt-1">
+              <p className="text-[11px] text-blue-200/80 mt-1">
                 {isFr
                   ? "C'est dans ce coffre-fort que tous les travailleurs créatifs déposent leurs livrables finaux une fois leur mission terminée. Chaque fichier est automatiquement scellé et horodaté."
                   : "This is where all creative workers deposit their final deliverables upon completing their contracts. Each file is cryptographically sealed and timestamped."}

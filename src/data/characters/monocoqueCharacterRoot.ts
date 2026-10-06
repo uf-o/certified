@@ -8,8 +8,8 @@ export const MONOCOQUE_CHARACTER_ROOT: CharacterRoot = {
   titleEn: 'Monocoque & Synthetic Entities',
   coreQuestion: 'Quelle anatomie mécanique, robotique ou synthétique non-humaine structure cet être artificiel ?',
   description: 'Robots humanoïdes purs, robots non-humanoïdes, drones autonomes, châssis industriels monocoques et intelligences incarnées.',
-  color: 'amber',
-  accentHex: '#F59E0B',
+  color: 'blue',
+  accentHex: '#2563EB',
   subCategories: [
     {
       id: 'mono-robots-humanoides',

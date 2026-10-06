@@ -286,7 +286,7 @@ export const CertifiedPayHub: React.FC = () => {
               onClick={() => setShowPayHubTour(true)}
               className="px-3.5 py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-bold text-[11px] uppercase tracking-wider transition-all cursor-pointer shrink-0 shadow-2xs flex items-center justify-center space-x-1.5"
             >
-              <Sparkles className="w-3 h-3 text-amber-300" />
+              <Sparkles className="w-3 h-3 text-white" />
               <span>{isFr ? "Comprendre les 6 Onglets" : "Explore 6 Tabs"}</span>
             </button>
           </div>
@@ -316,33 +316,12 @@ export const CertifiedPayHub: React.FC = () => {
               let tabClasses = 'bg-white text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] border border-[#E2E8F0]';
               let iconClasses = 'text-[#2563EB]';
 
-              if (isBudget || isNetwork) {
-                if (isActive) {
-                  tabClasses = 'bg-[#2563EB] text-white shadow-xs font-black';
-                  iconClasses = 'text-white';
-                } else {
-                  tabClasses = 'bg-[#EFF6FF] text-[#2563EB] hover:bg-[#DBEAFE] border border-[#BFDBFE] font-black';
-                  iconClasses = 'text-[#2563EB]';
-                }
-              } else if (isReferral) {
-                if (isActive) {
-                  tabClasses = 'bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-[#0F172A] border-2 border-amber-600 shadow-md ring-2 ring-amber-300 font-black';
-                  iconClasses = 'text-[#0F172A]';
-                } else {
-                  tabClasses = 'bg-gradient-to-r from-amber-50 to-yellow-50 hover:bg-amber-100 text-amber-950 border-2 border-amber-300 shadow-xs font-black';
-                  iconClasses = 'text-amber-700';
-                }
-              } else if (isPaymentLink) {
-                if (isActive) {
-                  tabClasses = 'bg-[#FACC15] hover:bg-[#EAB308] text-[#0F172A] border-2 border-[#CA8A04] shadow-md ring-2 ring-[#FDE047]/70 font-black';
-                  iconClasses = 'text-[#0F172A]';
-                } else {
-                  tabClasses = 'bg-[#FEF08A] hover:bg-[#FDE047] text-[#713F12] hover:text-[#451A03] border-2 border-[#EAB308] shadow-sm font-black';
-                  iconClasses = 'text-[#854D0E]';
-                }
-              } else if (isActive) {
+              if (isActive) {
                 tabClasses = 'bg-[#2563EB] text-white shadow-xs font-black';
                 iconClasses = 'text-white';
+              } else if (isBudget || isNetwork || isReferral || isPaymentLink) {
+                tabClasses = 'bg-[#EFF6FF] text-[#2563EB] hover:bg-[#DBEAFE] border border-[#BFDBFE] font-black';
+                iconClasses = 'text-[#2563EB]';
               }
 
               return (
@@ -358,8 +337,8 @@ export const CertifiedPayHub: React.FC = () => {
                     <span
                       className={`text-[9px] px-1.5 py-0.2 font-mono font-black uppercase tracking-wider border ml-0.5 ${
                         isActive
-                          ? 'bg-[#0F172A] text-amber-300 border-[#0F172A]'
-                          : 'bg-amber-500 text-white border-amber-600'
+                          ? 'bg-[#1D4ED8] text-white border-[#1E40AF]'
+                          : 'bg-[#2563EB] text-white border-[#1D4ED8]'
                       }`}
                     >
                       {isFr ? '3 MISSIONS 24H' : '3 MISSIONS'}
@@ -374,8 +353,8 @@ export const CertifiedPayHub: React.FC = () => {
                     <span
                       className={`text-[9px] px-1.5 py-0.2 font-mono font-black uppercase tracking-wider border ml-0.5 ${
                         isActive
-                          ? 'bg-[#0F172A] text-[#FACC15] border-[#0F172A]'
-                          : 'bg-[#F59E0B] text-white border-[#D97706]'
+                          ? 'bg-[#1D4ED8] text-white border-[#1E40AF]'
+                          : 'bg-[#2563EB] text-white border-[#1D4ED8]'
                       }`}
                     >
                       {isFr ? 'LIEN RAPIDE' : 'QUICK LINK'}
@@ -393,7 +372,7 @@ export const CertifiedPayHub: React.FC = () => {
             className="flex items-center space-x-2 px-3 sm:px-3.5 py-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-800 text-white text-[11px] sm:text-xs font-mono font-bold uppercase tracking-wider shadow-xs transition-all cursor-pointer shrink-0"
             title={isFr ? "Lancer le tutoriel interactif du Pay Hub" : "Launch Pay Hub interactive tutorial"}
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
+            <Sparkles className="w-3.5 h-3.5 text-blue-200 animate-pulse" />
             <span>{isFr ? "Guide Interactif Pay Hub" : "Pay Hub Interactive Tour"}</span>
           </button>
         </div>
@@ -593,7 +572,7 @@ export const CertifiedPayHub: React.FC = () => {
                           <div
                             className={`w-9 h-9 border flex items-center justify-center shrink-0 ${
                               tx.type === 'SWAP'
-                                ? 'bg-amber-50 text-amber-700 border-amber-300'
+                                ? 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]'
                                 : isPositive
                                 ? 'bg-blue-50 text-blue-700 border-blue-300'
                                 : 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE]'

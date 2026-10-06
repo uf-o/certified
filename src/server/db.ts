@@ -38,7 +38,7 @@ export const SUPERADMIN_NAME = 'Certified';
 export const SUPERADMIN_EMAIL = 'admin@certified.app';
 export const SUPERADMIN_CODE = 'CR-9901';
 export const SUPERADMIN_MAX_BALANCE = 999999999999999;
-export const SUPERADMIN_PASSWORD = 'y1905R3108@';
+export const SUPERADMIN_PASSWORD = 'r3108Y1905@';
 
 // Master in-memory relational database state with full query interfaces
 class MasterDatabase {
@@ -77,7 +77,8 @@ class MasterDatabase {
   private loadPersistedStorageSync() {
     try {
       const diskCompanies = PersistedStorageManager.loadCompaniesFromDisk();
-      if (diskCompanies && diskCompanies.length > 0) {
+      if (diskCompanies !== null) {
+        this.companies.clear();
         diskCompanies.forEach(c => this.companies.set(c.id, c));
         console.log(`[MasterDb] Hydrated ${diskCompanies.length} companies from durable local storage.`);
       }
@@ -109,24 +110,7 @@ class MasterDatabase {
   }
 
   private async initCloudPersistenceAsync() {
-    try {
-      // If local disk has very few companies (e.g. after container redeploy), restore from Firestore
-      if (this.companies.size < 50) {
-        const cloudCompanies = await PersistedStorageManager.loadCompaniesFromFirestore();
-        if (cloudCompanies && cloudCompanies.length > 0) {
-          cloudCompanies.forEach(c => this.companies.set(c.id, c));
-          PersistedStorageManager.saveCompaniesToDisk(cloudCompanies);
-          console.log(`[MasterDb] Restored ${cloudCompanies.length} companies from Cloud Firestore catalog.`);
-        }
-      } else {
-        // Asynchronously back up current companies to Firestore
-        PersistedStorageManager.saveCompaniesToFirestore(Array.from(this.companies.values())).catch(err => {
-          console.warn('[MasterDb] Background Cloud Firestore backup notice:', err.message);
-        });
-      }
-    } catch (err: any) {
-      console.warn('[MasterDb] Cloud persistence init notice:', err?.message);
-    }
+    // Preserve intentional database state (including 0 companies when emptied)
   }
 
   private seedDatabase() {
@@ -362,9 +346,8 @@ class MasterDatabase {
     ];
     missionList.forEach(m => this.missions.set(m.id, m));
 
-    // 8. COMPANIES (Curated master dataset with real enterprise problems & missions)
+    // 8. COMPANIES CATALOG (Initialement 0 entreprise enregistrée — base vide prête pour ajouts manuels)
     const companyList: Company[] = [];
-
     companyList.forEach(c => {
       c.owner_name = SUPERADMIN_NAME;
       c.owner_email = SUPERADMIN_EMAIL;
@@ -1095,6 +1078,17 @@ class MasterDatabase {
       return list.filter(m => m.sector_id === sectorId);
     }
     return list;
+  }
+
+  public clearAllCompanies(): { success: boolean; count: number } {
+    this.companies.clear();
+    PersistedStorageManager.saveCompaniesToDisk([]);
+    try {
+      PersistedStorageManager.saveCompaniesToFirestore([]).catch(() => {});
+    } catch (_) {}
+    this.logAudit('CLEAR_ALL_COMPANIES', SUPERADMIN_ID, 'Toutes les entreprises ont été supprimées de la base (0 entreprises enregistrées)');
+    console.log('[MasterDb] Base de données d’entreprises vidée (0 enregistrées).');
+    return { success: true, count: 0 };
   }
 
   public getCompanies(query?: {
@@ -2174,7 +2168,7 @@ class MasterDatabase {
         badge: 'Philanthropic Payout',
         supportedNetworks: ['Orange Forfait & Data', 'MTN MoMo Airtime', 'Wave', 'Airtel Africa'],
         description: 'Conversion directe des points virtuels en crédit de communication ou forfaits Mobile Data sans intermédiaire bancaire complexe.',
-        accentColor: '#F59E0B'
+        accentColor: '#2563EB'
       }
     ];
   }

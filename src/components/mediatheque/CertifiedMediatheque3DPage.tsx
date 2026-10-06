@@ -4,8 +4,9 @@ import { useApp } from '../../context/AppContext.js';
 import { db, getStorage } from '../../lib/firebase.js';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { Copy, Search, ChevronDown, ChevronRight, Boxes, Check, Upload, ImageIcon, Trash2, Sparkles } from 'lucide-react';
+import { Copy, Search, ChevronDown, ChevronRight, ChevronLeft, Boxes, Check, Upload, ImageIcon, Trash2, Sparkles } from 'lucide-react';
 import { buildKaizenGuidance, emptyKaizenProfile, kaizenBaseVersion, learnKaizen, type KaizenDimension, type KaizenProfile } from '../../lib/kaizen.js';
+import { dailyKaizen } from '../../lib/dailyKaizenEngine.js';
 
 type AssetEntry = {
   id: string;
@@ -95,6 +96,19 @@ export const CertifiedMediathequePage: React.FC = () => {
     });
   }, [category, subCategoryId, search]);
 
+  const PAGE_SIZE = 8;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [category, subCategoryId, search]);
+
+  const totalPages = Math.max(1, Math.ceil(assets.length / PAGE_SIZE));
+  const paginatedAssets = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return assets.slice(start, start + PAGE_SIZE);
+  }, [assets, currentPage]);
+
   const getKaizenScope = (asset: AssetEntry) => `visual__${asset.id}`;
 
   const loadKaizenProfile = async (asset: AssetEntry) => {
@@ -130,11 +144,19 @@ export const CertifiedMediathequePage: React.FC = () => {
 
   const getLearnedPrompt = (asset: AssetEntry) => {
     const profile = kaizenProfiles[getKaizenScope(asset)];
-    return `${asset.masterPrompt}\n\nKAIZEN CONTINUOUS IMPROVEMENT — IMMUTABLE BASE GRAMMAR\nThe Certified Kaizen brain may improve only component-level details from accumulated feedback. It MUST NOT change the selected visual category, sub-category, Beyond 2126 design grammar, or asset identity.\n${buildKaizenGuidance(profile, 'visual')}`;
+    const base = `${asset.masterPrompt}\n\nKAIZEN CONTINUOUS IMPROVEMENT — IMMUTABLE BASE GRAMMAR\nThe Certified Kaizen brain may improve only component-level details from accumulated feedback. It MUST NOT change the selected visual category, sub-category, Beyond 2126 design grammar, or asset identity.\n${buildKaizenGuidance(profile, 'visual')}`;
+    return dailyKaizen.refineVisualPrompt(base);
   };
 
   const copyTechnicalPrompt = async (asset: AssetEntry) => {
-    try { await navigator.clipboard.writeText(asset.technicalPrompt); setTechnicalCopiedId(asset.id); window.setTimeout(() => setTechnicalCopiedId(null), 1600); } catch { setTechnicalCopiedId(null); }
+    try {
+      const refined = dailyKaizen.refineVisualPrompt(asset.technicalPrompt);
+      await navigator.clipboard.writeText(refined);
+      setTechnicalCopiedId(asset.id);
+      window.setTimeout(() => setTechnicalCopiedId(null), 1600);
+    } catch {
+      setTechnicalCopiedId(null);
+    }
   };
 
   const LOCAL_DB_NAME = 'certified-mediatheque-local';
@@ -369,12 +391,14 @@ export const CertifiedMediathequePage: React.FC = () => {
       </section>
 
       <section className="bg-white border border-[#CBD5E1] p-4">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <div className="text-xs font-mono font-black uppercase">Assets : {assets.length}</div>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs font-mono font-black uppercase">
+            Assets : {assets.length} {totalPages > 1 && `(Page ${currentPage} / ${totalPages})`}
+          </div>
           <div className="text-[10px] font-mono text-[#64748B]">Chaque asset possède son prompt maître unique.</div>
         </div>
         <div className="space-y-2">
-          {assets.map(asset => {
+          {paginatedAssets.map(asset => {
             const open = expandedId === asset.id;
             return (
               <article key={asset.id} className={`border transition-all ${open ? 'border-[#2563EB]' : 'border-[#E2E8F0]'}`}>
@@ -464,6 +488,60 @@ export const CertifiedMediathequePage: React.FC = () => {
           })}
         </div>
         {assets.length === 0 && <div className="p-8 text-center text-xs font-mono text-[#64748B]">Aucun asset ne correspond à la recherche.</div>}
+
+        {/* PAGINATION CONTROLS */}
+        {totalPages > 1 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-4 mt-4">
+            <div className="text-xs font-mono text-[#64748B]">
+              {isFr
+                ? `Affichage ${((currentPage - 1) * PAGE_SIZE) + 1}–${Math.min(currentPage * PAGE_SIZE, assets.length)} sur ${assets.length} assets`
+                : `Showing ${((currentPage - 1) * PAGE_SIZE) + 1}–${Math.min(currentPage * PAGE_SIZE, assets.length)} of ${assets.length} assets`}
+            </div>
+            <div className="flex items-center space-x-1 font-mono text-xs">
+              <button
+                type="button"
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                className="px-2.5 py-1.5 border border-[#CBD5E1] bg-white text-[#0F172A] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 flex items-center cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5 mr-1" />
+                {isFr ? 'Précédent' : 'Prev'}
+              </button>
+
+              {Array.from({ length: totalPages }, (_, i) => i + 1)
+                .filter(page => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1)
+                .map((page, idx, arr) => {
+                  const prev = arr[idx - 1];
+                  return (
+                    <React.Fragment key={page}>
+                      {prev && page - prev > 1 && <span className="px-1 text-[#94A3B8]">...</span>}
+                      <button
+                        type="button"
+                        onClick={() => setCurrentPage(page)}
+                        className={`min-w-[32px] py-1.5 border text-xs font-black cursor-pointer ${
+                          currentPage === page
+                            ? 'bg-[#2563EB] text-white border-[#2563EB]'
+                            : 'bg-white text-[#334155] border-[#CBD5E1] hover:bg-slate-50'
+                        }`}
+                      >
+                        {page}
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
+
+              <button
+                type="button"
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                className="px-2.5 py-1.5 border border-[#CBD5E1] bg-white text-[#0F172A] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 flex items-center cursor-pointer"
+              >
+                {isFr ? 'Suivant' : 'Next'}
+                <ChevronRight className="w-3.5 h-3.5 ml-1" />
+              </button>
+            </div>
+          </div>
+        )}
       </section>
     </main>
   );

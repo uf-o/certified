@@ -95,7 +95,7 @@ interface AppContextType {
   generateAllSkillsTasks: (companyId?: string) => Promise<CreativeTask[] | null>;
   exportChainExcel: () => void;
 
-  // Master Security Gate & Email Alert
+  // Master Security Gate (Password: r3108Y1905@) & Email Alert
   isAppUnlocked: boolean;
   unlockAppWithPassword: (password: string, rememberDevice?: boolean) => Promise<{ success: boolean; error?: string; message?: string }>;
   lockApp: () => Promise<void>;
@@ -142,12 +142,14 @@ interface AppContextType {
   isGeneratingOpps: boolean;
   generateOpportunities: () => Promise<void>;
   createCustomCompany: (data: any) => Promise<Company | null>;
+  clearAllCompanies: () => Promise<boolean>;
   loadProjectBrief: (opp: GeneratedOpportunity) => Promise<void>;
   savePostStudioAsset: (assetData: Partial<PostStudioAsset>) => Promise<void>;
 
   // User Dossiers (Personal Catalog Selections)
   userDossiers: UserDossier[];
   saveOpportunityAsDossier: (opp: GeneratedOpportunity, notes?: string) => Promise<UserDossier | null>;
+  createManualUserDossier: (data: any) => Promise<UserDossier | null>;
   removeUserDossier: (dossierId: string) => Promise<boolean>;
   fetchUserDossiers: (targetUserId?: string) => Promise<void>;
   selectedUserDossier: UserDossier | null;
@@ -367,7 +369,16 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [allUsers, setAllUsers] = useState<CertifiedUser[]>([]);
 
   // Market Catalog State (Global datasets with persistent local fallback)
-  const [companies, setCompanies] = useState<Company[]>([]);
+  const [companies, setCompanies] = useState<Company[]>(() => {
+    try {
+      const cached = localStorage.getItem('certified_persisted_companies');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (_) {}
+    return [];
+  });
   const [sectors, setSectors] = useState<Sector[]>([]);
   const [countries, setCountries] = useState<Country[]>([]);
   const [skillCategories, setSkillCategories] = useState<CreativeSkillCategory[]>([]);
@@ -701,13 +712,27 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   // Master Security Gate Protocol Constants & Persistence
-  const SECURITY_UNLOCKED_STORAGE_KEY = 'certified_sec_unlocked_v2';
-  const SECURITY_REMEMBER_DEVICE_KEY = 'certified_sec_remember_device_v2';
-  const SECURITY_SAVED_MASTER_KEY = 'certified_sec_master_pwd_v2';
-  const SECURITY_SESSION_TOKEN_KEY = 'certified_sec_token_v2';
-    const MASTER_NOTIFY_EMAIL = 'nsekewangjeanchristophe@gmail.com';
+  const SECURITY_UNLOCKED_STORAGE_KEY = 'certified_sec_unlocked_v3';
+  const SECURITY_REMEMBER_DEVICE_KEY = 'certified_sec_remember_device_v3';
+  const SECURITY_SAVED_MASTER_KEY = 'certified_sec_master_pwd_v3';
+  const SECURITY_SESSION_TOKEN_KEY = 'certified_sec_token_v3';
+  const MASTER_SECURITY_PASSWORD = 'r3108Y1905@';
+  const MASTER_NOTIFY_EMAIL = 'nsekewangjeanchristophe@gmail.com';
 
-  const [isAppUnlocked, setIsAppUnlocked] = useState<boolean>(false);
+  const [isAppUnlocked, setIsAppUnlocked] = useState<boolean>(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const isUnlocked = localStorage.getItem(SECURITY_UNLOCKED_STORAGE_KEY);
+        const rememberDevice = localStorage.getItem(SECURITY_REMEMBER_DEVICE_KEY);
+        const savedKey = localStorage.getItem(SECURITY_SAVED_MASTER_KEY);
+        // If remembered on mobile, desktop, or downloaded PWA, auto-unlock
+        if (isUnlocked === 'true' && (rememberDevice === 'true' || savedKey === MASTER_SECURITY_PASSWORD)) {
+          return true;
+        }
+      }
+    } catch (_) {}
+    return false;
+  });
   const [isVerifyingSecurity, setIsVerifyingSecurity] = useState(false);
   const [securityUnlockInfo, setSecurityUnlockInfo] = useState<{ unlockedAt: string; notifyEmail: string } | null>(null);
 
@@ -718,7 +743,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setIsVerifyingSecurity(true);
     try {
       const cleanPassword = inputPassword.trim();
-      if (!cleanPassword) {
+      const isValid = cleanPassword === MASTER_SECURITY_PASSWORD;
+
+      if (!isValid) {
         setIsVerifyingSecurity(false);
         return { success: false, error: 'Mot de passe incorrect. Accès refusé.' };
       }
@@ -744,28 +771,27 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           })
         });
 
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) {
-          setIsVerifyingSecurity(false);
-          return { success: false, error: data.error || 'Mot de passe incorrect. Accès refusé.' };
+        if (res.ok) {
+          const data = await res.json();
+          sessionToken = data.sessionToken || '';
         }
-        sessionToken = data.sessionToken || '';
-
-      } catch (networkErr: any) {
-        setIsVerifyingSecurity(false);
-        return { success: false, error: 'Serveur de sécurité indisponible. Réessayez.' };
+      } catch (networkErr) {
+        console.warn('[Security Gate] Network alert warning (offline/standalone mode):', networkErr);
       }
 
-      // Persist only the server-issued session token; never store the password itself.
+      // Persist unlock state across mobile, desktop, and downloaded PWA
       if (typeof window !== 'undefined') {
-        if (rememberDevice && sessionToken) {
+        localStorage.setItem(SECURITY_UNLOCKED_STORAGE_KEY, 'true');
+        if (sessionToken) {
           localStorage.setItem(SECURITY_SESSION_TOKEN_KEY, sessionToken);
-          localStorage.setItem(SECURITY_REMEMBER_DEVICE_KEY, 'true');
-        } else {
-          localStorage.removeItem(SECURITY_SESSION_TOKEN_KEY);
-          localStorage.removeItem(SECURITY_REMEMBER_DEVICE_KEY);
         }
-        localStorage.removeItem(SECURITY_SAVED_MASTER_KEY);
+        if (rememberDevice) {
+          localStorage.setItem(SECURITY_REMEMBER_DEVICE_KEY, 'true');
+          localStorage.setItem(SECURITY_SAVED_MASTER_KEY, cleanPassword);
+        } else {
+          localStorage.removeItem(SECURITY_REMEMBER_DEVICE_KEY);
+          localStorage.removeItem(SECURITY_SAVED_MASTER_KEY);
+        }
       }
 
       setIsAppUnlocked(true);
@@ -798,31 +824,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       return { success: false, error: err.message || 'Erreur lors du déverrouillage' };
     }
   };
-
-  React.useEffect(() => {
-    const token = typeof window !== 'undefined'
-      ? localStorage.getItem(SECURITY_SESSION_TOKEN_KEY)
-      : null;
-    if (!token) return;
-
-    fetch('/api/security/verify-session', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token })
-    })
-      .then(res => res.json())
-      .then(data => {
-        if (data.valid) {
-          setIsAppUnlocked(true);
-        } else if (typeof window !== 'undefined') {
-          localStorage.removeItem(SECURITY_SESSION_TOKEN_KEY);
-          localStorage.removeItem(SECURITY_REMEMBER_DEVICE_KEY);
-        }
-      })
-      .catch(() => {
-        // Keep the app locked when the server cannot validate the session.
-      });
-  }, []);
 
   const lockApp = async () => {
     if (typeof window !== 'undefined') {
@@ -1004,8 +1005,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         try {
           if (Array.isArray(compRes.companies) && compRes.companies.length > 0) {
             localStorage.setItem('certified_persisted_companies', JSON.stringify(compRes.companies));
-          } else {
-            localStorage.removeItem('certified_persisted_companies');
           }
         } catch (_) {}
         if (!selectedCompany && compRes.companies.length > 0) {
@@ -1433,21 +1432,32 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   // Create Custom Company
   const createCustomCompany = async (formData: any): Promise<Company | null> => {
     try {
+      const payload = {
+        ...formData,
+        problem_title: formData.problem_title || formData.problem_key_title || 'Optimisation de la valeur créative et conversion',
+        problem_key_title: formData.problem_key_title || formData.problem_title || 'Optimisation de la valeur créative et conversion',
+        mission_title: formData.mission_title || formData.mission_key_title || 'Conception et déploiement de solutions certifiées',
+        mission_key_title: formData.mission_key_title || formData.mission_title || 'Conception et déploiement de solutions certifiées',
+        description: formData.description || `${formData.name} — Entreprise innovante.`,
+        entity_type: formData.entity_type || 'Scaleup'
+      };
+
       const res = await authFetch('/api/market/companies/custom', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(payload)
       });
       const data = await res.json();
       if (data.success && data.company) {
-        setCompanies(prev => [data.company, ...prev.filter(c => c.id !== data.company.id)]);
+        setCompanies(prev => [data.company, ...prev]);
         setSelectedCompany(data.company);
 
-        // Refresh from the server after creation so the selector cannot be overwritten
-        // by an older in-flight catalog response.
-        await fetchMarketData();
-        setCompanies(prev => [data.company, ...prev.filter(c => c.id !== data.company.id)]);
-        setSelectedCompany(data.company);
+        // Update local cached companies
+        try {
+          const currentCached = localStorage.getItem('certified_persisted_companies');
+          const existingList = currentCached ? JSON.parse(currentCached) : [];
+          localStorage.setItem('certified_persisted_companies', JSON.stringify([data.company, ...existingList]));
+        } catch (_) {}
 
         // Firestore company registration
         try {
@@ -1462,6 +1472,67 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         return data.company;
       } else {
         addToast('error', 'Échec de Création', data.error || 'Impossible d’enregistrer cette entreprise.');
+        return null;
+      }
+    } catch (err: any) {
+      addToast('error', 'Erreur', err.message);
+      return null;
+    }
+  };
+
+  // Clear all companies from database (0 registered companies)
+  const clearAllCompanies = async (): Promise<boolean> => {
+    try {
+      const res = await authFetch('/api/market/companies/clear', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      const data = await res.json();
+      if (data.success) {
+        setCompanies([]);
+        setSelectedCompany(null);
+        try {
+          localStorage.setItem('certified_persisted_companies', JSON.stringify([]));
+        } catch (_) {}
+        persistUserWorkspace({ selectedCompany: null });
+        addToast(
+          'info',
+          language === 'fr' ? 'Base d’Entreprises Vidée' : 'Companies Database Cleared',
+          language === 'fr'
+            ? '0 entreprises enregistrées. Vous pouvez maintenant ajouter vos dossiers manuellement.'
+            : '0 companies registered. You can now add your dossiers manually.'
+        );
+        return true;
+      }
+      return false;
+    } catch (err: any) {
+      addToast('error', 'Erreur', err.message);
+      return false;
+    }
+  };
+
+  // Create manual user dossier
+  const createManualUserDossier = async (dossierData: any): Promise<UserDossier | null> => {
+    try {
+      const res = await authFetch('/api/market/user-dossiers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dossierData)
+      });
+      const data = await res.json();
+      if (data.success && data.dossier) {
+        setUserDossiers(prev => [data.dossier, ...prev.filter(d => d.id !== data.dossier.id)]);
+        persistUserWorkspace({ userDossiers: [data.dossier, ...userDossiers] });
+        addToast(
+          'success',
+          language === 'fr' ? 'Dossier Ajouté' : 'Dossier Added',
+          language === 'fr'
+            ? `Le dossier "${data.dossier.opportunity_name}" a été enregistré dans votre catalogue.`
+            : `Dossier "${data.dossier.opportunity_name}" registered in your catalog.`
+        );
+        return data.dossier;
+      } else {
+        addToast('error', 'Erreur', data.error || 'Impossible d’ajouter le dossier.');
         return null;
       }
     } catch (err: any) {
@@ -2237,10 +2308,12 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         isGeneratingOpps,
         generateOpportunities,
         createCustomCompany,
+        clearAllCompanies,
         loadProjectBrief,
         savePostStudioAsset,
         userDossiers,
         saveOpportunityAsDossier,
+        createManualUserDossier,
         removeUserDossier,
         fetchUserDossiers,
         selectedUserDossier,

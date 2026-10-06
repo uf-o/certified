@@ -81,9 +81,9 @@ export const SwanInteractiveTour: React.FC<SwanInteractiveTourProps> = ({
         ? "Comment créer votre compte et votre carte ?"
         : "How to Create Your Account & Mastercard?",
       icon: Sparkles,
-      iconColor: "text-amber-600",
-      bgColor: "bg-amber-50",
-      borderColor: "border-amber-200",
+      iconColor: "text-[#2563EB]",
+      bgColor: "bg-[#EFF6FF]",
+      borderColor: "border-[#BFDBFE]",
       content: (
         <div className="space-y-3 text-xs leading-relaxed text-[#334155]">
           <div className="space-y-2">

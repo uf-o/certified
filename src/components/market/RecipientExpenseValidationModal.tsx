@@ -92,9 +92,9 @@ export const RecipientExpenseValidationModal: React.FC<RecipientExpenseValidatio
     switch (cat) {
       case 'food_catering':
         return {
-          icon: <Utensils className="w-4 h-4 text-amber-600" />,
+          icon: <Utensils className="w-4 h-4 text-[#2563EB]" />,
           label: isFr ? 'Alimentation & Restauration' : 'Food & Catering',
-          bg: 'bg-amber-50 text-amber-800 border-amber-300'
+          bg: 'bg-blue-50 text-blue-800 border-blue-300'
         };
       case 'transport_travel':
         return {
@@ -247,7 +247,7 @@ export const RecipientExpenseValidationModal: React.FC<RecipientExpenseValidatio
         ) : (
           /* Validation Form for the recipient/vendor */
           <form onSubmit={handleConfirmValidation} className="space-y-3 pt-1">
-            <div className="p-3 bg-amber-50/80 border border-amber-300 text-amber-950 text-[11px] leading-relaxed">
+            <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E40AF] text-[11px] leading-relaxed">
               <strong>{isFr ? 'Vous recevez cette dépense de projet :' : 'You are receiving this project payment:'}</strong>{' '}
               {isFr
                 ? "Confirmez ci-dessous la fourniture de la prestation (repas, transport, service ou matériel) pour débloquer le règlement et l'inscrire au livre comptable."

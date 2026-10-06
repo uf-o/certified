@@ -198,11 +198,11 @@ export const DataManagementModal: React.FC = () => {
             onClick={() => setActiveTab('payment_link')}
             className={`px-4 py-2 border-b-2 font-black uppercase cursor-pointer tracking-wider flex items-center space-x-1.5 shrink-0 ${
               activeTab === 'payment_link'
-                ? 'border-[#CA8A04] text-[#713F12] bg-[#FEF08A] shadow-xs'
-                : 'border-yellow-400/60 bg-[#FEF9C3] text-[#854D0E] hover:bg-[#FEF08A]'
+                ? 'border-[#2563EB] text-[#2563EB] bg-white'
+                : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
             }`}
           >
-            <Link2 className="w-3.5 h-3.5 text-[#A16207]" />
+            <Link2 className="w-3.5 h-3.5 text-[#2563EB]" />
             <span>{isFr ? "Lien de Paiement" : "Payment Link"}</span>
           </button>
         </div>

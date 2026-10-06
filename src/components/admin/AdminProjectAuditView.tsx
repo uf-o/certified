@@ -370,7 +370,7 @@ export const AdminProjectAuditView: React.FC<AdminProjectAuditViewProps> = ({
                                 {exp.category}
                               </span>
                               {exp.status === 'pending_validation' ? (
-                                <span className="px-1.5 py-0.2 bg-amber-50 text-amber-800 text-[8px] font-black uppercase border border-amber-300">
+                                <span className="px-1.5 py-0.2 bg-blue-50 text-blue-800 text-[8px] font-black uppercase border border-blue-300">
                                   {isFr ? 'EN ATTENTE VALIDATION' : 'PENDING'}
                                 </span>
                               ) : (
@@ -425,7 +425,7 @@ export const AdminProjectAuditView: React.FC<AdminProjectAuditViewProps> = ({
                               onClick={() => setValidatingCode(exp.paymentLinkCode)}
                               className={`px-2 py-0.5 text-[9px] font-black uppercase flex items-center space-x-1 cursor-pointer ${
                                 exp.status === 'pending_validation'
-                                  ? 'bg-amber-600 hover:bg-amber-700 text-white'
+                                  ? 'bg-[#2563EB] hover:bg-[#1D4ED8] text-white'
                                   : 'bg-[#0F172A] hover:bg-black text-white'
                               }`}
                             >

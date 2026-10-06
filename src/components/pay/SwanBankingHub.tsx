@@ -209,7 +209,7 @@ export const SwanBankingHub: React.FC = () => {
           onClick={() => setShowTourModal(true)}
           className="px-3.5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-black uppercase tracking-wider flex items-center space-x-2 transition-all cursor-pointer shrink-0 rounded-xs shadow-sm"
         >
-          <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
+          <Sparkles className="w-4 h-4 text-blue-200 animate-pulse" />
           <span>{isFr ? "Guide Interactif Swan" : "Swan Interactive Guide"}</span>
         </button>
       </div>
@@ -441,8 +441,8 @@ export const SwanBankingHub: React.FC = () => {
                 </div>
 
                 <div className="py-2 relative z-10">
-                  <div className="w-10 h-8 bg-amber-300/80 rounded border border-amber-400 mb-3 flex items-center justify-center">
-                    <div className="w-6 h-5 border border-amber-600/40 rounded-xs"></div>
+                  <div className="w-10 h-8 bg-blue-200/80 rounded border border-blue-400 mb-3 flex items-center justify-center">
+                    <div className="w-6 h-5 border border-blue-600/40 rounded-xs"></div>
                   </div>
                   <div className="font-mono text-base tracking-widest text-slate-100 flex items-center space-x-2">
                     <span>{showCardDetails ? "5355 8842 1920 7714" : "•••• •••• •••• 7714"}</span>

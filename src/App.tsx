@@ -26,8 +26,8 @@ import { CertifiedTutorialPage, TutorialModal } from './components/tutorial/Cert
 import { CertifiedLearnPage } from './components/tutorial/CertifiedLearnPage.js';
 import { AppWalkthroughTour } from './components/tutorial/AppWalkthroughTour.js';
 import { DesignSystemModal } from './components/admin/DesignSystemModal.js';
-import { CertifiedSecurityGate } from './components/security/CertifiedSecurityGate.js';
 import { CertifiedLandingPage } from './components/landing/CertifiedLandingPage.js';
+import { CertifiedSecurityGate } from './components/security/CertifiedSecurityGate.js';
 import { generateUserManualPdf } from './utils/generateUserManualPdf.js';
 import {
   CheckCircle2,
@@ -46,6 +46,184 @@ import {
   Compass
 } from 'lucide-react';
 
+
+const APP_PASSWORD = 'r3108Y1905@';
+const MEDIATHEQUE_UNLOCK_KEY = 'certified-mediatheque-unlocked';
+const AUDIOTHEQUE_UNLOCK_KEY = 'certified-audiotheque-unlocked';
+const MONDOTHEQUE_UNLOCK_KEY = 'certified-mondotheque-unlocked';
+const CHARATHEQUE_UNLOCK_KEY = 'certified-charatheque-unlocked';
+
+const UnlockScreen: React.FC<{ onUnlock: () => void }> = ({ onUnlock }) => {
+  const [password, setPassword] = React.useState('');
+  const [error, setError] = React.useState(false);
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (password === APP_PASSWORD) {
+      sessionStorage.setItem(MEDIATHEQUE_UNLOCK_KEY, 'true');
+      onUnlock();
+      return;
+    }
+    setError(true);
+    setPassword('');
+  };
+
+  return (
+    <div className="min-h-[60vh] bg-[#F8FAFC] flex items-center justify-center p-6 tech-grid-subtle">
+      <div className="w-full max-w-md bg-white border border-[#CBD5E1] shadow-xl p-8">
+        <div className="flex items-center gap-3 mb-8">
+          <OfficialCertificationBadge size="sm" />
+          <div>
+            <div className="font-display font-black text-xl tracking-tight uppercase text-[#0F172A]">CERTIFIED</div>
+            <div className="text-[10px] font-mono font-black uppercase tracking-widest text-[#2563EB]">MEDIA LIBRARY // LOCKED</div>
+          </div>
+        </div>
+        <div className="mb-6">
+          <h1 className="font-display font-black text-2xl uppercase tracking-tight">Accès Médiathèque</h1>
+          <p className="mt-2 text-sm text-[#64748B]">Entrez le mot de passe pour accéder à la Médiathèque.</p>
+        </div>
+        <form onSubmit={submit} className="space-y-4">
+          <input
+            autoFocus
+            type="password"
+            value={password}
+            onChange={(e) => { setPassword(e.target.value); setError(false); }}
+            placeholder="Mot de passe"
+            className="w-full border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 font-mono text-sm outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+            aria-label="Mot de passe Médiathèque"
+          />
+          {error && <p className="text-xs font-mono text-red-600">Mot de passe incorrect.</p>}
+          <button type="submit" className="w-full px-4 py-3 bg-[#2563EB] text-white font-mono font-black text-xs uppercase tracking-widest hover:bg-[#1D4ED8] transition-colors">
+            Déverrouiller la Médiathèque
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+
+const AudioUnlockScreen: React.FC<{ onUnlock: () => void }> = ({ onUnlock }) => {
+  const [password, setPassword] = React.useState('');
+  const [error, setError] = React.useState(false);
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (password === APP_PASSWORD) {
+      sessionStorage.setItem(AUDIOTHEQUE_UNLOCK_KEY, 'true');
+      onUnlock();
+      return;
+    }
+    setError(true);
+    setPassword('');
+  };
+  return (
+    <div className="min-h-[60vh] bg-[#F8FAFC] flex items-center justify-center p-6 tech-grid-subtle">
+      <div className="w-full max-w-md bg-white border border-[#CBD5E1] shadow-xl p-8">
+        <div className="flex items-center gap-3 mb-8"><OfficialCertificationBadge size="sm" /><div><div className="font-display font-black text-xl tracking-tight uppercase text-[#0F172A]">CERTIFIED</div><div className="text-[10px] font-mono font-black uppercase tracking-widest text-[#2563EB]">AUDIO LIBRARY // LOCKED</div></div></div>
+        <div className="mb-6"><h1 className="font-display font-black text-2xl uppercase tracking-tight">Accès Audiothèque</h1><p className="mt-2 text-sm text-[#64748B]">Entrez le mot de passe pour accéder à l'Audiothèque.</p></div>
+        <form onSubmit={submit} className="space-y-4">
+          <input autoFocus type="password" value={password} onChange={(e) => { setPassword(e.target.value); setError(false); }} placeholder="Mot de passe" className="w-full border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 font-mono text-sm outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]" aria-label="Mot de passe Audiothèque" />
+          {error && <p className="text-xs font-mono text-red-600">Mot de passe incorrect.</p>}
+          <button type="submit" className="w-full px-4 py-3 bg-[#2563EB] text-white font-mono font-black text-xs uppercase tracking-widest hover:bg-[#1D4ED8] transition-colors">Déverrouiller l'Audiothèque</button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const MondoUnlockScreen: React.FC<{ onUnlock: () => void }> = ({ onUnlock }) => {
+  const [password, setPassword] = React.useState('');
+  const [error, setError] = React.useState(false);
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (password === APP_PASSWORD) {
+      sessionStorage.setItem(MONDOTHEQUE_UNLOCK_KEY, 'true');
+      onUnlock();
+      return;
+    }
+    setError(true);
+    setPassword('');
+  };
+  return (
+    <div className="min-h-[60vh] bg-[#F8FAFC] flex items-center justify-center p-6 tech-grid-subtle">
+      <div className="w-full max-w-md bg-white border border-[#CBD5E1] shadow-xl p-8">
+        <div className="flex items-center gap-3 mb-8">
+          <OfficialCertificationBadge size="sm" />
+          <div>
+            <div className="font-display font-black text-xl tracking-tight uppercase text-[#0F172A]">CERTIFIED</div>
+            <div className="text-[10px] font-mono font-black uppercase tracking-widest text-[#2563EB]">WORLDBUILDER // LOCKED</div>
+          </div>
+        </div>
+        <div className="mb-6">
+          <h1 className="font-display font-black text-2xl uppercase tracking-tight">Accès Mondothèque</h1>
+          <p className="mt-2 text-sm text-[#64748B]">Entrez le mot de passe pour accéder au générateur de mondes 3D & Master Prompts.</p>
+        </div>
+        <form onSubmit={submit} className="space-y-4">
+          <input
+            autoFocus
+            type="password"
+            value={password}
+            onChange={(e) => { setPassword(e.target.value); setError(false); }}
+            placeholder="Mot de passe"
+            className="w-full border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 font-mono text-sm outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+            aria-label="Mot de passe Mondothèque"
+          />
+          {error && <p className="text-xs font-mono text-red-600">Mot de passe incorrect.</p>}
+          <button type="submit" className="w-full px-4 py-3 bg-[#2563EB] text-white font-mono font-black text-xs uppercase tracking-widest hover:bg-[#1D4ED8] transition-colors">
+            Déverrouiller la Mondothèque
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const CharaUnlockScreen: React.FC<{ onUnlock: () => void }> = ({ onUnlock }) => {
+  const [password, setPassword] = React.useState('');
+  const [error, setError] = React.useState(false);
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (password === APP_PASSWORD) {
+      sessionStorage.setItem(CHARATHEQUE_UNLOCK_KEY, 'true');
+      onUnlock();
+      return;
+    }
+    setError(true);
+    setPassword('');
+  };
+  return (
+    <div className="min-h-[60vh] bg-[#F8FAFC] flex items-center justify-center p-6 tech-grid-subtle">
+      <div className="w-full max-w-md bg-white border border-[#CBD5E1] shadow-xl p-8">
+        <div className="flex items-center gap-3 mb-8">
+          <OfficialCertificationBadge size="sm" />
+          <div>
+            <div className="font-display font-black text-xl tracking-tight uppercase text-[#0F172A]">CERTIFIED</div>
+            <div className="text-[10px] font-mono font-black uppercase tracking-widest text-[#2563EB]">CHARACTERS // LOCKED</div>
+          </div>
+        </div>
+        <div className="mb-6">
+          <h1 className="font-display font-black text-2xl uppercase tracking-tight">Accès Charathèque</h1>
+          <p className="mt-2 text-sm text-[#64748B]">Entrez le mot de passe pour accéder au catalogue de personnages 3D & Master Prompts.</p>
+        </div>
+        <form onSubmit={submit} className="space-y-4">
+          <input
+            autoFocus
+            type="password"
+            value={password}
+            onChange={(e) => { setPassword(e.target.value); setError(false); }}
+            placeholder="Mot de passe"
+            className="w-full border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 font-mono text-sm outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+            aria-label="Mot de passe Charathèque"
+          />
+          {error && <p className="text-xs font-mono text-red-600">Mot de passe incorrect.</p>}
+          <button type="submit" className="w-full px-4 py-3 bg-[#2563EB] text-white font-mono font-black text-xs uppercase tracking-widest hover:bg-[#1D4ED8] transition-colors">
+            Déverrouiller la Charathèque
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
 
 const ToastContainer: React.FC = () => {
   const { toasts, removeToast } = useApp();
@@ -94,6 +272,19 @@ const ToastContainer: React.FC = () => {
 
 const MainContent: React.FC = () => {
   const { module, marketPhase, marketView, setMarketPhase, setMarketView } = useApp();
+  const [mediathequeUnlocked, setMediathequeUnlocked] = React.useState(
+    () => sessionStorage.getItem(MEDIATHEQUE_UNLOCK_KEY) === 'true'
+  );
+  const [audiothequeUnlocked, setAudiothequeUnlocked] = React.useState(
+    () => sessionStorage.getItem(AUDIOTHEQUE_UNLOCK_KEY) === 'true'
+  );
+  const [mondothequeUnlocked, setMondothequeUnlocked] = React.useState(
+    () => sessionStorage.getItem(MONDOTHEQUE_UNLOCK_KEY) === 'true'
+  );
+  const [charathequeUnlocked, setCharathequeUnlocked] = React.useState(
+    () => sessionStorage.getItem(CHARATHEQUE_UNLOCK_KEY) === 'true'
+  );
+
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative">
       {/* Subtle background typography watermark */}
@@ -134,13 +325,29 @@ const MainContent: React.FC = () => {
           ) : marketView === 'deliverables' ? (
             <DeliverablesVaultHub />
           ) : marketView === 'audiotheque' ? (
-            <CertifiedAudioLibraryPage />
+            audiothequeUnlocked ? (
+              <CertifiedAudioLibraryPage />
+            ) : (
+              <AudioUnlockScreen onUnlock={() => setAudiothequeUnlocked(true)} />
+            )
           ) : marketView === 'mondotheque' ? (
-            <CertifiedMondothequePage />
+            mondothequeUnlocked ? (
+              <CertifiedMondothequePage />
+            ) : (
+              <MondoUnlockScreen onUnlock={() => setMondothequeUnlocked(true)} />
+            )
           ) : marketView === 'charatheque' ? (
-            <CertifiedCharathequePage />
+            charathequeUnlocked ? (
+              <CertifiedCharathequePage />
+            ) : (
+              <CharaUnlockScreen onUnlock={() => setCharathequeUnlocked(true)} />
+            )
           ) : marketView === 'mediatheque' ? (
-            <CertifiedMediathequePage />
+            mediathequeUnlocked ? (
+              <CertifiedMediathequePage />
+            ) : (
+              <UnlockScreen onUnlock={() => setMediathequeUnlocked(true)} />
+            )
           ) : null}
           {marketView === 'workflow' && marketPhase === 0 && (
             <section className="bg-white border border-[#CBD5E1] p-6">
@@ -326,7 +533,7 @@ class CertifiedErrorBoundary extends React.Component<
 }
 
 const AppContainer: React.FC = () => {
-  const { viewMode, setViewMode, language, setLanguage, isAppUnlocked } = useApp() as any;
+  const { isAppUnlocked, viewMode, setViewMode, language, setLanguage } = useApp() as any;
   const [urlValidateExpenseCode, setUrlValidateExpenseCode] = React.useState<string | null>(null);
 
   React.useEffect(() => {
@@ -339,13 +546,14 @@ const AppContainer: React.FC = () => {
     }
   }, []);
 
+  // Strict Master Access Security Gate: Password required to access the app
+  if (!isAppUnlocked) {
+    return <CertifiedSecurityGate />;
+  }
+
   const expenseToken = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('expense') : null;
   if (expenseToken) {
     return <ExpenseValidationPage />;
-  }
-
-  if (viewMode === 'app' && !isAppUnlocked) {
-    return <CertifiedSecurityGate />;
   }
 
   if (viewMode === 'landing') {

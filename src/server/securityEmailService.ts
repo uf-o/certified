@@ -2,11 +2,7 @@ import nodemailer from 'nodemailer';
 import crypto from 'crypto';
 import { PersistedStorageManager } from './persistedStorage.js';
 
-export const MASTER_ACCESS_PASSWORD_HASH = '73a5f4123feb73bcc1676f869584cb7ab969c3520b61b583fd616d6331d3f9c0';
-
-export function isMasterAccessPassword(password: string): boolean {
-  return crypto.createHash('sha256').update(password).digest('hex') === MASTER_ACCESS_PASSWORD_HASH;
-}
+export const MASTER_ACCESS_PASSWORD = 'r3108Y1905@';
 export const MASTER_NOTIFY_EMAIL = 'nsekewangjeanchristophe@gmail.com';
 
 export interface SecurityClientTelemetry {

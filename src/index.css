@@ -18,9 +18,9 @@
   --bordure: #E2E8F0;
   --bordure-forte: #CBD5E1;
 
-  /* Texture Wax Accompagnement (Le bleu #2563EB initial ne change pas, le jaune texturé l'accompagne) */
-  --jaune-texture: #FDE047;
-  --voile-noir: rgba(0, 0, 0, 0.25);
+  /* Thème Officiel 100% Bleu Roi (Zero Jaune) */
+  --bleu-accent: #3B82F6;
+  --bleu-fonce: #1E40AF;
 
   /* Typographies */
   --font-display: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, sans-serif;
@@ -59,41 +59,20 @@
 }
 
 /* ==========================================================
-   2. MOTEUR DE TEXTURE WAX (Classe universelle & surfaces bleues)
+   2. SURFACES ET COMPOSANTS BLEUS OFFICIELS CERTIFIED
    ----------------------------------------------------------
-   Accompagne le bleu officiel #2563EB avec des anneaux dorés
-   wax géométriques et un voile sombre à 25% garantissant
-   un contraste élevé et une lisibilité parfaite des textes blancs.
+   Bleu officiel #2563EB souverain et unifié.
+   Thème 100% Bleu Certifié — Zéro Jaune.
    ========================================================== */
 .wax-surface {
   background-color: var(--bleu-roi) !important;
-  background-image:
-    radial-gradient(circle at 15% 25%, transparent 12px, var(--jaune-texture) 13px, var(--jaune-texture) 22px, transparent 23px),
-    radial-gradient(circle at 85% 75%, transparent 18px, var(--jaune-texture) 19px, var(--jaune-texture) 28px, transparent 29px),
-    radial-gradient(circle at 50% 50%, var(--jaune-texture) 8%, transparent 9%),
-    repeating-radial-gradient(ellipse at 0% 0%, transparent, transparent 15px, var(--jaune-texture) 16px, var(--jaune-texture) 28px, transparent 29px, transparent 50px),
-    repeating-radial-gradient(ellipse at 100% 100%, transparent, transparent 20px, var(--jaune-texture) 21px, var(--jaune-texture) 35px, transparent 36px, transparent 60px) !important;
-  background-size: 150px 150px, 150px 150px, 150px 150px, 200px 200px, 200px 200px !important;
   position: relative;
-  z-index: 1;
-  isolation: isolate;
   color: #FFFFFF !important;
-}
-
-.wax-surface::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--voile-noir);
-  z-index: -1;
-  pointer-events: none;
 }
 
 /* ==========================================================
    3. RÈGLE GLOBALE DE LA CHARTE :
-   Tout bouton, onglet actif, badge ou panneau bleu hérite
-   automatiquement de la texture wax sans modifier le fond bleu #2563EB.
-   Note : On cible les classes directes sans impacter selection: ou body.
+   Boutons, onglets actifs, badges et panneaux bleus officiels.
    ========================================================== */
 [class~="bg-[#2563EB]"],
 [class~="bg-[#1D4ED8]"],
@@ -103,31 +82,8 @@
 .chip-blue,
 .panel-blue {
   background-color: var(--bleu-roi);
-  background-image:
-    radial-gradient(circle at 15% 25%, transparent 12px, var(--jaune-texture) 13px, var(--jaune-texture) 22px, transparent 23px),
-    radial-gradient(circle at 85% 75%, transparent 18px, var(--jaune-texture) 19px, var(--jaune-texture) 28px, transparent 29px),
-    radial-gradient(circle at 50% 50%, var(--jaune-texture) 8%, transparent 9%),
-    repeating-radial-gradient(ellipse at 0% 0%, transparent, transparent 15px, var(--jaune-texture) 16px, var(--jaune-texture) 28px, transparent 29px, transparent 50px),
-    repeating-radial-gradient(ellipse at 100% 100%, transparent, transparent 20px, var(--jaune-texture) 21px, var(--jaune-texture) 35px, transparent 36px, transparent 60px);
-  background-size: 150px 150px, 150px 150px, 150px 150px, 200px 200px, 200px 200px;
   position: relative;
-  isolation: isolate;
   color: #FFFFFF;
-}
-
-[class~="bg-[#2563EB]"]::before,
-[class~="bg-[#1D4ED8]"]::before,
-.btn-primary::before,
-.tab-active::before,
-.badge-blue::before,
-.chip-blue::before,
-.panel-blue::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--voile-noir);
-  z-index: -1;
-  pointer-events: none;
 }
 
 /* ==========================================================

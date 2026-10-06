@@ -63,13 +63,13 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ compact 
         onClick={() => setShowNotificationCenter(!showNotificationCenter)}
         className={`relative p-1.5 transition-all cursor-pointer border flex items-center justify-center ${
           unreadNotificationsCount > 0
-            ? 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-800 shadow-xs'
+            ? 'bg-[#EFF6FF] hover:bg-[#DBEAFE] border-[#2563EB] text-[#2563EB] shadow-xs'
             : 'bg-white hover:bg-[#F8FAFC] border-[#CBD5E1] text-[#64748B]'
         }`}
         title={isFr ? "Centre de notifications et alertes de parrainage" : "Notifications & Referral Alerts"}
         aria-label={isFr ? "Notifications" : "Notifications"}
       >
-        <Bell className={`w-4 h-4 ${unreadNotificationsCount > 0 ? 'text-amber-600 animate-wiggle' : 'text-[#64748B]'}`} />
+        <Bell className={`w-4 h-4 ${unreadNotificationsCount > 0 ? 'text-[#2563EB] animate-wiggle' : 'text-[#64748B]'}`} />
         
         {unreadNotificationsCount > 0 && (
           <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-600 text-white font-mono font-black text-[9px] shadow-sm animate-pulse">
@@ -124,9 +124,9 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ compact 
           </div>
 
           {/* Quick Push Banner Notice */}
-          <div className="bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-blue-500/10 border-b border-[#E2E8F0] p-2.5 flex items-center justify-between text-[10px]">
+          <div className="bg-gradient-to-r from-blue-500/10 via-indigo-500/10 to-blue-500/10 border-b border-[#E2E8F0] p-2.5 flex items-center justify-between text-[10px]">
             <div className="flex items-center space-x-1.5 text-[#0F172A]">
-              <Gift className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              <Gift className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
               <span className="font-bold">
                 {isFr ? 'Missions de parrainage actives' : 'Daily referral missions active'}
               </span>
@@ -166,14 +166,14 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ compact 
                         <div
                           className={`w-6 h-6 shrink-0 mt-0.5 flex items-center justify-center text-xs ${
                             isDailyReferral
-                              ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                              ? 'bg-blue-100 text-blue-800 border border-blue-300'
                               : 'bg-blue-100 text-blue-800 border border-blue-300'
                           }`}
                         >
                           {isDailyReferral ? (
-                            <Gift className="w-3.5 h-3.5 text-amber-700" />
+                            <Gift className="w-3.5 h-3.5 text-[#2563EB]" />
                           ) : (
-                            <Sparkles className="w-3.5 h-3.5 text-blue-700" />
+                            <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
                           )}
                         </div>
 

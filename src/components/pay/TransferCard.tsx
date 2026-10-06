@@ -260,8 +260,8 @@ export const TransferCard: React.FC = () => {
             </span>
           </div>
         ) : (
-          <div className="mt-2 bg-amber-50 border border-amber-300 p-3 text-xs text-amber-800 flex items-center space-x-2">
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+          <div className="mt-2 bg-[#EFF6FF] border border-[#BFDBFE] p-3 text-xs text-[#1E40AF] flex items-center space-x-2">
+            <AlertCircle className="w-4 h-4 text-[#2563EB] shrink-0" />
             <span className="text-[11px] uppercase">
               {isFr ? `Aucun membre trouvé pour « ${recipientQuery} ». Essayez @elena.design` : `No member found for "${recipientQuery}". Try @elena.design`}
             </span>

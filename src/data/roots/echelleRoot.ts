@@ -8,8 +8,8 @@ export const ECHELLE_ROOT: WorldRoot = {
   titleEn: 'Scale & Framing Breadth',
   coreQuestion: 'Quelle portion de cette réalité Certified doit être construite ?',
   description: 'Du micro-monde intérieur à la cité, région, planète entière, système stellaire, galaxie ou macro-cosmos.',
-  color: 'amber',
-  accentHex: '#D97706',
+  color: 'blue',
+  accentHex: '#2563EB',
   subCategories: [
     {
       id: 'scale-micro',

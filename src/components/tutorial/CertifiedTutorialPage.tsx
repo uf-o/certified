@@ -119,8 +119,8 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
           <div className="flex items-center justify-between border-b border-[#334155] pb-3">
             <div className="flex items-center space-x-2">
               <div className="w-3 h-3 bg-red-500 rounded-full inline-block" />
-              <div className="w-3 h-3 bg-yellow-500 rounded-full inline-block" />
-              <div className="w-3 h-3 bg-purple-500 rounded-full inline-block" />
+              <div className="w-3 h-3 bg-blue-500 rounded-full inline-block" />
+              <div className="w-3 h-3 bg-indigo-500 rounded-full inline-block" />
               <span className="text-[#94A3B8] ml-2 text-[11px]">certified.network/auth</span>
             </div>
             <span className="text-[#38BDF8] text-[10px] uppercase font-bold">Protocol v3.0</span>
@@ -267,7 +267,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
                   onClick={() => addToast('success', 'Base Chargée', '1,000 global enterprise rows loaded successfully')}
                   className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-bold text-xs uppercase tracking-wider flex items-center space-x-2 shadow-lg transition-all cursor-pointer"
                 >
-                  <Zap className="w-4 h-4 text-yellow-300" />
+                  <Zap className="w-4 h-4 text-white" />
                   <span>GENERATE 1,000 ROWS (GLOBAL BASE)</span>
                 </button>
               </div>
@@ -734,7 +734,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
                   onClick={() => addToast('success', 'Paiement Réclamé', 'Payment claimed successfully! 4,500.00 USD added to balance.')}
                   className="w-full py-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-bold text-sm uppercase tracking-wider flex items-center justify-center space-x-2 shadow-lg transition-all cursor-pointer"
                 >
-                  <Zap className="w-4 h-4 text-yellow-300" />
+                  <Zap className="w-4 h-4 text-white" />
                   <span>⚡ RÉCLAMER LE PAIEMENT SANS FRAIS</span>
                 </button>
               </div>
@@ -936,7 +936,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
                 }}
                 className="px-4 py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-bold text-xs uppercase tracking-wider flex items-center space-x-2 rounded shadow-sm hover:shadow-blue-500/25 transition-all cursor-pointer"
               >
-                <Sparkles className="w-4 h-4 text-amber-300" />
+                <Sparkles className="w-4 h-4 text-blue-200" />
                 <span>{isFr ? "Lancer le Guide Monétique" : "Launch Cashless Guide"}</span>
               </button>
 
@@ -979,7 +979,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
                   ? 'Convertissez instantanément vos soldes entre devises ($ USD, EUR, FCFA, GBP, CTR) sans bureau de change physique.'
                   : 'Instantly convert balances across currencies ($ USD, EUR, FCFA, GBP, CTR) with zero spread.',
                 icon: Zap,
-                color: 'text-amber-400'
+                color: 'text-blue-400'
               },
               {
                 id: 'payment_link' as const,
@@ -1357,7 +1357,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
             }}
             className="px-6 py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-bold text-xs uppercase tracking-wider flex items-center space-x-2 rounded shadow-lg transition-all cursor-pointer"
           >
-            <Sparkles className="w-4 h-4 text-yellow-300" />
+            <Sparkles className="w-4 h-4 text-blue-200" />
             <span>Launch Discovery Engine (Step 1)</span>
           </button>
 

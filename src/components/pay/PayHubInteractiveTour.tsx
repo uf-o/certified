@@ -95,7 +95,7 @@ export const PayHubInteractiveTour: React.FC<PayHubInteractiveTourProps> = ({
         <div className="space-y-4 text-xs leading-relaxed text-[#334155]">
           <div className="p-4 bg-gradient-to-r from-blue-900 via-slate-900 to-indigo-950 text-white rounded-lg border border-blue-800 space-y-2">
             <div className="flex items-center space-x-2 text-[#38BDF8] font-bold text-[11px] uppercase tracking-wider">
-              <Banknote className="w-4 h-4 text-amber-400 shrink-0" />
+              <Banknote className="w-4 h-4 text-[#38BDF8] shrink-0" />
               <span>{isFr ? 'Dématerialisation Totale du Paiement' : 'Total Cashless Settlement'}</span>
             </div>
             <p className="text-xs text-slate-200 leading-relaxed font-sans">
@@ -148,9 +148,9 @@ export const PayHubInteractiveTour: React.FC<PayHubInteractiveTourProps> = ({
         ? 'Swappez vos devises en un clic au taux officiel sans commission de change'
         : 'Swap between currencies in 1-click at official rate with zero spread fee',
       icon: Zap,
-      iconColor: 'text-amber-500',
-      bgColor: 'bg-amber-50',
-      borderColor: 'border-amber-200',
+      iconColor: 'text-[#2563EB]',
+      bgColor: 'bg-[#EFF6FF]',
+      borderColor: 'border-[#BFDBFE]',
       content: (
         <div className="space-y-3 text-xs leading-relaxed text-[#334155]">
           <div className="p-3 bg-white border border-[#E2E8F0] rounded-md space-y-1.5">

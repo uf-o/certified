@@ -224,14 +224,14 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
 
         {/* Sender Connection State */}
         {!currentUser ? (
-          <div className="bg-[#FEF3C7] border border-[#FDE68A] p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-[#EFF6FF] border border-[#BFDBFE] p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-start space-x-3">
-              <Lock className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+              <Lock className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <h4 className="text-xs font-black text-amber-900 uppercase">
+                <h4 className="text-xs font-black text-[#0F172A] uppercase">
                   {isFr ? 'Connexion Requise pour Émettre un Lien' : 'Authentication Required to Issue Payment Link'}
                 </h4>
-                <p className="text-xs text-amber-800 font-sans">
+                <p className="text-xs text-[#1E40AF] font-sans">
                   {isFr
                     ? 'Vous devez être connecté pour générer un lien de paiement personnalisé rattaché à votre profil Certified.'
                     : 'You must be logged into your account to generate a verified payment link attached to your profile.'}
