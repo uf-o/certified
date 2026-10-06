@@ -57,7 +57,7 @@ const buildMasterCoverPrompt = (root:string, genre:string, subgenre:string, elem
  'AUDIO MASTER PROMPT REFERENCE\\n'+audioMasterPrompt+'\\n\\n'+
  'FINAL CONSTRAINT\\nThe final cover must look like the visual counterpart of this exact instrumental: '+genre+' / '+subgenre+' / '+element+' over a '+root+' rhythmic identity, with every major visual decision serving the sonic character rather than decorating it generically.';
 };
-\nconst makePrompt=(root:string,genre:string,subgenre:string,element:string,p:any,reference:string)=>{
+const makePrompt=(root:string,genre:string,subgenre:string,element:string,p:any,reference:string)=>{
  const grammar = getAudioDesignGrammar(root, genre, subgenre);
  const styleLine = buildMasterStyleLine(root, genre, subgenre, element, p);
  const avoid = grammar.genre.avoid.length ? grammar.genre.avoid.join('; ') : 'none';
