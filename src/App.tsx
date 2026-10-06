@@ -26,6 +26,7 @@ import { CertifiedTutorialPage, TutorialModal } from './components/tutorial/Cert
 import { CertifiedLearnPage } from './components/tutorial/CertifiedLearnPage.js';
 import { AppWalkthroughTour } from './components/tutorial/AppWalkthroughTour.js';
 import { DesignSystemModal } from './components/admin/DesignSystemModal.js';
+import { CertifiedSecurityGate } from './components/security/CertifiedSecurityGate.js';
 import { CertifiedLandingPage } from './components/landing/CertifiedLandingPage.js';
 import { generateUserManualPdf } from './utils/generateUserManualPdf.js';
 import {
@@ -532,7 +533,7 @@ class CertifiedErrorBoundary extends React.Component<
 }
 
 const AppContainer: React.FC = () => {
-  const { viewMode, setViewMode, language, setLanguage } = useApp() as any;
+  const { viewMode, setViewMode, language, setLanguage, isAppUnlocked } = useApp() as any;
   const [urlValidateExpenseCode, setUrlValidateExpenseCode] = React.useState<string | null>(null);
 
   React.useEffect(() => {
@@ -548,6 +549,10 @@ const AppContainer: React.FC = () => {
   const expenseToken = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('expense') : null;
   if (expenseToken) {
     return <ExpenseValidationPage />;
+  }
+
+  if (viewMode === 'app' && !isAppUnlocked) {
+    return <CertifiedSecurityGate />;
   }
 
   if (viewMode === 'landing') {
