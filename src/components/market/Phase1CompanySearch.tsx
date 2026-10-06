@@ -172,8 +172,8 @@ export const Phase1CompanySearch: React.FC = () => {
         sector_name: selectedSectorObj?.name || 'Secteur ICC',
         entity_type: formData.entity_type,
         description: formData.description.trim() || `${formData.name} - Entreprise basée en ${selectedCountryObj?.name || 'territoire certifié'}.`,
-        problem_key_title: formData.problem_title.trim() || 'Optimisation de la valeur créative et conversion',
-        mission_key_title: formData.mission_title.trim() || 'Conception et déploiement de solutions certifiées',
+        problem_title: formData.problem_title.trim() || 'Optimisation de la valeur créative et conversion',
+        mission_title: formData.mission_title.trim() || 'Conception et déploiement de solutions certifiées',
         tags: formData.tags ? formData.tags.split(',').map(t => t.trim()).filter(Boolean) : ['Design', 'Innovation', 'ICC'],
         website: formData.website.trim() || 'https://certified.network'
       });
@@ -925,6 +925,17 @@ export const Phase1CompanySearch: React.FC = () => {
                   value={formData.problem_title}
                   onChange={e => setFormData({ ...formData, problem_title: e.target.value })}
                   placeholder="ex: Déficit de notoriété de marque et conversion digitale"
+                  className="w-full p-2.5 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] text-[#64748B] uppercase font-bold mb-1">{t('p1_form_mission', "Mission stratégique / objectif à atteindre")}</label>
+                <input
+                  type="text"
+                  value={formData.mission_title}
+                  onChange={e => setFormData({ ...formData, mission_title: e.target.value })}
+                  placeholder="ex: Accélérer l'acquisition digitale et la conversion"
                   className="w-full p-2.5 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
                 />
               </div>
