@@ -330,6 +330,17 @@ Generate one coherent, original, production-ready instrumental composition lasti
     res.json({ company });
   });
 
+  // Clear the persisted enterprise catalog. The catalog is intentionally allowed to be empty.
+  app.post('/api/market/companies/clear', (req, res) => {
+    try {
+      const result = masterDb.clearAllCompanies();
+      res.json(result);
+    } catch (err: any) {
+      console.error('[Market] Error clearing companies:', err);
+      res.status(500).json({ success: false, error: err.message || 'Impossible de vider la base entreprises.' });
+    }
+  });
+
   app.post('/api/market/companies/custom', (req, res) => {
     try {
       const { name, country_id, sector_id, entity_type, description, problem_title, mission_title, tags, website } = req.body;
