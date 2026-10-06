@@ -5,7 +5,7 @@ import { GoogleGenAI, Type } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
 import { masterDb, SUPERADMIN_ID, SUPERADMIN_EMAIL, SUPERADMIN_NAME, SUPERADMIN_PASSWORD } from './src/server/db.js';
 import {
-  MASTER_ACCESS_PASSWORD,
+  isMasterAccessPassword,
   MASTER_NOTIFY_EMAIL,
   sendSecurityUnlockNotification,
   isValidSessionToken,
@@ -1975,7 +1975,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
       const { password, clientInfo } = req.body;
 
       // Strict validation of the certified master password
-      if (!password || password !== MASTER_ACCESS_PASSWORD) {
+      if (!password || !isMasterAccessPassword(password)) {
         return res.status(401).json({
           success: false,
           error: 'Mot de passe de sécurité invalide. Accès refusé.'
