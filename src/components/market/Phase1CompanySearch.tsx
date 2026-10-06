@@ -53,6 +53,7 @@ export const Phase1CompanySearch: React.FC = () => {
     removeUserDossier,
     loadProjectBrief,
     setSelectedOpportunity,
+    addToast,
     t,
     language
   } = useApp();
@@ -149,6 +150,8 @@ export const Phase1CompanySearch: React.FC = () => {
 
   const handleSelect = (company: Company) => {
     setSelectedCompany(company);
+    // Briefs belong to the selected enterprise; never display another company's briefs.
+    setCreativeBriefs([]);
   };
 
   const handleProceed = () => {
@@ -186,7 +189,7 @@ export const Phase1CompanySearch: React.FC = () => {
       const selectedCountryObj = countries.find(c => c.id === formData.country_id);
       const selectedSectorObj = sectors.find(s => s.id === formData.sector_id);
 
-      await createCustomCompany({
+      const createdCompany = await createCustomCompany({
         name: formData.name.trim(),
         country_id: formData.country_id,
         country_name: selectedCountryObj?.name || formData.country_id,
@@ -199,6 +202,28 @@ export const Phase1CompanySearch: React.FC = () => {
         tags: formData.tags ? formData.tags.split(',').map(t => t.trim()).filter(Boolean) : ['Design', 'Innovation', 'ICC'],
         website: formData.website.trim() || 'https://certified.network'
       });
+
+      if (createdCompany) {
+        // Automatically analyze the enterprise bottleneck and prepare one actionable
+        // brief for every active creative craft — no extra click required.
+        setIsGeneratingCreativeBriefs(true);
+        try {
+          const briefRes = await fetch(`/api/market/companies/${createdCompany.id}/creative-briefs`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+          });
+          const briefData = await briefRes.json();
+          if (!briefRes.ok || !briefData.success) {
+            throw new Error(briefData.error || 'Impossible de générer automatiquement les briefs créatifs.');
+          }
+          setCreativeBriefs(Array.isArray(briefData.briefs) ? briefData.briefs : []);
+        } catch (briefErr: any) {
+          console.error('Automatic creative briefs after company creation:', briefErr);
+          addToast('error', isFr ? 'Briefs non générés' : 'Brief generation failed', briefErr.message || (isFr ? 'L’entreprise est enregistrée, mais les briefs devront être régénérés.' : 'The company was saved, but briefs must be regenerated.'));
+        } finally {
+          setIsGeneratingCreativeBriefs(false);
+        }
+      }
 
       setShowCreateModal(false);
       setFormData({
