@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext.js';
-import { Company } from '../../types.js';
+import { Company, GeneratedOpportunity } from '../../types.js';
 import { CREATIVE_SKILLS_DATA, SKILL_CATEGORIES_DATA } from '../../data/creativeSkillsData.js';
 import { OfficialCertificationBadge } from '../OfficialCertificationBadge.js';
 import {
@@ -83,6 +83,8 @@ export const Phase1CompanySearch: React.FC = () => {
     website: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [creativeBriefs, setCreativeBriefs] = useState<GeneratedOpportunity[]>([]);
+  const [isGeneratingCreativeBriefs, setIsGeneratingCreativeBriefs] = useState(false);
 
   // Map skill id to skill object
   const activeSkillObj = useMemo(() => {
@@ -152,6 +154,26 @@ export const Phase1CompanySearch: React.FC = () => {
   const handleProceed = () => {
     if (selectedCompany) {
       setMarketPhase(2);
+    }
+  };
+
+  const handleGenerateCreativeBriefs = async () => {
+    if (!selectedCompany || isGeneratingCreativeBriefs) return;
+    setIsGeneratingCreativeBriefs(true);
+    try {
+      const res = await fetch(`/api/market/companies/${selectedCompany.id}/creative-briefs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Impossible de générer les briefs créatifs.');
+      }
+      setCreativeBriefs(Array.isArray(data.briefs) ? data.briefs : []);
+    } catch (err: any) {
+      console.error('Automatic creative briefs error:', err);
+    } finally {
+      setIsGeneratingCreativeBriefs(false);
     }
   };
 
@@ -832,6 +854,58 @@ export const Phase1CompanySearch: React.FC = () => {
                   <span>{t('p1_select_company', 'SÉLECTIONNER & GÉNÉRER IDÉES')} (02)</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
+
+                <div className="border border-[#BFDBFE] bg-[#EFF6FF] p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="text-[10px] font-mono font-black uppercase tracking-wider text-[#2563EB]">
+                        {isFr ? 'Briefs créatifs par métier' : 'Creative briefs by craft'}
+                      </div>
+                      <p className="text-[11px] text-[#334155] mt-1 leading-relaxed">
+                        {isFr
+                          ? 'Analyse le goulot d’étranglement de cette entreprise et prépare un brief exploitable pour chacun des métiers créatifs actifs.'
+                          : 'Analyze this company bottleneck and prepare a brief-ready mission for every active creative craft.'}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-[10px] font-mono font-black bg-white border border-[#BFDBFE] text-[#2563EB] px-2 py-1">
+                      {creativeBriefs.length || 91}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleGenerateCreativeBriefs}
+                    disabled={isGeneratingCreativeBriefs}
+                    className="w-full py-2.5 px-3 bg-white hover:bg-[#2563EB] hover:text-white border border-[#2563EB] text-[#2563EB] font-mono font-black text-[10px] uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {isGeneratingCreativeBriefs
+                      ? (isFr ? 'Analyse & génération en cours…' : 'Analyzing & generating…')
+                      : (isFr ? 'Générer automatiquement les briefs des 91 métiers' : 'Automatically generate briefs for all 91 crafts')}
+                  </button>
+
+                  {creativeBriefs.length > 0 && (
+                    <div className="max-h-80 overflow-y-auto border-t border-[#BFDBFE] pt-2 space-y-1.5">
+                      {creativeBriefs.map((brief) => (
+                        <div key={brief.id} className="bg-white border border-[#E2E8F0] p-2.5 flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="text-[9px] font-black uppercase text-[#2563EB]">
+                              {brief.generation_context?.craft_name || brief.creative_skill_id}
+                            </div>
+                            <div className="text-[11px] font-bold text-[#0F172A] truncate">{brief.name}</div>
+                            <div className="text-[10px] text-[#64748B] truncate">{brief.how_it_solves_problem}</div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => loadProjectBrief(brief)}
+                            className="shrink-0 px-2.5 py-1.5 bg-[#2563EB] text-white text-[9px] font-black uppercase cursor-pointer"
+                          >
+                            {isFr ? 'Ouvrir' : 'Open'}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="py-16 text-center text-xs font-mono text-[#64748B]">
