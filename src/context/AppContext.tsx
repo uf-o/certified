@@ -95,7 +95,7 @@ interface AppContextType {
   generateAllSkillsTasks: (companyId?: string) => Promise<CreativeTask[] | null>;
   exportChainExcel: () => void;
 
-  // Master Security Gate (Password: y1905R3108@) & Email Alert
+  // Master Security Gate & Email Alert
   isAppUnlocked: boolean;
   unlockAppWithPassword: (password: string, rememberDevice?: boolean) => Promise<{ success: boolean; error?: string; message?: string }>;
   lockApp: () => Promise<void>;
@@ -705,8 +705,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const SECURITY_REMEMBER_DEVICE_KEY = 'certified_sec_remember_device_v2';
   const SECURITY_SAVED_MASTER_KEY = 'certified_sec_master_pwd_v2';
   const SECURITY_SESSION_TOKEN_KEY = 'certified_sec_token_v2';
-  const MASTER_SECURITY_PASSWORD = 'y1905R3108@';
-  const MASTER_NOTIFY_EMAIL = 'nsekewangjeanchristophe@gmail.com';
+    const MASTER_NOTIFY_EMAIL = 'nsekewangjeanchristophe@gmail.com';
 
   const [isAppUnlocked, setIsAppUnlocked] = useState<boolean>(() => {
     try {
@@ -715,7 +714,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         const rememberDevice = localStorage.getItem(SECURITY_REMEMBER_DEVICE_KEY);
         const savedKey = localStorage.getItem(SECURITY_SAVED_MASTER_KEY);
         // If remembered on mobile, desktop, or downloaded PWA, auto-unlock
-        if (isUnlocked === 'true' && (rememberDevice === 'true' || savedKey === MASTER_SECURITY_PASSWORD)) {
+        if (isUnlocked === 'true' && rememberDevice === 'true') {
           return true;
         }
       }
@@ -732,9 +731,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setIsVerifyingSecurity(true);
     try {
       const cleanPassword = inputPassword.trim();
-      const isValid = cleanPassword === MASTER_SECURITY_PASSWORD;
-
-      if (!isValid) {
+      if (!cleanPassword) {
         setIsVerifyingSecurity(false);
         return { success: false, error: 'Mot de passe incorrect. Accès refusé.' };
       }
