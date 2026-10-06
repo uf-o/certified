@@ -1000,15 +1000,20 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       if (taskRes.tasks) setTasks(taskRes.tasks);
       if (probRes.problems) setProblems(probRes.problems);
       if (missRes.missions) setMissions(missRes.missions);
-      if (compRes.companies) {
+      if (Array.isArray(compRes.companies)) {
+        // The server is authoritative. Persist [] too, so an old browser cache
+        // can never repopulate a catalog that was intentionally cleared.
         setCompanies(compRes.companies);
         try {
-          if (Array.isArray(compRes.companies) && compRes.companies.length > 0) {
-            localStorage.setItem('certified_persisted_companies', JSON.stringify(compRes.companies));
-          }
+          localStorage.setItem('certified_persisted_companies', JSON.stringify(compRes.companies));
         } catch (_) {}
-        if (!selectedCompany && compRes.companies.length > 0) {
-          setSelectedCompany(compRes.companies[0]);
+        if (compRes.companies.length > 0) {
+          setSelectedCompany(prev => {
+            if (prev && compRes.companies.some((company: Company) => company.id === prev.id)) return prev;
+            return compRes.companies[0];
+          });
+        } else {
+          setSelectedCompany(null);
         }
       }
     } catch (err) {
@@ -1449,15 +1454,20 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       });
       const data = await res.json();
       if (data.success && data.company) {
-        setCompanies(prev => [data.company, ...prev]);
+        // Update immediately, then reconcile with the authoritative server catalog.
+        setCompanies(prev => [data.company, ...prev.filter(company => company.id !== data.company.id)]);
         setSelectedCompany(data.company);
 
-        // Update local cached companies
         try {
-          const currentCached = localStorage.getItem('certified_persisted_companies');
-          const existingList = currentCached ? JSON.parse(currentCached) : [];
-          localStorage.setItem('certified_persisted_companies', JSON.stringify([data.company, ...existingList]));
-        } catch (_) {}
+          const companiesRes = await authFetch('/api/market/companies');
+          const companiesData = await companiesRes.json();
+          if (Array.isArray(companiesData.companies)) {
+            setCompanies(companiesData.companies);
+            localStorage.setItem('certified_persisted_companies', JSON.stringify(companiesData.companies));
+          }
+        } catch (syncErr) {
+          console.warn('Company catalog reconciliation notice:', syncErr);
+        }
 
         // Firestore company registration
         try {
