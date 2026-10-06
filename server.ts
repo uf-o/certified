@@ -353,6 +353,88 @@ Generate one coherent, original, production-ready instrumental composition lasti
     }
   });
 
+  // AUTOMATIC CREATIVE BRIEF ENGINE — one brief-ready opportunity per active creative craft
+  app.post('/api/market/companies/:id/creative-briefs', (req, res) => {
+    try {
+      const company = masterDb.getCompanyById(req.params.id);
+      if (!company) {
+        return res.status(404).json({ error: 'Company not found.' });
+      }
+
+      const skills = masterDb.getCreativeSkills().filter(skill => skill.status === 'active');
+      const problem = company.problem_title || company.problem_key_title || 'Enterprise operational bottleneck';
+      const mission = company.mission_title || 'Strategic growth and transformation';
+      const sector = company.sector_name || 'Technology';
+      const country = company.country_name || 'Global';
+
+      const briefs = skills.map((skill) => {
+        const generated = CraftSectorOpportunityEngine.generateTailoredOpportunities(
+          company,
+          skill,
+          problem,
+          mission
+        );
+        const base = generated[0];
+
+        const brief: GeneratedOpportunity = {
+          ...base,
+          id: `brief_${company.id}_${skill.id}`,
+          company_id: company.id,
+          sector_id: company.sector_id,
+          problem_id: company.problem_id,
+          mission_id: company.mission_id,
+          creative_skill_id: skill.id,
+          name: base?.name || `${skill.name} — ${company.name}`,
+          tagline: base?.tagline || `Mission créative pour réduire : ${problem}`,
+          category: base?.category || 'Creative Bottleneck Resolution',
+          product_classification: base?.product_classification || 'SPECIALIZED SERVICE',
+          creative_skill_angle: base?.creative_skill_angle || `Application de ${skill.name} au contexte de ${company.name}.`,
+          how_it_solves_problem: base?.how_it_solves_problem || `Le métier ${skill.name} produit un livrable directement orienté vers la résolution de : ${problem}.`,
+          how_it_supports_mission: base?.how_it_supports_mission || `Le livrable contribue à la mission : ${mission}.`,
+          key_features: base?.key_features || skill.typical_deliverables.slice(0, 5),
+          target_audience: base?.target_audience || 'Équipes, clients et parties prenantes de l’entreprise',
+          visual_concept_description: base?.visual_concept_description || `Direction créative adaptée au secteur ${sector} et au positionnement de ${company.name}.`,
+          innovation_score: base?.innovation_score || 88,
+          feasibility_score: base?.feasibility_score || 90,
+          impact_potential: base?.impact_potential || 92,
+          recommended_visual_vibe: base?.recommended_visual_vibe || 'Certified precision, clear hierarchy, high-impact execution',
+          creative_tasks: base?.creative_tasks || [],
+          generation_context: {
+            ...(base?.generation_context || {}),
+            craft_name: skill.name,
+            craft_id: skill.id,
+            sector_name: sector,
+            country_name: country,
+            company_bottleneck: problem,
+            company_mission: mission,
+            generation_mode: 'AUTO_BRIEF_PER_CREATIVE_CRAFT'
+          },
+          created_at: new Date().toISOString()
+        };
+
+        masterDb.saveGeneratedOpportunity(brief);
+        return brief;
+      });
+
+      res.json({
+        success: true,
+        company_id: company.id,
+        company_name: company.name,
+        analysis: {
+          bottleneck: problem,
+          mission,
+          sector,
+          country,
+          active_creative_crafts: skills.length
+        },
+        briefs
+      });
+    } catch (err: any) {
+      console.error('Error generating automatic creative briefs:', err);
+      res.status(500).json({ error: err.message || 'Failed to generate automatic creative briefs.' });
+    }
+  });
+
   // AI OPPORTUNITY ENGINE (Generates 7 specialized opportunities with AI reasoning)
   app.post('/api/market/generate-opportunities', async (req, res) => {
     try {
