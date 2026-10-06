@@ -10,6 +10,7 @@ const DATA_DIR = path.resolve(process.cwd(), 'data');
 const COMPANIES_FILE = path.resolve(DATA_DIR, 'persisted_companies.json');
 const CHAIN_FILE = path.resolve(DATA_DIR, 'persisted_opportunity_chain.json');
 const CONFIG_FILE = path.resolve(process.cwd(), 'firebase-applet-config.json');
+const COMPANY_CATALOG_RESET_VERSION = '2026-10-06-custom-only-v1';
 
 // Ensure local data directory exists
 if (!fs.existsSync(DATA_DIR)) {
@@ -236,11 +237,33 @@ export class PersistedStorageManager {
       const metaSnap = await getDoc(metaRef);
 
       if (!metaSnap.exists()) {
-        console.log('[Storage] No catalog metadata found in Cloud Firestore');
-        return null;
+        await setDoc(metaRef, {
+          total_companies: 0,
+          total_chunks: 0,
+          chunk_size: 200,
+          updated_at: new Date().toISOString(),
+          version: '3.0.0',
+          catalog_reset_version: COMPANY_CATALOG_RESET_VERSION,
+          author: "CERTIFIED"
+        });
+        console.log('[Storage] Company catalog initialized empty.');
+        return [];
       }
 
       const metaData = metaSnap.data();
+      if (metaData.catalog_reset_version !== COMPANY_CATALOG_RESET_VERSION) {
+        await setDoc(metaRef, {
+          total_companies: 0,
+          total_chunks: 0,
+          chunk_size: 200,
+          updated_at: new Date().toISOString(),
+          version: '3.0.0',
+          catalog_reset_version: COMPANY_CATALOG_RESET_VERSION,
+          author: "CERTIFIED"
+        });
+        console.log('[Storage] Company catalog reset migration applied.');
+        return [];
+      }
       const totalChunks = metaData.total_chunks || 0;
       if (totalChunks <= 0) return null;
 
