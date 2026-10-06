@@ -758,12 +758,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
       // Persist only the server-issued session token; never store the password itself.
       if (typeof window !== 'undefined') {
-        if (sessionToken) {
+        if (rememberDevice && sessionToken) {
           localStorage.setItem(SECURITY_SESSION_TOKEN_KEY, sessionToken);
-        }
-        if (rememberDevice) {
           localStorage.setItem(SECURITY_REMEMBER_DEVICE_KEY, 'true');
         } else {
+          localStorage.removeItem(SECURITY_SESSION_TOKEN_KEY);
           localStorage.removeItem(SECURITY_REMEMBER_DEVICE_KEY);
         }
         localStorage.removeItem(SECURITY_SAVED_MASTER_KEY);
