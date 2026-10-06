@@ -367,16 +367,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [allUsers, setAllUsers] = useState<CertifiedUser[]>([]);
 
   // Market Catalog State (Global datasets with persistent local fallback)
-  const [companies, setCompanies] = useState<Company[]>(() => {
-    try {
-      const cached = localStorage.getItem('certified_persisted_companies');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (_) {}
-    return [];
-  });
+  const [companies, setCompanies] = useState<Company[]>([]);
   const [sectors, setSectors] = useState<Sector[]>([]);
   const [countries, setCountries] = useState<Country[]>([]);
   const [skillCategories, setSkillCategories] = useState<CreativeSkillCategory[]>([]);
@@ -1003,6 +994,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         try {
           if (Array.isArray(compRes.companies) && compRes.companies.length > 0) {
             localStorage.setItem('certified_persisted_companies', JSON.stringify(compRes.companies));
+          } else {
+            localStorage.removeItem('certified_persisted_companies');
           }
         } catch (_) {}
         if (!selectedCompany && compRes.companies.length > 0) {
@@ -1437,7 +1430,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       });
       const data = await res.json();
       if (data.success && data.company) {
-        setCompanies(prev => [data.company, ...prev]);
+        setCompanies(prev => [data.company, ...prev.filter(c => c.id !== data.company.id)]);
+        setSelectedCompany(data.company);
+
+        // Refresh from the server after creation so the selector cannot be overwritten
+        // by an older in-flight catalog response.
+        await fetchMarketData();
+        setCompanies(prev => [data.company, ...prev.filter(c => c.id !== data.company.id)]);
         setSelectedCompany(data.company);
 
         // Firestore company registration
