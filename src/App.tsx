@@ -134,29 +134,13 @@ const MainContent: React.FC = () => {
           ) : marketView === 'deliverables' ? (
             <DeliverablesVaultHub />
           ) : marketView === 'audiotheque' ? (
-            audiothequeUnlocked ? (
-              <CertifiedAudioLibraryPage />
-            ) : (
-              <AudioUnlockScreen onUnlock={() => setAudiothequeUnlocked(true)} />
-            )
+            <CertifiedAudioLibraryPage />
           ) : marketView === 'mondotheque' ? (
-            mondothequeUnlocked ? (
-              <CertifiedMondothequePage />
-            ) : (
-              <MondoUnlockScreen onUnlock={() => setMondothequeUnlocked(true)} />
-            )
+            <CertifiedMondothequePage />
           ) : marketView === 'charatheque' ? (
-            charathequeUnlocked ? (
-              <CertifiedCharathequePage />
-            ) : (
-              <CharaUnlockScreen onUnlock={() => setCharathequeUnlocked(true)} />
-            )
+            <CertifiedCharathequePage />
           ) : marketView === 'mediatheque' ? (
-            mediathequeUnlocked ? (
-              <CertifiedMediathequePage />
-            ) : (
-              <UnlockScreen onUnlock={() => setMediathequeUnlocked(true)} />
-            )
+            <CertifiedMediathequePage />
           ) : null}
           {marketView === 'workflow' && marketPhase === 0 && (
             <section className="bg-white border border-[#CBD5E1] p-6">
