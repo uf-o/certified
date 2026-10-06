@@ -707,20 +707,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const SECURITY_SESSION_TOKEN_KEY = 'certified_sec_token_v2';
     const MASTER_NOTIFY_EMAIL = 'nsekewangjeanchristophe@gmail.com';
 
-  const [isAppUnlocked, setIsAppUnlocked] = useState<boolean>(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        const isUnlocked = localStorage.getItem(SECURITY_UNLOCKED_STORAGE_KEY);
-        const rememberDevice = localStorage.getItem(SECURITY_REMEMBER_DEVICE_KEY);
-        const savedKey = localStorage.getItem(SECURITY_SAVED_MASTER_KEY);
-        // If remembered on mobile, desktop, or downloaded PWA, auto-unlock
-        if (isUnlocked === 'true' && rememberDevice === 'true') {
-          return true;
-        }
-      }
-    } catch (_) {}
-    return false;
-  });
+  const [isAppUnlocked, setIsAppUnlocked] = useState<boolean>(false);
   const [isVerifyingSecurity, setIsVerifyingSecurity] = useState(false);
   const [securityUnlockInfo, setSecurityUnlockInfo] = useState<{ unlockedAt: string; notifyEmail: string } | null>(null);
 
@@ -757,27 +744,29 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           })
         });
 
-        if (res.ok) {
-          const data = await res.json();
-          sessionToken = data.sessionToken || '';
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          setIsVerifyingSecurity(false);
+          return { success: false, error: data.error || 'Mot de passe incorrect. Accès refusé.' };
         }
-      } catch (networkErr) {
-        console.warn('[Security Gate] Network alert warning (offline/standalone mode):', networkErr);
+        sessionToken = data.sessionToken || '';
+
+      } catch (networkErr: any) {
+        setIsVerifyingSecurity(false);
+        return { success: false, error: 'Serveur de sécurité indisponible. Réessayez.' };
       }
 
-      // Persist unlock state across mobile, desktop, and downloaded PWA
+      // Persist only the server-issued session token; never store the password itself.
       if (typeof window !== 'undefined') {
-        localStorage.setItem(SECURITY_UNLOCKED_STORAGE_KEY, 'true');
         if (sessionToken) {
           localStorage.setItem(SECURITY_SESSION_TOKEN_KEY, sessionToken);
         }
         if (rememberDevice) {
           localStorage.setItem(SECURITY_REMEMBER_DEVICE_KEY, 'true');
-          localStorage.setItem(SECURITY_SAVED_MASTER_KEY, cleanPassword);
         } else {
           localStorage.removeItem(SECURITY_REMEMBER_DEVICE_KEY);
-          localStorage.removeItem(SECURITY_SAVED_MASTER_KEY);
         }
+        localStorage.removeItem(SECURITY_SAVED_MASTER_KEY);
       }
 
       setIsAppUnlocked(true);
@@ -810,6 +799,31 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       return { success: false, error: err.message || 'Erreur lors du déverrouillage' };
     }
   };
+
+  React.useEffect(() => {
+    const token = typeof window !== 'undefined'
+      ? localStorage.getItem(SECURITY_SESSION_TOKEN_KEY)
+      : null;
+    if (!token) return;
+
+    fetch('/api/security/verify-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token })
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.valid) {
+          setIsAppUnlocked(true);
+        } else if (typeof window !== 'undefined') {
+          localStorage.removeItem(SECURITY_SESSION_TOKEN_KEY);
+          localStorage.removeItem(SECURITY_REMEMBER_DEVICE_KEY);
+        }
+      })
+      .catch(() => {
+        // Keep the app locked when the server cannot validate the session.
+      });
+  }, []);
 
   const lockApp = async () => {
     if (typeof window !== 'undefined') {
