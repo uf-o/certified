@@ -374,7 +374,7 @@ Generate one coherent, original, production-ready instrumental composition lasti
           problem,
           mission
         );
-        const base = generated[0];
+        const base: any = generated[0] || {};
 
         const brief: GeneratedOpportunity = {
           ...base,
