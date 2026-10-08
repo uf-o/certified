@@ -33,6 +33,7 @@ import {
 export const Phase2IdeasGenerator: React.FC = () => {
   const {
     selectedCompany,
+    selectedSectorProduct,
     selectedSkill,
     setSelectedSkill,
     customDiscipline,
@@ -443,6 +444,12 @@ export const Phase2IdeasGenerator: React.FC = () => {
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
+            {selectedSectorProduct && (
+              <div className="mb-2 inline-flex items-center gap-2 px-3 py-1.5 bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-[10px] font-mono font-black uppercase tracking-wider">
+                <span>{isFr ? "CIBLE SECTORIELLE :" : "SECTOR TARGET:"}</span>
+                <span>{selectedSectorProduct.name}</span>
+              </div>
+            )}
             <h2 className="text-2xl font-display font-black text-[#0F172A] uppercase tracking-tight">
               {isFr ? "7 Opportunités Spécialisées Produits & Services" : "7 Specialized Product & Service Opportunities"}
             </h2>
@@ -514,6 +521,12 @@ export const Phase2IdeasGenerator: React.FC = () => {
                         <h3 className="font-display font-black text-xl text-[#0F172A] uppercase tracking-tight">
                           {opp.name}
                         </h3>
+                        {selectedSectorProduct && (
+                          <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] text-[9px] font-mono font-black uppercase tracking-wider">
+                            <span>{isFr ? "Produit ciblé :" : "Target product:"}</span>
+                            <span className="truncate max-w-[220px]">{selectedSectorProduct.name}</span>
+                          </span>
+                        )}
                         {getClassificationBadge(opp.product_classification)}
                         {isSaved && (
                           <span className="inline-flex items-center space-x-1 px-2 py-0.5 bg-purple-100 text-purple-800 border border-purple-300 text-[10px] font-bold uppercase tracking-wider">
