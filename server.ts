@@ -21,7 +21,9 @@ dotenv.config();
 
 async function startServer() {
   const app = express();
-  // AI Studio and hosted sandboxes provide the listening port through PORT.\n  // Keep 3000 as the local fallback.\n  const PORT = Number(process.env.PORT) || 3000;
+  // AI Studio and hosted sandboxes provide the listening port through PORT.
+  // Keep 3000 as the local fallback.
+  const PORT = Number(process.env.PORT) || 3000;
   const expenseRecords = new Map<string, {
     id: string; token: string; payer_id: string; provider: string; purpose: string;
     category: string; amount: number; currency: string; status: 'pending'|'validated';
@@ -201,7 +203,13 @@ Generate one coherent, original, production-ready instrumental composition lasti
         const diagnosis = await ai.interactions.create({
           model: 'gemini-3.8-flash',
           input: [
-            { type: 'text', text: 'You are the Certified Kaizen Audio Agent. Analyze the generated instrumental against this immutable Audio Design Grammar. Return JSON only with overallDiagnosis, components {rhythm,melody,texture,arrangement}, microImprovement, grammarSafety, testResult, reason. The microImprovement must be one additive execution-level adjustment. It MUST NOT change Drum Root, Melodic Genre, Subgenre, Concrete Musical Element, or foundational grammar.\n\nGRAMMAR:\n' + JSON.stringify(audioGrammar) + '\n\nMASTER PROMPT:\n' + masterPrompt },
+            { type: 'text', text: 'You are the Certified Kaizen Audio Agent. Analyze the generated instrumental against this immutable Audio Design Grammar. Return JSON only with overallDiagnosis, components {rhythm,melody,texture,arrangement}, microImprovement, grammarSafety, testResult, reason. The microImprovement must be one additive execution-level adjustment. It MUST NOT change Drum Root, Melodic Genre, Subgenre, Concrete Musical Element, or foundational grammar.
+
+GRAMMAR:
+' + JSON.stringify(audioGrammar) + '
+
+MASTER PROMPT:
+' + masterPrompt },
             { type: 'audio', data: audioBase64, mime_type: mimeType }
           ]
         });
@@ -211,7 +219,11 @@ Generate one coherent, original, production-ready instrumental composition lasti
         if (kaizenDiagnosis?.microImprovement) {
           const validation = await ai.models.generateContent({
             model: 'gemini-3.8-flash',
-            contents: 'Validate this proposed Kaizen micro-improvement. Immutable grammar:\n' + JSON.stringify(audioGrammar) + '\nProposed adjustment:\n' + kaizenDiagnosis.microImprovement + '\nReturn JSON only: {"testResult":"PASS"|"REJECT","grammarSafety":"EXACTLY_PRESERVED"|"VIOLATION","approvedAdjustment":"...","reason":"..."}',
+            contents: 'Validate this proposed Kaizen micro-improvement. Immutable grammar:
+' + JSON.stringify(audioGrammar) + '
+Proposed adjustment:
+' + kaizenDiagnosis.microImprovement + '
+Return JSON only: {"testResult":"PASS"|"REJECT","grammarSafety":"EXACTLY_PRESERVED"|"VIOLATION","approvedAdjustment":"...","reason":"..."}',
             config: { responseMimeType: 'application/json' }
           });
           try {
@@ -255,7 +267,15 @@ Generate one coherent, original, production-ready instrumental composition lasti
       const result = await ai.interactions.create({
         model: 'gemini-3.8-flash',
         input: [
-          { type: 'text', text: 'You are the Certified Kaizen Agent. Analyze this generated ' + domain + ' asset and determine the smallest useful improvement for the next generation. ' + immutableRule + '\n\nMASTER PROMPT:\n' + masterPrompt + '\n\nUSER FEEDBACK:\n' + (feedback || 'No explicit feedback. Diagnose automatically.') + '\n\nReturn JSON only with diagnosis, weakComponents, evidence, microImprovement, grammarSafety, testResult. The microImprovement must be one precise additive adjustment. Reject structural drift.' },
+          { type: 'text', text: 'You are the Certified Kaizen Agent. Analyze this generated ' + domain + ' asset and determine the smallest useful improvement for the next generation. ' + immutableRule + '
+
+MASTER PROMPT:
+' + masterPrompt + '
+
+USER FEEDBACK:
+' + (feedback || 'No explicit feedback. Diagnose automatically.') + '
+
+Return JSON only with diagnosis, weakComponents, evidence, microImprovement, grammarSafety, testResult. The microImprovement must be one precise additive adjustment. Reject structural drift.' },
           { type: domain === 'audio' ? 'audio' : 'image', data: mediaBase64, mime_type: mimeType }
         ]
       });
@@ -265,7 +285,9 @@ Generate one coherent, original, production-ready instrumental composition lasti
       if (parsed.microImprovement) {
         const check = await ai.models.generateContent({
           model: 'gemini-3.8-flash',
-          contents: 'Validate this Kaizen adjustment. Immutable rule: ' + immutableRule + '\nAdjustment: ' + parsed.microImprovement + '\nReturn JSON only: {"testResult":"PASS"|"REJECT","grammarSafety":"EXACTLY_PRESERVED"|"VIOLATION","approvedAdjustment":"...","reason":"..."}',
+          contents: 'Validate this Kaizen adjustment. Immutable rule: ' + immutableRule + '
+Adjustment: ' + parsed.microImprovement + '
+Return JSON only: {"testResult":"PASS"|"REJECT","grammarSafety":"EXACTLY_PRESERVED"|"VIOLATION","approvedAdjustment":"...","reason":"..."}',
           config: { responseMimeType: 'application/json' }
         });
         try {
@@ -508,7 +530,22 @@ DOSSIER:
 - Métier Capabilities: ${skillCapabilities}
 - Typical Métier Deliverables: ${skillDeliverables}
 
-${targetProduct ? `TARGET SECTOR PRODUCT — THIS PRODUCT IS THE PRIMARY INNOVATION CHALLENGE:\n- Product ID: ${targetProduct.id}\n- Product: ${targetProduct.name}\n- Sub-category: ${targetProduct.sub_category}\n- Industry: ${targetProduct.industry_name_en}\n- Product Description: ${targetProduct.description}\n- Target Clients: ${targetProduct.target_clients.join(', ')}\n- Core Technical / Operational Touchpoints: ${targetProduct.core_touchpoints.join('; ')}\n- Regulatory Standards / Certifications: ${targetProduct.regulatory_standards.join('; ')}\n- Critical Product Frictions: ${targetProduct.critical_frictions.join('; ')}\n- Business ROI Levers: ${targetProduct.business_roi_levers.join('; ')}\n- Maturity: ${targetProduct.maturity}\n- Product Tags: ${targetProduct.tags.join(', ')}\n` : `TARGET SECTOR PRODUCT:\n- No specific product selected. Generate from the broader company sector and business dossier.\n`}
+${targetProduct ? `TARGET SECTOR PRODUCT — THIS PRODUCT IS THE PRIMARY INNOVATION CHALLENGE:
+- Product ID: ${targetProduct.id}
+- Product: ${targetProduct.name}
+- Sub-category: ${targetProduct.sub_category}
+- Industry: ${targetProduct.industry_name_en}
+- Product Description: ${targetProduct.description}
+- Target Clients: ${targetProduct.target_clients.join(', ')}
+- Core Technical / Operational Touchpoints: ${targetProduct.core_touchpoints.join('; ')}
+- Regulatory Standards / Certifications: ${targetProduct.regulatory_standards.join('; ')}
+- Critical Product Frictions: ${targetProduct.critical_frictions.join('; ')}
+- Business ROI Levers: ${targetProduct.business_roi_levers.join('; ')}
+- Maturity: ${targetProduct.maturity}
+- Product Tags: ${targetProduct.tags.join(', ')}
+` : `TARGET SECTOR PRODUCT:
+- No specific product selected. Generate from the broader company sector and business dossier.
+`}
 
 CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
 1. Generate exactly 7 opportunities.
@@ -526,7 +563,8 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
      -> The creative tasks will be: Kinetic travel ad spots comparing queueing vs mobile booking, cinematic route journey videos, 3D animated tutorial for ticket validation, etc.
 4. Ensure each opportunity represents a distinct angle and classification: mix of "TECH PRODUCT", "PHYSICAL PRODUCT", and "SPECIALIZED SERVICE".
 5. Provide realistic scores: innovation_score (75-99), feasibility_score (70-98), impact_potential (80-99).
-${targetProduct ? `6. PRODUCT CONSTRAINT: Every opportunity MUST directly address the selected product "${targetProduct.name}". Use its technical touchpoints, regulatory standards, critical frictions and ROI levers as concrete design constraints. Do not drift toward a generic sector innovation.\n7. PRODUCT DIVERSITY: Keep the seven opportunities distinct while remaining anchored to the same product. Each must identify a different value-creation angle for that product and the selected creative craft.` : ''}`;
+${targetProduct ? `6. PRODUCT CONSTRAINT: Every opportunity MUST directly address the selected product "${targetProduct.name}". Use its technical touchpoints, regulatory standards, critical frictions and ROI levers as concrete design constraints. Do not drift toward a generic sector innovation.
+7. PRODUCT DIVERSITY: Keep the seven opportunities distinct while remaining anchored to the same product. Each must identify a different value-creation angle for that product and the selected creative craft.` : ''}`;
 
         for (const modelName of candidateModels) {
           try {
@@ -2120,9 +2158,19 @@ ${targetProduct ? `6. PRODUCT CONSTRAINT: Every opportunity MUST directly addres
     });
   });
 
-  // AI Studio may expose NODE_ENV=production before a build exists.\n  // Use the Vite middleware whenever dist/index.html is unavailable so the\n  // embedded Build preview can always boot the source application.\n  const distPath = path.join(process.cwd(), 'dist');\n  const hasBuiltClient = fs.existsSync(path.join(distPath, 'index.html'));\n  const useProductionStatic = process.env.NODE_ENV === 'production' && hasBuiltClient;\n\n  if (!useProductionStatic) {
+  // AI Studio may expose NODE_ENV=production before a build exists.
+  // Use the Vite middleware whenever dist/index.html is unavailable so the
+  // embedded Build preview can always boot the source application.
+  const distPath = path.join(process.cwd(), 'dist');
+  const hasBuiltClient = fs.existsSync(path.join(distPath, 'index.html'));
+  const useProductionStatic = process.env.NODE_ENV === 'production' && hasBuiltClient;
+
+  if (!useProductionStatic) {
     const vite = await createViteServer({
-      server: {\n        middlewareMode: true,\n        host: '0.0.0.0',\n      },
+      server: {
+        middlewareMode: true,
+        host: '0.0.0.0',
+      },
       appType: 'spa'
     });
     app.use(vite.middlewares);
@@ -2138,4 +2186,7 @@ ${targetProduct ? `6. PRODUCT CONSTRAINT: Every opportunity MUST directly addres
   });
 }
 
-startServer().catch(err => {\n  console.error('Failed to start server:', err);\n  process.exitCode = 1;\n});
+startServer().catch(err => {
+  console.error('Failed to start server:', err);
+  process.exitCode = 1;
+});
