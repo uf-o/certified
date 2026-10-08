@@ -283,6 +283,17 @@ Generate one coherent, original, production-ready instrumental composition lasti
     res.json({ sectors: masterDb.getSectors() });
   });
 
+  app.get('/api/market/sectors/:sectorId/products', (req, res) => {
+    try {
+      const sectorId = req.params.sectorId;
+      const sector = masterDb.getSectors().find(s => s.id === sectorId);
+      if (!sector) return res.status(404).json({ error: 'Sector not found.' });
+      res.json({ sector, products: masterDb.getSectorProducts(sectorId) });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message || 'Failed to load sector products.' });
+    }
+  });
+
   app.get('/api/market/countries', (req, res) => {
     res.json({ countries: masterDb.getCountries() });
   });
@@ -449,7 +460,7 @@ Generate one coherent, original, production-ready instrumental composition lasti
   // AI OPPORTUNITY ENGINE (Generates 7 specialized opportunities with AI reasoning)
   app.post('/api/market/generate-opportunities', async (req, res) => {
     try {
-      const { company_id, creative_skill_id, custom_discipline } = req.body;
+      const { company_id, creative_skill_id, custom_discipline, target_product_id } = req.body;
 
       const company = masterDb.getCompanyById(company_id);
       if (!company) {
@@ -466,6 +477,16 @@ Generate one coherent, original, production-ready instrumental composition lasti
       const mission = company.mission_title || 'Deliver global category leadership';
       const sector = company.sector_name || 'Technology';
       const country = company.country_name || 'Global';
+      const targetProduct = target_product_id
+        ? masterDb.getSectorProductById(target_product_id)
+        : undefined;
+
+      if (target_product_id && !targetProduct) {
+        return res.status(404).json({ error: 'Selected sector product not found.' });
+      }
+      if (targetProduct && targetProduct.sector_id !== company.sector_id) {
+        return res.status(400).json({ error: 'Selected sector product does not belong to the company sector.' });
+      }
 
       let opportunities: GeneratedOpportunity[] = [];
 
@@ -486,6 +507,8 @@ DOSSIER:
 - Métier Capabilities: ${skillCapabilities}
 - Typical Métier Deliverables: ${skillDeliverables}
 
+${targetProduct ? `TARGET SECTOR PRODUCT — THIS PRODUCT IS THE PRIMARY INNOVATION CHALLENGE:\n- Product ID: ${targetProduct.id}\n- Product: ${targetProduct.name}\n- Sub-category: ${targetProduct.sub_category}\n- Industry: ${targetProduct.industry_name_en}\n- Product Description: ${targetProduct.description}\n- Target Clients: ${targetProduct.target_clients.join(', ')}\n- Core Technical / Operational Touchpoints: ${targetProduct.core_touchpoints.join('; ')}\n- Regulatory Standards / Certifications: ${targetProduct.regulatory_standards.join('; ')}\n- Critical Product Frictions: ${targetProduct.critical_frictions.join('; ')}\n- Business ROI Levers: ${targetProduct.business_roi_levers.join('; ')}\n- Maturity: ${targetProduct.maturity}\n- Product Tags: ${targetProduct.tags.join(', ')}\n` : `TARGET SECTOR PRODUCT:\n- No specific product selected. Generate from the broader company sector and business dossier.\n`}
+
 CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
 1. Generate exactly 7 opportunities.
 2. Each opportunity MUST contain 3 to 4 specific "creative_tasks" that are GENERALLY AND STRICTLY ATTRIBUTED TO THE CHOSEN CREATIVE CRAFT (${skillName}), and meticulously customized to the company's sector (${sector}), problem (${problem}), and mission (${mission}).
@@ -501,7 +524,8 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
    - Example 5: If the craft is Filmmaker / Motion Designer:
      -> The creative tasks will be: Kinetic travel ad spots comparing queueing vs mobile booking, cinematic route journey videos, 3D animated tutorial for ticket validation, etc.
 4. Ensure each opportunity represents a distinct angle and classification: mix of "TECH PRODUCT", "PHYSICAL PRODUCT", and "SPECIALIZED SERVICE".
-5. Provide realistic scores: innovation_score (75-99), feasibility_score (70-98), impact_potential (80-99).`;
+5. Provide realistic scores: innovation_score (75-99), feasibility_score (70-98), impact_potential (80-99).
+${targetProduct ? `6. PRODUCT CONSTRAINT: Every opportunity MUST directly address the selected product "${targetProduct.name}". Use its technical touchpoints, regulatory standards, critical frictions and ROI levers as concrete design constraints. Do not drift toward a generic sector innovation.\n7. PRODUCT DIVERSITY: Keep the seven opportunities distinct while remaining anchored to the same product. Each must identify a different value-creation angle for that product and the selected creative craft.` : ''}`;
 
         for (const modelName of candidateModels) {
           try {
@@ -667,7 +691,13 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
             generation_context: {
               craft_name: skillName,
               sector_name: sector,
-              country_name: country
+              country_name: country,
+              target_product_id: targetProduct?.id || null,
+              target_product_name: targetProduct?.name || null,
+              target_product_sub_category: targetProduct?.sub_category || null,
+              target_product_regulatory_standards: targetProduct?.regulatory_standards || [],
+              target_product_critical_frictions: targetProduct?.critical_frictions || [],
+              target_product_business_roi_levers: targetProduct?.business_roi_levers || []
             },
             created_at: new Date().toISOString()
           };
