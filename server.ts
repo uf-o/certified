@@ -20,7 +20,7 @@ dotenv.config();
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  // AI Studio and hosted sandboxes provide the listening port through PORT.\n  // Keep 3000 as the local fallback.\n  const PORT = Number(process.env.PORT) || 3000;
   const expenseRecords = new Map<string, {
     id: string; token: string; payer_id: string; provider: string; purpose: string;
     category: string; amount: number; currency: string; status: 'pending'|'validated';
