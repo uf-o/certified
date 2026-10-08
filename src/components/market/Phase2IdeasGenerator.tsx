@@ -78,6 +78,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
         company: selectedCompany,
         skill: selectedSkill,
         customDiscipline,
+        selectedSectorProduct,
         opportunities: generatedOpportunities,
         language: isFr ? 'fr' : 'en'
       });
