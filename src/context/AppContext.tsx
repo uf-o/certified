@@ -1420,7 +1420,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         body: JSON.stringify({
           company_id: selectedCompany.id,
           creative_skill_id: selectedSkill?.id,
-          custom_discipline: customDiscipline
+          custom_discipline: customDiscipline,
+          target_product_id: selectedSectorProduct?.id
         })
       });
       const data = await res.json();
@@ -1461,6 +1462,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         // Update immediately, then reconcile with the authoritative server catalog.
         setCompanies(prev => [data.company, ...prev.filter(company => company.id !== data.company.id)]);
         setSelectedCompany(data.company);
+        setSelectedSectorProduct(null);
 
         try {
           const companiesRes = await authFetch('/api/market/companies');
