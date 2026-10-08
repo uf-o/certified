@@ -2120,6 +2120,11 @@ ${targetProduct ? `6. PRODUCT CONSTRAINT: Every opportunity MUST directly addres
     });
   });
 
+  // Minimal runtime health endpoint for AI Studio/preview diagnostics.
+  app.get('/api/health', (req, res) => {
+    res.json({ ok: true, service: 'certified', timestamp: new Date().toISOString() });
+  });
+
   // Google AI Studio can start the Node runtime in production mode before a client build exists.
   // Use Vite middleware until dist/index.html is actually available.
   const distPath = path.join(process.cwd(), 'dist');
