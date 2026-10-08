@@ -55,12 +55,16 @@ export class CraftSectorOpportunityEngine {
 
     return archetypes.slice(0, 7).map((arch, idx) => {
       const oppId = `opp_${Date.now()}_${idx + 1}`;
-      const name = arch.titleTemplate(skillName, company.name, sectorName);
-      const tagline = arch.tagline(skillName, company.name, sectorName);
-      const creativeAngle = arch.skillAngle(skillName, problem, mission, company.name);
-      const solves = arch.solvesProblem(problem, company.name);
+      const productLabel = targetProduct?.name ? ` — ${targetProduct.name}` : '';
+      const productConstraints = targetProduct
+        ? ` Produit ciblé : ${targetProduct.name}. Frictions critiques : ${targetProduct.critical_frictions.slice(0, 3).join('; ')}. Normes : ${targetProduct.regulatory_standards.slice(0, 3).join('; ')}.`
+        : '';
+      const name = `${arch.titleTemplate(skillName, company.name, sectorName)}${productLabel}`;
+      const tagline = `${arch.tagline(skillName, company.name, sectorName)}${productConstraints}`;
+      const creativeAngle = `${arch.skillAngle(skillName, problem, mission, company.name)}${productConstraints}`;
+      const solves = `${arch.solvesProblem(problem, company.name)}${targetProduct ? ` Priorité aux frictions critiques de ${targetProduct.name}.` : ''}`;
       const supports = arch.supportsMission(mission, company.name);
-      const keyFeatures = arch.features(skillName, company.name, sectorName);
+      const keyFeatures = [...arch.features(skillName, company.name, sectorName), ...(targetProduct ? [`Produit ciblé : ${targetProduct.name}`, `Contraintes métier : ${targetProduct.critical_frictions.slice(0, 2).join('; ')}`, `ROI métier : ${targetProduct.business_roi_levers.slice(0, 2).join('; ')}`] : [])];
       const creativeTasks = arch.tasks(skillName, company.name, sectorName, problem);
 
       const opportunity: GeneratedOpportunity = {
@@ -89,7 +93,9 @@ export class CraftSectorOpportunityEngine {
           craft_applied: skillName,
           category_id: catId,
           sector: sectorName,
-          country: countryName
+          country: countryName,
+          target_product_id: targetProduct?.id || null,
+          target_product_name: targetProduct?.name || null
         },
         created_at: timestamp
       };
