@@ -22,9 +22,11 @@ import {
   PaymentLink,
   ProjectBudget,
   OfframpSolutionConfig,
-  OfframpWithdrawalResult
+  OfframpWithdrawalResult,
+  SectorProduct
 } from '../types.js';
 import { SECTORS_DATA } from '../data/sectorsData.js';
+import { SECTOR_PRODUCTS_DATA } from '../data/sectorProductsData.js';
 import { COUNTRIES_DATA } from '../data/countriesData.js';
 import { CREATIVE_SKILLS_DATA, SKILL_CATEGORIES_DATA } from '../data/creativeSkillsData.js';
 import { OpportunityChainGenerator, CompleteOpportunityChain } from '../data/opportunityChainGenerator.js';
@@ -944,6 +946,17 @@ class MasterDatabase {
 
   public getSectors(): Sector[] {
     return Array.from(this.sectors.values()).filter(s => s.status === 'active');
+  }
+
+  public getSectorProducts(sectorId?: string): SectorProduct[] {
+    const products = sectorId
+      ? SECTOR_PRODUCTS_DATA.filter(product => product.sector_id === sectorId)
+      : SECTOR_PRODUCTS_DATA;
+    return products;
+  }
+
+  public getSectorProductById(productId: string): SectorProduct | undefined {
+    return SECTOR_PRODUCTS_DATA.find(product => product.id === productId);
   }
 
   public getCountries(): Country[] {
