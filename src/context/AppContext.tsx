@@ -2309,6 +2309,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         missions,
         selectedCompany,
         setSelectedCompany: setSelectedCompanyAndPersist,
+        selectedSectorProduct,
+        setSelectedSectorProduct,
         selectedSkill,
         setSelectedSkill: setSelectedSkillAndPersist,
         customDiscipline,
