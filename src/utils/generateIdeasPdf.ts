@@ -1,10 +1,11 @@
 import { jsPDF } from 'jspdf';
-import { Company, CreativeSkill, GeneratedOpportunity } from '../types.js';
+import { Company, CreativeSkill, GeneratedOpportunity, SectorProduct } from '../types.js';
 
 interface ExportIdeasPdfOptions {
   company: Company;
   skill?: CreativeSkill | null;
   customDiscipline?: string;
+  selectedSectorProduct?: SectorProduct | null;
   opportunities: GeneratedOpportunity[];
   language?: 'fr' | 'en' | 'es';
 }
@@ -13,6 +14,7 @@ export function exportIdeasToPdf({
   company,
   skill,
   customDiscipline,
+  selectedSectorProduct,
   opportunities,
   language = 'fr'
 }: ExportIdeasPdfOptions): void {
@@ -224,6 +226,33 @@ export function exportIdeasToPdf({
   doc.text(splitGuide, margin + 4, currentY + 10);
 
   currentY += 23;
+
+  // Sector product context
+  if (selectedSectorProduct) {
+    checkPageBreak(38);
+    doc.setFillColor(239, 246, 255);
+    doc.setDrawColor(191, 219, 254);
+    doc.rect(margin, currentY, contentWidth, 34, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+    doc.text(isFr ? 'PRODUIT / SERVICE SECTORIEL SOUS-JACENT' : 'UNDERLYING SECTOR PRODUCT / SERVICE', margin + 4, currentY + 6);
+    doc.setFontSize(10);
+    doc.setTextColor(darkNavy[0], darkNavy[1], darkNavy[2]);
+    doc.text(selectedSectorProduct.name, margin + 4, currentY + 13);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.5);
+    doc.setTextColor(slateDark[0], slateDark[1], slateDark[2]);
+    doc.text(doc.splitTextToSize(selectedSectorProduct.description, contentWidth - 8).slice(0, 2), margin + 4, currentY + 18);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6);
+    doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+    doc.text(isFr ? 'Normes :' : 'Standards:', margin + 4, currentY + 29);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(slateDark[0], slateDark[1], slateDark[2]);
+    doc.text(doc.splitTextToSize(selectedSectorProduct.regulatory_standards.join(' • '), contentWidth - 30).slice(0, 1), margin + 25, currentY + 29);
+    currentY += 39;
+  }
 
   // ==========================================
   // COMPARATIVE MATRIX TABLE
