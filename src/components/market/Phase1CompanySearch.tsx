@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext.js';
 import { Company, GeneratedOpportunity } from '../../types.js';
+import { getProductsBySectorId } from '../../data/sectorProductsData.js';
 import { CREATIVE_SKILLS_DATA, SKILL_CATEGORIES_DATA } from '../../data/creativeSkillsData.js';
 import { OfficialCertificationBadge } from '../OfficialCertificationBadge.js';
 import {
@@ -43,6 +44,8 @@ export const Phase1CompanySearch: React.FC = () => {
     countries,
     selectedCompany,
     setSelectedCompany,
+    selectedSectorProduct,
+    setSelectedSectorProduct,
     setMarketPhase,
     createCustomCompany,
     generateOpportunityChain,
@@ -59,6 +62,11 @@ export const Phase1CompanySearch: React.FC = () => {
   } = useApp();
 
   const isFr = language === 'fr';
+
+  const sectorProducts = useMemo(
+    () => selectedCompany ? getProductsBySectorId(selectedCompany.sector_id) : [],
+    [selectedCompany]
+  );
 
   const [activeCatalogTab, setActiveCatalogTab] = useState<'companies' | 'user_dossiers'>('companies');
   const [searchTerm, setSearchTerm] = useState('');
@@ -150,6 +158,7 @@ export const Phase1CompanySearch: React.FC = () => {
 
   const handleSelect = (company: Company) => {
     setSelectedCompany(company);
+    setSelectedSectorProduct(null);
     // Briefs belong to the selected enterprise; never display another company's briefs.
     setCreativeBriefs([]);
   };
@@ -866,6 +875,51 @@ export const Phase1CompanySearch: React.FC = () => {
                       <p className="text-[#0F172A] font-bold">
                         {selectedCompany.mission_key_title}
                       </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Sector Product Targeting */}
+                <div className="bg-[#F8FAFC] p-4 border border-[#BFDBFE] space-y-3 font-mono">
+                  <div>
+                    <span className="text-[10px] text-[#2563EB] uppercase font-black block mb-1">
+                      {isFr ? "Produit / Service Sectoriel Ciblé" : "Target Sector Product / Service"}
+                    </span>
+                    <p className="text-[10px] text-[#64748B] leading-relaxed">
+                      {isFr
+                        ? "Choisissez le produit concret à réinventer par le métier digital. Par défaut, le diagnostic reste transversal."
+                        : "Choose the concrete product to reinvent through the digital craft. By default, the diagnosis remains transversal."}
+                    </p>
+                  </div>
+                  <select
+                    value={selectedSectorProduct?.id || ''}
+                    onChange={(e) => {
+                      const productId = e.target.value;
+                      const product = sectorProducts.find(item => item.id === productId) || null;
+                      setSelectedSectorProduct(product);
+                    }}
+                    className="w-full bg-white border border-[#CBD5E1] px-3 py-2.5 text-xs text-[#0F172A] font-mono focus:outline-none focus:border-[#2563EB] cursor-pointer"
+                  >
+                    <option value="">{isFr ? "Tous les produits — Diagnostic transversal" : "All products — Cross-product diagnosis"}</option>
+                    {sectorProducts.map(product => (
+                      <option key={product.id} value={product.id}>{product.name}</option>
+                    ))}
+                  </select>
+
+                  {selectedSectorProduct && (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1">
+                      <div className="bg-white border border-[#E2E8F0] p-2.5">
+                        <span className="text-[8px] text-[#64748B] uppercase font-black block mb-1">{isFr ? "Frictions" : "Frictions"}</span>
+                        <p className="text-[10px] text-[#334155] leading-snug">{selectedSectorProduct.critical_frictions.slice(0, 3).join(' • ')}</p>
+                      </div>
+                      <div className="bg-white border border-[#E2E8F0] p-2.5">
+                        <span className="text-[8px] text-[#64748B] uppercase font-black block mb-1">{isFr ? "Normes" : "Standards"}</span>
+                        <p className="text-[10px] text-[#334155] leading-snug">{selectedSectorProduct.regulatory_standards.slice(0, 3).join(' • ')}</p>
+                      </div>
+                      <div className="bg-white border border-[#E2E8F0] p-2.5">
+                        <span className="text-[8px] text-[#64748B] uppercase font-black block mb-1">{isFr ? "Touchpoints" : "Touchpoints"}</span>
+                        <p className="text-[10px] text-[#334155] leading-snug">{selectedSectorProduct.core_touchpoints.slice(0, 3).join(' • ')}</p>
+                      </div>
                     </div>
                   )}
                 </div>
