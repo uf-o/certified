@@ -25,6 +25,7 @@ export const Phase3ProjectBrief: React.FC = () => {
     projectBrief,
     setProjectBrief,
     selectedCompany,
+    selectedSectorProduct,
     selectedOpportunity,
     setMarketPhase,
     setMarketView,
@@ -142,6 +143,38 @@ export const Phase3ProjectBrief: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {/* Sector Product Targeting Summary */}
+        {selectedSectorProduct && (
+          <div className="bg-[#EFF6FF] border border-[#BFDBFE] p-5 mb-5">
+            <div className="flex items-center justify-between gap-3 mb-3">
+              <div>
+                <span className="text-[9px] text-[#2563EB] uppercase font-black tracking-wider block mb-1">
+                  {isFr ? "Produit / Service Sectoriel Ciblé" : "Target Sector Product / Service"}
+                </span>
+                <h2 className="text-lg font-display font-black text-[#0F172A] uppercase">{selectedSectorProduct.name}</h2>
+              </div>
+              <span className="text-[9px] bg-white text-[#1D4ED8] border border-[#BFDBFE] px-2 py-1 font-black uppercase">
+                {selectedSectorProduct.maturity.replace('_', ' ')}
+              </span>
+            </div>
+            <p className="text-xs text-[#334155] leading-relaxed mb-3">{selectedSectorProduct.description}</p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[10px]">
+              <div className="bg-white border border-[#DBEAFE] p-3">
+                <span className="text-[#2563EB] font-black uppercase block mb-1">{isFr ? "Normes" : "Standards"}</span>
+                <span className="text-[#475569]">{selectedSectorProduct.regulatory_standards.join(' • ')}</span>
+              </div>
+              <div className="bg-white border border-[#DBEAFE] p-3">
+                <span className="text-[#2563EB] font-black uppercase block mb-1">{isFr ? "Frictions critiques" : "Critical frictions"}</span>
+                <span className="text-[#475569]">{selectedSectorProduct.critical_frictions.join(' • ')}</span>
+              </div>
+              <div className="bg-white border border-[#DBEAFE] p-3">
+                <span className="text-[#2563EB] font-black uppercase block mb-1">{isFr ? "ROI métier" : "Business ROI"}</span>
+                <span className="text-[#475569]">{selectedSectorProduct.business_roi_levers.join(' • ')}</span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Narrative Strategy Summary Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
