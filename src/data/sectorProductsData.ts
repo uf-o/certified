@@ -1,5 +1,13 @@
 import { SectorProduct } from '../types.js';
 
+const SECTOR_NAMES: Record<string, string> = {
+  sec_prim_agri: 'Agriculture, Livestock & Farming',
+  sec_prim_agritech: 'AgriTech & Precision Agriculture',
+  sec_prim_fish: 'Fisheries, Aquaculture & Marine Biotech',
+  sec_prim_forest: 'Forestry & Sustainable Timber',
+  sec_prim_mining: 'Mining, Mineral Extraction & Rare Earth Elements'
+};
+
 const p = (
   id: string,
   sector_id: string,
@@ -14,7 +22,7 @@ const p = (
   maturity: SectorProduct['maturity'],
   tags: string[]
 ): SectorProduct => ({
-  id, sector_id, sub_category, name, industry_name_en: '',
+  id, sector_id, sub_category, name, industry_name_en: SECTOR_NAMES[sector_id] || sector_id,
   description, target_clients, core_touchpoints, regulatory_standards,
   critical_frictions, business_roi_levers, maturity, tags
 });
