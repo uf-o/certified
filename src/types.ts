@@ -614,3 +614,26 @@ export interface AppNotification {
   icon?: string;
 }
 
+
+
+// ==========================================
+// SECTOR PRODUCT CATALOGUE
+// ==========================================
+
+export type ProductMaturityStage = 'COMMERCIAL' | 'EMERGING' | 'REGULATED' | 'DEEPTECH_PROTOTYPE';
+
+export interface SectorProduct {
+  id: string;
+  sector_id: string;
+  sub_category: string;
+  name: string;
+  industry_name_en: string;
+  description: string;
+  target_clients: ('B2B' | 'B2C' | 'B2G' | 'B2B2C')[];
+  core_touchpoints: string[];
+  regulatory_standards: string[];
+  critical_frictions: string[];
+  business_roi_levers: string[];
+  maturity: ProductMaturityStage;
+  tags: string[];
+}
