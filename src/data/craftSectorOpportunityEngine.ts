@@ -5,7 +5,8 @@ import {
   Mission,
   GeneratedOpportunity,
   OpportunityClassification,
-  OpportunityCreativeTask
+  OpportunityCreativeTask,
+  SectorProduct
 } from '../types.js';
 
 export interface CraftOpportunityArchetype {
@@ -39,7 +40,8 @@ export class CraftSectorOpportunityEngine {
     company: Company,
     skill: CreativeSkill | { id: string; name: string; category_id: string; description: string; capabilities: string[]; typical_deliverables: string[] },
     problemText?: string,
-    missionText?: string
+    missionText?: string,
+    targetProduct?: SectorProduct | null
   ): GeneratedOpportunity[] {
     const timestamp = new Date().toISOString();
     const problem = problemText || company.problem_title || company.problem_key_title || 'Goulot opérationnel et défi de performance';
