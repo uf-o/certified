@@ -30,7 +30,15 @@ const SECTOR_NAMES: Record<string, string> = {
   sec_tert_law: 'Law & Justice / LegalTech',
   sec_tert_civic: 'Politics & Public Affairs / CivicTech',
   sec_tert_civildef: 'Civil Defense & Public Safety Protection',
-  sec_tert_vip: 'VIP Close Protection & Public Figures Security'
+  sec_tert_vip: 'VIP Close Protection & Public Figures Security',
+  sec_quat_ict: 'Information & Communication Technologies (ICT / SaaS / Cloud)',
+  sec_quat_ai: 'Artificial Intelligence, Data Science & Quantum Computing',
+  sec_quat_cyber: 'Cybersecurity & Digital Defense',
+  sec_quat_biotech: 'Biotechnology, Genomics & Bioengineering',
+  sec_quat_photonics: 'Photonics, Precision Optics & Lasers',
+  sec_quat_rd: 'Scientific Research & Experimental Development (R&D)',
+  sec_quat_consult: 'Strategic Consulting, Innovation & Knowledge Management',
+  sec_quat_creative: 'Creative Industries & Video Games'
 };
 
 const p = (
