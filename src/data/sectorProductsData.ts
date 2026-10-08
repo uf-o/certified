@@ -1,4 +1,5 @@
 import { SectorProduct } from '../types.js';
+import { TRADITIONAL_SECTOR_PRODUCTS } from './traditionalSectorProductsData.js';
 
 const SECTOR_NAMES: Record<string, string> = {
   sec_prim_agri: 'Agriculture, Livestock & Farming',
@@ -280,6 +281,9 @@ export const SECTOR_PRODUCTS_DATA: SectorProduct[] = [
   p('prod_quat_creative_40','sec_quat_creative','Creative Content Platforms','Digital creative-content publishing and asset platforms','Platforms for publishing, licensing and distributing visual, audio and interactive assets.',["B2B","B2B2C","B2C"],["Digital asset management","CDNs","Licensing systems"],["Copyright law","GDPR","Accessibility requirements"],["Rights management","Content discovery","Storage cost"],["Faster publishing","Licensing revenue","Creator reach"],'COMMERCIAL',["creative-platform","digital-assets"]),
 
 ];
+
+// The specialized catalogue remains intact; the traditional catalogue adds 100 references per sector.
+SECTOR_PRODUCTS_DATA.push(...TRADITIONAL_SECTOR_PRODUCTS);
 
 export function getProductsBySectorId(sectorId: string): SectorProduct[] {
   return SECTOR_PRODUCTS_DATA.filter(product => product.sector_id === sectorId);
