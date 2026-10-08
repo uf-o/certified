@@ -16,6 +16,7 @@ import {
   LanguageCode,
   Company,
   Sector,
+  SectorProduct,
   Country,
   CreativeSkillCategory,
   CreativeSkill,
@@ -127,6 +128,8 @@ interface AppContextType {
   missions: Mission[];
   selectedCompany: Company | null;
   setSelectedCompany: (c: Company | null) => void;
+  selectedSectorProduct: SectorProduct | null;
+  setSelectedSectorProduct: (product: SectorProduct | null) => void;
   selectedSkill: CreativeSkill | null;
   setSelectedSkill: (s: CreativeSkill | null) => void;
   customDiscipline: string;
@@ -391,6 +394,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [marketPhase, setMarketPhase] = useState<MarketPhase>(1);
   const [marketView, setMarketView] = useState<MarketView>('workflow');
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
+  const [selectedSectorProduct, setSelectedSectorProduct] = useState<SectorProduct | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<CreativeSkill | null>(null);
   const [customDiscipline, setCustomDiscipline] = useState<string>('');
   const [generatedOpportunities, setGeneratedOpportunities] = useState<GeneratedOpportunity[]>([]);
