@@ -1,5 +1,6 @@
 import express from 'express';
 import path from 'path';
+import fs from 'fs';
 import dotenv from 'dotenv';
 import { GoogleGenAI, Type } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
@@ -2119,15 +2120,13 @@ ${targetProduct ? `6. PRODUCT CONSTRAINT: Every opportunity MUST directly addres
     });
   });
 
-  // Vite middleware in dev, static files in production
-  if (process.env.NODE_ENV !== 'production') {
+  // AI Studio may expose NODE_ENV=production before a build exists.\n  // Use the Vite middleware whenever dist/index.html is unavailable so the\n  // embedded Build preview can always boot the source application.\n  const distPath = path.join(process.cwd(), 'dist');\n  const hasBuiltClient = fs.existsSync(path.join(distPath, 'index.html'));\n  const useProductionStatic = process.env.NODE_ENV === 'production' && hasBuiltClient;\n\n  if (!useProductionStatic) {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {\n        middlewareMode: true,\n        host: '0.0.0.0',\n      },
       appType: 'spa'
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
     app.get('*', (req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
@@ -2139,6 +2138,4 @@ ${targetProduct ? `6. PRODUCT CONSTRAINT: Every opportunity MUST directly addres
   });
 }
 
-startServer().catch(err => {
-  console.error('Failed to start server:', err);
-});
+startServer().catch(err => {\n  console.error('Failed to start server:', err);\n  process.exitCode = 1;\n});
