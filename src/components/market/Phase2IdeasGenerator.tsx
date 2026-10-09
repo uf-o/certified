@@ -591,7 +591,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
 
                   <div className="bg-red-50/40 p-3.5 border border-red-200">
                     <span className="text-[9px] text-red-700 uppercase font-black tracking-wider block mb-1">
-                      {isFr ? "Résolution du Goulot" : "Problem Solution"}
+                      {isFr ? "Utilité Concrète — Goulot d'Étranglement" : "Case-Specific Utility — Bottleneck"}
                     </span>
                     <p className="text-[#334155] leading-relaxed">
                       {opp.how_it_solves_problem}
@@ -600,7 +600,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
 
                   <div className="bg-blue-50/40 p-3.5 border border-blue-200">
                     <span className="text-[9px] text-[#2563EB] uppercase font-black tracking-wider block mb-1">
-                      {isFr ? "Alignement Mission" : "Mission Alignment"}
+                      {isFr ? "Contribution à la Strategic Mission" : "Contribution to the Strategic Mission"}
                     </span>
                     <p className="text-[#334155] leading-relaxed">
                       {opp.how_it_supports_mission}
