@@ -45,7 +45,7 @@ export function exportIdeasToPdf({
   // 2. setDisplayMode : 'fullwidth' (FitH = ajusté à la largeur d'écran), 'continuous' (OneColumn = défilement continu fluide)
   // et 'UseNone' (masque les volets de vignettes/panneaux latéraux pour maximiser l'espace de lecture).
   try {
-    doc.setDisplayMode('fullwidth', 'continuous', 'UseNone');
+    doc.setDisplayMode('fullwidth', 'continuous');
   } catch (e) {
     console.warn('[PDF Engine] setDisplayMode note:', e);
   }
@@ -58,7 +58,7 @@ export function exportIdeasToPdf({
   // PrintScaling: /AppDefault -> respecte la mise à l'échelle naturelle
   try {
     doc.internal.events.subscribe('putCatalog', function () {
-      doc.internal.write('/ViewerPreferences << /FitWindow true /CenterWindow true /DisplayDocTitle true /NonFullScreenPageMode /UseNone /PrintScaling /AppDefault >>');
+      (doc.internal as any).write('/ViewerPreferences << /FitWindow true /CenterWindow true /DisplayDocTitle true /NonFullScreenPageMode /UseNone /PrintScaling /AppDefault >>');
     });
   } catch (e) {
     console.warn('[PDF Engine] ViewerPreferences subscription note:', e);
@@ -650,7 +650,7 @@ export function exportIdeasToPdf({
   const filename = `certified_innovation_dossier_${cleanCompName}_${Date.now()}.pdf`;
 
   // Génération du blob URL pour le mode liseuse plein écran in-app
-  const blobUrl = doc.output('bloburl');
+  const blobUrl = String(doc.output('bloburl'));
 
   // Déclenche le téléchargement du fichier PDF
   doc.save(filename);
