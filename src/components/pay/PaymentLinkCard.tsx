@@ -409,6 +409,25 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
               </span>
             </div>
 
+            <div className="bg-white border border-emerald-300 p-3 flex items-start gap-3">
+              <div className="w-12 h-12 shrink-0 flex items-center justify-center bg-[#2563EB] text-white rounded-md">
+                <svg width="38" height="38" viewBox="0 0 48 48" fill="none" aria-label="CERTIFIED">
+                  <path d="M24 2 L28.5 6.2 L34.5 5.5 L36.8 11.2 L42.5 13.5 L42.1 19.6 L46.2 24 L42.1 28.4 L42.5 34.5 L36.8 36.8 L34.5 42.5 L28.5 41.8 L24 46 L19.5 41.8 L13.5 42.5 L11.2 36.8 L5.5 34.5 L5.9 28.4 L1.8 24 L5.9 19.6 L5.5 13.5 L11.2 11.2 L13.5 5.5 L19.5 6.2 Z" fill="#FFFFFF" stroke="#DBEAFE" strokeWidth="1.5"/>
+                  <path d="M16 24.5 L21.5 30 L32 18.5" stroke="#2563EB" strokeWidth="3.6" strokeLinecap="square" strokeLinejoin="miter"/>
+                </svg>
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-[10px] uppercase tracking-widest font-black text-[#2563EB]">CERTIFIED · {isFr ? 'Paiement envoyé' : 'Payment sent'}</div>
+                <div className="text-sm font-black text-[#0F172A] mt-1">{isFr ? 'Expéditeur :' : 'Sender:'} {latestGeneratedLink.sender_name || currentUser?.display_name}</div>
+                <div className="text-xs text-[#475569] mt-1">{isFr ? 'Motif :' : 'Reason:'} {latestGeneratedLink.memo || (isFr ? 'Paiement envoyé via CERTIFIED' : 'Payment sent via CERTIFIED')}</div>
+                <div className="text-xs font-bold text-[#0F172A] mt-1">{formatLinkAmount(Number(latestGeneratedLink.amount), latestGeneratedLink.currency)}</div>
+              </div>
+            </div>
+            <p className="text-[11px] text-emerald-950 font-sans leading-relaxed">
+              {isFr
+                ? 'Ce message et cette prévisualisation accompagnent le lien partagé. Le destinataire peut consulter le nom de l’expéditeur et le motif avant de poursuivre.'
+                : 'This message and preview accompany the shared link. The recipient can review the sender name and payment reason before continuing.'}
+            </p>
             <div className="flex flex-col sm:flex-row items-center gap-2">
               <input
                 type="text"
