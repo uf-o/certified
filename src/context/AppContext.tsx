@@ -1421,7 +1421,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           company_id: selectedCompany.id,
           company: selectedCompany,
           creative_skill_id: selectedSkill?.id,
-          custom_discipline: customDiscipline
+          custom_discipline: customDiscipline,
+          ui_language: language
         })
       });
       const data = await res.json();
