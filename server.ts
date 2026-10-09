@@ -448,7 +448,6 @@ Generate one coherent, original, production-ready instrumental composition lasti
             craft_id: skill.id,
             sector_name: sector,
             country_name: country,
-            company_bottleneck: problem,
             company_mission: mission,
             generation_mode: 'AUTO_BRIEF_PER_CREATIVE_CRAFT'
           },
