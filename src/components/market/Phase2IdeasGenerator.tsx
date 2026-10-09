@@ -60,11 +60,11 @@ export const Phase2IdeasGenerator: React.FC = () => {
   const isFr = language === 'fr';
 
   // These values come from the selected company's dossier and inform the utility copy.
+  // Use the exact bottleneck field shown in the company dossier. problem_solved is a separate target/objective field.
   const companyBottleneck =
     selectedCompany?.problem_key_title ||
     selectedCompany?.problem_title ||
-    selectedCompany?.problem_solved ||
-    (isFr ? 'le défi opérationnel de cette entreprise' : 'the company’s operational bottleneck');
+    (isFr ? 'goulot d’étranglement non précisé dans le dossier' : 'bottleneck not specified in the dossier');
   const companyStrategicMission =
     selectedCompany?.mission_title ||
     selectedCompany?.mission_key_title ||
@@ -82,7 +82,12 @@ export const Phase2IdeasGenerator: React.FC = () => {
       .replace(/\bthis service\b/gi, productName || (isFr ? "ce service" : "the named service"))
       .replace(/\bcette solution\b/gi, productName || "ce produit ou service")
       .replace(/\bla solution\b/gi, productName || "ce produit ou service")
-      .replace(/the identified bottleneck/gi, `the bottleneck “${companyBottleneck}”`)
+      .replace(/(?:the\\s+)?identified bottleneck/gi, `the bottleneck “${companyBottleneck}”`)
+      .replace(/identified bottleneck/gi, `bottleneck “${companyBottleneck}”`)
+      .replace(/the bottleneck identified/gi, `the bottleneck “${companyBottleneck}”`)
+      .replace(/the identified challenge/gi, `the bottleneck “${companyBottleneck}”`)
+      .replace(/goulot d’étranglement identifié/gi, `goulot d’étranglement « ${companyBottleneck} »`)
+      .replace(/goulot d'étranglement identifié/gi, `goulot d'étranglement « ${companyBottleneck} »`)
       .replace(/(?:the company[’\']s|its) strategic mission/gi, `the Strategic Mission “${companyStrategicMission}”`)
       .replace(/the company[’\']s mission/gi, `the Strategic Mission “${companyStrategicMission}”`)
       .replace(/(?:support|advance|accelerate|contribute to) the mission/gi, `directly support the Strategic Mission “${companyStrategicMission}”`)
