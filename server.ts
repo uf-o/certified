@@ -402,7 +402,7 @@ Generate one coherent, original, production-ready instrumental composition lasti
       const mission = company.mission_title || 'Strategic growth and transformation';
       const sector = company.sector_name || 'Technology';
       const country = company.country_name || 'Global';
-      const outputLanguage = detectDossierLanguage([company.description, problem, mission, company.tags?.join(' ')]);
+      const outputLanguage = ui_language === 'fr' ? 'French' : ui_language === 'es' ? 'Spanish' : ui_language === 'en' ? 'English' : detectDossierLanguage([company.description, problem, mission, company.tags?.join(' ')]);
 
       const briefs = skills.map((skill) => {
         const generated = CraftSectorOpportunityEngine.generateTailoredOpportunities(
@@ -482,7 +482,7 @@ Generate one coherent, original, production-ready instrumental composition lasti
   // AI OPPORTUNITY ENGINE (Generates 7 specialized opportunities with AI reasoning & Sector Intelligence Watch)
   app.post('/api/market/generate-opportunities', async (req, res) => {
     try {
-      const { company_id, creative_skill_id, custom_discipline, company: clientProvidedCompany } = req.body;
+      const { company_id, creative_skill_id, custom_discipline, company: clientProvidedCompany, ui_language } = req.body;
 
       let company = masterDb.getCompanyById(company_id);
       if (!company && clientProvidedCompany) {
@@ -535,16 +535,13 @@ DOSSIER:
 - Métier Description: ${skillDesc}
 - Métier Capabilities: ${skillCapabilities}
 - Typical Métier Deliverables: ${skillDeliverables}
-- Required output language: ${outputLanguage}. Infer it from the company's description, bottleneck, and Strategic Mission—not from the interface language or catalogue.
-- REQUIRED EXPLICIT REFERENCES: In every opportunity's problem-solution field, state the actual bottleneck using the dossier's wording: “${problem}”. In every opportunity's mission-alignment field, state the actual Strategic Mission using the dossier's wording: “${mission}”. Do not replace either with indirect wording such as “the identified bottleneck”, “the problem”, “the company's challenge”, “accelerating its strategic mission”, “supports the mission”, or “advancing its goals”.
-- CLIENT-UTILITY SPECIFICITY: In every client_utility field, identify the actual product or service by using that opportunity's exact name as the grammatical subject (for example, “The AI Candidate Matching Platform enables…”). Name the concrete action or mechanism the product performs for this specific company, explain which bottleneck it reduces, and connect that mechanism to the explicit Strategic Mission “${mission}”. State the objective directly as the intended outcome; do not introduce it with meta-phrases such as “to the objective of”, “toward the goal of”, “to the objective of improving”, “à l’objectif de”, or “afin d’atteindre l’objectif de”. Never use generic references such as “this solution”, “the solution”, “this product”, “this service”, “the company's mission”, “its mission”, “the strategic mission”, “supports the mission”, or “advances its goals” instead of naming the product and concrete objective. The sentence should follow this logic naturally: [exact product name] enables [company] to address [specific bottleneck] by [concrete mechanism], helping [specific strategic outcome]. Adapt grammar to the required output language. If the dossier contains no usable mission detail, do not invent one: clearly state that the dossier does not specify the strategic objective.
-- COMPANY-NAME ACCURACY: The company name to use in every opportunity and every client-utility statement is exactly “${company.name}”. Any company name appearing in an example is illustrative only and MUST NOT be copied into the output unless it is the selected dossier's actual company name. Never hard-code “RN Consulting” or any other example-company name. Write naturally: name ${company.name} where identifying the beneficiary is useful, and do not repeat the name unnecessarily.
-- Explain what the bottleneck means for THIS company in its sector and context; do not merely repeat the label. Explain what the Strategic Mission requires and how this idea contributes to that explicit objective.
-- For each idea, explain its specific utility in this exact case: who uses it, what they do with it, which friction it removes or outcome it improves, and the concrete causal link between resolving “${problem}” and advancing “${mission}”. Utility must differ meaningfully across all seven ideas; generic promises are not acceptable without a concrete mechanism.
-- Required output language: ${outputLanguage}. All user-facing text, including idea names, descriptions, creative tasks, utility, bottleneck analysis, and Strategic Mission alignment, must use that language regardless of interface language. Preserve proper names and technical terms.
-- Do not invent company facts, causes, metrics, or mission details absent from the dossier. If information is missing, acknowledge the uncertainty and ground the idea in available facts.
-- Keep all generated user-facing text (titles, taglines, features, task names, deliverables, rationales, problem solutions, and mission alignment) in ${outputLanguage}. Preserve proper names and technical terms. If source fields are mixed-language, follow the language predominantly used in the company description, problem, and mission.
-- Do not invent company facts, causes, metrics, or mission details absent from the dossier. If information is missing, acknowledge the uncertainty and ground the idea in available facts.
+- REQUIRED OUTPUT LANGUAGE: ${outputLanguage}, determined by the site's selected language. Translate relevant facts from the dossier into this language; do not leave English source-field text inside French output or French source-field text inside English output. Keep only proper names and established technical terms unchanged.
+- BOTTLENECK AND MISSION: Explain the real, company-specific bottleneck and strategic outcome in natural language. Use the meaning of the dossier fields, translated into ${outputLanguage}; do not mechanically copy source-language labels or use vague placeholders such as “the identified bottleneck”, “the problem”, “the company's challenge”, “accelerating its strategic mission”, “supports the mission”, or “advancing its goals”. Do not invent missing facts.
+- CLIENT UTILITY — REQUIRED: Every opportunity must include a client_utility field containing exactly one clear, concise sentence of about 18–32 words. Begin with the concept's exact name or its concrete deliverable/mechanism. Explain what it lets this specific company do, the practical friction or outcome it changes, and the resulting business value. Use details from the company, product/service, bottleneck and mission fields only when they make the sentence more precise. Paraphrase and translate those details naturally; do not repeat the same fact twice, copy a full form field verbatim, stack labels, or use generic filler about productivity, adoption or competitive advantage without a causal mechanism. No headings, bullet points, quotation-heavy field labels, backticks, or meta-introductions.
+- COMPANY-NAME ACCURACY: Use the exact company name “${company.name}” when identifying the beneficiary is useful; do not invent or copy another company's name, and do not repeat this name unnecessarily.
+- SPECIALIZATION IS MANDATORY: Generate seven concepts that can each be executed directly through the selected craft, ${skillName}. Every concept must rely on the craft's actual capabilities, techniques and deliverables, and must be tailored to the company's sector, actual bottleneck and intended outcome. Do not offer generic consulting, generic digital transformation, general marketing, unrelated software, or broad business ideas unless that is the selected craft itself.
+- SEVEN MEANINGFULLY DIFFERENT CONCEPTS: All seven concepts must have different purposes, mechanisms and deliverables—not renamed versions of one idea. Give each concept its own concrete use case, audience, feature set and 3–4 craft-specific tasks. Use only classifications that genuinely fit the concept and selected craft; never force a physical product or technology product just to create a classification mix.
+- Every user-facing field—names, taglines, creative skill angle, client utility, problem solution, mission alignment, tasks, features, audience and visual description—must be written in ${outputLanguage}.
 
 ${sectorWatchContext}
 
@@ -587,6 +584,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
                         description: 'Classification'
                       },
                       creative_skill_angle: { type: Type.STRING, description: 'How this specific creative craft unlocks the solution' },
+                      client_utility: { type: Type.STRING, description: 'One concise, specific, natural-language sentence in the selected site language, describing the concept’s concrete value without redundancy' },
                       how_it_solves_problem: { type: Type.STRING, description: 'Explicit mechanism solving the problem' },
                       how_it_supports_mission: { type: Type.STRING, description: 'Explicit contribution to mission' },
                       key_features: {
@@ -621,6 +619,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
                       'category',
                       'product_classification',
                       'creative_skill_angle',
+                      'client_utility',
                       'how_it_solves_problem',
                       'how_it_supports_mission',
                       'key_features',
@@ -639,7 +638,16 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
 
             const rawText = response.text?.trim() || '[]';
             const parsed = JSON.parse(rawText);
-            if (Array.isArray(parsed) && parsed.length > 0) {
+            if (Array.isArray(parsed) && parsed.length === 7) {
+              const normalizedNames = parsed.map((item: any) => String(item?.name || '').trim().toLocaleLowerCase());
+              const firstTaskNames = parsed.map((item: any) => String(item?.creative_tasks?.[0]?.task_name || '').trim().toLocaleLowerCase());
+              const allNamesUnique = normalizedNames.every((name: string) => name.length > 0) && new Set(normalizedNames).size === 7;
+              const allFirstTasksUnique = firstTaskNames.every((name: string) => name.length > 0) && new Set(firstTaskNames).size === 7;
+              const allUtilitiesPresent = parsed.every((item: any) => typeof item?.client_utility === 'string' && item.client_utility.trim().length > 0);
+              const allTaskCountsValid = parsed.every((item: any) => Array.isArray(item?.creative_tasks) && item.creative_tasks.length >= 3 && item.creative_tasks.length <= 4);
+              if (!allNamesUnique || !allFirstTasksUnique || !allUtilitiesPresent || !allTaskCountsValid) {
+                throw new Error('The model response must contain seven distinct concepts, seven distinct first deliverables, a concise client utility for each, and 3–4 craft-specific tasks per concept.');
+              }
               opportunities = parsed.map((item: any, idx: number) => {
                 const opp: GeneratedOpportunity = {
                   id: `opp_${Date.now()}_${idx + 1}`,
@@ -653,6 +661,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
                   category: item.category || 'Strategic Innovation',
                   product_classification: (item.product_classification as OpportunityClassification) || 'SPECIALIZED SERVICE',
                   creative_skill_angle: item.creative_skill_angle,
+                  client_utility: item.client_utility.trim(),
                   how_it_solves_problem: item.how_it_solves_problem,
                   how_it_supports_mission: item.how_it_supports_mission,
                   key_features: item.key_features || [],
@@ -721,12 +730,19 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
         opportunities = engineOpps.map((opp, idx) => {
           const finalOpp: GeneratedOpportunity = {
             ...opp,
+            client_utility: outputLanguage === 'French'
+              ? `${opp.name} aide ${company.name} à traiter ${problem} grâce à ${opp.creative_tasks?.[0]?.deliverable || opp.key_features?.[0] || opp.name}, avec un effet concret sur ${mission}.`
+              : outputLanguage === 'Spanish'
+              ? `${opp.name} ayuda a ${company.name} a abordar ${problem} mediante ${opp.creative_tasks?.[0]?.deliverable || opp.key_features?.[0] || opp.name}, con un efecto concreto en ${mission}.`
+              : `${opp.name} helps ${company.name} address ${problem} through ${opp.creative_tasks?.[0]?.deliverable || opp.key_features?.[0] || opp.name}, with a concrete effect on ${mission}.`,
             how_it_solves_problem: outputLanguage === 'French'
-              ? `Utilité dans ce cas précis : pour ${company.name} (${sector}), cette proposition du métier ${skillName} répond au goulot d’étranglement « ${problem} ». ${opp.how_it_solves_problem} Le résultat attendu doit être observable dans les opérations ou dans l’expérience des publics concernés.`
-              : `Case-specific utility: for ${company.name} (${sector}), this ${skillName} proposal addresses the bottleneck “${problem}”. ${opp.how_it_solves_problem} The expected result should be observable in operations or in the experience of the affected audience.`,
+              ? `Pour ${company.name} dans le secteur ${sector}, ${opp.how_it_solves_problem} Le résultat attendu porte sur ${problem}.`
+              : outputLanguage === 'Spanish'
+              ? `Para ${company.name} en el sector ${sector}, ${opp.how_it_solves_problem} El resultado esperado se relaciona con ${problem}.`
+              : `For ${company.name} in the ${sector} sector, ${opp.how_it_solves_problem} The intended result addresses ${problem}.`,
             how_it_supports_mission: outputLanguage === 'French'
-              ? `Lien avec la Strategic Mission « ${mission} » : ${opp.how_it_supports_mission} Cette contribution doit être justifiée par l’objectif stratégique indiqué dans le dossier.`
-              : `Link to the Strategic Mission “${mission}”: ${opp.how_it_supports_mission} This contribution must be justified by the strategic objective stated in the dossier.`,
+              ? `${opp.how_it_supports_mission} Le résultat visé est ${mission}.`
+              : `${opp.how_it_supports_mission} The intended outcome is ${mission}.`,
             id: `opp_${Date.now()}_${idx + 1}`,
             company_id: company.id || 'comp_default',
             sector_id: company.sector_id || 'sec_general',
