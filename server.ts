@@ -402,7 +402,7 @@ Generate one coherent, original, production-ready instrumental composition lasti
       const mission = company.mission_title || 'Strategic growth and transformation';
       const sector = company.sector_name || 'Technology';
       const country = company.country_name || 'Global';
-      const outputLanguage = ui_language === 'fr' ? 'French' : ui_language === 'es' ? 'Spanish' : ui_language === 'en' ? 'English' : detectDossierLanguage([company.description, problem, mission, company.tags?.join(' ')]);
+      const outputLanguage = detectDossierLanguage([company.description, problem, mission, company.tags?.join(' ')]);
 
       const briefs = skills.map((skill) => {
         const generated = CraftSectorOpportunityEngine.generateTailoredOpportunities(
@@ -508,7 +508,7 @@ Generate one coherent, original, production-ready instrumental composition lasti
       const mission = company.mission_title || company.mission_key_title || 'Deliver global category leadership';
       const sector = company.sector_name || 'Technology';
       const country = company.country_name || 'Global';
-      const outputLanguage = detectDossierLanguage([company.description, problem, mission, company.tags?.join(' ')]);
+      const outputLanguage: 'French' | 'English' | 'Spanish' = ui_language === 'fr' ? 'French' : ui_language === 'es' ? 'Spanish' : ui_language === 'en' ? 'English' : detectDossierLanguage([company.description, problem, mission, company.tags?.join(' ')]);
 
       // Récupérer l'intelligence de veille technologique sectorielle en arrière-plan (100% Backend)
       const sectorWatchContext = SectorIntelligenceWatchEngine.getEnhancedPromptContext(
