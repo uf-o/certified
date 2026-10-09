@@ -54,6 +54,14 @@ async function startServer() {
   // Initialize Autonomous Sector Intelligence & Product Watch Engine (100% Backend)
   SectorIntelligenceWatchEngine.init(ai);
 
+  // Infer generation language from the actual company dossier, not the UI locale.
+  const detectDossierLanguage = (values: unknown[]): 'French' | 'English' => {
+    const source = values.filter((value): value is string => typeof value === 'string').join(' ').toLowerCase();
+    const fr = (source.match(/\b(le|la|les|des|une|un|pour|avec|dans|sur|entreprise|mission|développer|améliorer|réduire|clients|besoin|problème|goulot|objectif|activité|défi|croissance|marché|qualité|accès|délais|coût|équipe|services|produits)\b|[àâçéèêëîïôùûüÿœ]/g) || []).length;
+    const en = (source.match(/\b(the|and|for|with|company|mission|improve|reduce|customers|needs|problem|bottleneck|objective|business|challenge|growth|market|quality|access|delivery|cost|team|services|products|increase|provide)\b/g) || []).length;
+    return fr > en ? 'French' : 'English';
+  };
+
   // ==========================================
   // CERTIFIED-MARKET API ROUTES
   // ==========================================
@@ -393,6 +401,7 @@ Generate one coherent, original, production-ready instrumental composition lasti
       const mission = company.mission_title || 'Strategic growth and transformation';
       const sector = company.sector_name || 'Technology';
       const country = company.country_name || 'Global';
+      const outputLanguage = detectDossierLanguage([company.description, problem, mission, company.tags?.join(' ')]);
 
       const briefs = skills.map((skill) => {
         const generated = CraftSectorOpportunityEngine.generateTailoredOpportunities(
@@ -416,8 +425,12 @@ Generate one coherent, original, production-ready instrumental composition lasti
           category: base?.category || 'Creative Bottleneck Resolution',
           product_classification: base?.product_classification || 'SPECIALIZED SERVICE',
           creative_skill_angle: base?.creative_skill_angle || `Application de ${skill.name} au contexte de ${company.name}.`,
-          how_it_solves_problem: base?.how_it_solves_problem || `Le métier ${skill.name} produit un livrable directement orienté vers la résolution de : ${problem}.`,
-          how_it_supports_mission: base?.how_it_supports_mission || `Le livrable contribue à la mission : ${mission}.`,
+          how_it_solves_problem: outputLanguage === 'French'
+            ? `Utilité pour ce cas précis : pour ${company.name}, dans le secteur ${sector}, cette proposition mobilise le métier ${skill.name} afin de traiter le goulot d’étranglement « ${problem} ». Mise en œuvre concrète : ${base?.how_it_solves_problem || skill.typical_deliverables.slice(0, 3).join(', ')}. La valeur attendue doit être vérifiable dans le contexte réel de l’entreprise.`
+            : `Case-specific utility: for ${company.name} in the ${sector} sector, this proposal applies the ${skill.name} craft to address the bottleneck “${problem}”. Concrete implementation: ${base?.how_it_solves_problem || skill.typical_deliverables.slice(0, 3).join(', ')}. The expected value must be verifiable in the company's actual context.`,
+          how_it_supports_mission: outputLanguage === 'French'
+            ? `Contribution à la Strategic Mission « ${mission} » : le livrable proposé par ${skill.name} doit produire un résultat directement relié à cette mission, pour ${company.name}, dans le secteur ${sector}.`
+            : `Contribution to the Strategic Mission “${mission}”: the deliverable created through ${skill.name} must produce an outcome directly tied to this mission for ${company.name} in the ${sector} sector.`,
           key_features: base?.key_features || skill.typical_deliverables.slice(0, 5),
           target_audience: base?.target_audience || 'Équipes, clients et parties prenantes de l’entreprise',
           visual_concept_description: base?.visual_concept_description || `Direction créative adaptée au secteur ${sector} et au positionnement de ${company.name}.`,
@@ -428,6 +441,9 @@ Generate one coherent, original, production-ready instrumental composition lasti
           creative_tasks: base?.creative_tasks || [],
           generation_context: {
             ...(base?.generation_context || {}),
+            source_language: outputLanguage,
+            company_bottleneck: problem,
+            company_strategic_mission: mission,
             craft_name: skill.name,
             craft_id: skill.id,
             sector_name: sector,
@@ -452,7 +468,8 @@ Generate one coherent, original, production-ready instrumental composition lasti
           mission,
           sector,
           country,
-          active_creative_crafts: skills.length
+          active_creative_crafts: skills.length,
+          source_language: outputLanguage
         },
         briefs
       });
@@ -491,6 +508,7 @@ Generate one coherent, original, production-ready instrumental composition lasti
       const mission = company.mission_title || company.mission_key_title || 'Deliver global category leadership';
       const sector = company.sector_name || 'Technology';
       const country = company.country_name || 'Global';
+      const outputLanguage = detectDossierLanguage([company.description, problem, mission, company.tags?.join(' ')]);
 
       // Récupérer l'intelligence de veille technologique sectorielle en arrière-plan (100% Backend)
       const sectorWatchContext = SectorIntelligenceWatchEngine.getEnhancedPromptContext(
@@ -517,6 +535,11 @@ DOSSIER:
 - Métier Description: ${skillDesc}
 - Métier Capabilities: ${skillCapabilities}
 - Typical Métier Deliverables: ${skillDeliverables}
+- Required output language: ${outputLanguage}. Infer it from the company's description, bottleneck, and Strategic Mission—not from the interface language or catalogue.
+- Explicitly name the company's bottleneck and explain its concrete consequence in this company's context. Explicitly name the Strategic Mission and connect every idea to an observable contribution to it.
+- For each idea, explain its specific utility in this exact case: who uses it, what they do with it, which friction it removes or outcome it improves, and how that links the bottleneck to the Strategic Mission. Utility must differ meaningfully across all seven ideas. Generic statements such as “accelerates growth” or “supports the mission” are insufficient without a concrete mechanism.
+- Keep all generated user-facing text (titles, taglines, features, task names, deliverables, rationales, problem solutions, and mission alignment) in ${outputLanguage}. Preserve proper names and technical terms. If source fields are mixed-language, follow the language predominantly used in the company description, problem, and mission.
+- Do not invent company facts, causes, metrics, or mission details absent from the dossier. If information is missing, acknowledge the uncertainty and ground the idea in available facts.
 
 ${sectorWatchContext}
 
@@ -693,6 +716,12 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
         opportunities = engineOpps.map((opp, idx) => {
           const finalOpp: GeneratedOpportunity = {
             ...opp,
+            how_it_solves_problem: outputLanguage === 'French'
+              ? `Utilité dans ce cas précis : pour ${company.name} (${sector}), cette proposition du métier ${skillName} répond au goulot d’étranglement « ${problem} ». ${opp.how_it_solves_problem} Le résultat attendu doit être observable dans les opérations ou dans l’expérience des publics concernés.`
+              : `Case-specific utility: for ${company.name} (${sector}), this ${skillName} proposal addresses the bottleneck “${problem}”. ${opp.how_it_solves_problem} The expected result should be observable in operations or in the experience of the affected audience.`,
+            how_it_supports_mission: outputLanguage === 'French'
+              ? `Lien avec la Strategic Mission « ${mission} » : ${opp.how_it_supports_mission} Cette contribution doit être justifiée par l’objectif stratégique indiqué dans le dossier.`
+              : `Link to the Strategic Mission “${mission}”: ${opp.how_it_supports_mission} This contribution must be justified by the strategic objective stated in the dossier.`,
             id: `opp_${Date.now()}_${idx + 1}`,
             company_id: company.id || 'comp_default',
             sector_id: company.sector_id || 'sec_general',
@@ -701,6 +730,9 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
             creative_skill_id: creative_skill_id || 'custom',
             generation_context: {
               craft_name: skillName,
+              source_language: outputLanguage,
+              company_bottleneck: problem,
+              company_strategic_mission: mission,
               sector_name: sector,
               country_name: country
             },
