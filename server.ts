@@ -1512,6 +1512,23 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     } catch(err:any) { res.status(500).json({success:false,error:err.message || 'Erreur de création de paiement budget.'}); }
   });
 
+  // CREATE PAYMENT LINK (sender-initiated transfer / recipient claims funds)
+  app.post('/api/pay/generate-payment-link', (req, res) => {
+    try {
+      const senderId = String(req.body?.sender_id || getAuthUserId(req) || '');
+      const amount = Number(req.body?.amount);
+      const currency = String(req.body?.currency || 'USD').toUpperCase();
+      const memo = typeof req.body?.memo === 'string' ? req.body.memo.trim().slice(0, 240) : '';
+      if (!senderId) return res.status(401).json({ success: false, error: 'Connexion requise pour envoyer un paiement.' });
+      if (!Number.isFinite(amount) || amount <= 0) return res.status(400).json({ success: false, error: 'Le montant doit être supérieur à zéro.' });
+      const result = masterDb.createPaymentLink({ senderId, amount, currency, memo });
+      if (!result.success || !result.link) return res.status(400).json({ success: false, error: result.error || 'Impossible de générer le lien.' });
+      res.json({ success: true, link: result.link });
+    } catch (err: any) {
+      console.error('[Payment Link] Generation failed:', err);
+      res.status(500).json({ success: false, error: err.message || 'Erreur lors de la génération du lien de paiement.' });
+    }
+  });
   // GET PAYMENT LINK DETAILS BY TOKEN
   app.get('/api/pay/payment-link/:token', (req, res) => {
     try {
@@ -2164,6 +2181,47 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     res.json({ ok: true, service: 'certified', timestamp: new Date().toISOString() });
   });
 
+  // Public metadata for social previews of sender-initiated payment links.
+  const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] as string));
+  const escapeXml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[char] as string));
+
+  app.get('/api/pay/payment-link/:token/preview.svg', (req, res) => {
+    const link = masterDb.getPaymentLink(req.params.token);
+    if (!link) return res.status(404).type('text/plain').send('Payment link not found');
+    const sender = escapeXml(link.sender_name || 'CERTIFIED user');
+    const memo = escapeXml(link.memo || 'Payment sent via CERTIFIED');
+    const amount = escapeXml(Number(link.amount).toLocaleString('en-US') + ' ' + link.currency);
+    const shortMemo = memo.length > 80 ? memo.slice(0, 77) + '...' : memo;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs><rect width="1200" height="630" fill="url(#bg)"/><rect x="64" y="64" width="1072" height="502" rx="28" fill="#fff"/><rect x="96" y="96" width="82" height="82" rx="16" fill="#2563eb"/><circle cx="137" cy="137" r="29" fill="#fff"/><path d="M121 137 L133 149 L154 124" fill="none" stroke="#2563eb" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="130" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#2563eb">CERTIFIED</text><text x="200" y="162" font-family="Arial,sans-serif" font-size="17" fill="#64748b">PAYMENT LINK</text><text x="96" y="260" font-family="Arial,sans-serif" font-size="22" fill="#64748b">PAYMENT SENT BY</text><text x="96" y="315" font-family="Arial,sans-serif" font-size="42" font-weight="700" fill="#0f172a">${sender}</text><text x="96" y="378" font-family="Arial,sans-serif" font-size="22" fill="#64748b">REASON</text><text x="96" y="420" font-family="Arial,sans-serif" font-size="26" fill="#0f172a">${shortMemo}</text><text x="96" y="500" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#2563eb">${amount}</text><text x="96" y="540" font-family="Arial,sans-serif" font-size="16" fill="#64748b">Review the payment details before continuing.</text></svg>`;
+    res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.send(svg);
+  });
+
+  // Social crawlers need server-rendered Open Graph tags; browsers still receive the normal React app.
+  app.get('*', (req, res, next) => {
+    const token = String(req.query.claim1000 || req.query.claim_link || req.query.claim || '');
+    if (!token) return next();
+    const link = masterDb.getPaymentLink(token);
+    if (!link) return next();
+    const title = 'Payment sent by ' + (link.sender_name || 'a CERTIFIED user') + ' — CERTIFIED';
+    const reason = link.memo || 'Payment sent via CERTIFIED';
+    const amount = Number(link.amount).toLocaleString('en-US') + ' ' + link.currency;
+    const description = 'Reason: ' + reason + '. Amount: ' + amount + '. Open to review the details.';
+    const origin = req.protocol + '://' + req.get('host');
+    const imageUrl = origin + '/api/pay/payment-link/' + encodeURIComponent(link.token) + '/preview.svg';
+    const indexPath = process.env.NODE_ENV === 'production' && fs.existsSync(path.join(process.cwd(), 'dist', 'index.html')) ? path.join(process.cwd(), 'dist', 'index.html') : path.join(process.cwd(), 'index.html');
+    try {
+      let html = fs.readFileSync(indexPath, 'utf8');
+      const tags = ['<title>' + escapeHtml(title) + '</title>', '<meta name="description" content="' + escapeHtml(description) + '">', '<meta property="og:type" content="website">', '<meta property="og:site_name" content="CERTIFIED">', '<meta property="og:title" content="' + escapeHtml(title) + '">', '<meta property="og:description" content="' + escapeHtml(description) + '">', '<meta property="og:image" content="' + escapeHtml(imageUrl) + '">', '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">', '<meta name="twitter:card" content="summary_large_image">', '<meta name="twitter:title" content="' + escapeHtml(title) + '">', '<meta name="twitter:description" content="' + escapeHtml(description) + '">', '<meta name="twitter:image" content="' + escapeHtml(imageUrl) + ''>'].join('\n');
+      html = html.replace('</head>', tags + '</head>');
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.send(html);
+    } catch (err) {
+      console.error('[Payment Link] Could not render social preview:', err);
+      return next();
+    }
+  });
   // Google AI Studio can start the Node runtime in production mode before a client build exists.
   // Use Vite middleware until dist/index.html is actually available.
   const distPath = path.join(process.cwd(), 'dist');
