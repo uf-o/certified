@@ -235,7 +235,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2 self-start">
             <button
               id="btn-download-ideas-pdf-top"
-              onClick={handleDownloadPdf}
+              onClick={() => handleDownloadPdf()}
               disabled={isExportingPdf || generatedOpportunities.length === 0 || isGeneratingOpps}
               className="flex items-center space-x-1.5 text-xs font-mono uppercase font-black text-white bg-[#2563EB] hover:bg-[#1D4ED8] border border-[#2563EB] px-3.5 py-2.5 transition-all shadow-xs cursor-pointer disabled:opacity-50 active:scale-98"
               title={isFr ? "Télécharger le dossier complet des 7 concepts en PDF" : "Download complete 7 concepts dossier as PDF"}
