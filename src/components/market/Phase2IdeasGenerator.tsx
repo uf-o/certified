@@ -68,7 +68,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
   const companyStrategicMission =
     selectedCompany?.mission_title ||
     selectedCompany?.mission_key_title ||
-    (isFr ? 'la mission stratégique de cette entreprise' : 'the company’s strategic mission');
+    (isFr ? 'objectif stratégique non précisé dans le dossier' : 'strategic objective not specified in the dossier');
 
   const getClientUtility = (utility?: string) => {
     const fallback = isFr
@@ -77,10 +77,14 @@ export const Phase2IdeasGenerator: React.FC = () => {
 
     return (utility || fallback)
       .replace(/the identified bottleneck/gi, `the bottleneck “${companyBottleneck}”`)
-      .replace(/its strategic mission/gi, `the Strategic Mission “${companyStrategicMission}”`)
+      .replace(/(?:the company[’\']s|its) strategic mission/gi, `the Strategic Mission “${companyStrategicMission}”`)
+      .replace(/the company[’\']s mission/gi, `the Strategic Mission “${companyStrategicMission}”`)
+      .replace(/(?:support|advance|accelerate|contribute to) the mission/gi, `directly support the Strategic Mission “${companyStrategicMission}”`)
       .replace(/the company's identified bottleneck/gi, `the bottleneck “${companyBottleneck}”`)
       .replace(/goulot d'étranglement identifié/gi, `goulot d'étranglement « ${companyBottleneck} »`)
-      .replace(/sa mission stratégique/gi, `la mission stratégique « ${companyStrategicMission} »`);
+      .replace(/sa mission stratégique/gi, `la mission stratégique « ${companyStrategicMission} »`)
+      .replace(/la mission de l’entreprise/gi, `la mission stratégique « ${companyStrategicMission} »`)
+      .replace(/(?:soutient|accélère|fait avancer|contribue à) la mission/gi, `contribue directement à la mission stratégique « ${companyStrategicMission} »`);
   };
 
   const [selectedCatId, setSelectedCatId] = useState<string>(skillCategories[0]?.id || 'cat_vis');
