@@ -20,9 +20,10 @@ import { SectorIntelligenceWatchEngine } from './src/server/sectorWatchEngine.js
 
 dotenv.config();
 
-async function startServer() {
+const PORT = Number(process.env.PORT) || 3000;
+
+async function createServerApp() {
   const app = express();
-  const PORT = Number(process.env.PORT) || 3000;
   const expenseRecords = new Map<string, {
     id: string; token: string; payer_id: string; provider: string; purpose: string;
     category: string; amount: number; currency: string; status: 'pending'|'validated';
@@ -2227,13 +2228,14 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
       return next();
     }
   });
-  // Google AI Studio can start the Node runtime in production mode before a client build exists.
-  // Use Vite middleware until dist/index.html is actually available.
+  // Google AI Studio must run the Vite middleware in development, while Vercel
+  // must receive an exported request handler and must never start its own listener.
   const distPath = path.join(process.cwd(), 'dist');
   const hasBuiltClient = fs.existsSync(path.join(distPath, 'index.html'));
-  const useProductionStatic = process.env.NODE_ENV === 'production' && hasBuiltClient;
+  const isVercelRuntime = process.env.VERCEL === '1';
+  const useProductionStatic = (process.env.NODE_ENV === 'production' || isVercelRuntime) && hasBuiltClient;
 
-  if (!useProductionStatic) {
+  if (!isVercelRuntime && !useProductionStatic) {
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
@@ -2242,18 +2244,42 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
       appType: 'spa'
     });
     app.use(vite.middlewares);
-  } else {
+  } else if (hasBuiltClient) {
     app.use(express.static(distPath));
     app.get('*', (req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`CERTIFIED Unified Platform server running on http://0.0.0.0:${PORT}`);
-  });
+  return app;
 }
 
-startServer().catch(err => {
-  console.error('Failed to start server:', err);
-});
+const appPromise = createServerApp();
+
+// Vercel's Node runtime invokes this exported handler for /api/* routes.
+export default async function handler(req: express.Request, res: express.Response) {
+  try {
+    const app = await appPromise;
+    return app(req, res);
+  } catch (err) {
+    console.error('Failed to initialize CERTIFIED server:', err instanceof Error ? err.stack || err.message : err);
+    if (!res.headersSent) {
+      return res.status(500).json({ error: 'CERTIFIED server initialization failed' });
+    }
+    return res.end();
+  }
+}
+
+// Google AI Studio and local development need a real listener; Vercel does not.
+if (process.env.VERCEL !== '1') {
+  appPromise
+    .then(app => {
+      app.listen(PORT, '0.0.0.0', () => {
+        console.log(`CERTIFIED Unified Platform server running on http://0.0.0.0:${PORT}`);
+      });
+    })
+    .catch(err => {
+      console.error('Failed to start CERTIFIED server:', err instanceof Error ? err.stack || err.message : err);
+      process.exitCode = 1;
+    });
+}
