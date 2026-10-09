@@ -63,8 +63,9 @@ export class CraftSectorOpportunityEngine {
       const keyFeatures = arch.features(skillName, company?.name || 'Entreprise Partenaire', sectorName);
       const creativeTasks = arch.tasks(skillName, company?.name || 'Entreprise Partenaire', sectorName, problem);
 
-      // Calcul de l'utilité concrète pour le client entreprise (ROI, gains opérationnels, valeur ajoutée stratégique)
-      const clientUtility = `Permet à ${company?.name || "l'entreprise"} d'éliminer le goulot "${problem}" tout en concrétisant sa mission "${mission}". En activant le savoir-faire de ${skillName}, ce livrable génère des gains de productivité mesurables, renforce l'adoption utilisateur et sécurise un avantage concurrentiel durable dans le secteur ${sectorName}.`;
+      // Keep fallback utility concise and specific to each archetype's actual deliverable.
+      const utilityMechanism = creativeTasks[0]?.deliverable || keyFeatures[0] || name;
+      const clientUtility = `${name} aide ${company?.name || "l'entreprise"} à traiter "${problem}" grâce à ${utilityMechanism.toLowerCase()}, en contribuant à "${mission}".`;
 
       const opportunity: GeneratedOpportunity = {
         id: oppId,
