@@ -122,13 +122,13 @@ class MasterDatabase {
     // 2. ALL 38 MASTER SECTORS
     SECTORS_DATA.forEach(s => this.sectors.set(s.id, s));
 
-    // 3. ALL 12 CREATIVE SKILL CATEGORIES
+    // 3. ALL 9 DIGITAL SKILL CATEGORIES
     SKILL_CATEGORIES_DATA.forEach(c => this.skillCategories.set(c.id, c));
 
-    // 4. ALL 91 MASTER CREATIVE SKILLS
+    // 4. ALL 91 MASTER DIGITAL SKILLS
     CREATIVE_SKILLS_DATA.forEach(sk => this.skills.set(sk.id, sk));
 
-    // 5. CREATIVE TASKS — Seed at least ONE authentic creative task for EVERY single creative skill (91/91 skills)
+    // 5. DIGITAL TASKS — Seed at least ONE authentic digital task for EVERY single digital skill (91/91 skills)
     const defaultSector = SECTORS_DATA[0];
     const defaultCountry = COUNTRIES_DATA[0];
     const defaultCompany: Company = {
@@ -143,12 +143,12 @@ class MasterDatabase {
       description: 'Entreprise technologique et industrielle de pointe.',
       mission_id: 'miss_tech_explain',
       problem_id: 'prob_fin_trust',
-      problem_key_title: 'Optimisation des performances et transformation créative',
+      problem_key_title: 'Optimisation des performances et transformation digitale',
       owner_name: SUPERADMIN_NAME,
       owner_email: SUPERADMIN_EMAIL,
       owner_code: SUPERADMIN_CODE,
       owner_title: 'Superadmin & Propriétaire Légal',
-      tags: ['Innovation', 'Certified'],
+      tags: ['Innovation', 'Certified', 'Digital'],
       status: 'verified',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
@@ -949,14 +949,15 @@ class MasterDatabase {
   }
 
   public getSectorProducts(sectorId?: string): SectorProduct[] {
+    const validProducts = SECTOR_PRODUCTS_DATA.filter(Boolean);
     const products = sectorId
-      ? SECTOR_PRODUCTS_DATA.filter(product => product.sector_id === sectorId)
-      : SECTOR_PRODUCTS_DATA;
+      ? validProducts.filter(product => product.sector_id === sectorId)
+      : validProducts;
     return products;
   }
 
   public getSectorProductById(productId: string): SectorProduct | undefined {
-    return SECTOR_PRODUCTS_DATA.find(product => product.id === productId);
+    return SECTOR_PRODUCTS_DATA.find(product => Boolean(product) && product.id === productId);
   }
 
   public getCountries(): Country[] {
@@ -988,7 +989,7 @@ class MasterDatabase {
   }
 
   /**
-   * Synthesizes and saves a brand-new, unique creative task for EVERY creative skill in the application (91/91 skills).
+   * Synthesizes and saves a brand-new, unique task for EVERY digital skill in the application (91/91 skills).
    */
   public generateTasksForAllSkills(companyId?: string): CreativeTask[] {
     const company = (companyId ? this.companies.get(companyId) : undefined) || Array.from(this.companies.values())[0] || {
@@ -1000,11 +1001,11 @@ class MasterDatabase {
       sector_id: 'sec_tech',
       sector_name: 'Technologies & Systèmes',
       entity_type: 'Scaleup' as const,
-      description: 'Entreprise innovante cherchant une transformation créative complète.',
+      description: 'Entreprise innovante cherchant une transformation digitale complète.',
       problem_id: 'prob_default',
-      problem_key_title: 'Transformation et valorisation des métiers créatifs',
+      problem_key_title: 'Transformation et valorisation des métiers digitaux',
       mission_id: 'miss_default',
-      tags: ['Transformation', 'Métiers Créatifs'],
+      tags: ['Transformation', 'Métiers Digitaux'],
       status: 'verified' as const,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()

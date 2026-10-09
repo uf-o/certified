@@ -162,16 +162,16 @@ const TOUR_STEPS: WalkthroughStepConfig[] = [
     targetFallbackId: 'phase2-ideas-container',
     requiredModule: 'market',
     requiredMarketPhase: 2,
-    titleEn: '6. Select your Creative Skill (91 ICC Matrix)',
-    titleFr: '6. Sélectionner votre Métier Créatif (91 Skills)',
-    subtitleEn: 'Choose your profession: Painter, 3D Sculptor, Architect, Designer...',
-    subtitleFr: 'Choisissez votre métier : Peintre, Sculpteur 3D, Architecte, Designer...',
+    titleEn: '6. Select your Digital Skill (91 Digital Matrix)',
+    titleFr: '6. Sélectionner votre Métier Digital (91 Métiers)',
+    subtitleEn: 'Choose your profession: Front-End, Back-End, Product Designer IoT, SEO...',
+    subtitleFr: 'Choisissez votre métier : Développeur Front-End, Back-End, Product Designer IoT, SEO...',
     descriptionEn:
-      'The platform structures proposals using the international 91-Skill Creative & Cultural Industries matrix. Click any skill chip to tailor the AI concept synthesis.',
+      'The platform structures proposals using the international 91 Digital Skills matrix. Click any skill chip to tailor the AI concept synthesis.',
     descriptionFr:
-      'La plateforme structure les propositions selon la matrice officielle des 91 Métiers des Industries Créatives. Cliquez sur un métier pour adapter la synthèse d’opportunités.',
-    highlightActionEn: 'Select Creative Skill',
-    highlightActionFr: 'Sélectionner un Métier',
+      'La plateforme structure les propositions selon la matrice officielle des 91 Métiers Digitaux. Cliquez sur un métier pour adapter la synthèse d’opportunités.',
+    highlightActionEn: 'Select Digital Skill',
+    highlightActionFr: 'Sélectionner un Métier Digital',
     actionCallback: (app) => {
       if (app.skills && app.skills.length > 0) {
         app.setSelectedSkill(app.skills[0]);

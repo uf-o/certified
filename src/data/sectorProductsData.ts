@@ -286,9 +286,9 @@ export const SECTOR_PRODUCTS_DATA: SectorProduct[] = [
 SECTOR_PRODUCTS_DATA.push(...TRADITIONAL_SECTOR_PRODUCTS);
 
 export function getProductsBySectorId(sectorId: string): SectorProduct[] {
-  return SECTOR_PRODUCTS_DATA.filter(product => product.sector_id === sectorId);
+  return SECTOR_PRODUCTS_DATA.filter(product => Boolean(product) && product.sector_id === sectorId);
 }
 
 export function getSectorProductById(productId: string): SectorProduct | undefined {
-  return SECTOR_PRODUCTS_DATA.find(product => product.id === productId);
+  return SECTOR_PRODUCTS_DATA.find(product => Boolean(product) && product.id === productId);
 }

@@ -293,14 +293,14 @@ export const DataManagementModal: React.FC = () => {
                   <div className="flex items-center space-x-2">
                     <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0" />
                     <div>
-                      <span className="font-black text-[#0F172A] uppercase">{isFr ? "Couverture Métiers Créatifs : " : "Creative Skills Coverage: "}</span>
+                      <span className="font-black text-[#0F172A] uppercase">{isFr ? "Couverture Métiers Digitaux : " : "Digital Skills Coverage: "}</span>
                       <span className="text-[#2563EB] font-bold">
                         {new Set(tasks.map(t => t.skill_id)).size} / {skills.length} {isFr ? "Métiers Couverts" : "Skills Covered"} ({Math.min(100, Math.round((new Set(tasks.map(t => t.skill_id)).size / Math.max(1, skills.length)) * 100))}%)
                       </span>
                     </div>
                   </div>
                   <span className="text-[10px] text-[#64748B]">
-                    {isFr ? "Chaque génération produit une nouvelle tâche créative unique pour chacun des 91 métiers existants." : "Each generation produces a unique creative task for each of the 91 existing skills."}
+                    {isFr ? "Chaque génération produit une nouvelle tâche digitale unique pour chacun des 91 métiers existants." : "Each generation produces a unique digital task for each of the 91 existing skills."}
                   </span>
                 </div>
 

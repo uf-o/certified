@@ -284,7 +284,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
               <span className="text-white font-bold text-sm">38</span>
             </div>
             <div className="bg-[#1E293B] p-2 rounded border border-[#334155]">
-              <span className="text-[#94A3B8] block">CCI SKILLS</span>
+              <span className="text-[#94A3B8] block">DIGITAL SKILLS</span>
               <span className="text-white font-bold text-sm">91</span>
             </div>
           </div>
@@ -411,24 +411,24 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
       phaseCode: 'PHASE 02',
       phaseLabel: 'Ideas Generator',
       phaseRoman: 'ii',
-      title: '6. Select Your Creative Skill',
+      title: '6. Select Your Digital Skill',
       shortLabel: 'Select Skill',
-      subtitle: 'Pick your craft from the 91 Cultural & Creative Industry disciplines',
+      subtitle: 'Pick your craft from the 91 Digital Industry disciplines',
       description:
-        'In Phase 2, open the CCI Skill Selection Matrix. Select your domain (e.g. Visual Arts, Design, Audio, 3D, Architecture) and choose your specific profession (e.g. PAINTER / MURALIST, Graphic Designer, Industrial Modeler, etc.).',
+        'In Phase 2, open the Digital Skill Selection Matrix. Select your domain (e.g. Développement & Tech, Design & UX, Data & IA, Marketing Digital) and choose your specific profession (e.g. Product Designer IoT, Développeur Front-End, Ingénieur MLOps, Data Scientist, etc.).',
       detailedPoints: [
-        'Browse 91 standardized Cultural and Creative Industry (CCI) professions.',
-        'Select your domain tab: e.g. "VISUAL ARTS, FINE ARTS & FINE CRAFTS".',
-        'Click on your specific specialty card: e.g. [PAINTER / MURALIST].'
+        'Browse 91 standardized Digital Industry professions.',
+        'Select your domain tab: e.g. "DÉVELOPPEMENT & TECH", "DATA & IA" or "DESIGN, CRÉATION & UX".',
+        'Click on your specific specialty card: e.g. [PRODUCT DESIGNER IOT] or [INGÉNIEUR MLOPS].'
       ],
-      screenshotLabel: 'Step 6: CCI Skill Selection Matrix — Painter / Muralist Selected',
+      screenshotLabel: 'Step 6: Digital Skill Selection Matrix — Product Designer IoT Selected',
       renderMockup: () => (
         <div className="bg-[#F8FAFC] p-4 rounded-lg border border-[#CBD5E1] shadow-sm font-sans space-y-3">
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
             <span className="text-[10px] font-mono font-bold text-[#2563EB] uppercase">
-              PHASE 02 // CCI MATRIX (91 SKILLS)
+              PHASE 02 // DIGITAL MATRIX (91 SKILLS)
             </span>
-            <span className="text-[10px] font-mono text-[#64748B]">Domain: Visual Arts</span>
+            <span className="text-[10px] font-mono text-[#64748B]">Domain: Design, Création & UX</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -441,11 +441,11 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
               <div className="ring-2 ring-red-500 ring-offset-2 ring-offset-[#F8FAFC] rounded">
                 <div className="bg-white p-3 border-2 border-[#2563EB] shadow space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs text-[#0F172A]">PAINTER / MURALIST</span>
+                    <span className="font-bold text-xs text-[#0F172A]">PRODUCT DESIGNER IOT</span>
                     <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />
                   </div>
                   <p className="text-[11px] text-[#64748B]">
-                    Specialized in large-scale cognitive murals, architectural frescoes, and structural color schemes.
+                    Définit l'apparence visuelle des objets, robots et animaux connectés tout en codant leurs fonctionnalités techniques.
                   </p>
                 </div>
               </div>
@@ -453,9 +453,9 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
 
             {/* Skill Option 2 */}
             <div className="bg-white p-3 border border-[#E2E8F0] opacity-75 space-y-1">
-              <span className="font-bold text-xs text-[#475569]">GRAPHIC DESIGNER</span>
+              <span className="font-bold text-xs text-[#475569]">DÉVELOPPEUR FRONT-END</span>
               <p className="text-[11px] text-[#94A3B8]">
-                Visual identity manuals, vector asset suites, and corporate design tokens.
+                Interfaces réactives ultra-fluides, micro-interactions et intégration web moderne.
               </p>
             </div>
           </div>
@@ -474,7 +474,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
       description:
         'Click the [🔄 REGENERATE 7 CONCEPTS] button. The Certified AI Opportunity Engine performs real-time strategic synthesis crossing the selected enterprise bottleneck with your specific creative craft, formulating 7 distinct, high-value commercial offers.',
       detailedPoints: [
-        'Click [🔄 REGENERATE 7 CONCEPTS] or [⚡ GENERATE FOR ALL 91 CCI SKILLS].',
+        'Click [🔄 REGENERATE 7 CONCEPTS] or [⚡ GENERATE FOR ALL 91 DIGITAL SKILLS].',
         'Watch the synthesis engine align the company bottleneck with your creative deliverables.',
         'You can also export all 7 concepts as an official PDF report using [⬇ DOWNLOAD IDEAS (PDF)].'
       ],

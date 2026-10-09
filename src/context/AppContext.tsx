@@ -1370,7 +1370,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }
   };
 
-  // Generate Fresh Creative Tasks for All 91 Creative Skills
+  // Generate Fresh Digital Tasks for All 91 Digital Skills
   const generateAllSkillsTasks = async (companyId?: string) => {
     try {
       const res = await authFetch('/api/market/generate-all-skills-tasks', {
@@ -1382,7 +1382,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       if (data.success && data.tasks) {
         setTasks(data.tasks);
         await fetchMarketData();
-        addToast('success', 'Tâches Créatives Générées', `91 nouvelles tâches créatives générées pour l’ensemble des métiers.`);
+        addToast('success', 'Tâches Digitales Générées', `${data.tasks.length || 91} nouvelles tâches digitales générées pour l’ensemble des métiers.`);
         return data.tasks;
       } else {
         addToast('error', 'Erreur de Génération', data.error || 'Impossible de générer les tâches pour tous les métiers.');
@@ -1419,9 +1419,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           company_id: selectedCompany.id,
+          company: selectedCompany,
           creative_skill_id: selectedSkill?.id,
-          custom_discipline: customDiscipline,
-          target_product_id: selectedSectorProduct?.id
+          custom_discipline: customDiscipline
         })
       });
       const data = await res.json();

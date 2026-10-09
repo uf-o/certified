@@ -16,6 +16,7 @@ import {
 import { GeneratedOpportunity, OpportunityClassification } from './src/types.js';
 import { getAudioDesignGrammar, AUDIO_DESIGN_GRAMMAR_VERSION } from './src/data/audioDesignGrammar.js';
 import { CraftSectorOpportunityEngine } from './src/data/craftSectorOpportunityEngine.js';
+import { SectorIntelligenceWatchEngine } from './src/server/sectorWatchEngine.js';
 
 dotenv.config();
 
@@ -49,6 +50,9 @@ async function startServer() {
       console.warn('Gemini SDK initialization note:', e);
     }
   }
+
+  // Initialize Autonomous Sector Intelligence & Product Watch Engine (100% Backend)
+  SectorIntelligenceWatchEngine.init(ai);
 
   // ==========================================
   // CERTIFIED-MARKET API ROUTES
@@ -458,63 +462,69 @@ Generate one coherent, original, production-ready instrumental composition lasti
     }
   });
 
-  // AI OPPORTUNITY ENGINE (Generates 7 specialized opportunities with AI reasoning)
+  // AI OPPORTUNITY ENGINE (Generates 7 specialized opportunities with AI reasoning & Sector Intelligence Watch)
   app.post('/api/market/generate-opportunities', async (req, res) => {
     try {
-      const { company_id, creative_skill_id, custom_discipline, target_product_id } = req.body;
+      const { company_id, creative_skill_id, custom_discipline, company: clientProvidedCompany } = req.body;
 
-      const company = masterDb.getCompanyById(company_id);
-      if (!company) {
-        return res.status(404).json({ error: 'Selected company not found.' });
+      let company = masterDb.getCompanyById(company_id);
+      if (!company && clientProvidedCompany) {
+        try {
+          company = masterDb.createCustomCompany(clientProvidedCompany);
+        } catch (e) {
+          console.warn('[Opportunity Engine] Could not register client company in masterDb:', e);
+          company = clientProvidedCompany;
+        }
       }
 
-      const skill = masterDb.getCreativeSkillById(creative_skill_id);
+      if (!company) {
+        return res.status(404).json({ error: 'Selected company not found. Please re-select a dossier.' });
+      }
+
+      const skill = creative_skill_id ? masterDb.getCreativeSkillById(creative_skill_id) : undefined;
       const skillName = skill ? skill.name : (custom_discipline || 'Creative Innovation Discipline');
-      const skillDesc = skill ? skill.description : `Custom discipline focusing on ${custom_discipline}`;
+      const skillDesc = skill ? skill.description : `Custom discipline focusing on ${custom_discipline || 'advanced digital execution'}`;
       const skillCapabilities = skill ? skill.capabilities.join(', ') : 'Bespoke high-level creative execution';
       const skillDeliverables = skill ? skill.typical_deliverables.join(', ') : 'High-impact strategic deliverables';
 
-      const problem = company.problem_title || company.problem_key_title || 'Enterprise scaling friction';
-      const mission = company.mission_title || 'Deliver global category leadership';
+      const problem = company.problem_title || company.problem_key_title || company.problem_solved || 'Enterprise scaling friction';
+      const mission = company.mission_title || company.mission_key_title || 'Deliver global category leadership';
       const sector = company.sector_name || 'Technology';
       const country = company.country_name || 'Global';
-      const targetProduct = target_product_id
-        ? masterDb.getSectorProductById(target_product_id)
-        : undefined;
 
-      if (target_product_id && !targetProduct) {
-        return res.status(404).json({ error: 'Selected sector product not found.' });
-      }
-      if (targetProduct && targetProduct.sector_id !== company.sector_id) {
-        return res.status(400).json({ error: 'Selected sector product does not belong to the company sector.' });
-      }
+      // Récupérer l'intelligence de veille technologique sectorielle en arrière-plan (100% Backend)
+      const sectorWatchContext = SectorIntelligenceWatchEngine.getEnhancedPromptContext(
+        company.sector_id || 'sec_general',
+        problem,
+        skillName
+      );
 
       let opportunities: GeneratedOpportunity[] = [];
 
       // Attempt AI Generation via Gemini if available with multi-model fallback & clean error handling
       if (ai) {
-        const candidateModels = ['gemini-3.7-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
+        const candidateModels = ['gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
         const prompt = `You are the Certified-Market Creative Intelligence & Opportunity Engine.
 Analyze the following enterprise dossier and generate exactly SEVEN (7) distinct, commercially viable, highly specialized product or service opportunities that this specific creative métier / tradecraft can execute for this company.
 
 DOSSIER:
-- Company: ${company.name} (${company.entity_type}, ${country})
+- Company: ${company.name} (${company.entity_type || 'Enterprise'}, ${country})
 - Sector / Activity: ${sector}
-- Company Description: ${company.description}
-- Core Business Problem: ${problem}
-- Strategic Mission: ${mission}
+- Company Description: ${company.description || 'Innovative enterprise'}
+- Core Business Bottleneck / Problem to Solve: ${problem}
+- Strategic Mission & Mandate: ${mission}
 - Selected Creative Craft / Métier: ${skillName}
 - Métier Description: ${skillDesc}
 - Métier Capabilities: ${skillCapabilities}
 - Typical Métier Deliverables: ${skillDeliverables}
 
-${targetProduct ? `TARGET SECTOR PRODUCT — THIS PRODUCT IS THE PRIMARY INNOVATION CHALLENGE:\n- Product ID: ${targetProduct.id}\n- Product: ${targetProduct.name}\n- Sub-category: ${targetProduct.sub_category}\n- Industry: ${targetProduct.industry_name_en}\n- Product Description: ${targetProduct.description}\n- Target Clients: ${targetProduct.target_clients.join(', ')}\n- Core Technical / Operational Touchpoints: ${targetProduct.core_touchpoints.join('; ')}\n- Regulatory Standards / Certifications: ${targetProduct.regulatory_standards.join('; ')}\n- Critical Product Frictions: ${targetProduct.critical_frictions.join('; ')}\n- Business ROI Levers: ${targetProduct.business_roi_levers.join('; ')}\n- Maturity: ${targetProduct.maturity}\n- Product Tags: ${targetProduct.tags.join(', ')}\n` : `TARGET SECTOR PRODUCT:\n- No specific product selected. Generate from the broader company sector and business dossier.\n`}
+${sectorWatchContext}
 
 CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
 1. Generate exactly 7 opportunities.
-2. Each opportunity MUST contain 3 to 4 specific "creative_tasks" that are GENERALLY AND STRICTLY ATTRIBUTED TO THE CHOSEN CREATIVE CRAFT (${skillName}), and meticulously customized to the company's sector (${sector}), problem (${problem}), and mission (${mission}).
+2. Each opportunity MUST contain 3 to 4 specific "creative_tasks" that are GENERALLY AND STRICTLY ATTRIBUTED TO THE CHOSEN CREATIVE CRAFT (${skillName}), and meticulously customized to the company's sector (${sector}), problem/bottleneck (${problem}), and mission (${mission}).
 3. TRADECRAFT EXAMPLES:
-   - Example 1: If company is a bus ticket provider (e.g. Londo in Cameroon, transport sector, problem of physical queues and lack of digital infrastructure) and the craft is Beatmaker / Music Producer:
+   - Example 1: If company is a bus ticket provider (transport sector, problem of physical queues and lack of digital infrastructure) and the craft is Beatmaker / Music Producer:
      -> The creative tasks will be: Composing radio & social media advertising jingles, acoustic UI sonic audio chimes for mobile booking checkout, in-bus travel playlist atmospheres, etc.
    - Example 2: If the same company and the craft is Couturier / Fashion & Textile Designer:
      -> The creative tasks will be: Designing and tailoring travel hostesses & driver uniforms, passenger travel comfort textile kits (branded blankets, neck pillows), bus interior seat upholstery patterns, etc.
@@ -526,7 +536,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
      -> The creative tasks will be: Kinetic travel ad spots comparing queueing vs mobile booking, cinematic route journey videos, 3D animated tutorial for ticket validation, etc.
 4. Ensure each opportunity represents a distinct angle and classification: mix of "TECH PRODUCT", "PHYSICAL PRODUCT", and "SPECIALIZED SERVICE".
 5. Provide realistic scores: innovation_score (75-99), feasibility_score (70-98), impact_potential (80-99).
-${targetProduct ? `6. PRODUCT CONSTRAINT: Every opportunity MUST directly address the selected product "${targetProduct.name}". Use its technical touchpoints, regulatory standards, critical frictions and ROI levers as concrete design constraints. Do not drift toward a generic sector innovation.\n7. PRODUCT DIVERSITY: Keep the seven opportunities distinct while remaining anchored to the same product. Each must identify a different value-creation angle for that product and the selected creative craft.` : ''}`;
+6. SECTOR & BOTTLENECK DEPTH: Ensure each concept addresses the enterprise's real-world sector reality and operational bottleneck with cutting-edge technological solutions, without requiring the user to pick individual product lines.`;
 
         for (const modelName of candidateModels) {
           try {
@@ -684,21 +694,15 @@ ${targetProduct ? `6. PRODUCT CONSTRAINT: Every opportunity MUST directly addres
           const finalOpp: GeneratedOpportunity = {
             ...opp,
             id: `opp_${Date.now()}_${idx + 1}`,
-            company_id: company.id,
-            sector_id: company.sector_id,
-            problem_id: company.problem_id,
-            mission_id: company.mission_id,
+            company_id: company.id || 'comp_default',
+            sector_id: company.sector_id || 'sec_general',
+            problem_id: company.problem_id || 'prob_default',
+            mission_id: company.mission_id || 'miss_default',
             creative_skill_id: creative_skill_id || 'custom',
             generation_context: {
               craft_name: skillName,
               sector_name: sector,
-              country_name: country,
-              target_product_id: targetProduct?.id || null,
-              target_product_name: targetProduct?.name || null,
-              target_product_sub_category: targetProduct?.sub_category || null,
-              target_product_regulatory_standards: targetProduct?.regulatory_standards || [],
-              target_product_critical_frictions: targetProduct?.critical_frictions || [],
-              target_product_business_roi_levers: targetProduct?.business_roi_levers || []
+              country_name: country
             },
             created_at: new Date().toISOString()
           };

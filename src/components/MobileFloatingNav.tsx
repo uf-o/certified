@@ -1,12 +1,12 @@
 import React from 'react';
 import { useApp } from '../context/AppContext.js';
-import { Layers, CreditCard, BookOpen, Compass } from 'lucide-react';
+import { Layers, CreditCard, BookOpen, Compass, Sparkles } from 'lucide-react';
 
 export const MobileFloatingNav: React.FC = () => {
-  const { module, setModule, marketPhase, balances, t, setViewMode, viewMode, language } = useApp() as any;
+  const { module, setModule, marketPhase, balances, residencies, t, setViewMode, viewMode, language } = useApp() as any;
   const isFr = language === 'fr';
   const isLanding = viewMode === 'landing';
-  const ctrBalance = balances?.find((b: any) => b.currency_code === 'CTR')?.balance_formatted || '12,450';
+  const residenciesCount = residencies?.length || 0;
 
   const phaseLabels: Record<number, string> = {
     0: t('phase_0_short', '00. GUIDE'),
@@ -78,18 +78,19 @@ export const MobileFloatingNav: React.FC = () => {
           onClick={() => handleNavigate('app', 'pay')}
           className={`flex-1 relative flex flex-col items-center justify-center py-1.5 px-1 border transition-all cursor-pointer ${
             !isLanding && module === 'pay'
-              ? 'bg-emerald-600 text-white border-emerald-600 shadow-md'
-              : 'bg-[#F8FAFC] text-[#475569] border-[#CBD5E1] hover:border-emerald-500'
+              ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-md'
+              : 'bg-[#F8FAFC] text-[#475569] border-[#CBD5E1] hover:border-[#2563EB]'
           }`}
+          title={isFr ? "Hub de Paiement & Règlements sans frais" : "Pay Hub & Zero-Fee Settlements"}
         >
           <div className="flex items-center space-x-1">
-            <CreditCard className={`w-3.5 h-3.5 ${!isLanding && module === 'pay' ? 'text-white' : 'text-emerald-600'}`} />
+            <CreditCard className={`w-3.5 h-3.5 ${!isLanding && module === 'pay' ? 'text-white' : 'text-[#2563EB]'}`} />
             <span className="font-display font-black text-[11px] tracking-wider uppercase leading-none">
               MONEY
             </span>
           </div>
-          <div className={`mt-0.5 text-[8px] font-mono font-black uppercase px-1 py-0.2 ${!isLanding && module === 'pay' ? 'bg-white text-emerald-700' : 'bg-[#EFF6FF] text-[#2563EB]'} truncate max-w-full`}>
-            {ctrBalance} CTR
+          <div className={`mt-0.5 text-[8px] font-mono font-black uppercase px-1 py-0.2 ${!isLanding && module === 'pay' ? 'bg-white text-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB]'} truncate max-w-full`}>
+            0.00% FRAIS
           </div>
         </button>
 

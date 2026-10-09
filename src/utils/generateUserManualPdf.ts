@@ -190,7 +190,7 @@ export function generateUserManualPdf(lang: 'fr' | 'en' = 'fr'): void {
     {
       num: '02',
       title: 'GÉNÉRATEUR D\'IDÉES (7 CONCEPTS) & EXPORT PDF',
-      desc: 'Sélectionnez un métier créatif parmi les 91 compétences ICC ou saisissez une discipline sur-mesure. Le système génère 7 opportunités distinctes. Cliquez sur « Télécharger les Idées (PDF) » pour obtenir le dossier complet imprimable d\'aide à la décision avant de choisir votre mission.'
+      desc: 'Sélectionnez un métier digital parmi les 91 métiers digitaux ou saisissez une discipline sur-mesure. Le système génère 7 opportunités distinctes. Cliquez sur « Télécharger les Idées (PDF) » pour obtenir le dossier complet imprimable d\'aide à la décision avant de choisir votre mission.'
     },
     {
       num: '03',
@@ -216,7 +216,7 @@ export function generateUserManualPdf(lang: 'fr' | 'en' = 'fr'): void {
     {
       num: '02',
       title: 'IDEA GENERATOR (7 CONCEPTS) & PDF EXPORT',
-      desc: 'Select a creative craft from the 91 CCI skills or specify a custom discipline. The engine generates 7 distinct concepts. Click "Download Ideas (PDF)" to obtain the printable decision-making dossier before selecting your preferred mission.'
+      desc: 'Select a digital craft from the 91 digital skills or specify a custom discipline. The engine generates 7 distinct concepts. Click "Download Ideas (PDF)" to obtain the printable decision-making dossier before selecting your preferred mission.'
     },
     {
       num: '03',

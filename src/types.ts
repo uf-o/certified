@@ -169,6 +169,7 @@ export interface GeneratedOpportunity {
   category: string;
   product_classification: OpportunityClassification;
   creative_skill_angle: string;
+  client_utility?: string; // Direct concrete utility and ROI for the client enterprise
   how_it_solves_problem: string;
   how_it_supports_mission: string;
   key_features: string[];
@@ -210,6 +211,7 @@ export interface UserDossier {
   country_id?: string;
   sector_name?: string;
   skill_name?: string;
+  client_utility?: string;
   mission_alignment?: string;
   problem_addressed?: string;
   opportunity_payload?: any;
@@ -230,6 +232,7 @@ export interface ProjectBrief {
   creative_task?: CreativeTask;
   opportunity: GeneratedOpportunity;
   solution_statement: string;
+  client_utility?: string;
   creator_name: string;
   creator_handle: string;
   estimated_rate_per_hour?: number;
