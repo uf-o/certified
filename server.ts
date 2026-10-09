@@ -427,11 +427,11 @@ Generate one coherent, original, production-ready instrumental composition lasti
           product_classification: base?.product_classification || 'SPECIALIZED SERVICE',
           creative_skill_angle: base?.creative_skill_angle || `Application de ${skill.name} au contexte de ${company.name}.`,
           how_it_solves_problem: outputLanguage === 'French'
-            ? `Utilité pour ce cas précis : pour ${company.name}, dans le secteur ${sector}, cette proposition mobilise le métier ${skill.name} afin de traiter le goulot d’étranglement « ${problem} ». Mise en œuvre concrète : ${base?.how_it_solves_problem || skill.typical_deliverables.slice(0, 3).join(', ')}. La valeur attendue doit être vérifiable dans le contexte réel de l’entreprise.`
-            : `Case-specific utility: for ${company.name} in the ${sector} sector, this proposal applies the ${skill.name} craft to address the bottleneck “${problem}”. Concrete implementation: ${base?.how_it_solves_problem || skill.typical_deliverables.slice(0, 3).join(', ')}. The expected value must be verifiable in the company's actual context.`,
+            ? `Utilité pour ce cas précis : pour ${company.name}, dans le secteur ${sector}, cette proposition mobilise le métier ${skill.name} afin de traiter ${problem}. Mise en œuvre concrète : ${base?.how_it_solves_problem || skill.typical_deliverables.slice(0, 3).join(', ')}. La valeur attendue doit être vérifiable dans le contexte réel de l’entreprise.`
+            : `Case-specific utility: for ${company.name} in the ${sector} sector, this proposal applies the ${skill.name} craft to address ${problem}. Concrete implementation: ${base?.how_it_solves_problem || skill.typical_deliverables.slice(0, 3).join(', ')}. The expected value must be verifiable in the company's actual context.`,
           how_it_supports_mission: outputLanguage === 'French'
-            ? `Contribution à la Strategic Mission « ${mission} » : le livrable proposé par ${skill.name} doit produire un résultat directement relié à cette mission, pour ${company.name}, dans le secteur ${sector}.`
-            : `Contribution to the Strategic Mission “${mission}”: the deliverable created through ${skill.name} must produce an outcome directly tied to this mission for ${company.name} in the ${sector} sector.`,
+            ? `Le livrable réalisé en ${skill.name} doit aider ${company.name}, dans le secteur ${sector}, à atteindre ${mission} par un résultat directement lié à cette mission.`
+            : `The ${skill.name} deliverable must help ${company.name} in the ${sector} sector achieve ${mission} through a directly relevant outcome.`,
           key_features: base?.key_features || skill.typical_deliverables.slice(0, 5),
           target_audience: base?.target_audience || 'Équipes, clients et parties prenantes de l’entreprise',
           visual_concept_description: base?.visual_concept_description || `Direction créative adaptée au secteur ${sector} et au positionnement de ${company.name}.`,
