@@ -170,14 +170,19 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
   const handleNativeShare = async (token: string, linkAmount: number, linkCurr: string) => {
     const url = getFullShareUrl(token);
     const formattedAmount = formatLinkAmount(linkAmount, linkCurr);
+    const senderName = currentUser?.display_name || (isFr ? 'un utilisateur CERTIFIED' : 'a CERTIFIED user');
+    const paymentReason = latestGeneratedLink?.token === token
+      ? (latestGeneratedLink.memo || '')
+      : (userPaymentLinks || []).find((item: any) => item.token === token)?.memo || '';
+    const cleanReason = paymentReason.trim() || (isFr ? 'Paiement envoyé via CERTIFIED' : 'Payment sent via CERTIFIED');
     const shareText = isFr
-      ? `Bonjour ! Voici un virement de ${formattedAmount} via Certified Pay. Cliquez sur ce lien pour réclamer vos fonds immédiatement avec ou sans compte : ${url}`
-      : `Hello! Here is a transfer of ${formattedAmount} via Certified Pay. Click this link to claim your funds instantly with or without an account: ${url}`;
+      ? `Vous recevez un paiement de ${senderName} via CERTIFIED. Motif : ${cleanReason}. Montant : ${formattedAmount}. Ouvrez ce lien pour consulter les détails et accéder au paiement : ${url}`
+      : `You are receiving a payment from ${senderName} via CERTIFIED. Reason: ${cleanReason}. Amount: ${formattedAmount}. Open this link to review the details and access the payment: ${url}`;
 
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `Certified Pay — ${formattedAmount}`,
+          title: `${isFr ? 'Paiement envoyé par' : 'Payment sent by'} ${senderName} — CERTIFIED`,
           text: shareText,
           url
         });
