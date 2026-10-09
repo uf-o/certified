@@ -59,8 +59,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
 
   const isFr = language === 'fr';
 
-  // Always name the selected company's actual bottleneck and strategic mission
-  // in client-utility copy, including AI-generated text that still uses placeholders.
+  // These values come from the selected company's dossier and inform the utility copy.
   const companyBottleneck =
     selectedCompany?.problem_key_title ||
     selectedCompany?.problem_title ||
@@ -77,8 +76,6 @@ export const Phase2IdeasGenerator: React.FC = () => {
       : `Enables ${selectedCompany?.name || "the enterprise"} to address the specific bottleneck “${companyBottleneck}” and directly advance the Strategic Mission “${companyStrategicMission}”. Delivers immediate operational efficiency, modernizes infrastructure, and provides a deployment-ready asset.`;
 
     return (utility || fallback)
-      // Example-company names must never leak into another company's client utility.
-      .replace(/RN Consulting/gi, selectedCompany?.name || (isFr ? "l'entreprise" : "the enterprise"))
       .replace(/the identified bottleneck/gi, `the bottleneck “${companyBottleneck}”`)
       .replace(/its strategic mission/gi, `the Strategic Mission “${companyStrategicMission}”`)
       .replace(/the company's identified bottleneck/gi, `the bottleneck “${companyBottleneck}”`)
