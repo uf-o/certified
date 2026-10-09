@@ -70,12 +70,18 @@ export const Phase2IdeasGenerator: React.FC = () => {
     selectedCompany?.mission_key_title ||
     (isFr ? 'objectif stratégique non précisé dans le dossier' : 'strategic objective not specified in the dossier');
 
-  const getClientUtility = (utility?: string) => {
+  const getClientUtility = (utility?: string, productName?: string) => {
     const fallback = isFr
-      ? `Permet à ${selectedCompany?.name || "l'entreprise"} de traiter explicitement le goulot d'étranglement « ${companyBottleneck} » et de contribuer directement à la mission stratégique « ${companyStrategicMission} ». Génère des gains de productivité immédiats, modernise l'infrastructure et fournit un livrable prêt à être déployé.`
-      : `Enables ${selectedCompany?.name || "the enterprise"} to address the specific bottleneck “${companyBottleneck}” and directly advance the Strategic Mission “${companyStrategicMission}”. Delivers immediate operational efficiency, modernizes infrastructure, and provides a deployment-ready asset.`;
+      ? `Le produit ou service « ${productName || "nom non précisé"} » permet à ${selectedCompany?.name || "l'entreprise"} de traiter le goulot d'étranglement « ${companyBottleneck} » et de contribuer directement à l'objectif consistant à « ${companyStrategicMission} ».`
+      : `The product or service “${productName || "unnamed offering"}” enables ${selectedCompany?.name || "the enterprise"} to address the bottleneck “${companyBottleneck}” and directly contribute to the objective of “${companyStrategicMission}”.`;
 
     return (utility || fallback)
+      .replace(/\bthis solution\b/gi, productName || (isFr ? "ce produit ou service" : "the named product or service"))
+      .replace(/\bthe solution\b/gi, productName || (isFr ? "ce produit ou service" : "the named product or service"))
+      .replace(/\bthis product\b/gi, productName || (isFr ? "ce produit" : "the named product"))
+      .replace(/\bthis service\b/gi, productName || (isFr ? "ce service" : "the named service"))
+      .replace(/\bcette solution\b/gi, productName || "ce produit ou service")
+      .replace(/\bla solution\b/gi, productName || "ce produit ou service")
       .replace(/the identified bottleneck/gi, `the bottleneck “${companyBottleneck}”`)
       .replace(/(?:the company[’\']s|its) strategic mission/gi, `the Strategic Mission “${companyStrategicMission}”`)
       .replace(/the company[’\']s mission/gi, `the Strategic Mission “${companyStrategicMission}”`)
@@ -600,7 +606,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
                     </span>
                   </div>
                   <p className="text-xs text-white leading-relaxed font-sans font-medium pl-6">
-                    {getClientUtility(opp.client_utility)}
+                    {getClientUtility(opp.client_utility, opp.name)}
                   </p>
                 </div>
 
