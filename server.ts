@@ -2207,8 +2207,12 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     const title = 'Payment sent by ' + (link.sender_name || 'a CERTIFIED user') + ' — CERTIFIED';
     const reason = link.memo || 'Payment sent via CERTIFIED';
     const amount = Number(link.amount).toLocaleString('en-US') + ' ' + link.currency;
-    const description = 'Reason: ' + reason + '. Amount: ' + amount + '. Open to review the details.';
-    const origin = req.protocol + '://' + req.get('host');
+    const isFrench = String(req.headers['accept-language'] || '').toLowerCase().startsWith('fr');
+    const description = isFrench
+      ? 'Vous recevez un paiement de ' + (link.sender_name || 'un utilisateur CERTIFIED') + ' via CERTIFIED. Motif : ' + reason + '. Montant : ' + amount + '. Ouvrez le lien pour consulter les détails avant de poursuivre.'
+      : 'You are receiving a payment from ' + (link.sender_name || 'a CERTIFIED user') + ' via CERTIFIED. Reason: ' + reason + '. Amount: ' + amount + '. Open the link to review the details before continuing.';
+    const protocol = String(req.headers['x-forwarded-proto'] || req.protocol).split(',')[0].trim();
+    const origin = protocol + '://' + req.get('host');
     const imageUrl = origin + '/api/pay/payment-link/' + encodeURIComponent(link.token) + '/preview.svg';
     const indexPath = process.env.NODE_ENV === 'production' && fs.existsSync(path.join(process.cwd(), 'dist', 'index.html')) ? path.join(process.cwd(), 'dist', 'index.html') : path.join(process.cwd(), 'index.html');
     try {
