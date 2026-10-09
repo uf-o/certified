@@ -71,30 +71,12 @@ export const Phase2IdeasGenerator: React.FC = () => {
     (isFr ? 'objectif stratégique non précisé dans le dossier' : 'strategic objective not specified in the dossier');
 
   const getClientUtility = (utility?: string, productName?: string) => {
-    const fallback = isFr
-      ? `« ${productName || "Le produit ou service nommé"} » permet à ${selectedCompany?.name || "l'entreprise"} de traiter le goulot d'étranglement « ${companyBottleneck} » grâce à un mécanisme concret et de contribuer directement à « ${companyStrategicMission} ».`
-      : `${productName || "The named product or service"} enables ${selectedCompany?.name || "the enterprise"} to address the bottleneck “${companyBottleneck}” through a concrete mechanism and directly contribute to “${companyStrategicMission}”.`;
+    const conciseUtility = utility?.trim();
+    if (conciseUtility) return conciseUtility;
 
-    return (utility || fallback)
-      .replace(/\bthis solution\b/gi, productName || (isFr ? "ce produit ou service" : "the named product or service"))
-      .replace(/\bthe solution\b/gi, productName || (isFr ? "ce produit ou service" : "the named product or service"))
-      .replace(/\bthis product\b/gi, productName || (isFr ? "ce produit" : "the named product"))
-      .replace(/\bthis service\b/gi, productName || (isFr ? "ce service" : "the named service"))
-      .replace(/\bcette solution\b/gi, productName || "ce produit ou service")
-      .replace(/\bla solution\b/gi, productName || "ce produit ou service")
-      .replace(/(?:the\s+)?identified bottleneck/gi, `the bottleneck “${companyBottleneck}”`)
-      .replace(/identified bottleneck/gi, `bottleneck “${companyBottleneck}”`)
-      .replace(/the bottleneck identified/gi, `the bottleneck “${companyBottleneck}”`)
-      .replace(/the identified challenge/gi, `the bottleneck “${companyBottleneck}”`)
-      .replace(/goulot d’étranglement identifié/gi, `goulot d’étranglement « ${companyBottleneck} »`)
-      .replace(/(?:the company[’\']s|its) strategic mission/gi, `the Strategic Mission “${companyStrategicMission}”`)
-      .replace(/the company[’\']s mission/gi, `the Strategic Mission “${companyStrategicMission}”`)
-      .replace(/(?:support|advance|accelerate|contribute to) the mission/gi, `directly support the Strategic Mission “${companyStrategicMission}”`)
-      .replace(/the company's identified bottleneck/gi, `the bottleneck “${companyBottleneck}”`)
-      .replace(/goulot d'étranglement identifié/gi, `goulot d'étranglement « ${companyBottleneck} »`)
-      .replace(/sa mission stratégique/gi, `la mission stratégique « ${companyStrategicMission} »`)
-      .replace(/la mission de l’entreprise/gi, `la mission stratégique « ${companyStrategicMission} »`)
-      .replace(/(?:soutient|accélère|fait avancer|contribue à) la mission/gi, `contribue directement à la mission stratégique « ${companyStrategicMission} »`);
+    return isFr
+      ? `${productName || "Ce concept"} aide ${selectedCompany?.name || "l’entreprise"} à traiter ${companyBottleneck} grâce à un mécanisme propre à ce concept, avec un effet concret sur ${companyStrategicMission}.`
+      : `${productName || "This concept"} helps ${selectedCompany?.name || "the company"} address ${companyBottleneck} through a mechanism specific to the concept, with a concrete effect on ${companyStrategicMission}.`;
   };
 
   const [selectedCatId, setSelectedCatId] = useState<string>(skillCategories[0]?.id || 'cat_vis');
