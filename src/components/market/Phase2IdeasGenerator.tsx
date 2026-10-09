@@ -77,6 +77,8 @@ export const Phase2IdeasGenerator: React.FC = () => {
       : `Enables ${selectedCompany?.name || "the enterprise"} to address the specific bottleneck “${companyBottleneck}” and directly advance the Strategic Mission “${companyStrategicMission}”. Delivers immediate operational efficiency, modernizes infrastructure, and provides a deployment-ready asset.`;
 
     return (utility || fallback)
+      // Example-company names must never leak into another company's client utility.
+      .replace(/RN Consulting/gi, selectedCompany?.name || (isFr ? "l'entreprise" : "the enterprise"))
       .replace(/the identified bottleneck/gi, `the bottleneck “${companyBottleneck}”`)
       .replace(/its strategic mission/gi, `the Strategic Mission “${companyStrategicMission}”`)
       .replace(/the company's identified bottleneck/gi, `the bottleneck “${companyBottleneck}”`)
