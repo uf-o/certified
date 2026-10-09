@@ -1,22 +1,27 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import path from 'path';
-import {defineConfig} from 'vite';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
 
-export default defineConfig(() => {
-  return {
-    plugins: [react(), tailwindcss()],
-    resolve: {
-      alias: {
-        '@': path.resolve(__dirname, '.'),
-      },
+// Resolve the project root from this config file rather than relying on
+// __dirname, which is not defined in native ESM runtimes used by some previews.
+const projectRoot = path.dirname(fileURLToPath(import.meta.url));
+const disableHmr = process.env.DISABLE_HMR === 'true';
+
+export default defineConfig({
+  root: projectRoot,
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      '@': projectRoot,
     },
-    server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
-    },
-  };
+  },
+  server: {
+    host: '0.0.0.0',
+    // AI Studio can disable HMR while editing to avoid preview flicker.
+    hmr: !disableHmr,
+    // Vite supports null to disable its file watcher in that environment.
+    watch: disableHmr ? null : undefined,
+  },
 });
