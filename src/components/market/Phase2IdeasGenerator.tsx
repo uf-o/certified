@@ -72,8 +72,8 @@ export const Phase2IdeasGenerator: React.FC = () => {
 
   const getClientUtility = (utility?: string, productName?: string) => {
     const fallback = isFr
-      ? `Le produit ou service « ${productName || "nom non précisé"} » permet à ${selectedCompany?.name || "l'entreprise"} de traiter le goulot d'étranglement « ${companyBottleneck} » et de contribuer directement à l'objectif consistant à « ${companyStrategicMission} ».`
-      : `The product or service “${productName || "unnamed offering"}” enables ${selectedCompany?.name || "the enterprise"} to address the bottleneck “${companyBottleneck}” and directly contribute to the objective of “${companyStrategicMission}”.`;
+      ? `Le produit ou service « ${productName || "nom non précisé"} » permet à ${selectedCompany?.name || "l'entreprise"} de traiter le goulot d'étranglement « ${companyBottleneck} » et de contribuer directement à « ${companyStrategicMission} ».`
+      : `The product or service “${productName || "unnamed offering"}” enables ${selectedCompany?.name || "the enterprise"} to address the bottleneck “${companyBottleneck}” and directly contribute to “${companyStrategicMission}”.`;
 
     return (utility || fallback)
       .replace(/\bthis solution\b/gi, productName || (isFr ? "ce produit ou service" : "the named product or service"))
