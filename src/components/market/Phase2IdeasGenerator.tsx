@@ -75,8 +75,8 @@ export const Phase2IdeasGenerator: React.FC = () => {
     if (conciseUtility) return conciseUtility;
 
     return isFr
-      ? `${productName || "Ce concept"} aide ${selectedCompany?.name || "l’entreprise"} à traiter ${companyBottleneck} grâce à un mécanisme propre à ce concept, avec un effet concret sur ${companyStrategicMission}.`
-      : `${productName || "This concept"} helps ${selectedCompany?.name || "the company"} address ${companyBottleneck} through a mechanism specific to the concept, with a concrete effect on ${companyStrategicMission}.`;
+      ? `${productName || "Ce concept"} aide ${selectedCompany?.name || "l’entreprise"} à répondre à ${companyBottleneck} et à faire progresser ${companyStrategicMission}.`
+      : `${productName || "This concept"} helps ${selectedCompany?.name || "the company"} address ${companyBottleneck} and advance ${companyStrategicMission}.`;
   };
 
   const [selectedCatId, setSelectedCatId] = useState<string>(skillCategories[0]?.id || 'cat_vis');
