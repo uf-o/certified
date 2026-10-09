@@ -59,6 +59,31 @@ export const Phase2IdeasGenerator: React.FC = () => {
 
   const isFr = language === 'fr';
 
+  // Always name the selected company's actual bottleneck and strategic mission
+  // in client-utility copy, including AI-generated text that still uses placeholders.
+  const companyBottleneck =
+    selectedCompany?.problem_key_title ||
+    selectedCompany?.problem_title ||
+    selectedCompany?.problem_solved ||
+    (isFr ? 'le défi opérationnel de cette entreprise' : 'the company’s operational bottleneck');
+  const companyStrategicMission =
+    selectedCompany?.mission_title ||
+    selectedCompany?.mission_key_title ||
+    (isFr ? 'la mission stratégique de cette entreprise' : 'the company’s strategic mission');
+
+  const getClientUtility = (utility?: string) => {
+    const fallback = isFr
+      ? `Permet à ${selectedCompany?.name || "l'entreprise"} de traiter explicitement le goulot d'étranglement « ${companyBottleneck} » et de contribuer directement à la mission stratégique « ${companyStrategicMission} ». Génère des gains de productivité immédiats, modernise l'infrastructure et fournit un livrable prêt à être déployé.`
+      : `Enables ${selectedCompany?.name || "the enterprise"} to address the specific bottleneck “${companyBottleneck}” and directly advance the Strategic Mission “${companyStrategicMission}”. Delivers immediate operational efficiency, modernizes infrastructure, and provides a deployment-ready asset.`;
+
+    return (utility || fallback)
+      .replace(/the identified bottleneck/gi, `the bottleneck “${companyBottleneck}”`)
+      .replace(/its strategic mission/gi, `the Strategic Mission “${companyStrategicMission}”`)
+      .replace(/the company's identified bottleneck/gi, `the bottleneck “${companyBottleneck}”`)
+      .replace(/goulot d'étranglement identifié/gi, `goulot d'étranglement « ${companyBottleneck} »`)
+      .replace(/sa mission stratégique/gi, `la mission stratégique « ${companyStrategicMission} »`);
+  };
+
   const [selectedCatId, setSelectedCatId] = useState<string>(skillCategories[0]?.id || 'cat_vis');
   const [useCustomDiscipline, setUseCustomDiscipline] = useState(false);
   const [isGeneratingAllSkills, setIsGeneratingAllSkills] = useState(false);
@@ -572,9 +597,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
                     </span>
                   </div>
                   <p className="text-xs text-white leading-relaxed font-sans font-medium pl-6">
-                    {opp.client_utility || (isFr
-                      ? `Permet à ${selectedCompany.name} d'éliminer le goulot d'étranglement identifié tout en accélérant sa mission stratégique. Génère des gains de productivité immédiats, modernise l'infrastructure et garantit un livrable prêt pour une adoption rapide sur le terrain.`
-                      : `Enables ${selectedCompany.name} to eliminate the identified bottleneck while accelerating its strategic mission. Delivers immediate operational efficiency, modernizes infrastructure, and guarantees a deployment-ready asset.`)}
+                    {getClientUtility(opp.client_utility)}
                   </p>
                 </div>
 
