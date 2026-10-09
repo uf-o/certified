@@ -504,7 +504,7 @@ Generate one coherent, original, production-ready instrumental composition lasti
       const skillCapabilities = skill ? skill.capabilities.join(', ') : 'Bespoke high-level creative execution';
       const skillDeliverables = skill ? skill.typical_deliverables.join(', ') : 'High-impact strategic deliverables';
 
-      const problem = company.problem_title || company.problem_key_title || company.problem_solved || 'Enterprise scaling friction';
+      const problem = company.problem_key_title || company.problem_title || company.problem_solved || 'Enterprise scaling friction';
       const mission = company.mission_title || company.mission_key_title || 'Deliver global category leadership';
       const sector = company.sector_name || 'Technology';
       const country = company.country_name || 'Global';
@@ -559,9 +559,9 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
      -> The creative tasks will be: Modular bus station waiting lounge, modern ticket kiosk architectures, passenger flow layout, etc.
    - Example 5: If the craft is Filmmaker / Motion Designer:
      -> The creative tasks will be: Kinetic travel ad spots comparing queueing vs mobile booking, cinematic route journey videos, 3D animated tutorial for ticket validation, etc.
-4. Ensure each opportunity represents a distinct angle and classification: mix of "TECH PRODUCT", "PHYSICAL PRODUCT", and "SPECIALIZED SERVICE".
+4. Give each opportunity the classification that genuinely fits its specialized craft-based concept. Do not force a mix of product classes when a class is irrelevant to the selected craft.
 5. Provide realistic scores: innovation_score (75-99), feasibility_score (70-98), impact_potential (80-99).
-6. SECTOR & BOTTLENECK DEPTH: Ensure each concept addresses the enterprise's real-world sector reality and operational bottleneck with cutting-edge technological solutions, without requiring the user to pick individual product lines.`;
+6. SECTOR & BOTTLENECK DEPTH: Each concept must address the company's real sector context and operational bottleneck through methods and deliverables appropriate to the selected craft. Use technology only when it genuinely belongs to that craft and use case.`;
 
         for (const modelName of candidateModels) {
           try {
