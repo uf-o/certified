@@ -1285,76 +1285,9 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     }
   });
 
-  // Email + Password Login & Registration API
-  app.post('/api/auth/email-password-login', (req, res) => {
-    try {
-      const { email, password, display_name, mode = 'login' } = req.body;
-      if (!email || typeof email !== 'string' || !email.includes('@')) {
-        return res.status(400).json({ success: false, error: 'Une adresse email valide est requise.' });
-      }
-      if (!password || typeof password !== 'string' || password.length < 3) {
-        return res.status(400).json({ success: false, error: 'Le mot de passe doit comporter au moins 4 caractères.' });
-      }
-
-      const normalizedEmail = email.trim().toLowerCase();
-
-      // Final security check if targeting administrator profile
-      const isTargetingAdmin =
-        normalizedEmail === SUPERADMIN_EMAIL.toLowerCase() ||
-        (display_name && display_name.trim().toLowerCase() === 'certified');
-
-      if (isTargetingAdmin) {
-        if (password !== SUPERADMIN_PASSWORD) {
-          return res.status(401).json({
-            success: false,
-            error: 'Mot de passe administrateur incorrect. Accès refusé.',
-            requires_admin_password: true
-          });
-        }
-      }
-
-      let user = masterDb.getAllUsers().find(u => u.email.toLowerCase() === normalizedEmail);
-
-      if (!user) {
-        // Auto-register new user
-        const newUserId = `usr_email_${Date.now()}`;
-        const generatedCode = `CR-${Math.floor(1000 + Math.random() * 9000)}`;
-        const fallbackName = display_name?.trim() || normalizedEmail.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-
-        user = {
-          id: newUserId,
-          username: normalizedEmail.split('@')[0].replace(/[^a-zA-Z0-9]/g, '.'),
-          display_name: fallbackName,
-          email: normalizedEmail,
-          code: generatedCode,
-          avatar_url: `https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80`,
-          is_verified: true,
-          status: 'active',
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        };
-
-        (masterDb as any).users.set(user.id, user);
-        (masterDb as any).setInitialUserBalance(user.id, 'USD', 500000);   // $5,000.00 USD
-        (masterDb as any).setInitialUserBalance(user.id, 'CTR', 15000);    // 15,000 CTR
-        (masterDb as any).setInitialUserBalance(user.id, 'EUR', 350000);   // 3,500.00 EUR
-        (masterDb as any).setInitialUserBalance(user.id, 'FCFA', 2500000); // 2,500,000 FCFA
-        (masterDb as any).setInitialUserBalance(user.id, 'XAF', 2500000);
-      }
-
-      const balances = masterDb.getUserBalances(user.id);
-      const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
-
-      res.json({
-        success: true,
-        user,
-        balances,
-        ctr_points: ctrBalance,
-        token: createSessionToken(user.id)
-      });
-    } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message || 'Erreur lors de la connexion' });
-    }
+  // Email/password login is retired: account access now uses the private four-digit PIN.
+  app.post('/api/auth/email-password-login', (_req, res) => {
+    res.status(410).json({ success: false, error: 'Email/password sign-in has been retired. Use your private four-digit PIN.' });
   });
 
   // Logout / Terminate Session
