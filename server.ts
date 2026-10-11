@@ -1224,14 +1224,14 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
       else pinAttempts.set(ip, { count: attempt.count + 1, resetAt: attempt.resetAt });
       const lookup = pinLookup(pin);
       const user: any = masterDb.getAllUsers().find((item: any) => item.pin_lookup === lookup);
-      if (!user?.pin_hash || !user.secret_question_id || !user.secret_answer_hash) return res.status(401).json({ success: false, error: 'Code incorrect ou compte sans question secrète configurée.' });
+      if (!user?.pin_hash) return res.status(401).json({ success: false, error: 'Code incorrect ou compte introuvable.' });
       const [salt, storedHash] = String(user.pin_hash).split(':');
       const { scrypt, timingSafeEqual } = await import('node:crypto');
       const computed = await new Promise<Buffer>((resolve, reject) => scrypt(pin + ':' + pinPepper, salt, 64, (err, key) => err ? reject(err) : resolve(key as Buffer)));
       const stored = Buffer.from(storedHash || '', 'hex');
       if (!salt || stored.length !== computed.length || !timingSafeEqual(stored, computed)) return res.status(401).json({ success: false, error: 'Code incorrect ou compte introuvable.' });
       const question = SECRET_QUESTIONS.find(q => q.id === user.secret_question_id);
-      if (!question) return res.status(401).json({ success: false, error: 'Question secrète indisponible pour ce compte.' });
+      if (!question || !user.secret_answer_hash) return res.json({ success: true, needs_setup: true });
       res.json({ success: true, question: { id: question.id, text: question.fr } });
     } catch (err: any) {
       console.error('[PIN challenge] Failed:', err?.message || err);
@@ -1308,13 +1308,24 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
         if (stored.length !== computed.length || !timingSafeEqual(stored, computed)) {
           return res.status(401).json({ success: false, error: 'Code incorrect ou compte introuvable.' });
         }
-        const selectedQuestion = SECRET_QUESTIONS.find(q => q.id === user.secret_question_id);
-        const [answerSalt, answerStoredHash] = String(user.secret_answer_hash || '').split(':');
         const normalizedAnswer = normalizeSecretAnswer(secret_answer);
-        if (!selectedQuestion || secret_question_id !== user.secret_question_id || !answerSalt || normalizedAnswer.length < 1) return res.status(401).json({ success: false, error: 'Réponse secrète incorrecte.' });
-        const answerComputed = Buffer.from(await hashSecretAnswer(normalizedAnswer, answerSalt), 'hex');
-        const answerStored = Buffer.from(answerStoredHash || '', 'hex');
-        if (answerStored.length !== answerComputed.length || !timingSafeEqual(answerStored, answerComputed)) return res.status(401).json({ success: false, error: 'Réponse secrète incorrecte.' });
+        if (mode === 'setup_secret') {
+          const selectedQuestion = SECRET_QUESTIONS.find(q => q.id === secret_question_id);
+          if (!selectedQuestion || normalizedAnswer.length < 2 || normalizedAnswer.length > 200) return res.status(400).json({ success: false, error: 'Choisissez une question secrète et saisissez une réponse d’au moins 2 caractères.' });
+          const answerSalt = randomBytes(16).toString('hex');
+          const answerHash = await hashSecretAnswer(normalizedAnswer, answerSalt);
+          user.secret_question_id = selectedQuestion.id;
+          user.secret_answer_hash = answerSalt + ':' + answerHash;
+          user.updated_at = new Date().toISOString();
+          await (masterDb as any).persistFinancialState?.();
+        } else {
+          const selectedQuestion = SECRET_QUESTIONS.find(q => q.id === user.secret_question_id);
+          const [answerSalt, answerStoredHash] = String(user.secret_answer_hash || '').split(':');
+          if (!selectedQuestion || secret_question_id !== user.secret_question_id || !answerSalt || !normalizedAnswer) return res.status(401).json({ success: false, error: 'Réponse secrète incorrecte.' });
+          const answerComputed = Buffer.from(await hashSecretAnswer(normalizedAnswer, answerSalt), 'hex');
+          const answerStored = Buffer.from(answerStoredHash || '', 'hex');
+          if (answerStored.length !== answerComputed.length || !timingSafeEqual(answerStored, answerComputed)) return res.status(401).json({ success: false, error: 'Réponse secrète incorrecte.' });
+        }
       }
 
       if (!user || user.id === SUPERADMIN_ID || user.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase() || user.display_name.toLowerCase() === 'certified') {
