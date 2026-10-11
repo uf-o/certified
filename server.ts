@@ -1187,129 +1187,101 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     });
   });
 
-  // Google Login Endpoint — only trusts identity verified by Firebase Authentication.
-  app.post('/api/auth/google-login', async (req, res) => {
+  // Google sign-in is retired. The app now uses a private four-digit account PIN.
+  app.post('/api/auth/google-login', (_req, res) => {
+    res.status(410).json({ success: false, error: 'Google sign-in has been retired. Use your private four-digit PIN.' });
+  });
+
+  // PIN login/signup. PINs are never returned to the client; account records and ledger
+  // continue to use the existing persistent storage path.
+  const pinPepper = process.env.PIN_PEPPER || process.env.SESSION_SECRET || 'certified-pin-server-secret';
+  const pinAttempts = new Map<string, { count: number; resetAt: number }>();
+  const pinLookup = (pin: string) => createHash('sha256').update(pinPepper + ':' + pin).digest('hex');
+  const safeUserForClient = (user: any) => {
+    const { pin_hash, pin_lookup, ...safeUser } = user;
+    return safeUser;
+  };
+
+  app.post('/api/auth/pin-login', async (req, res) => {
     try {
-      const { email = '', name = '', avatar_url, admin_password, id_token } = req.body || {};
-      let verifiedEmail = '';
-      let verifiedName = '';
-      let verifiedAvatar = '';
-
-      if (typeof id_token === 'string' && id_token.trim()) {
-        const firebaseApiKey = process.env.FIREBASE_API_KEY || 'AIzaSyBqbBUQk7B_kdtZGefd0zXhaAagUXhcQPc';
-        const verificationResponse = await fetch(
-          `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(firebaseApiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ idToken: id_token })
-          }
-        );
-        const verificationData: any = await verificationResponse.json().catch(() => ({}));
-        const firebaseUser = verificationData?.users?.[0];
-        if (!verificationResponse.ok || !firebaseUser?.email || firebaseUser.emailVerified !== true) {
-          return res.status(401).json({ success: false, error: 'Google identity could not be verified by Firebase. Please try again.' });
-        }
-        verifiedEmail = String(firebaseUser.email).trim().toLowerCase();
-        verifiedName = String(firebaseUser.displayName || name || verifiedEmail.split('@')[0]);
-        verifiedAvatar = String(firebaseUser.photoUrl || avatar_url || '');
-        if (email && String(email).trim().toLowerCase() !== verifiedEmail) {
-          return res.status(401).json({ success: false, error: 'The Google account does not match the submitted email address.' });
-        }
-      } else {
-        // Keep the existing protected administrator login path; never accept an unverified public email.
-        const requestedEmail = String(email || '').trim().toLowerCase();
-        const requestedName = String(name || '').trim().toLowerCase();
-        const isAdminRequest = requestedEmail === SUPERADMIN_EMAIL.toLowerCase() || requestedName === 'certified' || requestedName === SUPERADMIN_NAME.toLowerCase();
-        if (!isAdminRequest || admin_password !== SUPERADMIN_PASSWORD) {
-          return res.status(401).json({ success: false, error: 'Use the Google sign-in button to verify your Google account. Typing an email address alone is not authentication.' });
-        }
-        verifiedEmail = SUPERADMIN_EMAIL.toLowerCase();
-        verifiedName = SUPERADMIN_NAME;
+      const { pin, mode = 'login', display_name } = req.body || {};
+      if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) {
+        return res.status(400).json({ success: false, error: 'Saisissez un code secret composé exactement de 4 chiffres.' });
       }
 
-      const isTargetingAdmin = verifiedEmail === SUPERADMIN_EMAIL.toLowerCase() || verifiedName.trim().toLowerCase() === 'certified';
-      if (isTargetingAdmin && admin_password !== SUPERADMIN_PASSWORD) {
-        return res.status(401).json({
-          success: false,
-          error: 'Mot de passe administrateur requis ou incorrect pour accéder au profil Certified.',
-          requires_admin_password: true
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+      const now = Date.now();
+      const attempt = pinAttempts.get(ip);
+      if (attempt && attempt.resetAt > now && attempt.count >= 10) {
+        return res.status(429).json({ success: false, error: 'Trop de tentatives. Réessayez dans 15 minutes.' });
+      }
+      if (!attempt || attempt.resetAt <= now) pinAttempts.set(ip, { count: 1, resetAt: now + 15 * 60 * 1000 });
+      else pinAttempts.set(ip, { count: attempt.count + 1, resetAt: attempt.resetAt });
+
+      const lookup = pinLookup(pin);
+      let user = masterDb.getAllUsers().find((item: any) => item.pin_lookup === lookup);
+
+      if (mode === 'signup') {
+        if (user) return res.status(409).json({ success: false, error: 'Ce code est déjà utilisé. Choisissez un autre code secret à 4 chiffres.' });
+        const name = typeof display_name === 'string' ? display_name.trim().slice(0, 80) : '';
+        if (!name) return res.status(400).json({ success: false, error: 'Votre nom ou nom de créateur est requis.' });
+        if (name.toLowerCase() === 'certified') return res.status(403).json({ success: false, error: 'Ce nom est réservé.' });
+
+        const userId = 'usr_pin_' + randomBytes(12).toString('hex');
+        const salt = randomBytes(16).toString('hex');
+        const pinHash = await new Promise<string>((resolve, reject) => {
+          import('node:crypto').then(({ scrypt }) => scrypt(pin + ':' + pinPepper, salt, 64, (err, key) => err ? reject(err) : resolve(key.toString('hex'))));
         });
-      }
-
-      let user = masterDb.getAllUsers().find(u => u.email.toLowerCase() === verifiedEmail);
-      if (!user) {
-        const newUserId = `usr_google_${Date.now()}`;
         user = {
-          id: newUserId,
-          username: verifiedEmail.split('@')[0].replace(/[^a-zA-Z0-9]/g, '.'),
-          display_name: verifiedName || 'Google Verified User',
-          email: verifiedEmail,
-          code: `CR-${Math.floor(1000 + Math.random() * 9000)}`,
-          avatar_url: verifiedAvatar || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80',
+          id: userId,
+          username: name.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '') || userId,
+          display_name: name,
+          email: userId + '@pin.certified.local',
+          code: 'CR-' + Math.floor(1000 + Math.random() * 9000),
+          avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
           is_verified: true,
           status: 'active',
+          pin_hash: salt + ':' + pinHash,
+          pin_lookup: lookup,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         };
         (masterDb as any).users.set(user.id, user);
-        (masterDb as any).setInitialUserBalance(user.id, 'CTR', 150000);
-        (masterDb as any).setInitialUserBalance(user.id, 'USD', 4500000);
-        (masterDb as any).setInitialUserBalance(user.id, 'EUR', 3500000);
-        (masterDb as any).setInitialUserBalance(user.id, 'XAF', 12500000);
+        (masterDb as any).setInitialUserBalance(user.id, 'USD', 500000);
+        (masterDb as any).setInitialUserBalance(user.id, 'CTR', 15000);
+        (masterDb as any).setInitialUserBalance(user.id, 'EUR', 350000);
+        (masterDb as any).setInitialUserBalance(user.id, 'FCFA', 2500000);
+        (masterDb as any).setInitialUserBalance(user.id, 'XAF', 2500000);
+        await (masterDb as any).persistFinancialState?.();
+      } else {
+        if (!user) return res.status(401).json({ success: false, error: 'Code incorrect ou compte introuvable.' });
+        // A lookup alone identifies the account; verify the salted hash as a second check.
+        const [salt, storedHash] = String((user as any).pin_hash || '').split(':');
+        if (!salt || !storedHash) return res.status(401).json({ success: false, error: 'Ce compte doit d’abord être associé à un code secret.' });
+        const { scrypt, timingSafeEqual } = await import('node:crypto');
+        const computed = await new Promise<Buffer>((resolve, reject) => scrypt(pin + ':' + pinPepper, salt, 64, (err, key) => err ? reject(err) : resolve(key as Buffer)));
+        const stored = Buffer.from(storedHash, 'hex');
+        if (stored.length !== computed.length || !timingSafeEqual(stored, computed)) {
+          return res.status(401).json({ success: false, error: 'Code incorrect ou compte introuvable.' });
+        }
       }
 
+      if (!user || user.id === SUPERADMIN_ID || user.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase() || user.display_name.toLowerCase() === 'certified') {
+        return res.status(403).json({ success: false, error: 'Le compte administrateur utilise son accès sécurisé dédié.' });
+      }
       const balances = masterDb.getUserBalances(user.id);
-      const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
-      return res.json({ success: true, user, balances, ctr_points: ctrBalance, token: createSessionToken(user.id) });
-    } catch (err: any) {
-      console.error('Firebase Google authentication error:', err);
-      return res.status(502).json({ success: false, error: 'Could not verify Google sign-in with Firebase. Please try again.' });
-    }
-  });
-
-  // Create Independent Custom User Profile / Persona
-  app.post('/api/auth/create-custom-user', (req, res) => {
-    try {
-      const { display_name, email, code, avatar_url, role = 'CREATOR' } = req.body;
-      if (!display_name || !email) {
-        return res.status(400).json({ error: 'Display name and email are required.' });
-      }
-
-      const newUserId = `usr_custom_${Date.now()}`;
-      const generatedCode = code ? (code.startsWith('CR-') ? code : `CR-${code}`) : `CR-${Math.floor(1000 + Math.random() * 9000)}`;
-      const newUser = {
-        id: newUserId,
-        username: email.split('@')[0].replace(/[^a-zA-Z0-9]/g, '.'),
-        display_name: display_name.trim(),
-        email: email.trim().toLowerCase(),
-        code: generatedCode,
-        avatar_url: avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-        is_verified: true,
-        role: role as any,
-        status: 'active' as const,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      };
-
-      (masterDb as any).users.set(newUser.id, newUser);
-      (masterDb as any).setInitialUserBalance(newUser.id, 'CTR', 10000);
-      (masterDb as any).setInitialUserBalance(newUser.id, 'USD', 500000);
-      (masterDb as any).setInitialUserBalance(newUser.id, 'EUR', 300000);
-      (masterDb as any).setInitialUserBalance(newUser.id, 'XAF', 1000000);
-
-      const balances = masterDb.getUserBalances(newUser.id);
-      const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
-
+      const ctrBalance = balances.find((b: any) => b.currency_code === 'CTR')?.balance_minor || 0;
+      await (masterDb as any).persistFinancialState?.();
       res.json({
         success: true,
-        user: newUser,
+        user: safeUserForClient(user),
         balances,
         ctr_points: ctrBalance,
-        token: createSessionToken(newUser.id)
+        token: createSessionToken(user.id)
       });
     } catch (err: any) {
-      res.status(500).json({ error: err.message || 'Failed to create user persona.' });
+      console.error('[PIN auth] Failed:', err?.message || err);
+      res.status(500).json({ success: false, error: 'Impossible de traiter la connexion pour le moment.' });
     }
   });
 
