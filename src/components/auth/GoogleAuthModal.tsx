@@ -50,8 +50,8 @@ export const GoogleAuthModal: React.FC = () => {
   const isFr = language === 'fr';
 
   // Default tab: if user already logged in, show 'profile', otherwise 'google'
-  const [activeTab, setActiveTab] = useState<'profile' | 'google' | 'password' | 'switch'>(
-    currentUser ? 'profile' : 'google'
+  const [activeTab, setActiveTab] = useState<'profile' | 'pin' | 'switch'>(
+    currentUser ? 'profile' : 'pin'
   );
 
   // Email + Password state
@@ -206,7 +206,7 @@ export const GoogleAuthModal: React.FC = () => {
 
   const handleLogout = async () => {
     await logout();
-    setActiveTab('google');
+    setActiveTab('pin');
   };
 
   const handleCopyCode = () => {
@@ -327,27 +327,11 @@ export const GoogleAuthModal: React.FC = () => {
               )}
 
               <button
-                id="tab-btn-auth-google"
-                onClick={() => setActiveTab('google')}
-                className={`flex-1 py-2.5 text-center font-black uppercase tracking-wider transition-colors cursor-pointer border-b-2 flex items-center justify-center space-x-1 ${
-                  activeTab === 'google'
-                    ? 'bg-white text-[#2563EB] border-[#2563EB]'
-                    : 'text-[#64748B] hover:text-[#0F172A] border-transparent'
-                }`}
+                id="tab-btn-auth-pin"
+                onClick={() => setActiveTab('pin')}
+                className={`flex-1 py-2.5 text-center font-black uppercase tracking-wider transition-colors cursor-pointer border-b-2 ${activeTab === 'pin' ? 'bg-white text-[#2563EB] border-[#2563EB]' : 'text-[#64748B] hover:text-[#0F172A] border-transparent'}`}
               >
-                <span>Gmail / Google</span>
-              </button>
-
-              <button
-                id="tab-btn-auth-password"
-                onClick={() => setActiveTab('password')}
-                className={`flex-1 py-2.5 text-center font-black uppercase tracking-wider transition-colors cursor-pointer border-b-2 ${
-                  activeTab === 'password'
-                    ? 'bg-white text-[#2563EB] border-[#2563EB]'
-                    : 'text-[#64748B] hover:text-[#0F172A] border-transparent'
-                }`}
-              >
-                {isFr ? "Email & Mot de Passe" : "Email & Password"}
+                {isFr ? 'Code secret' : 'Private PIN'}
               </button>
 
               {visibleUsers.length > 0 && (
