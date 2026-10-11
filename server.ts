@@ -1187,60 +1187,85 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     });
   });
 
-  // Google Login Endpoint (Isolated Session Token & Verification)
-  app.post('/api/auth/google-login', (req, res) => {
-    const { email = 'admin@certified.app', name = 'Certified', avatar_url, admin_password } = req.body;
+  // Google Login Endpoint — only trusts identity verified by Firebase Authentication.
+  app.post('/api/auth/google-login', async (req, res) => {
+    try {
+      const { email = '', name = '', avatar_url, admin_password, id_token } = req.body || {};
+      let verifiedEmail = '';
+      let verifiedName = '';
+      let verifiedAvatar = '';
 
-    // Final security verification if targeting administrator profile (Certified)
-    const isTargetingAdmin =
-      email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase() ||
-      name.toLowerCase() === 'certified' ||
-      name.toLowerCase() === SUPERADMIN_NAME.toLowerCase();
+      if (typeof id_token === 'string' && id_token.trim()) {
+        const firebaseApiKey = process.env.FIREBASE_API_KEY || 'AIzaSyBqbBUQk7B_kdtZGefd0zXhaAagUXhcQPc';
+        const verificationResponse = await fetch(
+          `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(firebaseApiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken: id_token })
+          }
+        );
+        const verificationData: any = await verificationResponse.json().catch(() => ({}));
+        const firebaseUser = verificationData?.users?.[0];
+        if (!verificationResponse.ok || !firebaseUser?.email || firebaseUser.emailVerified !== true) {
+          return res.status(401).json({ success: false, error: 'Google identity could not be verified by Firebase. Please try again.' });
+        }
+        verifiedEmail = String(firebaseUser.email).trim().toLowerCase();
+        verifiedName = String(firebaseUser.displayName || name || verifiedEmail.split('@')[0]);
+        verifiedAvatar = String(firebaseUser.photoUrl || avatar_url || '');
+        if (email && String(email).trim().toLowerCase() !== verifiedEmail) {
+          return res.status(401).json({ success: false, error: 'The Google account does not match the submitted email address.' });
+        }
+      } else {
+        // Keep the existing protected administrator login path; never accept an unverified public email.
+        const requestedEmail = String(email || '').trim().toLowerCase();
+        const requestedName = String(name || '').trim().toLowerCase();
+        const isAdminRequest = requestedEmail === SUPERADMIN_EMAIL.toLowerCase() || requestedName === 'certified' || requestedName === SUPERADMIN_NAME.toLowerCase();
+        if (!isAdminRequest || admin_password !== SUPERADMIN_PASSWORD) {
+          return res.status(401).json({ success: false, error: 'Use the Google sign-in button to verify your Google account. Typing an email address alone is not authentication.' });
+        }
+        verifiedEmail = SUPERADMIN_EMAIL.toLowerCase();
+        verifiedName = SUPERADMIN_NAME;
+      }
 
-    if (isTargetingAdmin) {
-      if (!admin_password || admin_password !== SUPERADMIN_PASSWORD) {
+      const isTargetingAdmin = verifiedEmail === SUPERADMIN_EMAIL.toLowerCase() || verifiedName.trim().toLowerCase() === 'certified';
+      if (isTargetingAdmin && admin_password !== SUPERADMIN_PASSWORD) {
         return res.status(401).json({
           success: false,
           error: 'Mot de passe administrateur requis ou incorrect pour accéder au profil Certified.',
           requires_admin_password: true
         });
       }
+
+      let user = masterDb.getAllUsers().find(u => u.email.toLowerCase() === verifiedEmail);
+      if (!user) {
+        const newUserId = `usr_google_${Date.now()}`;
+        user = {
+          id: newUserId,
+          username: verifiedEmail.split('@')[0].replace(/[^a-zA-Z0-9]/g, '.'),
+          display_name: verifiedName || 'Google Verified User',
+          email: verifiedEmail,
+          code: `CR-${Math.floor(1000 + Math.random() * 9000)}`,
+          avatar_url: verifiedAvatar || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80',
+          is_verified: true,
+          status: 'active',
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        };
+        (masterDb as any).users.set(user.id, user);
+        (masterDb as any).setInitialUserBalance(user.id, 'CTR', 150000);
+        (masterDb as any).setInitialUserBalance(user.id, 'USD', 4500000);
+        (masterDb as any).setInitialUserBalance(user.id, 'EUR', 3500000);
+        (masterDb as any).setInitialUserBalance(user.id, 'XAF', 12500000);
+      }
+
+      const balances = masterDb.getUserBalances(user.id);
+      const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
+      return res.json({ success: true, user, balances, ctr_points: ctrBalance, token: createSessionToken(user.id) });
+    } catch (err: any) {
+      console.error('Firebase Google authentication error:', err);
+      return res.status(502).json({ success: false, error: 'Could not verify Google sign-in with Firebase. Please try again.' });
     }
-
-    let user = masterDb.getAllUsers().find(u => u.email.toLowerCase() === email.toLowerCase());
-
-    if (!user) {
-      // If user doesn't exist, auto-register verified user
-      const newUserId = `usr_google_${Date.now()}`;
-      user = {
-        id: newUserId,
-        username: email.split('@')[0].replace(/[^a-zA-Z0-9]/g, '.'),
-        display_name: name || 'Google Verified User',
-        email,
-        code: `CR-${Math.floor(1000 + Math.random() * 9000)}`,
-        avatar_url: avatar_url || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80',
-        is_verified: true,
-        status: 'active',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      };
-      (masterDb as any).users.set(user.id, user);
-      (masterDb as any).setInitialUserBalance(user.id, 'CTR', 150000);
-      (masterDb as any).setInitialUserBalance(user.id, 'USD', 4500000);
-      (masterDb as any).setInitialUserBalance(user.id, 'EUR', 3500000);
-      (masterDb as any).setInitialUserBalance(user.id, 'XAF', 12500000);
-    }
-
-    const balances = masterDb.getUserBalances(user.id);
-    const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
-
-    res.json({
-      success: true,
-      user,
-      balances,
-      ctr_points: ctrBalance,
-      token: createSessionToken(user.id)
-    });
   });
 
   // Create Independent Custom User Profile / Persona
