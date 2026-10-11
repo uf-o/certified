@@ -1144,6 +1144,13 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   // User Switcher & Auth API (Stateless to client, does not bleed across other users)
   app.post('/api/auth/switch-user', (req, res) => {
     const { user_id, admin_password } = req.body;
+    const currentSessionUserId = getSessionUserId(req);
+    if (!currentSessionUserId) {
+      return res.status(401).json({ success: false, error: 'Veuillez vous connecter avant de changer de profil.' });
+    }
+    if (String(user_id || '') !== currentSessionUserId && admin_password !== SUPERADMIN_PASSWORD) {
+      return res.status(403).json({ success: false, error: 'Le changement vers un autre compte est bloqué pour protéger les sessions privées. Déconnectez-vous puis authentifiez-vous avec le compte voulu.' });
+    }
     if (!user_id) {
       return res.status(400).json({ error: 'User ID is required' });
     }
@@ -1232,7 +1239,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
       user,
       balances,
       ctr_points: ctrBalance,
-      token: `certified_jwt_token_${user.id}_${Date.now()}`
+      token: createSessionToken(user.id)
     });
   });
 
@@ -1346,7 +1353,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
         user,
         balances,
         ctr_points: ctrBalance,
-        token: `certified_jwt_token_${user.id}_${Date.now()}`
+        token: createSessionToken(user.id)
       });
     } catch (err: any) {
       res.status(500).json({ success: false, error: err.message || 'Erreur lors de la connexion' });
