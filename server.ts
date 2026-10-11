@@ -1425,7 +1425,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   });
 
   app.get('/api/pay/users', (req, res) => {
-    res.json({ users: masterDb.getAllUsers() });
+    res.json({ users: masterDb.getAllUsers().map((user: any) => safeUserForClient(user)) });
   });
 
   app.get('/api/pay/lookup', (req, res) => {
@@ -1435,11 +1435,11 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     }
     const userByUsername = masterDb.getUserByUsername(query);
     if (userByUsername) {
-      return res.json({ found: true, user: userByUsername });
+      return res.json({ found: true, user: safeUserForClient(userByUsername) });
     }
     const userByCode = masterDb.getUserByCode(query);
     if (userByCode) {
-      return res.json({ found: true, user: userByCode });
+      return res.json({ found: true, user: safeUserForClient(userByCode) });
     }
     res.json({ found: false, message: `No user found matching "${query}".` });
   });
@@ -1766,7 +1766,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   app.get('/api/network/users', (req, res) => {
     const q = String(req.query.q || '').trim().toLowerCase();
     const users = masterDb.getAllUsers().filter((u:any) => !q || [u.display_name,u.username,u.code,u.email].some((v:any)=>String(v||'').toLowerCase().includes(q)));
-    res.json({ success:true, users });
+    res.json({ success:true, users: users.map((user: any) => safeUserForClient(user)) });
   });
 
   app.get('/api/network/links', (req, res) => {
