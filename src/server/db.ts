@@ -1311,6 +1311,7 @@ class MasterDatabase {
       updated_at: new Date().toISOString()
     };
     this.projectBudgets.set(projectId, budget);
+    void this.persistFinancialState();
     return budget;
   }
 
@@ -1848,6 +1849,7 @@ class MasterDatabase {
 
     this.paymentLinks.set(token, paymentLink);
     this.paymentLinks.set(linkId, paymentLink);
+    void this.persistFinancialState();
 
     this.logAudit('PAYMENT_LINK_CREATED', sender.id, `Created ${amount}$ payment link ${linkId} (token: ${token})`);
 
