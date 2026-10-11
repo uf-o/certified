@@ -176,8 +176,13 @@ export const GoogleAuthModal: React.FC = () => {
         if (!response.ok || !data.success || !data.question) {
           addToast('error', isFr ? 'Connexion impossible' : 'Sign-in failed', data.error || (isFr ? 'Vérifiez votre code.' : 'Check your PIN.'));
         } else {
-          setChallengeQuestion(data.question);
-          setSecretQuestionId(data.question.id);
+          if (data.needs_setup) {
+            setChallengeQuestion({ id: 'setup', text: isFr ? 'Pour protéger votre compte existant, choisissez maintenant une question secrète.' : 'Protect your existing account by choosing a secret question now.' });
+            setSecretQuestionId('first_school');
+          } else {
+            setChallengeQuestion(data.question);
+            setSecretQuestionId(data.question.id);
+          }
           setSecretAnswerInput('');
         }
       } catch (err: any) {
@@ -192,7 +197,8 @@ export const GoogleAuthModal: React.FC = () => {
     }
 
     setIsSubmitting(true);
-    const success = await loginWithPin(pinInput, authMode, displayNameInput.trim() || undefined, authMode === 'signup' ? secretQuestionId : challengeQuestion?.id, secretAnswerInput);
+    const loginMode = authMode === 'signup' ? 'signup' : challengeQuestion?.id === 'setup' ? 'setup_secret' : 'login';
+    const success = await loginWithPin(pinInput, loginMode, displayNameInput.trim() || undefined, authMode === 'signup' || challengeQuestion?.id === 'setup' ? secretQuestionId : challengeQuestion?.id, secretAnswerInput);
     setIsSubmitting(false);
     if (success) {
       setPinInput('');
@@ -497,7 +503,7 @@ export const GoogleAuthModal: React.FC = () => {
                       <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">{isFr ? 'Confirmer le code secret' : 'Confirm your PIN'}</label>
                       <input type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} minLength={4} required value={pinConfirmInput} onChange={e => setPinConfirmInput(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="••••" className="w-full px-3.5 py-3 text-center tracking-[0.6em] text-lg bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] focus:outline-none focus:border-[#2563EB]" />
                     </div>}
-                    {authMode === 'signup' && <div>
+                    {(authMode === 'signup' || challengeQuestion?.id === 'setup') && <div>
                       <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">{isFr ? 'Choisissez votre question secrète' : 'Choose your secret question'}</label>
                       <select required value={secretQuestionId} onChange={e => setSecretQuestionId(e.target.value)} className="w-full px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-xs focus:outline-none focus:border-[#2563EB]">
                         <option value="first_school">{isFr ? 'Quel était le nom de votre première école ?' : 'What was the name of your first school?'}</option>
@@ -519,7 +525,7 @@ export const GoogleAuthModal: React.FC = () => {
                     </div>}
                     {authMode === 'login' && challengeQuestion && <button type="button" onClick={() => { setChallengeQuestion(null); setSecretAnswerInput(''); }} className="text-[10px] text-[#2563EB] underline">{isFr ? 'Recommencer avec un autre code' : 'Start over with another PIN'}</button>}
                     <button type="submit" disabled={isSubmitting} className="w-full py-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-bold uppercase text-xs transition-colors cursor-pointer flex items-center justify-center space-x-2 disabled:opacity-50">
-                      <span>{isSubmitting ? (isFr ? 'Traitement...' : 'Processing...') : authMode === 'signup' ? (isFr ? 'Créer mon compte sécurisé' : 'Create secure account') : (challengeQuestion ? (isFr ? 'Vérifier la réponse et se connecter' : 'Verify answer and sign in') : (isFr ? 'Vérifier mon code' : 'Verify PIN'))}</span><ArrowRight className="w-3.5 h-3.5" />
+                      <span>{isSubmitting ? (isFr ? 'Traitement...' : 'Processing...') : authMode === 'signup' ? (isFr ? 'Créer mon compte sécurisé' : 'Create secure account') : (challengeQuestion?.id === 'setup' ? (isFr ? 'Sécuriser mon compte et me connecter' : 'Secure account and sign in') : challengeQuestion ? (isFr ? 'Vérifier la réponse et se connecter' : 'Verify answer and sign in') : (isFr ? 'Vérifier mon code' : 'Verify PIN'))}</span><ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </form>
                 </div>
