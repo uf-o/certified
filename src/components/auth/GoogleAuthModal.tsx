@@ -147,7 +147,7 @@ export const GoogleAuthModal: React.FC = () => {
   // A session is granted only after both the PIN and the secret answer are verified.
   const handlePinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!/^\\d{4}$/.test(pinInput)) {
+    if (pinInput.length !== 4 || !Array.from(pinInput).every(char => char >= '0' && char <= '9')) {
       addToast('error', isFr ? 'Code invalide' : 'Invalid PIN', isFr ? 'Le code doit contenir exactement 4 chiffres.' : 'Your PIN must contain exactly 4 digits.');
       return;
     }
