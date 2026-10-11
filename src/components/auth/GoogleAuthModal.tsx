@@ -139,12 +139,7 @@ export const GoogleAuthModal: React.FC = () => {
     if (pendingUserId) {
       success = await switchUser(pendingUserId, entered);
     } else {
-      success = await loginWithGoogle(
-        pendingTargetEmail,
-        pendingTargetName,
-        undefined,
-        entered
-      );
+      success = false;
     }
     setIsSubmitting(false);
 
