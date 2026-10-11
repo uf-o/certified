@@ -109,6 +109,7 @@ interface AppContextType {
   sessionToken: string;
   loginWithGoogle: (email?: string, name?: string, avatarUrl?: string, adminPassword?: string, firebaseIdToken?: string) => Promise<boolean>;
   loginWithEmailPassword: (email: string, password: string, displayName?: string, mode?: 'login' | 'signup') => Promise<boolean>;
+  loginWithPin: (pin: string, mode?: 'login' | 'signup', displayName?: string) => Promise<boolean>;
   switchUser: (userId: string, adminPassword?: string) => Promise<boolean>;
   createCustomUser: (userData: { display_name: string; email: string; code?: string; avatar_url?: string; role?: string }) => Promise<boolean>;
   logout: () => Promise<void>;
@@ -1168,6 +1169,54 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       }
     } catch (err: any) {
       addToast('error', 'Erreur d’authentification', err.message);
+      return false;
+    }
+  };
+
+  // Private four-digit PIN login/signup. The server returns the same user, balance,
+  // and workspace payload used by existing account sessions.
+  const loginWithPin = async (
+    pin: string,
+    mode: 'login' | 'signup' = 'login',
+    displayName?: string
+  ): Promise<boolean> => {
+    try {
+      const res = await fetch('/api/auth/pin-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin, mode, display_name: displayName })
+      });
+      const data = await res.json();
+      if (data.success && data.user) {
+        setActiveUserId(data.user.id);
+        activeUserIdRef.current = data.user.id;
+        if (data.token) {
+          setSessionToken(data.token);
+          sessionTokenRef.current = data.token;
+        }
+        try {
+          sessionStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
+          if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
+        } catch (_) {}
+        setCurrentUser(data.user);
+        setBalances(data.balances || []);
+        loadUserWorkspace(data.user.id);
+        await fetchPayDataForSession(data.user.id);
+        await fetchUserDossiers(data.user.id);
+        try { confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } }); } catch (_) {}
+        addToast(
+          'success',
+          mode === 'signup' ? 'Compte créé' : 'Connexion réussie',
+          mode === 'signup'
+            ? 'Votre compte et vos données sont associés à votre code secret.'
+            : `Bienvenue ${data.user.display_name}. Vos soldes et progressions ont été restaurés.`
+        );
+        return true;
+      }
+      addToast('error', mode === 'signup' ? 'Inscription impossible' : 'Connexion impossible', data.error || 'Vérifiez votre code secret.');
+      return false;
+    } catch (err: any) {
+      addToast('error', 'Erreur serveur', err?.message || 'Impossible de joindre le service de connexion.');
       return false;
     }
   };
@@ -2303,6 +2352,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         sessionToken,
         loginWithGoogle,
         loginWithEmailPassword,
+    loginWithPin,
         switchUser,
         createCustomUser,
         logout,
