@@ -1219,7 +1219,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
       else pinAttempts.set(ip, { count: attempt.count + 1, resetAt: attempt.resetAt });
 
       const lookup = pinLookup(pin);
-      let user = masterDb.getAllUsers().find((item: any) => item.pin_lookup === lookup);
+      let user: any = masterDb.getAllUsers().find((item: any) => item.pin_lookup === lookup);
 
       if (mode === 'signup') {
         if (user) return res.status(409).json({ success: false, error: 'Ce code est déjà utilisé. Choisissez un autre code secret à 4 chiffres.' });
