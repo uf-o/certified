@@ -68,12 +68,15 @@ class MasterDatabase {
   private projectBudgets: Map<string, ProjectBudget> = new Map();
   private auditLogs: AuditLog[] = [];
   private activeUserId: string = '';
+  private financialPersistenceReady = false;
 
   constructor() {
     this.seedDatabase();
     this.loadPersistedStorageSync();
     this.initCloudPersistenceAsync();
-    this.initFinancialLedgerAsync();
+    void this.initFinancialLedgerAsync().finally(() => {
+      this.financialPersistenceReady = true;
+    });
   }
 
   private loadPersistedStorageSync() {
@@ -127,6 +130,7 @@ class MasterDatabase {
   }
 
   private async persistFinancialState(): Promise<void> {
+    if (!this.financialPersistenceReady) return;
     const state: Record<string, any[]> = {
       users: Array.from(this.users.values()),
       currencies: Array.from(this.currencies.values()),
