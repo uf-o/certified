@@ -27,7 +27,6 @@ import { CertifiedLearnPage } from './components/tutorial/CertifiedLearnPage.js'
 import { AppWalkthroughTour } from './components/tutorial/AppWalkthroughTour.js';
 import { DesignSystemModal } from './components/admin/DesignSystemModal.js';
 import { CertifiedLandingPage } from './components/landing/CertifiedLandingPage.js';
-import { CertifiedSecurityGate } from './components/security/CertifiedSecurityGate.js';
 import { generateUserManualPdf } from './utils/generateUserManualPdf.js';
 import {
   CheckCircle2,
@@ -533,7 +532,7 @@ class CertifiedErrorBoundary extends React.Component<
 }
 
 const AppContainer: React.FC = () => {
-  const { isAppUnlocked, viewMode, setViewMode, language, setLanguage } = useApp() as any;
+  const { viewMode, setViewMode, language, setLanguage } = useApp() as any;
   const [urlValidateExpenseCode, setUrlValidateExpenseCode] = React.useState<string | null>(null);
 
   React.useEffect(() => {
@@ -545,11 +544,6 @@ const AppContainer: React.FC = () => {
       }
     }
   }, []);
-
-  // Strict Master Access Security Gate: Password required to access the app
-  if (!isAppUnlocked) {
-    return <CertifiedSecurityGate />;
-  }
 
   const expenseToken = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('expense') : null;
   if (expenseToken) {
