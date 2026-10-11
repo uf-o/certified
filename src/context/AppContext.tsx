@@ -1949,10 +1949,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
         addToast(
           'success',
-          language === 'fr' ? `Lien de ${targetAmount} $ Généré !` : `$${targetAmount} Payment Link Generated!`,
+          language === 'fr' ? `Lien de ${targetAmount} ${currency} généré !` : `${targetAmount} ${currency} Payment Link Generated!`,
           language === 'fr'
-            ? `Copiez le lien et envoyez-le à n'importe qui. Les fonds seront crédités dès l'inscription ou la connexion !`
-            : `Copy the link and send it to anyone. The funds will be credited upon sign-up or login!`
+            ? `Copiez le lien et envoyez-le à n'importe qui. Les fonds seront crédités après conversion en USD au taux disponible, tout en conservant la devise ${currency} sur la fiche de paiement.`
+            : `Copy the link and send it to anyone. The amount will be converted to USD for the recipient's primary balance while the payment details retain ${currency}.`
         );
         return data.link;
       } else {
