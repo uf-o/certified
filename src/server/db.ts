@@ -1844,7 +1844,7 @@ class MasterDatabase {
       sender_email: sender.email,
       amount,
       currency,
-      memo: memo && memo.trim() !== '' ? memo.trim() : `Avoir de bienvenue de ${amount}$ Certified Pay`,
+      memo: memo && memo.trim() !== '' ? memo.trim() : `Avoir de bienvenue de ${amount} ${currency} Certified Pay`,
       status: 'active',
       created_at: new Date().toISOString()
     };
@@ -1896,7 +1896,7 @@ class MasterDatabase {
     if (link.status === 'claimed') {
       return {
         success: false,
-        error: `Ce lien de ${link.amount} $ a déjà été réclamé et crédité sur le compte de ${link.claimed_by_name || 'un utilisateur'}.`
+        error: `Ce lien de ${link.amount} ${link.currency} a déjà été réclamé et crédité sur le compte de ${link.claimed_by_name || 'un utilisateur'}.`
       };
     }
 
@@ -1911,20 +1911,32 @@ class MasterDatabase {
       Array.from(this.users.values()).find(u => u.email?.toLowerCase() === recipientUserId.toLowerCase() || u.id.endsWith(recipientUserId));
 
     if (!recipient) {
-      return { success: false, error: 'Compte destinataire non trouvé. Veuillez vous inscrire ou vous connecter pour recevoir vos 1 000 $.' };
+      return { success: false, error: `Compte destinataire non trouvé. Veuillez vous inscrire ou vous connecter pour recevoir ${link.amount} ${link.currency}.` };
     }
 
-    const curr = this.currencies.get(link.currency) || this.currencies.get('USD') || {
-      id: 'USD',
-      decimals: 2
-    };
-    const factor = Math.pow(10, (curr as any).decimals || 2);
-    const amountMinor = Math.round(link.amount * factor);
+    const curr = this.currencies.get(link.currency);
+    const usdCurrency = this.currencies.get('USD');
+    if (!curr || !usdCurrency) {
+      return { success: false, error: `Devise non prise en charge pour ce paiement : ${link.currency}.` };
+    }
 
-    // Credit recipient account
+    // Convert the received amount into the account's USD reference balance using
+    // the currency matrix. The original amount/currency remain on the payment link
+    // and transaction source fields so the recipient's payment sheet stays faithful.
+    const rateToUsd = this.getRate(link.currency, 'USD');
+    if (!rateToUsd || !Number.isFinite(rateToUsd.rate) || rateToUsd.rate <= 0) {
+      return { success: false, error: `Taux de change indisponible pour ${link.currency} vers USD. Réessayez plus tard.` };
+    }
+    const sourceFactor = Math.pow(10, curr.decimals || 2);
+    const usdFactor = Math.pow(10, usdCurrency.decimals || 2);
+    const sourceAmountMinor = Math.round(link.amount * sourceFactor);
+    const amountUsd = link.amount * rateToUsd.rate;
+    const amountUsdMinor = Math.round(amountUsd * usdFactor);
+
+    // Credit the recipient's primary USD balance with the converted equivalent.
     const recipientMap = this.balances.get(recipient.id) || new Map<string, number>();
-    const currentBal = recipientMap.get(link.currency) || 0;
-    recipientMap.set(link.currency, currentBal + amountMinor);
+    const currentUsdBalanceMinor = recipientMap.get('USD') || 0;
+    recipientMap.set('USD', currentUsdBalanceMinor + amountUsdMinor);
     this.balances.set(recipient.id, recipientMap);
 
     // Mark link as claimed
@@ -1948,10 +1960,10 @@ class MasterDatabase {
       recipient_code: recipient.code,
       recipient_email: recipient.email,
       source_currency: link.currency,
-      destination_currency: link.currency,
+      destination_currency: 'USD',
       source_amount: link.amount,
-      destination_amount: link.amount,
-      exchange_rate: 1.0,
+      destination_amount: amountUsd,
+      exchange_rate: rateToUsd.rate,
       fee_amount: 0.0,
       fee_currency: link.currency,
       memo: link.memo ? link.memo : `Réception de virement par lien (${link.amount} ${link.currency}) envoyé par ${link.sender_name} (${link.sender_code})`,
@@ -1960,7 +1972,13 @@ class MasterDatabase {
         payment_link_id: link.id,
         claim_token: link.token,
         type: 'LINK_CLAIM_CUSTOM',
-        note: 'Paiement direct inter-utilisateurs Certified'
+        original_currency: link.currency,
+        original_amount: link.amount,
+        credited_currency: 'USD',
+        credited_amount_usd: amountUsd,
+        exchange_rate_to_usd: rateToUsd.rate,
+        exchange_rate_updated_at: rateToUsd.last_updated,
+        note: 'Paiement reçu dans la devise du lien, puis converti en USD pour le solde de référence.'
       },
       created_at: new Date().toISOString()
     };
@@ -1969,7 +1987,7 @@ class MasterDatabase {
     void PersistedStorageManager.appendFinancialTransaction(tx);
     const receipt = this.createReceiptFromTransaction(tx);
 
-    this.logAudit('PAYMENT_LINK_CLAIMED', recipient.id, `Claimed ${link.amount} ${link.currency} from link ${link.id} sent by ${link.sender_name} (Tx: ${txId})`);
+    this.logAudit('PAYMENT_LINK_CLAIMED', recipient.id, `Claimed ${link.amount} ${link.currency} (credited as ${amountUsd.toFixed(2)} USD at ${rateToUsd.rate}) from link ${link.id} sent by ${link.sender_name} (Tx: ${txId})`);
 
     return { success: true, link, transaction: tx, receipt };
   }
