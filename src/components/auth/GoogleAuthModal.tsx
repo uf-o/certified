@@ -23,7 +23,7 @@ import {
   Coins
 } from 'lucide-react';
 
-const ADMIN_SECURITY_PASSWORD = 'y1905R3108@';
+// Administrator credentials are verified by the server, never by a client-side hardcoded secret.
 
 export const GoogleAuthModal: React.FC = () => {
   const {
@@ -62,6 +62,9 @@ export const GoogleAuthModal: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinConfirmInput, setPinConfirmInput] = useState('');
+  const [secretQuestionId, setSecretQuestionId] = useState('first_school');
+  const [secretAnswerInput, setSecretAnswerInput] = useState('');
+  const [challengeQuestion, setChallengeQuestion] = useState<{ id: string; text: string } | null>(null);
   const [isCopiedCode, setIsCopiedCode] = useState(false);
 
   // Loading state
@@ -122,18 +125,6 @@ export const GoogleAuthModal: React.FC = () => {
       return;
     }
 
-    if (entered !== ADMIN_SECURITY_PASSWORD) {
-      setAdminPasswordError(
-        isFr ? 'Mot de passe administrateur incorrect. Accès refusé.' : 'Incorrect password. Access denied.'
-      );
-      addToast(
-        'error',
-        isFr ? 'Accès Refusé' : 'Access Denied',
-        isFr ? 'Le mot de passe administrateur est incorrect.' : 'The administrator password is incorrect.'
-      );
-      return;
-    }
-
     setIsSubmitting(true);
     let success = false;
     if (pendingUserId) {
@@ -153,10 +144,10 @@ export const GoogleAuthModal: React.FC = () => {
     }
   };
 
-  // Private four-digit PIN authentication.
+  // A session is granted only after both the PIN and the secret answer are verified.
   const handlePinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!/^\d{4}$/.test(pinInput)) {
+    if (!/^\\d{4}$/.test(pinInput)) {
       addToast('error', isFr ? 'Code invalide' : 'Invalid PIN', isFr ? 'Le code doit contenir exactement 4 chiffres.' : 'Your PIN must contain exactly 4 digits.');
       return;
     }
@@ -169,13 +160,45 @@ export const GoogleAuthModal: React.FC = () => {
         addToast('error', isFr ? 'Codes différents' : 'PINs do not match', isFr ? 'Les deux codes doivent être identiques.' : 'The two PINs must match.');
         return;
       }
+      if (secretAnswerInput.trim().length < 2) {
+        addToast('error', isFr ? 'Réponse requise' : 'Secret answer required', isFr ? 'Votre réponse doit contenir au moins 2 caractères.' : 'Your answer must contain at least 2 characters.');
+        return;
+      }
+    } else if (!challengeQuestion) {
+      setIsSubmitting(true);
+      try {
+        const response = await fetch('/api/auth/pin-challenge', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin: pinInput })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success || !data.question) {
+          addToast('error', isFr ? 'Connexion impossible' : 'Sign-in failed', data.error || (isFr ? 'Vérifiez votre code.' : 'Check your PIN.'));
+        } else {
+          setChallengeQuestion(data.question);
+          setSecretQuestionId(data.question.id);
+          setSecretAnswerInput('');
+        }
+      } catch (err: any) {
+        addToast('error', isFr ? 'Erreur serveur' : 'Server error', err?.message || 'Could not verify PIN.');
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    } else if (!secretAnswerInput.trim()) {
+      addToast('error', isFr ? 'Réponse requise' : 'Answer required', isFr ? 'Répondez à votre question secrète.' : 'Answer your secret question.');
+      return;
     }
+
     setIsSubmitting(true);
-    const success = await loginWithPin(pinInput, authMode, displayNameInput.trim() || undefined);
+    const success = await loginWithPin(pinInput, authMode, displayNameInput.trim() || undefined, authMode === 'signup' ? secretQuestionId : challengeQuestion?.id, secretAnswerInput);
     setIsSubmitting(false);
     if (success) {
       setPinInput('');
       setPinConfirmInput('');
+      setSecretAnswerInput('');
+      setChallengeQuestion(null);
       setShowGoogleAuthModal(false);
     }
   };
@@ -454,12 +477,12 @@ export const GoogleAuthModal: React.FC = () => {
                 <div className="space-y-4 animate-in fade-in duration-150">
                   <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E3A8A] text-xs">
                     <p className="font-bold flex items-center space-x-1.5"><ShieldCheck className="w-4 h-4" /><span>{isFr ? 'Votre code secret personnel' : 'Your private account PIN'}</span></p>
-                    <p className="text-[11px] mt-1">{isFr ? 'Choisissez un code unique de 4 chiffres. Il retrouvera votre compte, vos soldes, vos transactions et vos progressions.' : 'Choose a unique 4-digit code to access your account, balances, transactions, and progress.'}</p>
+                    <p className="text-[11px] mt-1">{isFr ? 'Choisissez un code de 4 chiffres et une question secrète dont vous seul connaissez la réponse.' : 'Choose a unique 4-digit PIN and a secret question only you can answer.'}</p>
                     <p className="text-[10px] font-bold mt-2 text-red-700">{isFr ? 'Un code à 4 chiffres est moins sûr qu’un mot de passe. Ne le partagez jamais.' : 'A 4-digit PIN is less secure than a password. Never share it.'}</p>
                   </div>
                   <div className="flex bg-[#F1F5F9] p-1 border border-[#CBD5E1]">
-                    <button type="button" onClick={() => { setAuthMode('login'); setPinInput(''); setPinConfirmInput(''); }} className={`flex-1 py-1.5 text-center font-black uppercase text-[10px] ${authMode === 'login' ? 'bg-white text-[#2563EB]' : 'text-[#64748B]'}`}>{isFr ? 'Se connecter' : 'Sign in'}</button>
-                    <button type="button" onClick={() => { setAuthMode('signup'); setPinInput(''); setPinConfirmInput(''); }} className={`flex-1 py-1.5 text-center font-black uppercase text-[10px] ${authMode === 'signup' ? 'bg-white text-[#2563EB]' : 'text-[#64748B]'}`}>{isFr ? 'Créer un compte' : 'Create account'}</button>
+                    <button type="button" onClick={() => { setAuthMode('login'); setPinInput(''); setPinConfirmInput(''); setSecretAnswerInput(''); setChallengeQuestion(null); }} className={`flex-1 py-1.5 text-center font-black uppercase text-[10px] ${authMode === 'login' ? 'bg-white text-[#2563EB]' : 'text-[#64748B]'}`}>{isFr ? 'Se connecter' : 'Sign in'}</button>
+                    <button type="button" onClick={() => { setAuthMode('signup'); setPinInput(''); setPinConfirmInput(''); setSecretAnswerInput(''); setChallengeQuestion(null); }} className={`flex-1 py-1.5 text-center font-black uppercase text-[10px] ${authMode === 'signup' ? 'bg-white text-[#2563EB]' : 'text-[#64748B]'}`}>{isFr ? 'Créer un compte' : 'Create account'}</button>
                   </div>
                   <form onSubmit={handlePinSubmit} className="space-y-3">
                     {authMode === 'signup' && <div>
@@ -474,8 +497,29 @@ export const GoogleAuthModal: React.FC = () => {
                       <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">{isFr ? 'Confirmer le code secret' : 'Confirm your PIN'}</label>
                       <input type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} minLength={4} required value={pinConfirmInput} onChange={e => setPinConfirmInput(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="••••" className="w-full px-3.5 py-3 text-center tracking-[0.6em] text-lg bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] focus:outline-none focus:border-[#2563EB]" />
                     </div>}
+                    {authMode === 'signup' && <div>
+                      <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">{isFr ? 'Choisissez votre question secrète' : 'Choose your secret question'}</label>
+                      <select required value={secretQuestionId} onChange={e => setSecretQuestionId(e.target.value)} className="w-full px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-xs focus:outline-none focus:border-[#2563EB]">
+                        <option value="first_school">{isFr ? 'Quel était le nom de votre première école ?' : 'What was the name of your first school?'}</option>
+                        <option value="childhood_friend">{isFr ? 'Quel était le prénom de votre meilleur ami d’enfance ?' : 'What was the first name of your childhood best friend?'}</option>
+                        <option value="first_pet">{isFr ? 'Quel était le nom de votre premier animal de compagnie ?' : 'What was the name of your first pet?'}</option>
+                        <option value="memorable_place">{isFr ? 'Quel lieu a une signification particulière pour vous ?' : 'What place has special meaning to you?'}</option>
+                        <option value="family_nickname">{isFr ? 'Quel surnom votre famille vous donnait-elle ?' : 'What nickname did your family give you?'}</option>
+                        <option value="favorite_teacher">{isFr ? 'Quel était le nom de votre professeur préféré ?' : 'What was the name of your favorite teacher?'}</option>
+                        <option value="childhood_street">{isFr ? 'Quel était le nom de votre rue d’enfance ?' : 'What was the name of the street where you grew up?'}</option>
+                      </select>
+                    </div>}
+                    {authMode === 'login' && challengeQuestion && <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E3A8A]">
+                      <p className="font-bold text-[10px] uppercase mb-1">{isFr ? 'Question secrète de votre compte' : 'Your account secret question'}</p>
+                      <p className="text-xs">{challengeQuestion.text}</p>
+                    </div>}
+                    {(authMode === 'signup' || challengeQuestion) && <div>
+                      <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">{isFr ? 'Réponse secrète (gardez-la privée)' : 'Secret answer (keep it private)'}</label>
+                      <input type="password" autoComplete="off" required minLength={2} maxLength={200} value={secretAnswerInput} onChange={e => setSecretAnswerInput(e.target.value)} placeholder={isFr ? 'Votre réponse personnelle' : 'Your personal answer'} className="w-full px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-xs focus:outline-none focus:border-[#2563EB]" />
+                    </div>}
+                    {authMode === 'login' && challengeQuestion && <button type="button" onClick={() => { setChallengeQuestion(null); setSecretAnswerInput(''); }} className="text-[10px] text-[#2563EB] underline">{isFr ? 'Recommencer avec un autre code' : 'Start over with another PIN'}</button>}
                     <button type="submit" disabled={isSubmitting} className="w-full py-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-bold uppercase text-xs transition-colors cursor-pointer flex items-center justify-center space-x-2 disabled:opacity-50">
-                      <span>{isSubmitting ? (isFr ? 'Traitement...' : 'Processing...') : authMode === 'signup' ? (isFr ? 'Créer mon compte avec ce code' : 'Create account with this PIN') : (isFr ? 'Ouvrir mon compte' : 'Open my account')}</span><ArrowRight className="w-3.5 h-3.5" />
+                      <span>{isSubmitting ? (isFr ? 'Traitement...' : 'Processing...') : authMode === 'signup' ? (isFr ? 'Créer mon compte sécurisé' : 'Create secure account') : (challengeQuestion ? (isFr ? 'Vérifier la réponse et se connecter' : 'Verify answer and sign in') : (isFr ? 'Vérifier mon code' : 'Verify PIN'))}</span><ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </form>
                 </div>
