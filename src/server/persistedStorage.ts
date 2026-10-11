@@ -45,6 +45,70 @@ export class PersistedStorageManager {
   private static isSyncingToFirestore = false;
 
   /**
+   * Persist mutable financial state in versioned Firestore chunks so account data
+   * survives ephemeral hosting containers, redeployments, and server restarts.
+   */
+  public static async saveFinancialState(state: Record<string, any[]>): Promise<boolean> {
+    const db = getFirestoreInstance();
+    if (!db) return false;
+    try {
+      const chunkSize = 100;
+      const counts: Record<string, number> = {};
+      const writes: Promise<any>[] = [];
+      for (const [key, rawItems] of Object.entries(state)) {
+        const items = Array.isArray(rawItems) ? rawItems : [];
+        const chunkCount = Math.ceil(items.length / chunkSize);
+        counts[key] = chunkCount;
+        for (let i = 0; i < chunkCount; i++) {
+          writes.push(setDoc(doc(db, 'certified_financial_state', `${key}_${i}`), {
+            key,
+            chunk_index: i,
+            items: items.slice(i * chunkSize, (i + 1) * chunkSize),
+            updated_at: new Date().toISOString()
+          }));
+        }
+      }
+      await Promise.all(writes);
+      await setDoc(doc(db, 'certified_financial_state', 'meta'), {
+        schema_version: 1,
+        chunk_counts: counts,
+        updated_at: new Date().toISOString()
+      });
+      return true;
+    } catch (err) {
+      console.error('[Storage] Error saving financial state snapshot:', err);
+      return false;
+    }
+  }
+
+  /** Restore the latest persisted financial state snapshot from Firestore. */
+  public static async loadFinancialState(): Promise<Record<string, any[]> | null> {
+    const db = getFirestoreInstance();
+    if (!db) return null;
+    try {
+      const metaSnap = await getDoc(doc(db, 'certified_financial_state', 'meta'));
+      if (!metaSnap.exists()) return null;
+      const counts = metaSnap.data().chunk_counts || {};
+      const result: Record<string, any[]> = {};
+      for (const [key, rawCount] of Object.entries(counts)) {
+        const count = Number(rawCount) || 0;
+        const snapshots = await Promise.all(Array.from({ length: count }, (_, i) =>
+          getDoc(doc(db, 'certified_financial_state', `${key}_${i}`))
+        ));
+        result[key] = snapshots.flatMap(snapshot => {
+          if (!snapshot.exists()) return [];
+          const items = snapshot.data().items;
+          return Array.isArray(items) ? items : [];
+        });
+      }
+      return result;
+    } catch (err) {
+      console.error('[Storage] Error loading financial state snapshot:', err);
+      return null;
+    }
+  }
+
+  /**
    * Append a financial transaction to the immutable cloud ledger.
    * Existing transaction IDs are never overwritten.
    */
