@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { auth } from '../../lib/firebase.js';
 import { useApp } from '../../context/AppContext.js';
 import { OfficialCertificationBadge } from '../OfficialCertificationBadge.js';
 import { AdminVerificationView } from './AdminVerificationView.js';
@@ -54,10 +56,6 @@ export const GoogleAuthModal: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'profile' | 'google' | 'password' | 'switch'>(
     currentUser ? 'profile' : 'google'
   );
-
-  // Google SSO state
-  const [googleEmail, setGoogleEmail] = useState('');
-  const [googleName, setGoogleName] = useState('');
 
   // Email + Password state
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
@@ -161,46 +159,41 @@ export const GoogleAuthModal: React.FC = () => {
     }
   };
 
-  // Google / Gmail SSO login handler
-  const handleGoogleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const emailTrimmed = googleEmail.trim();
-    const nameTrimmed = googleName.trim();
-
-    if (!emailTrimmed || !emailTrimmed.includes('@')) {
-      addToast(
-        'error',
-        isFr ? 'Adresse Email Invalide' : 'Invalid Email',
-        isFr ? 'Veuillez saisir une adresse email Gmail ou Google valide.' : 'Please enter a valid Google email.'
-      );
-      return;
-    }
-
-    // Intercept if targeting administrator profile
-    if (emailTrimmed.toLowerCase() === 'admin@certified.app' || nameTrimmed.toLowerCase() === 'certified') {
-      handleInitiateAdminVerification(emailTrimmed, nameTrimmed || 'Certified', 'usr_google_jeanchristophe');
-      return;
-    }
-
-    setIsSubmitting(true);
-    const fallbackName = nameTrimmed || emailTrimmed.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-    const success = await loginWithGoogle(emailTrimmed, fallbackName);
-    setIsSubmitting(false);
-
-    if (success) {
-      setShowGoogleAuthModal(false);
-    }
-  };
-
-  // Quick 1-click Google popup simulator
+  // Real Google sign-in through Firebase Authentication.
   const handleQuickGoogleSSO = async () => {
-    const defaultGoogleEmail = googleEmail.trim() || 'user.certified@gmail.com';
-    const defaultGoogleName = googleName.trim() || 'Utilisateur Google';
     setIsSubmitting(true);
-    const success = await loginWithGoogle(defaultGoogleEmail, defaultGoogleName);
-    setIsSubmitting(false);
-    if (success) {
-      setShowGoogleAuthModal(false);
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const result = await signInWithPopup(auth, provider);
+      const idToken = await result.user.getIdToken();
+      const success = await loginWithGoogle(
+        result.user.email || '',
+        result.user.displayName || result.user.email?.split('@')[0] || 'Google user',
+        result.user.photoURL || undefined,
+        undefined,
+        idToken
+      );
+      if (success) setShowGoogleAuthModal(false);
+    } catch (error: any) {
+      const code = error?.code || '';
+      let message = isFr
+        ? 'La connexion Google a échoué. Vérifiez que Google est activé dans Firebase Authentication.'
+        : 'Google sign-in failed. Check that Google is enabled in Firebase Authentication.';
+      if (code === 'auth/popup-closed-by-user') {
+        message = isFr ? 'La fenêtre Google a été fermée avant la connexion.' : 'The Google sign-in window was closed before signing in.';
+      } else if (code === 'auth/unauthorized-domain') {
+        message = isFr
+          ? 'Ce domaine doit être ajouté aux domaines autorisés dans Firebase Authentication.'
+          : 'This domain must be added to the authorized domains in Firebase Authentication.';
+      } else if (code === 'auth/operation-not-allowed') {
+        message = isFr
+          ? 'La connexion Google n’est pas activée dans Firebase Authentication.'
+          : 'Google sign-in is not enabled in Firebase Authentication.';
+      }
+      addToast('error', isFr ? 'Connexion Google impossible' : 'Google sign-in failed', message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -569,54 +562,11 @@ export const GoogleAuthModal: React.FC = () => {
                     </span>
                   </button>
 
-                  <div className="relative flex items-center justify-center my-3">
-                    <div className="border-t border-[#E2E8F0] w-full" />
-                    <span className="bg-white px-3 text-[10px] uppercase font-bold text-[#64748B] absolute">
-                      {isFr ? "Ou saisissez votre adresse Gmail" : "Or enter your Gmail address"}
-                    </span>
-                  </div>
-
-                  {/* Gmail Direct Input Form */}
-                  <form onSubmit={handleGoogleSubmit} className="space-y-3">
-                    <div>
-                      <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">
-                        {isFr ? "Adresse Gmail (@gmail.com)" : "Gmail Address (@gmail.com)"}
-                      </label>
-                      <div className="relative">
-                        <Mail className="w-4 h-4 text-[#94A3B8] absolute left-3 top-2.5" />
-                        <input
-                          type="email"
-                          required
-                          value={googleEmail}
-                          onChange={e => setGoogleEmail(e.target.value)}
-                          placeholder="votre.nom@gmail.com"
-                          className="w-full pl-9 pr-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] placeholder-[#94A3B8] text-xs focus:outline-none focus:border-[#2563EB]"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">
-                        {isFr ? "Nom Complet / Nom d'Utilisateur (Optionnel)" : "Full Name / Display Name (Optional)"}
-                      </label>
-                      <input
-                        type="text"
-                        value={googleName}
-                        onChange={e => setGoogleName(e.target.value)}
-                        placeholder={isFr ? "ex: Marc Vincent" : "e.g. Marc Vincent"}
-                        className="w-full px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] placeholder-[#94A3B8] text-xs focus:outline-none focus:border-[#2563EB]"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-bold uppercase text-xs transition-colors cursor-pointer flex items-center justify-center space-x-2 disabled:opacity-50"
-                    >
-                      <span>{isFr ? "Connecter mon Compte Gmail" : "Connect My Gmail Account"}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </form>
+                  <p className="text-[10px] text-[#64748B] text-center">
+                    {isFr
+                      ? 'Pour protéger votre compte, l’adresse Google est vérifiée directement par Google. Pour une connexion classique, utilisez l’onglet « Email & Mot de Passe ».'
+                      : 'To protect your account, Google verifies your identity directly. For regular email sign-in, use the “Email & Password” tab.'}
+                  </p>
                 </div>
               )}
 
