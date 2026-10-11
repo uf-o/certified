@@ -1,4 +1,5 @@
 import express from 'express';
+import { randomBytes, timingSafeEqual, scryptSync } from 'node:crypto';
 import path from 'path';
 import fs from 'fs';
 import dotenv from 'dotenv';
@@ -31,6 +32,31 @@ async function createServerApp() {
   }>();
   const professionalLinks = new Map<string, { id:string; user_id:string; professional_id:string; status:'connected'; created_at:string }>();
   const chatMessages = new Map<string, { id:string; sender_id:string; recipient_id:string; body:string; created_at:string }[]>();
+
+  // Opaque, random server-side sessions. User IDs are never accepted as proof of identity.
+  const activeSessions = new Map<string, { userId: string; createdAt: number; expiresAt: number }>();
+  const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+  const createSessionToken = (userId: string): string => {
+    const token = randomBytes(32).toString('base64url');
+    const now = Date.now();
+    activeSessions.set(token, { userId, createdAt: now, expiresAt: now + SESSION_TTL_MS });
+    return token;
+  };
+  const getBearerSessionToken = (req: express.Request): string => {
+    const authHeader = req.headers.authorization;
+    return authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  };
+  const getSessionUserId = (req: express.Request): string => {
+    const token = getBearerSessionToken(req);
+    if (!token) return '';
+    const session = activeSessions.get(token);
+    if (!session) return '';
+    if (session.expiresAt <= Date.now()) {
+      activeSessions.delete(token);
+      return '';
+    }
+    return session.userId;
+  };
 
   app.use(express.json({ limit: '25mb' }));
   app.use(express.urlencoded({ extended: true, limit: '15mb' }));
@@ -1038,31 +1064,37 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   // AUTH & SESSION ISOLATION UTILITIES
   // ==========================================
   const getAuthUserId = (req: express.Request): string => {
-    // 1. Check custom session header
-    const headerUserId = req.headers['x-certified-user-id'] as string;
-    if (headerUserId && typeof headerUserId === 'string' && headerUserId.trim() !== '') {
-      return headerUserId.trim();
+    // Only a valid, unexpired server-issued opaque token authenticates a user.
+    // x-certified-user-id, query parameters, and body fields are identifiers, not credentials.
+    const sessionUserId = getSessionUserId(req);
+    const claimedHeaderId = req.headers['x-certified-user-id'];
+    if (sessionUserId && typeof claimedHeaderId === 'string' && claimedHeaderId.trim() && claimedHeaderId.trim() !== sessionUserId) {
+      return '';
     }
-    // 2. Check Authorization Bearer token
-    const authHeader = req.headers.authorization;
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      const token = authHeader.substring(7).trim();
-      const tokenMatch = token.match(/^certified_jwt_token_(usr_[a-zA-Z0-9_-]+)/);
-      if (tokenMatch) return tokenMatch[1];
-      if (token.startsWith('usr_')) return token;
-    }
-    // 3. Check query param
-    const queryUserId = req.query.user_id as string;
-    if (queryUserId && typeof queryUserId === 'string' && queryUserId.trim() !== '') {
-      return queryUserId.trim();
-    }
-    // 4. Check body params
-    const bodyUserId = req.body?.user_id as string || req.body?.sender_id as string;
-    if (bodyUserId && typeof bodyUserId === 'string' && bodyUserId.trim() !== '') {
-      return bodyUserId.trim();
-    }
-    return '';
+    return sessionUserId;
   };
+
+  // Require a real session for private account endpoints and reject cross-account identifiers.
+  app.use((req, res, next) => {
+    const privatePaths = new Set([
+      '/api/pay/me', '/api/pay/history', '/api/pay/users',
+      '/api/pay/user-payment-links', '/api/pay/generate-payment-link',
+      '/api/pay/claim-payment-link', '/api/pay/transfer', '/api/pay/swap'
+    ]);
+    if (req.method === 'GET' && /^\\/api\\/pay\\/payment-link\\/[^/]+$/.test(req.path)) return next();
+    if (!privatePaths.has(req.path)) return next();
+    const userId = getSessionUserId(req);
+    if (!userId) return res.status(401).json({ success: false, error: 'Session expirée ou invalide. Veuillez vous reconnecter.' });
+    const claimedHeader = req.headers['x-certified-user-id'];
+    const claimedQuery = req.query.user_id;
+    const claimedBody = req.body?.user_id;
+    const claimedSender = req.body?.sender_id;
+    const claims = [claimedHeader, claimedQuery, claimedBody, claimedSender].filter(v => typeof v === 'string' && v.trim());
+    if (claims.some(v => String(v).trim() !== userId)) {
+      return res.status(403).json({ success: false, error: 'Accès refusé : cette requête ne correspond pas à la session authentifiée.' });
+    }
+    next();
+  });
 
   // ==========================================
   // CERTIFIED-PAY API ROUTES (SESSION-ISOLATED)
@@ -1100,7 +1132,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
       user,
       balances,
       ctr_points: ctrBalance,
-      token: `certified_jwt_token_${user.id}_${Date.now()}`,
+      token: getBearerSessionToken(req) || '',
       guarantee: {
         fees: '0% for verified members',
         settlement: 'Instant 24/7 ACID atomic transfers',
@@ -1144,7 +1176,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
       user,
       balances,
       ctr_points: ctrBalance,
-      token: `certified_jwt_token_${user.id}_${Date.now()}`
+      token: createSessionToken(user.id)
     });
   });
 
@@ -1242,7 +1274,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
         user: newUser,
         balances,
         ctr_points: ctrBalance,
-        token: `certified_jwt_token_${newUser.id}_${Date.now()}`
+        token: createSessionToken(newUser.id)
       });
     } catch (err: any) {
       res.status(500).json({ error: err.message || 'Failed to create user persona.' });
@@ -1323,6 +1355,8 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
 
   // Logout / Terminate Session
   app.post('/api/auth/logout', (req, res) => {
+    const token = getBearerSessionToken(req);
+    if (token) activeSessions.delete(token);
     res.json({ success: true, message: 'Session logged out cleanly.' });
   });
 
