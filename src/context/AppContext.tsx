@@ -350,8 +350,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   // Remove legacy persistent auth keys. Sessions are now isolated to this tab.
   try {
     if (typeof window !== 'undefined') {
-      localStorage.removeItem(SESSION_USER_ID_KEY);
-      localStorage.removeItem(SESSION_TOKEN_KEY);
+      sessionStorage.removeItem(SESSION_USER_ID_KEY);
+      sessionStorage.removeItem(SESSION_TOKEN_KEY);
     }
   } catch (_) {}
 
@@ -1040,7 +1040,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         authFetch('/api/pay/me').then(r => r.json()),
         fetch('/api/pay/currencies').then(r => r.json()),
         authFetch(`/api/pay/history?user_id=${targetUserId}`).then(r => r.json()),
-        fetch('/api/pay/users').then(r => r.json())
+        authFetch('/api/pay/users').then(r => r.json())
       ]);
 
       if (meRes.user) {
@@ -1198,8 +1198,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
 
         try {
-          localStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
-          if (data.token) localStorage.setItem(SESSION_TOKEN_KEY, data.token);
+          sessionStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
+          if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         } catch (_) {}
 
         setCurrentUser(data.user);
@@ -1249,8 +1249,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
 
         try {
-          localStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
-          if (data.token) localStorage.setItem(SESSION_TOKEN_KEY, data.token);
+          sessionStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
+          if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         } catch (_) {}
 
         setCurrentUser(data.user);
@@ -1299,8 +1299,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
 
         try {
-          localStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
-          if (data.token) localStorage.setItem(SESSION_TOKEN_KEY, data.token);
+          sessionStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
+          if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         } catch (_) {}
 
         setCurrentUser(data.user);
@@ -1324,7 +1324,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   // Logout cleanly to guest session
   const logout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await fetch('/api/auth/logout', { method: 'POST', headers: sessionTokenRef.current ? { Authorization: `Bearer ${sessionTokenRef.current}` } : {} });
     } catch (_) {}
 
     try {
