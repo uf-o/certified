@@ -31,8 +31,7 @@ export const GoogleAuthModal: React.FC = () => {
     setShowGoogleAuthModal,
     currentUser,
     allUsers,
-    loginWithGoogle,
-    loginWithEmailPassword,
+    loginWithPin,
     switchUser,
     createCustomUser,
     logout,
@@ -61,6 +60,8 @@ export const GoogleAuthModal: React.FC = () => {
   const [passwordInput, setPasswordInput] = useState('');
   const [displayNameInput, setDisplayNameInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [pinInput, setPinInput] = useState('');
+  const [pinConfirmInput, setPinConfirmInput] = useState('');
   const [isCopiedCode, setIsCopiedCode] = useState(false);
 
   // Loading state
@@ -157,84 +158,29 @@ export const GoogleAuthModal: React.FC = () => {
     }
   };
 
-  // Real Google sign-in through Firebase Authentication.
-  const handleQuickGoogleSSO = async () => {
-    setIsSubmitting(true);
-    try {
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
-      const result = await signInWithPopup(auth, provider);
-      const idToken = await result.user.getIdToken();
-      const success = await loginWithGoogle(
-        result.user.email || '',
-        result.user.displayName || result.user.email?.split('@')[0] || 'Google user',
-        result.user.photoURL || undefined,
-        undefined,
-        idToken
-      );
-      if (success) setShowGoogleAuthModal(false);
-    } catch (error: any) {
-      const code = error?.code || '';
-      let message = isFr
-        ? 'La connexion Google a échoué. Vérifiez que Google est activé dans Firebase Authentication.'
-        : 'Google sign-in failed. Check that Google is enabled in Firebase Authentication.';
-      if (code === 'auth/popup-closed-by-user') {
-        message = isFr ? 'La fenêtre Google a été fermée avant la connexion.' : 'The Google sign-in window was closed before signing in.';
-      } else if (code === 'auth/unauthorized-domain') {
-        message = isFr
-          ? 'Ce domaine doit être ajouté aux domaines autorisés dans Firebase Authentication.'
-          : 'This domain must be added to the authorized domains in Firebase Authentication.';
-      } else if (code === 'auth/operation-not-allowed') {
-        message = isFr
-          ? 'La connexion Google n’est pas activée dans Firebase Authentication.'
-          : 'Google sign-in is not enabled in Firebase Authentication.';
-      }
-      addToast('error', isFr ? 'Connexion Google impossible' : 'Google sign-in failed', message);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  // Email + Password login handler
-  const handleEmailPasswordSubmit = async (e: React.FormEvent) => {
+  // Private four-digit PIN authentication.
+  const handlePinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const emailTrimmed = emailInput.trim();
-    const passwordTrimmed = passwordInput.trim();
-
-    if (!emailTrimmed || !emailTrimmed.includes('@')) {
-      addToast(
-        'error',
-        isFr ? 'Email Invalide' : 'Invalid Email',
-        isFr ? 'Veuillez saisir une adresse email valide.' : 'Please provide a valid email address.'
-      );
+    if (!/^\d{4}$/.test(pinInput)) {
+      addToast('error', isFr ? 'Code invalide' : 'Invalid PIN', isFr ? 'Le code doit contenir exactement 4 chiffres.' : 'Your PIN must contain exactly 4 digits.');
       return;
     }
-
-    if (!passwordTrimmed || passwordTrimmed.length < 4) {
-      addToast(
-        'error',
-        isFr ? 'Mot de Passe Trop Court' : 'Password Too Short',
-        isFr ? 'Le mot de passe doit comporter au moins 4 caractères.' : 'Password must be at least 4 characters.'
-      );
-      return;
+    if (authMode === 'signup') {
+      if (!displayNameInput.trim()) {
+        addToast('error', isFr ? 'Nom requis' : 'Name required', isFr ? 'Saisissez votre nom ou nom de créateur.' : 'Enter your name or creator name.');
+        return;
+      }
+      if (pinInput !== pinConfirmInput) {
+        addToast('error', isFr ? 'Codes différents' : 'PINs do not match', isFr ? 'Les deux codes doivent être identiques.' : 'The two PINs must match.');
+        return;
+      }
     }
-
-    // Intercept if targeting administrator profile
-    if (emailTrimmed.toLowerCase() === 'admin@certified.app') {
-      handleInitiateAdminVerification(emailTrimmed, 'Certified', 'usr_google_jeanchristophe');
-      return;
-    }
-
     setIsSubmitting(true);
-    const success = await loginWithEmailPassword(
-      emailTrimmed,
-      passwordTrimmed,
-      displayNameInput.trim() || undefined,
-      authMode
-    );
+    const success = await loginWithPin(pinInput, authMode, displayNameInput.trim() || undefined);
     setIsSubmitting(false);
-
     if (success) {
+      setPinInput('');
+      setPinConfirmInput('');
       setShowGoogleAuthModal(false);
     }
   };
