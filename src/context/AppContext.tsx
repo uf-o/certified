@@ -347,11 +347,19 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   }, []);
   const [chainResult, setChainResult] = useState<any | null>(null);
 
+  // Remove legacy persistent auth keys. Sessions are now isolated to this tab.
+  try {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem(SESSION_USER_ID_KEY);
+      localStorage.removeItem(SESSION_TOKEN_KEY);
+    }
+  } catch (_) {}
+
   // Active Session State (Per-Client Isolation)
   const [activeUserId, setActiveUserId] = useState<string>(() => {
     try {
       if (typeof window !== 'undefined') {
-        const stored = localStorage.getItem(SESSION_USER_ID_KEY);
+        const stored = sessionStorage.getItem(SESSION_USER_ID_KEY);
         if (stored && stored.trim() !== '') return stored.trim();
       }
     } catch (_) {}
@@ -361,7 +369,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [sessionToken, setSessionToken] = useState<string>(() => {
     try {
       if (typeof window !== 'undefined') {
-        const stored = localStorage.getItem(SESSION_TOKEN_KEY);
+        const stored = sessionStorage.getItem(SESSION_TOKEN_KEY);
         if (stored) return stored;
       }
     } catch (_) {}
@@ -1041,7 +1049,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         if (meRes.token && !sessionTokenRef.current) {
           setSessionToken(meRes.token);
           try {
-            localStorage.setItem(SESSION_TOKEN_KEY, meRes.token);
+            sessionStorage.setItem(SESSION_TOKEN_KEY, meRes.token);
           } catch (_) {}
         }
       } else {
@@ -1129,8 +1137,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
 
         try {
-          localStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
-          if (data.token) localStorage.setItem(SESSION_TOKEN_KEY, data.token);
+          sessionStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
+          if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         } catch (_) {}
 
         setCurrentUser(data.user);
@@ -1320,8 +1328,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     } catch (_) {}
 
     try {
-      localStorage.removeItem(SESSION_USER_ID_KEY);
-      localStorage.removeItem(SESSION_TOKEN_KEY);
+      sessionStorage.removeItem(SESSION_USER_ID_KEY);
+      sessionStorage.removeItem(SESSION_TOKEN_KEY);
     } catch (_) {}
 
     setActiveUserId('');
