@@ -1575,8 +1575,8 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     }
   });
 
-  // CLAIM PAYMENT LINK (Deposit 1000$ to receiver account upon login or registration)
-  app.post('/api/pay/claim-payment-link', (req, res) => {
+  // CLAIM PAYMENT LINK (convert to USD for the recipient's reference balance)
+  app.post('/api/pay/claim-payment-link', async (req, res) => {
     try {
       const { token, user_id } = req.body;
       const recipientUserId = user_id || getAuthUserId(req);
@@ -1591,6 +1591,9 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
           error: 'Veuillez vous connecter ou créer votre compte pour encaisser les 1 000 $.'
         });
       }
+
+      // Refresh FX rates before settlement; the database retains its last known matrix if offline.
+      await masterDb.refreshExchangeRatesFromProvider();
 
       const budgetLink = masterDb.getPaymentLink(token);
       const result = budgetLink?.memo?.startsWith('PROJECT_BUDGET|')
