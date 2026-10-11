@@ -401,7 +401,7 @@ export const Header: React.FC = () => {
             id="nav-tab-google-auth"
             onClick={() => setShowGoogleAuthModal(true)}
             className="flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-2.5 py-1 bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition-all font-mono font-black text-[10px] sm:text-xs uppercase tracking-wider shadow-2xs cursor-pointer shrink-0"
-            title={currentUser ? (isFr ? "Mon Profil & Informations de Compte" : "My Profile & Account Info") : (isFr ? "Se Connecter via Google ou Email" : "Sign In with Google or Email")}
+            title={currentUser ? (isFr ? "Mon Profil & Informations de Compte" : "My Profile & Account Info") : (isFr ? "Connexion / Inscription" : "Login / Register")}
           >
             {/* Google 4-Color SVG Icon */}
             <div className="w-3.5 h-3.5 bg-white flex items-center justify-center p-0.5 shrink-0 rounded-2xs">
@@ -415,7 +415,7 @@ export const Header: React.FC = () => {
             <span className="whitespace-nowrap">
               {currentUser
                 ? (currentUser.display_name?.split(' ')[0] || currentUser.username || 'Profil')
-                : 'Google Auth'}
+                : 'Login/Register'}
             </span>
             {currentUser && (
               <span className="w-1.5 h-1.5 rounded-full bg-purple-400 shrink-0 animate-pulse" title="Session active" />
