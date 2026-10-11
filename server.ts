@@ -1310,6 +1310,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
         }
         const normalizedAnswer = normalizeSecretAnswer(secret_answer);
         if (mode === 'setup_secret') {
+          if (user.secret_question_id && user.secret_answer_hash) return res.status(409).json({ success: false, error: 'Ce compte possède déjà une question secrète. Répondez correctement à cette question pour vous connecter.' });
           const selectedQuestion = SECRET_QUESTIONS.find(q => q.id === secret_question_id);
           if (!selectedQuestion || normalizedAnswer.length < 2 || normalizedAnswer.length > 200) return res.status(400).json({ success: false, error: 'Choisissez une question secrète et saisissez une réponse d’au moins 2 caractères.' });
           const answerSalt = randomBytes(16).toString('hex');
