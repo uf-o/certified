@@ -1081,7 +1081,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
       '/api/pay/user-payment-links', '/api/pay/generate-payment-link',
       '/api/pay/claim-payment-link', '/api/pay/transfer', '/api/pay/swap'
     ]);
-    if (req.method === 'GET' && /^\\/api\\/pay\\/payment-link\\/[^/]+$/.test(req.path)) return next();
+    if (req.method === 'GET' && /^\/api\/pay\/payment-link\/[^/]+$/.test(req.path)) return next();
     if (!privatePaths.has(req.path)) return next();
     const userId = getSessionUserId(req);
     if (!userId) return res.status(401).json({ success: false, error: 'Session expirée ou invalide. Veuillez vous reconnecter.' });
