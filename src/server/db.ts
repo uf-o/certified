@@ -1496,6 +1496,58 @@ class MasterDatabase {
     return Array.from(this.currencies.values()).filter(c => c.status === 'active');
   }
 
+  // Refresh the cached currency matrix from a live USD-base FX provider.
+  // If the provider is unavailable, keep the last known rates rather than inventing values.
+  public async refreshExchangeRatesFromProvider(): Promise<boolean> {
+    try {
+      const response = await fetch('https://open.er-api.com/v6/latest/USD', {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(5000)
+      });
+      if (!response.ok) return false;
+      const payload: any = await response.json();
+      const providerRates = payload?.result === 'success' ? payload?.rates : null;
+      if (!providerRates || typeof providerRates !== 'object') return false;
+
+      const usdBaseRates: Record<string, number> = { USD: 1, ...providerRates };
+      // These are currency aliases used by CERTIFIED; CTR retains the platform parity
+      // of 1 CTR = 1,000 FCFA/XAF/XOF.
+      const xafRate = Number(usdBaseRates.XAF || usdBaseRates.FCFA || usdBaseRates.XOF);
+      if (Number.isFinite(xafRate) && xafRate > 0) {
+        usdBaseRates.FCFA = xafRate;
+        usdBaseRates.XOF = Number(usdBaseRates.XOF) > 0 ? Number(usdBaseRates.XOF) : xafRate;
+        usdBaseRates.CTR = xafRate / 1000;
+      }
+      const updatedAt = payload.time_last_update_utc
+        ? new Date(payload.time_last_update_utc).toISOString()
+        : new Date().toISOString();
+      const activeCurrencies = this.getCurrencies();
+
+      for (const from of activeCurrencies) {
+        const fromRate = Number(usdBaseRates[from.code] ?? usdBaseRates[from.id]);
+        if (!Number.isFinite(fromRate) || fromRate <= 0) continue;
+        for (const to of activeCurrencies) {
+          if (from.code === to.code) continue;
+          const toRate = Number(usdBaseRates[to.code] ?? usdBaseRates[to.id]);
+          if (!Number.isFinite(toRate) || toRate <= 0) continue;
+          const id = `${from.code}_${to.code}`;
+          this.rates.set(id, {
+            id,
+            from_currency: from.code,
+            to_currency: to.code,
+            rate: Number((toRate / fromRate).toFixed(10)),
+            fee_percentage: 0,
+            last_updated: updatedAt
+          });
+        }
+      }
+      return true;
+    } catch (error) {
+      console.warn('[FX] Live rate refresh failed; retaining last known rates:', error);
+      return false;
+    }
+  }
+
   public getRate(fromCurrency: string, toCurrency: string): CurrencyRate | undefined {
     if (fromCurrency === toCurrency) {
       return {
@@ -1844,7 +1896,7 @@ class MasterDatabase {
       sender_email: sender.email,
       amount,
       currency,
-      memo: memo && memo.trim() !== '' ? memo.trim() : `Avoir de bienvenue de ${amount} ${currency} Certified Pay`,
+      memo: memo && memo.trim() !== '' ? `${memo.trim()} — Montant : ${amount} ${currency}` : `Avoir de bienvenue de ${amount} ${currency} Certified Pay`,
       status: 'active',
       created_at: new Date().toISOString()
     };
@@ -1929,7 +1981,6 @@ class MasterDatabase {
     }
     const sourceFactor = Math.pow(10, curr.decimals || 2);
     const usdFactor = Math.pow(10, usdCurrency.decimals || 2);
-    const sourceAmountMinor = Math.round(link.amount * sourceFactor);
     const amountUsd = link.amount * rateToUsd.rate;
     const amountUsdMinor = Math.round(amountUsd * usdFactor);
 
