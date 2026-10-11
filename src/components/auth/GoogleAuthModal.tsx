@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
-import { auth } from '../../lib/firebase.js';
 import { useApp } from '../../context/AppContext.js';
 import { OfficialCertificationBadge } from '../OfficialCertificationBadge.js';
 import { AdminVerificationView } from './AdminVerificationView.js';
