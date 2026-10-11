@@ -161,13 +161,13 @@ class MasterDatabase {
     // 2. ALL 38 MASTER SECTORS
     SECTORS_DATA.forEach(s => this.sectors.set(s.id, s));
 
-    // 3. ALL 9 DIGITAL SKILL CATEGORIES
+    // 3. ALL 12 CREATIVE CRAFT CATEGORIES
     SKILL_CATEGORIES_DATA.forEach(c => this.skillCategories.set(c.id, c));
 
-    // 4. ALL 91 MASTER DIGITAL SKILLS
+    // 4. ALL 91 MASTER CREATIVE CRAFTS
     CREATIVE_SKILLS_DATA.forEach(sk => this.skills.set(sk.id, sk));
 
-    // 5. DIGITAL TASKS — Seed at least ONE authentic digital task for EVERY single digital skill (91/91 skills)
+    // 5. CREATIVE TASKS — Seed at least ONE authentic task for EVERY creative craft (91/91 crafts)
     const defaultSector = SECTORS_DATA[0];
     const defaultCountry = COUNTRIES_DATA[0];
     const defaultCompany: Company = {
