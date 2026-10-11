@@ -1541,6 +1541,7 @@ class MasterDatabase {
           });
         }
       }
+      void this.persistFinancialState();
       return true;
     } catch (error) {
       console.warn('[FX] Live rate refresh failed; retaining last known rates:', error);
@@ -1979,7 +1980,6 @@ class MasterDatabase {
     if (!rateToUsd || !Number.isFinite(rateToUsd.rate) || rateToUsd.rate <= 0) {
       return { success: false, error: `Taux de change indisponible pour ${link.currency} vers USD. Réessayez plus tard.` };
     }
-    const sourceFactor = Math.pow(10, curr.decimals || 2);
     const usdFactor = Math.pow(10, usdCurrency.decimals || 2);
     const amountUsd = link.amount * rateToUsd.rate;
     const amountUsdMinor = Math.round(amountUsd * usdFactor);
