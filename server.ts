@@ -1198,7 +1198,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   const pinAttempts = new Map<string, { count: number; resetAt: number }>();
   const pinLookup = (pin: string) => createHash('sha256').update(pinPepper + ':' + pin).digest('hex');
   const safeUserForClient = (user: any) => {
-    const { pin_hash, pin_lookup, ...safeUser } = user;
+    const { pin_hash, pin_lookup, secret_answer_hash, ...safeUser } = user;
     return safeUser;
   };
 
