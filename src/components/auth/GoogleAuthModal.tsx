@@ -469,7 +469,7 @@ export const GoogleAuthModal: React.FC = () => {
                     </button>
 
                     <button
-                      onClick={() => setActiveTab('password')}
+                      onClick={() => setActiveTab('switch')}
                       className="py-2.5 px-4 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#475569] font-mono font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer border border-[#CBD5E1]"
                     >
                       {isFr ? "Changer de Compte" : "Switch Account"}
