@@ -76,6 +76,8 @@ class MasterDatabase {
     this.initCloudPersistenceAsync();
     void this.initFinancialLedgerAsync().finally(() => {
       this.financialPersistenceReady = true;
+      // Also establish a durable baseline on first startup, before the next payment.
+      void this.persistFinancialState();
     });
   }
 
