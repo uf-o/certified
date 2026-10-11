@@ -1204,7 +1204,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
 
   const SECRET_QUESTIONS = [{"id":"first_school","fr":"Quel était le nom de votre première école ?","en":"What was the name of your first school?"},{"id":"childhood_friend","fr":"Quel était le prénom de votre meilleur ami d’enfance ?","en":"What was the first name of your childhood best friend?"},{"id":"first_pet","fr":"Quel était le nom de votre premier animal de compagnie ?","en":"What was the name of your first pet?"},{"id":"memorable_place","fr":"Quel lieu a une signification particulière pour vous ?","en":"What place has special meaning to you?"},{"id":"family_nickname","fr":"Quel surnom votre famille vous donnait-elle ?","en":"What nickname did your family give you?"},{"id":"favorite_teacher","fr":"Quel était le nom de votre professeur préféré ?","en":"What was the name of your favorite teacher?"},{"id":"childhood_street","fr":"Quel était le nom de votre rue d’enfance ?","en":"What was the name of the street where you grew up?"}] as const;
   const normalizeSecretAnswer = (value: unknown) => typeof value === 'string'
-    ? value.normalize('NFKC').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('und')
+    ? value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('und')
     : '';
   const hashSecretAnswer = async (answer: string, salt: string) => {
     const { scrypt } = await import('node:crypto');
@@ -1215,7 +1215,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   app.post('/api/auth/pin-challenge', async (req, res) => {
     try {
       const { pin } = req.body || {};
-      if (typeof pin !== 'string' || !/^\\d{4}$/.test(pin)) return res.status(400).json({ success: false, error: 'Saisissez un code secret composé exactement de 4 chiffres.' });
+      if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) return res.status(400).json({ success: false, error: 'Saisissez un code secret composé exactement de 4 chiffres.' });
       const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
       const now = Date.now();
       const attempt = pinAttempts.get(ip);
