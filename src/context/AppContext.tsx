@@ -107,7 +107,7 @@ interface AppContextType {
   allUsers: CertifiedUser[];
   currentUser: CertifiedUser | null;
   sessionToken: string;
-  loginWithGoogle: (email?: string, name?: string, avatarUrl?: string, adminPassword?: string) => Promise<boolean>;
+  loginWithGoogle: (email?: string, name?: string, avatarUrl?: string, adminPassword?: string, firebaseIdToken?: string) => Promise<boolean>;
   loginWithEmailPassword: (email: string, password: string, displayName?: string, mode?: 'login' | 'signup') => Promise<boolean>;
   switchUser: (userId: string, adminPassword?: string) => Promise<boolean>;
   createCustomUser: (userData: { display_name: string; email: string; code?: string; avatar_url?: string; role?: string }) => Promise<boolean>;
@@ -1113,7 +1113,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     email: string = 'admin@certified.app',
     name: string = 'Certified',
     avatarUrl?: string,
-    adminPassword?: string
+    adminPassword?: string,
+    firebaseIdToken?: string
   ) => {
     try {
       const res = await fetch('/api/auth/google-login', {
@@ -1123,7 +1124,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           email,
           name,
           avatar_url: avatarUrl,
-          admin_password: adminPassword
+          admin_password: adminPassword,
+          id_token: firebaseIdToken
         })
       });
       const data = await res.json();
