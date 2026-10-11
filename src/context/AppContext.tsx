@@ -109,7 +109,7 @@ interface AppContextType {
   sessionToken: string;
   loginWithGoogle: (email?: string, name?: string, avatarUrl?: string, adminPassword?: string, firebaseIdToken?: string) => Promise<boolean>;
   loginWithEmailPassword: (email: string, password: string, displayName?: string, mode?: 'login' | 'signup') => Promise<boolean>;
-  loginWithPin: (pin: string, mode?: 'login' | 'signup', displayName?: string) => Promise<boolean>;
+  loginWithPin: (pin: string, mode?: 'login' | 'signup', displayName?: string, secretQuestionId?: string, secretAnswer?: string) => Promise<boolean>;
   switchUser: (userId: string, adminPassword?: string) => Promise<boolean>;
   createCustomUser: (userData: { display_name: string; email: string; code?: string; avatar_url?: string; role?: string }) => Promise<boolean>;
   logout: () => Promise<void>;
@@ -1178,13 +1178,15 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const loginWithPin = async (
     pin: string,
     mode: 'login' | 'signup' = 'login',
-    displayName?: string
+    displayName?: string,
+    secretQuestionId?: string,
+    secretAnswer?: string
   ): Promise<boolean> => {
     try {
       const res = await fetch('/api/auth/pin-login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin, mode, display_name: displayName })
+        body: JSON.stringify({ pin, mode, display_name: displayName, secret_question_id: secretQuestionId, secret_answer: secretAnswer })
       });
       const data = await res.json();
       if (data.success && data.user) {
