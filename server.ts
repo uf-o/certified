@@ -18,6 +18,7 @@ import { GeneratedOpportunity, OpportunityClassification } from './src/types.js'
 import { getAudioDesignGrammar, AUDIO_DESIGN_GRAMMAR_VERSION } from './src/data/audioDesignGrammar.js';
 import { CraftSectorOpportunityEngine } from './src/data/craftSectorOpportunityEngine.js';
 import { SectorIntelligenceWatchEngine } from './src/server/sectorWatchEngine.js';
+import { NeonFinancialStore } from './src/server/neonFinancialStore.js';
 
 dotenv.config();
 
@@ -60,6 +61,24 @@ async function createServerApp() {
 
   app.use(express.json({ limit: '25mb' }));
   app.use(express.urlencoded({ extended: true, limit: '15mb' }));
+
+  // Cross-device financial sync metadata. Never expose balances or account data here.
+  app.get('/api/pay/sync/status', async (req, res) => {
+    const userId = getSessionUserId(req);
+    if (!userId) return res.status(401).json({ error: 'Authentication required.' });
+    if (!process.env.DATABASE_URL) {
+      return res.status(503).json({ error: 'Central financial database is not configured.' });
+    }
+    try {
+      const rawRevision = Number(req.query.sinceRevision ?? 0);
+      const sinceRevision = Number.isFinite(rawRevision) ? Math.max(0, Math.floor(rawRevision)) : 0;
+      const status = await NeonFinancialStore.getSyncStatus(sinceRevision);
+      return res.json({ ok: true, ...status });
+    } catch (error) {
+      console.error('[FinancialSync] Could not read sync status:', error);
+      return res.status(503).json({ error: 'Financial synchronization is temporarily unavailable.' });
+    }
+  });
 
   // Initialize Gemini AI SDK (server-side only)
   let ai: GoogleGenAI | null = null;
