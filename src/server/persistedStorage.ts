@@ -58,7 +58,12 @@ export class PersistedStorageManager {
       // interrupt startup or financial operations.
       return await NeonFinancialStore.saveState(state);
     }
-    return this.saveFinancialStateToFirestore(state);
+    // Never fall back to client-SDK Firestore writes from the server when Neon
+    // is not configured. Firestore security rules can reject these writes and
+    // cause unhandled SDK rejections in hosted runtimes. Configure DATABASE_URL
+    // to enable durable cross-device financial persistence.
+    console.error('[Storage] Financial persistence disabled: DATABASE_URL is not configured.');
+    return false;
   }
 
   private static async saveFinancialStateToFirestore(state: Record<string, any[]>): Promise<boolean> {
@@ -143,7 +148,8 @@ export class PersistedStorageManager {
       // Neon is the authoritative append-only ledger; skip the legacy mirror.
       return await NeonFinancialStore.appendTransaction(transaction);
     }
-    return this.appendFinancialTransactionToFirestore(transaction);
+    console.error('[Storage] Financial ledger persistence disabled: DATABASE_URL is not configured.');
+    return false;
   }
 
   private static async appendFinancialTransactionToFirestore(transaction: Transaction): Promise<boolean> {
