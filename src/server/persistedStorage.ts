@@ -53,11 +53,10 @@ export class PersistedStorageManager {
     // When configured, Neon is the primary source of truth. Keep Firestore as a
     // compatibility mirror during migration so rollback does not discard data.
     if (process.env.DATABASE_URL) {
-      const neonSaved = await NeonFinancialStore.saveState(state);
-      if (!neonSaved) return false;
-      const firestoreSaved = await this.saveFinancialStateToFirestore(state);
-      if (!firestoreSaved) console.warn('[Storage] Neon saved the financial snapshot; Firestore mirror failed.');
-      return true;
+      // Neon is the authoritative store. Do not write a legacy Firestore mirror:
+      // its rules may deny server-side writes, and a failed mirror must never
+      // interrupt startup or financial operations.
+      return await NeonFinancialStore.saveState(state);
     }
     return this.saveFinancialStateToFirestore(state);
   }
@@ -141,11 +140,8 @@ export class PersistedStorageManager {
    */
   public static async appendFinancialTransaction(transaction: Transaction): Promise<boolean> {
     if (process.env.DATABASE_URL) {
-      const neonSaved = await NeonFinancialStore.appendTransaction(transaction);
-      if (!neonSaved) return false;
-      const firestoreSaved = await this.appendFinancialTransactionToFirestore(transaction);
-      if (!firestoreSaved) console.warn('[Storage] Neon ledger append succeeded; Firestore mirror failed.');
-      return true;
+      // Neon is the authoritative append-only ledger; skip the legacy mirror.
+      return await NeonFinancialStore.appendTransaction(transaction);
     }
     return this.appendFinancialTransactionToFirestore(transaction);
   }
@@ -172,22 +168,9 @@ export class PersistedStorageManager {
    */
   public static async loadFinancialTransactions(): Promise<Transaction[]> {
     if (process.env.DATABASE_URL) {
-      const [neonTransactions, legacyTransactions] = await Promise.all([
-        NeonFinancialStore.loadTransactions(),
-        this.loadFinancialTransactionsFromFirestore()
-      ]);
-      const byId = new Map<string, Transaction>();
-      for (const tx of legacyTransactions) byId.set(tx.id, tx);
-      for (const tx of neonTransactions) byId.set(tx.id, tx);
-      // Preserve legacy transactions by copying them to Neon before declaring migration complete.
-      const neonIds = new Set(neonTransactions.map(tx => tx.id));
-      for (const tx of legacyTransactions) {
-        if (!neonIds.has(tx.id)) {
-          const ok = await NeonFinancialStore.appendTransaction(tx);
-          if (!ok) console.error('[Storage] Could not migrate legacy ledger transaction:', tx.id);
-        }
-      }
-      return [...byId.values()].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      // Avoid querying the legacy Firestore ledger when Neon is configured.
+      // Firestore permissions are not required for the primary financial store.
+      return await NeonFinancialStore.loadTransactions();
     }
     return this.loadFinancialTransactionsFromFirestore();
   }
