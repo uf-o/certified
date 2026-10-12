@@ -108,9 +108,8 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
   const availableBalance = balances?.find((b: any) => (b.currency_code || b.currency) === currency)?.balance_formatted || '0.00';
 
   const getFullShareUrl = (token: string) => {
-    if (typeof window === 'undefined') return `?claim1000=${token}`;
-    const base = `${window.location.origin}${window.location.pathname}`;
-    return `${base}?claim1000=${token}`;
+    const base = 'https://certified.ai.studio/';
+    return `${base}?mode=app&claim1000=${encodeURIComponent(token)}`;
   };
 
   const handleCreateLink = async () => {
