@@ -116,7 +116,7 @@ class MasterDatabase {
         (state.paymentLinks || []).forEach((item: { key: string; value: PaymentLink }) => this.paymentLinks.set(item.key, item.value));
         (state.projectBudgets || []).forEach((item: { key: string; value: ProjectBudget }) => this.projectBudgets.set(item.key, item.value));
         if (Array.isArray(state.auditLogs)) this.auditLogs = state.auditLogs as AuditLog[];
-        console.log('[MasterDb] Restored durable financial account state from Cloud Firestore.');
+        console.log('[MasterDb] Restored durable financial account state from central persistence.');
       }
 
       const persistedTransactions = await PersistedStorageManager.loadFinancialTransactions();
@@ -124,7 +124,7 @@ class MasterDatabase {
         this.transactions.set(transaction.id, transaction);
       }
       if (persistedTransactions.length > 0) {
-        console.log(`[MasterDb] Hydrated ${persistedTransactions.length} immutable financial transactions from Cloud Firestore.`);
+        console.log(`[MasterDb] Hydrated ${persistedTransactions.length} immutable financial transactions from central persistence.`);
       }
     } catch (err) {
       console.warn('[MasterDb] Financial ledger hydration notice:', err);
@@ -147,7 +147,7 @@ class MasterDatabase {
       auditLogs: this.auditLogs
     };
     const saved = await PersistedStorageManager.saveFinancialState(state);
-    if (!saved) console.warn('[MasterDb] Financial snapshot was not confirmed by Cloud Firestore.');
+    if (!saved) console.warn('[MasterDb] Financial snapshot was not confirmed by persistent storage.');
   }
 
   private async initCloudPersistenceAsync() {
@@ -1719,7 +1719,6 @@ class MasterDatabase {
     };
 
     this.transactions.set(txId, tx);
-    void PersistedStorageManager.appendFinancialTransaction(tx);
     void PersistedStorageManager.appendFinancialTransaction(tx);
     const receipt = this.createReceiptFromTransaction(tx);
 
