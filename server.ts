@@ -68,10 +68,13 @@ async function createServerApp() {
   const appAccessSessions = new Map<string, number>();
   const APP_ACCESS_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
   const appAccessCookieName = 'certified_app_access';
-  const appAccessPasswordHash = (): Buffer | null => {
-    const configured = process.env.APP_ACCESS_PASSWORD;
-    return configured ? createHash('sha256').update(configured, 'utf8').digest() : null;
-  };
+  // Password hash is embedded here because the owner explicitly chose not to use a hosted secret.
+  // This avoids storing the plaintext password in the repository, but a public repository
+  // makes offline guessing possible; use a private repository or server secret for stronger protection.
+  const appAccessPasswordHash = (): Buffer => Buffer.from(
+    '73a5f4123feb73bcc1676f869584cb7ab969c3520b61b583fd616d6331d3f9c0',
+    'hex'
+  );
   const renderAppAccessPage = (notice = '') => `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Accès sécurisé · CERTIFIED</title><style>
@@ -95,9 +98,6 @@ form.addEventListener('submit',async event=>{event.preventDefault();button.disab
 
   app.post('/api/app-access/login', (req, res) => {
     const expectedHash = appAccessPasswordHash();
-    if (!expectedHash) {
-      return res.status(503).json({ error: 'Le mot de passe d’accès n’est pas encore configuré dans les secrets de l’application.' });
-    }
     const suppliedPassword = typeof req.body?.password === 'string' ? req.body.password : '';
     const suppliedHash = createHash('sha256').update(suppliedPassword, 'utf8').digest();
     const matches = suppliedHash.length === expectedHash.length && timingSafeEqual(suppliedHash, expectedHash);
