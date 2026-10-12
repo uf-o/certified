@@ -1578,7 +1578,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
         provider:String(provider||'').trim(), purpose:String(purpose||'').trim(), category:String(category)
       });
       if (!result.success || !result.link) return res.status(400).json({success:false,error:result.error});
-      const paymentUrl = `/app?claim_link=${encodeURIComponent(result.link.token)}`;
+      const paymentUrl = `https://certified.ai.studio/app?claim_link=${encodeURIComponent(result.link.token)}`;
       res.json({success:true,expense:{id:result.link.id,project_id,amount:result.link.amount,currency:result.link.currency,provider,purpose,category,status:'pending'},payment_url:paymentUrl,budget:masterDb.getProjectBudget(String(project_id))});
     } catch(err:any) { res.status(500).json({success:false,error:err.message || 'Erreur de création de paiement budget.'}); }
   });
