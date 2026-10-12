@@ -4,6 +4,7 @@ import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, doc, setDoc, getDoc, collection, getDocs, runTransaction } from 'firebase/firestore';
 import { Company, Transaction } from '../types.js';
 import { CompleteOpportunityChain } from '../data/opportunityChainGenerator.js';
+import { NeonFinancialStore } from './neonFinancialStore.js';
 
 // Resolve project data directory
 const DATA_DIR = path.resolve(process.cwd(), 'data');
@@ -49,6 +50,19 @@ export class PersistedStorageManager {
    * survives ephemeral hosting containers, redeployments, and server restarts.
    */
   public static async saveFinancialState(state: Record<string, any[]>): Promise<boolean> {
+    // When configured, Neon is the primary source of truth. Keep Firestore as a
+    // compatibility mirror during migration so rollback does not discard data.
+    if (process.env.DATABASE_URL) {
+      const neonSaved = await NeonFinancialStore.saveState(state);
+      if (!neonSaved) return false;
+      const firestoreSaved = await this.saveFinancialStateToFirestore(state);
+      if (!firestoreSaved) console.warn('[Storage] Neon saved the financial snapshot; Firestore mirror failed.');
+      return true;
+    }
+    return this.saveFinancialStateToFirestore(state);
+  }
+
+  private static async saveFinancialStateToFirestore(state: Record<string, any[]>): Promise<boolean> {
     const db = getFirestoreInstance();
     if (!db) return false;
     try {
@@ -61,18 +75,14 @@ export class PersistedStorageManager {
         counts[key] = chunkCount;
         for (let i = 0; i < chunkCount; i++) {
           writes.push(setDoc(doc(db, 'certified_financial_state', `${key}_${i}`), {
-            key,
-            chunk_index: i,
-            items: items.slice(i * chunkSize, (i + 1) * chunkSize),
+            key, chunk_index: i, items: items.slice(i * chunkSize, (i + 1) * chunkSize),
             updated_at: new Date().toISOString()
           }));
         }
       }
       await Promise.all(writes);
       await setDoc(doc(db, 'certified_financial_state', 'meta'), {
-        schema_version: 1,
-        chunk_counts: counts,
-        updated_at: new Date().toISOString()
+        schema_version: 1, chunk_counts: counts, updated_at: new Date().toISOString()
       });
       return true;
     } catch (err) {
@@ -83,6 +93,23 @@ export class PersistedStorageManager {
 
   /** Restore the latest persisted financial state snapshot from Firestore. */
   public static async loadFinancialState(): Promise<Record<string, any[]> | null> {
+    if (process.env.DATABASE_URL) {
+      const neonState = await NeonFinancialStore.loadState();
+      if (neonState) return neonState;
+      // Safe lazy migration: only copy the existing Firestore snapshot when Neon
+      // has no usable snapshot. Never replace populated Neon state with empty data.
+      const legacyState = await this.loadFinancialStateFromFirestore();
+      if (legacyState && Object.values(legacyState).some(items => Array.isArray(items) && items.length > 0)) {
+        const migrated = await NeonFinancialStore.saveState(legacyState);
+        if (migrated) console.log('[Storage] Migrated existing Firestore financial snapshot to Neon.');
+        else console.error('[Storage] Legacy financial snapshot loaded but Neon migration failed.');
+      }
+      return legacyState;
+    }
+    return this.loadFinancialStateFromFirestore();
+  }
+
+  private static async loadFinancialStateFromFirestore(): Promise<Record<string, any[]> | null> {
     const db = getFirestoreInstance();
     if (!db) return null;
     try {
@@ -113,20 +140,25 @@ export class PersistedStorageManager {
    * Existing transaction IDs are never overwritten.
    */
   public static async appendFinancialTransaction(transaction: Transaction): Promise<boolean> {
+    if (process.env.DATABASE_URL) {
+      const neonSaved = await NeonFinancialStore.appendTransaction(transaction);
+      if (!neonSaved) return false;
+      const firestoreSaved = await this.appendFinancialTransactionToFirestore(transaction);
+      if (!firestoreSaved) console.warn('[Storage] Neon ledger append succeeded; Firestore mirror failed.');
+      return true;
+    }
+    return this.appendFinancialTransactionToFirestore(transaction);
+  }
+
+  private static async appendFinancialTransactionToFirestore(transaction: Transaction): Promise<boolean> {
     const db = getFirestoreInstance();
     if (!db) return false;
-
     try {
       const ref = doc(db, 'certified_financial_ledger', transaction.id);
       await runTransaction(db, async (ledgerTx) => {
         const existing = await ledgerTx.get(ref);
         if (existing.exists()) return;
-        ledgerTx.set(ref, {
-          ...transaction,
-          immutable: true,
-          ledger_version: 1,
-          persisted_at: new Date().toISOString()
-        });
+        ledgerTx.set(ref, { ...transaction, immutable: true, ledger_version: 1, persisted_at: new Date().toISOString() });
       });
       return true;
     } catch (err) {
@@ -139,18 +171,35 @@ export class PersistedStorageManager {
    * Restore the complete append-only financial ledger after a server restart.
    */
   public static async loadFinancialTransactions(): Promise<Transaction[]> {
+    if (process.env.DATABASE_URL) {
+      const [neonTransactions, legacyTransactions] = await Promise.all([
+        NeonFinancialStore.loadTransactions(),
+        this.loadFinancialTransactionsFromFirestore()
+      ]);
+      const byId = new Map<string, Transaction>();
+      for (const tx of legacyTransactions) byId.set(tx.id, tx);
+      for (const tx of neonTransactions) byId.set(tx.id, tx);
+      // Preserve legacy transactions by copying them to Neon before declaring migration complete.
+      const neonIds = new Set(neonTransactions.map(tx => tx.id));
+      for (const tx of legacyTransactions) {
+        if (!neonIds.has(tx.id)) {
+          const ok = await NeonFinancialStore.appendTransaction(tx);
+          if (!ok) console.error('[Storage] Could not migrate legacy ledger transaction:', tx.id);
+        }
+      }
+      return [...byId.values()].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    }
+    return this.loadFinancialTransactionsFromFirestore();
+  }
+
+  private static async loadFinancialTransactionsFromFirestore(): Promise<Transaction[]> {
     const db = getFirestoreInstance();
     if (!db) return [];
-
     try {
       const snapshot = await getDocs(collection(db, 'certified_financial_ledger'));
-      const transactions = snapshot.docs
-        .map((snap) => snap.data() as Transaction)
-        .filter((tx) => !!tx?.id && !!tx?.created_at)
+      return snapshot.docs.map(snap => snap.data() as Transaction)
+        .filter(tx => !!tx?.id && !!tx?.created_at)
         .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-
-      console.log(`[Storage] Restored ${transactions.length} immutable financial ledger records.`);
-      return transactions;
     } catch (err) {
       console.error('[Storage] Error loading immutable financial ledger:', err);
       return [];
