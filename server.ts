@@ -1,5 +1,5 @@
 import express from 'express';
-import { randomBytes, createHash } from 'node:crypto';
+import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import path from 'path';
 import fs from 'fs';
 import dotenv from 'dotenv';
@@ -100,7 +100,7 @@ form.addEventListener('submit',async event=>{event.preventDefault();button.disab
     }
     const suppliedPassword = typeof req.body?.password === 'string' ? req.body.password : '';
     const suppliedHash = createHash('sha256').update(suppliedPassword, 'utf8').digest();
-    const matches = suppliedHash.length === expectedHash.length && require('node:crypto').timingSafeEqual(suppliedHash, expectedHash);
+    const matches = suppliedHash.length === expectedHash.length && timingSafeEqual(suppliedHash, expectedHash);
     if (!matches) return res.status(401).json({ error: 'Mot de passe incorrect.' });
     const token = randomBytes(32).toString('base64url');
     appAccessSessions.set(token, Date.now() + APP_ACCESS_SESSION_TTL_MS);
