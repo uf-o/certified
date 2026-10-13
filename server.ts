@@ -62,66 +62,6 @@ async function createServerApp() {
   app.use(express.json({ limit: '25mb' }));
   app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
-
-  // App-wide password gate. The password must be supplied as an AI Studio secret
-  // (APP_ACCESS_PASSWORD); never commit the actual password to this public repository.
-  const appAccessSessions = new Map<string, number>();
-  const APP_ACCESS_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
-  const appAccessCookieName = 'certified_app_access';
-  // Password hash is embedded here because the owner explicitly chose not to use a hosted secret.
-  // This avoids storing the plaintext password in the repository, but a public repository
-  // makes offline guessing possible; use a private repository or server secret for stronger protection.
-  const appAccessPasswordHash = (): Buffer => Buffer.from(
-    '73a5f4123feb73bcc1676f869584cb7ab969c3520b61b583fd616d6331d3f9c0',
-    'hex'
-  );
-  const renderAppAccessPage = (notice = '') => `<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Accès sécurisé · CERTIFIED</title><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08090b;color:#f5f5f3;font-family:Inter,system-ui,-apple-system,sans-serif;padding:24px}
-main{width:min(100%,420px);padding:36px;border:1px solid #303238;border-radius:18px;background:#111216;box-shadow:0 24px 80px #0008}
-.brand{font-size:12px;letter-spacing:.24em;color:#b5ff5c;font-weight:800}h1{font-size:27px;margin:22px 0 8px}p{color:#a7a9b0;line-height:1.5;font-size:14px}
-label{display:block;margin:24px 0 8px;font-size:13px;color:#d9d9dc}input{width:100%;padding:14px;border-radius:10px;border:1px solid #41434a;background:#090a0c;color:white;font-size:16px;outline:none}input:focus{border-color:#b5ff5c}
-button{width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;background:#b5ff5c;color:#10120c;font-weight:800;font-size:15px;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
-#message{min-height:20px;color:#ff9b9b;margin-top:14px;font-size:13px}
-</style></head><body><main><div class="brand">CERTIFIED</div><h1>Accès sécurisé</h1><p>Saisis le mot de passe pour accéder à la plateforme.</p>
-<form id="access-form"><label for="password">Mot de passe</label><input id="password" name="password" type="password" autocomplete="current-password" required autofocus><button id="submit" type="submit">Accéder à CERTIFIED</button><div id="message" role="alert">${notice}</div></form></main>
-<script>
-const form=document.getElementById('access-form'),input=document.getElementById('password'),button=document.getElementById('submit'),message=document.getElementById('message');
-form.addEventListener('submit',async event=>{event.preventDefault();button.disabled=true;message.textContent='Vérification…';try{const response=await fetch('/api/app-access/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Accès refusé.');location.reload();}catch(error){message.textContent=error.message||'Impossible de vérifier le mot de passe.';input.value='';input.focus();}finally{button.disabled=false;}});
-</script></body></html>`;
-  const readAppAccessCookie = (req: express.Request): string => {
-    const raw = req.headers.cookie || '';
-    const entry = raw.split(';').map(part => part.trim()).find(part => part.startsWith(appAccessCookieName + '='));
-    return entry ? decodeURIComponent(entry.slice(appAccessCookieName.length + 1)) : '';
-  };
-
-  app.post('/api/app-access/login', (req, res) => {
-    const expectedHash = appAccessPasswordHash();
-    const suppliedPassword = typeof req.body?.password === 'string' ? req.body.password : '';
-    const suppliedHash = createHash('sha256').update(suppliedPassword, 'utf8').digest();
-    const matches = suppliedHash.length === expectedHash.length && timingSafeEqual(suppliedHash, expectedHash);
-    if (!matches) return res.status(401).json({ error: 'Mot de passe incorrect.' });
-    const token = randomBytes(32).toString('base64url');
-    appAccessSessions.set(token, Date.now() + APP_ACCESS_SESSION_TTL_MS);
-    const secure = req.secure || req.headers['x-forwarded-proto'] === 'https';
-    res.setHeader('Set-Cookie', `${appAccessCookieName}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(APP_ACCESS_SESSION_TTL_MS / 1000)}${secure ? '; Secure' : ''}`);
-    return res.json({ ok: true });
-  });
-
-  // Protect the UI and every API endpoint, not only the landing page.
-  app.use((req, res, next) => {
-    if (req.path === '/api/app-access/login' && req.method === 'POST') return next();
-    const token = readAppAccessCookie(req);
-    const expiresAt = token ? appAccessSessions.get(token) : undefined;
-    if (token && expiresAt && expiresAt > Date.now()) return next();
-    if (token) appAccessSessions.delete(token);
-    if (req.path.startsWith('/api/')) {
-      return res.status(401).json({ error: 'Mot de passe d’accès requis.' });
-    }
-    res.status(200).type('html').send(renderAppAccessPage());
-  });
-
   // Cross-device financial sync metadata. Never expose balances or account data here.
   app.get('/api/pay/sync/status', async (req, res) => {
     const userId = getSessionUserId(req);

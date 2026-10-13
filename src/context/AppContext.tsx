@@ -732,20 +732,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const MASTER_SECURITY_PASSWORD = 'r3108Y1905@';
   const MASTER_NOTIFY_EMAIL = 'nsekewangjeanchristophe@gmail.com';
 
-  const [isAppUnlocked, setIsAppUnlocked] = useState<boolean>(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        const isUnlocked = localStorage.getItem(SECURITY_UNLOCKED_STORAGE_KEY);
-        const rememberDevice = localStorage.getItem(SECURITY_REMEMBER_DEVICE_KEY);
-        const savedKey = localStorage.getItem(SECURITY_SAVED_MASTER_KEY);
-        // If remembered on mobile, desktop, or downloaded PWA, auto-unlock
-        if (isUnlocked === 'true' && (rememberDevice === 'true' || savedKey === MASTER_SECURITY_PASSWORD)) {
-          return true;
-        }
-      }
-    } catch (_) {}
-    return false;
-  });
+  const [isAppUnlocked, setIsAppUnlocked] = useState<boolean>(true);
   const [isVerifyingSecurity, setIsVerifyingSecurity] = useState(false);
   const [securityUnlockInfo, setSecurityUnlockInfo] = useState<{ unlockedAt: string; notifyEmail: string } | null>(null);
 
