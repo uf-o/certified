@@ -786,8 +786,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         console.warn('[Security Gate] Network alert warning (offline/standalone mode):', networkErr);
       }
 
-      // Persist unlock state across mobile, desktop, and downloaded PWA
+      // Keep the unlock state and security token only for this browser tab/session.
       if (typeof window !== 'undefined') {
+        localStorage.removeItem('certified_sec_master_pwd_v3');
         sessionStorage.setItem(SECURITY_UNLOCKED_STORAGE_KEY, 'true');
         if (sessionToken) {
           sessionStorage.setItem(SECURITY_SESSION_TOKEN_KEY, sessionToken);
@@ -832,7 +833,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const lockApp = async () => {
     if (typeof window !== 'undefined') {
-      const token = localStorage.getItem(SECURITY_SESSION_TOKEN_KEY);
+      const token = sessionStorage.getItem(SECURITY_SESSION_TOKEN_KEY);
       sessionStorage.removeItem(SECURITY_UNLOCKED_STORAGE_KEY);
       localStorage.removeItem('certified_sec_master_pwd_v3');
       sessionStorage.removeItem(SECURITY_SESSION_TOKEN_KEY);
