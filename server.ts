@@ -133,6 +133,8 @@ async function createServerApp() {
   app.use((req, res, next) => {
     const path = req.path;
     const destructiveOrPrivileged =
+      ((req.method === 'GET' || req.method === 'POST' || req.method === 'DELETE') &&
+        (path === '/api/market/user-dossiers' || /^\/api\/market\/user-dossiers\/[^/]+$/.test(path))) ||
       (req.method === 'POST' && [
         '/api/market/companies/clear',
         '/api/market/companies/custom',
@@ -1183,17 +1185,22 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     const privatePaths = new Set([
       '/api/pay/me', '/api/pay/history', '/api/pay/users',
       '/api/pay/user-payment-links', '/api/pay/generate-payment-link',
-      '/api/pay/claim-payment-link', '/api/pay/transfer', '/api/pay/swap'
+      '/api/pay/claim-payment-link', '/api/pay/transfer', '/api/pay/swap',
+      '/api/pay/projects', '/api/pay/create-expense', '/api/pay/deposit-market-payout',
+      '/api/pay/referral/claim-reward'
     ]);
     if (req.method === 'GET' && /^\/api\/pay\/payment-link\/[^/]+$/.test(req.path)) return next();
-    if (!privatePaths.has(req.path)) return next();
+    const privateDynamicPath =
+      /^\/api\/pay\/projects\/[^/]+\/claim-budget$/.test(req.path) ||
+      /^\/api\/pay\/receipts\/[^/]+$/.test(req.path);
+    if (!privatePaths.has(req.path) && !privateDynamicPath) return next();
     const userId = getSessionUserId(req);
     if (!userId) return res.status(401).json({ success: false, error: 'Session expirée ou invalide. Veuillez vous reconnecter.' });
     const claimedHeader = req.headers['x-certified-user-id'];
     const claimedQuery = req.query.user_id;
     const claimedBody = req.body?.user_id;
     const claimedSender = req.body?.sender_id;
-    const claims = [claimedHeader, claimedQuery, claimedBody, claimedSender].filter(v => typeof v === 'string' && v.trim());
+    const claims = [claimedHeader, claimedQuery, claimedBody, claimedSender, req.body?.owner_user_id, req.body?.recipient_user_id].filter(v => typeof v === 'string' && v.trim());
     if (claims.some(v => String(v).trim() !== userId)) {
       return res.status(403).json({ success: false, error: 'Accès refusé : cette requête ne correspond pas à la session authentifiée.' });
     }
