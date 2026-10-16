@@ -40,7 +40,8 @@ export const SUPERADMIN_NAME = 'Certified';
 export const SUPERADMIN_EMAIL = 'admin@certified.app';
 export const SUPERADMIN_CODE = 'CR-9901';
 export const SUPERADMIN_MAX_BALANCE = 999999999999999;
-export const SUPERADMIN_PASSWORD = 'r3108Y1905@';
+// Never store the administrator password in source control. Configure MASTER_ACCESS_PASSWORD server-side.
+export const SUPERADMIN_PASSWORD = process.env.MASTER_ACCESS_PASSWORD || '';
 
 // Master in-memory relational database state with full query interfaces
 class MasterDatabase {
