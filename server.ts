@@ -5,7 +5,7 @@ import fs from 'fs';
 import dotenv from 'dotenv';
 import { GoogleGenAI, Type } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
-import { masterDb, SUPERADMIN_ID, SUPERADMIN_EMAIL, SUPERADMIN_NAME, SUPERADMIN_PASSWORD } from './src/server/db.js';
+import { masterDb, SUPERADMIN_ID, SUPERADMIN_EMAIL, SUPERADMIN_NAME } from './src/server/db.js';
 import {
   isMasterAccessPassword,
   MASTER_NOTIFY_EMAIL,
@@ -130,6 +130,36 @@ async function createServerApp() {
 
   app.use(express.json({ limit: '25mb' }));
   app.use(express.urlencoded({ extended: true, limit: '15mb', parameterLimit: 1000 }));
+  app.use((req, res, next) => {
+    const path = req.path;
+    const destructiveOrPrivileged =
+      (req.method === 'POST' && [
+        '/api/market/companies/clear',
+        '/api/market/companies/custom',
+        '/api/market/generate-opportunity-chain',
+        '/api/market/generate-all-skills-tasks'
+      ].includes(path)) ||
+      (req.method === 'POST' && (
+        /^\/api\/market\/companies\/[^/]+\/creative-briefs$/.test(path) ||
+        path === '/api/market/generate-opportunities' ||
+        path === '/api/market/generate-brief' ||
+        path === '/api/market/post-studio/save'
+      )) ||
+      (req.method === 'GET' && (
+        path === '/api/market/storage-status' ||
+        path === '/api/market/export-chain-excel'
+      )) ||
+      path.startsWith('/api/admin/');
+
+    if (!destructiveOrPrivileged) return next();
+    const tokenHeader = req.headers['x-certified-security-token'];
+    const securityToken = typeof tokenHeader === 'string' ? tokenHeader : '';
+    const bearerToken = getBearerSessionToken(req);
+    if (!isValidSessionToken(securityToken) && !isValidSessionToken(bearerToken)) {
+      return res.status(401).json({ success: false, error: 'Une session de sécurité CERTIFIED valide est requise.' });
+    }
+    next();
+  });
 
   // Cross-device financial sync metadata. Never expose balances or account data here.
   app.get('/api/pay/sync/status', async (req, res) => {
@@ -1241,7 +1271,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
       Boolean((user as any).is_superadmin);
 
     if (isTargetingAdmin) {
-      if (!admin_password || admin_password !== SUPERADMIN_PASSWORD) {
+      if (!admin_password || !isMasterAccessPassword(String(admin_password))) {
         return res.status(401).json({
           success: false,
           error: 'Mot de passe administrateur requis ou incorrect pour accéder au profil Certified.',
@@ -2169,7 +2199,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   // ==========================================
 
   app.get('/api/admin/export/:dataset', (req, res) => {
-    if (!isValidSessionToken(getBearerSessionToken(req))) return res.status(401).json({ error: 'Master security session required.' });
+    if (!isValidSessionToken(getBearerSessionToken(req)) && !isValidSessionToken(String(req.headers['x-certified-security-token'] || ''))) return res.status(401).json({ error: 'Master security session required.' });
     const datasetName = req.params.dataset;
     const records = masterDb.exportDataset(datasetName);
     res.json({ dataset: datasetName, count: records.length, records });
