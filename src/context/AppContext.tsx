@@ -605,20 +605,26 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     return () => clearInterval(interval);
   }, [language]);
 
-  // Persist referral state & backup to Firestore
+  // Firestore backups are disabled by default because this project's daily free write quota is exhausted.
+  // Referral state remains persisted locally; enable cloud backups explicitly only after quota is available.
+  const firestoreBackupsEnabled = import.meta.env.VITE_ENABLE_FIRESTORE_BACKUPS === 'true';
+
+  // Persist referral state locally; cloud backup is opt-in.
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem('certified_referral_state', JSON.stringify(referralState));
       } catch (_) {}
     }
-    if (currentUser?.id) {
+    if (firestoreBackupsEnabled && currentUser?.id) {
       void setDoc(doc(db, 'certified_referrals', currentUser.id), {
         ...referralState,
         updated_at: new Date().toISOString()
-      }, { merge: true }).catch(() => {});
+      }, { merge: true }).catch((error) => {
+        console.warn('[FirestoreBackup] Referral cloud backup unavailable; local state is preserved.', error);
+      });
     }
-  }, [referralState, currentUser?.id]);
+  }, [referralState, currentUser?.id, firestoreBackupsEnabled]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -1524,12 +1530,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           console.warn('Company catalog reconciliation notice:', syncErr);
         }
 
-        // Firestore company registration
-        try {
-          const compDocRef = doc(db, SHARED_COMPANIES_COLLECTION, data.company.id);
-          await setDoc(compDocRef, { ...data.company, synced_at: new Date().toISOString() });
-        } catch (fErr) {
-          console.warn('Firestore company sync notice:', fErr);
+        // Company creation is already persisted by the backend/local storage. Cloud mirroring is opt-in.
+        if (firestoreBackupsEnabled) {
+          try {
+            const compDocRef = doc(db, SHARED_COMPANIES_COLLECTION, data.company.id);
+            await setDoc(compDocRef, { ...data.company, synced_at: new Date().toISOString() });
+          } catch (fErr) {
+            console.warn('Firestore company sync notice:', fErr);
+          }
         }
 
         persistUserWorkspace({ selectedCompany: data.company });
@@ -1987,13 +1995,17 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           setBalances(data.updated_balances);
         }
 
-        // Cross-environment cloud storage backup in Firestore if available
-        try {
-          await setDoc(doc(db, 'certified_payment_links', data.link.token), {
-            ...data.link,
-            syncedAt: new Date().toISOString()
-          });
-        } catch (_) {}
+        // Payment link state is already handled by the backend. Cross-environment Firestore backup is opt-in.
+        if (firestoreBackupsEnabled) {
+          try {
+            await setDoc(doc(db, 'certified_payment_links', data.link.token), {
+              ...data.link,
+              syncedAt: new Date().toISOString()
+            });
+          } catch (error) {
+            console.warn('[FirestoreBackup] Payment-link cloud backup unavailable.', error);
+          }
+        }
 
         addToast(
           'success',
