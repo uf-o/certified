@@ -909,7 +909,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       // Cloud session writes are opt-in. Firestore free-tier exhaustion must never
       // prevent the application from loading or create a write request on every UI change.
       // Enable explicitly with VITE_ENABLE_FIRESTORE_SESSION_BACKUP=true.
-      if (import.meta.env.VITE_ENABLE_FIRESTORE_SESSION_BACKUP === 'true' && currentUser?.id) {
+      if (firestoreBackupsEnabled && import.meta.env.VITE_ENABLE_FIRESTORE_SESSION_BACKUP === 'true' && currentUser?.id) {
         const userDocRef = doc(db, 'certified_user_sessions', currentUser.id);
         setDoc(
           userDocRef,
