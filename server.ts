@@ -1213,7 +1213,9 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
 
   // PIN login/signup. PINs are never returned to the client; account records and ledger
   // continue to use the existing persistent storage path.
-  const pinPepper = process.env.PIN_PEPPER || process.env.SESSION_SECRET || 'certified-pin-server-secret';
+  // A secret pepper must be configured outside source control; fail closed if absent.
+  const pinPepper = process.env.PIN_PEPPER || process.env.SESSION_SECRET || '';
+  const pinAuthConfigured = Boolean(pinPepper);
   const pinAttempts = new Map<string, { count: number; resetAt: number }>();
   const pinLookup = (pin: string) => createHash('sha256').update(pinPepper + ':' + pin).digest('hex');
   const safeUserForClient = (user: any) => {
@@ -1233,6 +1235,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   // PIN challenge never creates a session; the secret answer is required in the next step.
   app.post('/api/auth/pin-challenge', async (req, res) => {
     try {
+      if (!pinAuthConfigured) return res.status(503).json({ success: false, error: 'PIN authentication is not configured securely on the server.' });
       const { pin } = req.body || {};
       if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) return res.status(400).json({ success: false, error: 'Saisissez un code secret composé exactement de 4 chiffres.' });
       const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
@@ -1260,6 +1263,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
 
   app.post('/api/auth/pin-login', async (req, res) => {
     try {
+      if (!pinAuthConfigured) return res.status(503).json({ success: false, error: 'PIN authentication is not configured securely on the server.' });
       const { pin, mode = 'login', display_name, secret_question_id, secret_answer } = req.body || {};
       if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) {
         return res.status(400).json({ success: false, error: 'Saisissez un code secret composé exactement de 4 chiffres.' });
@@ -2110,12 +2114,14 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   // ==========================================
 
   app.get('/api/admin/export/:dataset', (req, res) => {
+    if (!isValidSessionToken(getBearerSessionToken(req))) return res.status(401).json({ error: 'Master security session required.' });
     const datasetName = req.params.dataset;
     const records = masterDb.exportDataset(datasetName);
     res.json({ dataset: datasetName, count: records.length, records });
   });
 
   app.post('/api/admin/import/:dataset', (req, res) => {
+    if (!isValidSessionToken(getBearerSessionToken(req))) return res.status(401).json({ error: 'Master security session required.' });
     const datasetName = req.params.dataset;
     const { records } = req.body;
     const result = masterDb.importDataset(datasetName, records);
@@ -2123,6 +2129,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   });
 
   app.get('/api/admin/audit-logs', (req, res) => {
+    if (!isValidSessionToken(getBearerSessionToken(req))) return res.status(401).json({ error: 'Master security session required.' });
     res.json({ logs: masterDb.getAuditLogs() });
   });
 
