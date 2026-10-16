@@ -3,12 +3,25 @@ import crypto from 'crypto';
 import { PersistedStorageManager } from './persistedStorage.js';
 
 // Never store the administrator password in source control. Configure MASTER_ACCESS_PASSWORD server-side.
+const MASTER_PASSWORD_SALT = 'certified-master-access-v1-2026';
+const MASTER_PASSWORD_SCRYPT = '68be19b93395f5ced234b982b27373ed3501a9a666e7b3fff9d55995fce5f4b6521648fa39edb2061690c7580fd8694cceb489b239638caf7dc8506aaa7c8116';
 export const MASTER_ACCESS_PASSWORD = process.env.MASTER_ACCESS_PASSWORD || '';
 export const MASTER_NOTIFY_EMAIL = 'nsekewangjeanchristophe@gmail.com';
 
 /** Validate the single Certified master application password. */
 export function isMasterAccessPassword(inputPassword: string): boolean {
-  return typeof inputPassword === 'string' && inputPassword === MASTER_ACCESS_PASSWORD;
+  if (typeof inputPassword !== 'string' || inputPassword.length > 256) return false;
+  if (MASTER_ACCESS_PASSWORD) {
+    const expected = Buffer.from(MASTER_ACCESS_PASSWORD);
+    const actual = Buffer.from(inputPassword);
+    return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+  }
+  try {
+    const actual = crypto.scryptSync(inputPassword, MASTER_PASSWORD_SALT, 64, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
+    return crypto.timingSafeEqual(actual, Buffer.from(MASTER_PASSWORD_SCRYPT, 'hex'));
+  } catch {
+    return false;
+  }
 }
 
 export interface SecurityClientTelemetry {
