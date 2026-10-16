@@ -698,7 +698,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const authFetch = useCallback(async (url: string, options?: RequestInit): Promise<Response> => {
     const uid = activeUserIdRef.current;
     const token = sessionTokenRef.current;
-    const masterSecurityToken = typeof window !== 'undefined' ? localStorage.getItem(SECURITY_SESSION_TOKEN_KEY) || '' : '';
+    const masterSecurityToken = typeof window !== 'undefined' ? sessionStorage.getItem(SECURITY_SESSION_TOKEN_KEY) || '' : '';
     const customHeaders: Record<string, string> = {
       'x-certified-user-id': uid,
       ...(masterSecurityToken ? { 'x-certified-security-token': masterSecurityToken } : {}),
@@ -735,7 +735,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   // Master Security Gate Protocol Constants & Persistence
   const SECURITY_UNLOCKED_STORAGE_KEY = 'certified_sec_unlocked_v3';
   const SECURITY_REMEMBER_DEVICE_KEY = 'certified_sec_remember_device_v3';
-  const SECURITY_SAVED_MASTER_KEY = 'certified_sec_master_pwd_v3';
   const SECURITY_SESSION_TOKEN_KEY = 'certified_sec_token_v3';
   const MASTER_SECURITY_PASSWORD = 'r3108Y1905@';
   const MASTER_NOTIFY_EMAIL = 'nsekewangjeanchristophe@gmail.com';
@@ -789,16 +788,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
       // Persist unlock state across mobile, desktop, and downloaded PWA
       if (typeof window !== 'undefined') {
-        localStorage.setItem(SECURITY_UNLOCKED_STORAGE_KEY, 'true');
+        sessionStorage.setItem(SECURITY_UNLOCKED_STORAGE_KEY, 'true');
         if (sessionToken) {
-          localStorage.setItem(SECURITY_SESSION_TOKEN_KEY, sessionToken);
+          sessionStorage.setItem(SECURITY_SESSION_TOKEN_KEY, sessionToken);
         }
         if (rememberDevice) {
           localStorage.setItem(SECURITY_REMEMBER_DEVICE_KEY, 'true');
-          localStorage.setItem(SECURITY_SAVED_MASTER_KEY, cleanPassword);
         } else {
           localStorage.removeItem(SECURITY_REMEMBER_DEVICE_KEY);
-          localStorage.removeItem(SECURITY_SAVED_MASTER_KEY);
         }
       }
 
@@ -836,7 +833,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const lockApp = async () => {
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem(SECURITY_SESSION_TOKEN_KEY);
-      localStorage.removeItem(SECURITY_UNLOCKED_STORAGE_KEY);
+      sessionStorage.removeItem(SECURITY_UNLOCKED_STORAGE_KEY);
+      localStorage.removeItem('certified_sec_master_pwd_v3');
+      sessionStorage.removeItem(SECURITY_SESSION_TOKEN_KEY);
       localStorage.removeItem(SECURITY_SESSION_TOKEN_KEY);
       try {
         if (token) {
