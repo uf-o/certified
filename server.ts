@@ -26,6 +26,15 @@ const PORT = Number(process.env.PORT) || 3000;
 
 async function createServerApp() {
   const app = express();
+  // Optional AI security analyst; deterministic server checks remain authoritative.
+  let ai: GoogleGenAI | null = null;
+  if (process.env.GEMINI_API_KEY) {
+    try {
+      ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { headers: { 'User-Agent': 'certified-security-monitor' } } });
+    } catch {
+      console.warn('[SecurityMonitor] AI analyst unavailable; deterministic protections remain active.');
+    }
+  }
   const expenseRecords = new Map<string, {
     id: string; token: string; payer_id: string; provider: string; purpose: string;
     category: string; amount: number; currency: string; status: 'pending'|'validated';
@@ -59,8 +68,68 @@ async function createServerApp() {
     return session.userId;
   };
 
+  app.set('trust proxy', process.env.VERCEL === '1' ? 1 : false);
+  app.disable('x-powered-by');
+
+  // Invisible backend protections: headers, request throttling and exploit-probe detection.
+  const requestBuckets = new Map<string, { count: number; resetAt: number }>();
+  const aiAlertCooldown = new Map<string, number>();
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (req.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+
+    const ip = String(req.ip || req.socket.remoteAddress || 'unknown').slice(0, 100);
+    const now = Date.now();
+    const isAuth = req.path.startsWith('/api/auth/');
+    const bucketKey = (isAuth ? 'auth:' : 'api:') + ip;
+    const windowMs = isAuth ? 15 * 60 * 1000 : 60 * 1000;
+    const limit = isAuth ? 35 : 300;
+    let bucket = requestBuckets.get(bucketKey);
+    if (!bucket || bucket.resetAt <= now) {
+      bucket = { count: 0, resetAt: now + windowMs };
+      requestBuckets.set(bucketKey, bucket);
+    }
+    bucket.count += 1;
+    if (requestBuckets.size > 5000) {
+      for (const [key, value] of requestBuckets) if (value.resetAt <= now) requestBuckets.delete(key);
+      while (requestBuckets.size > 4000) requestBuckets.delete(requestBuckets.keys().next().value as string);
+    }
+    if (bucket.count > limit) return res.status(429).json({ error: 'Trop de requêtes. Réessayez plus tard.' });
+
+    const probe = (req.path + ' ' + String(req.headers['user-agent'] || '')).toLowerCase();
+    const labels = ['path-traversal', 'script-tag', 'sql-union', 'boolean-sqli', 'sensitive-probe'];
+    const indicators = [
+      probe.includes('../') || probe.includes('..' + String.fromCharCode(92)),
+      probe.includes('<script'),
+      probe.includes('union select'),
+      probe.includes('or 1=1') || probe.includes('and 1=1'),
+      probe.includes('/.env') || probe.includes('/.git/config') || probe.includes('phpmyadmin') || probe.includes('wp-admin')
+    ];
+    const riskScore = indicators.filter(Boolean).length;
+    if (riskScore >= 2) {
+      console.warn('[SecurityMonitor] Suspicious request blocked', { path: req.path.slice(0, 180), method: req.method, riskScore });
+      return res.status(400).json({ error: 'Requête rejetée par les protections de sécurité.' });
+    }
+    if (riskScore >= 1 && ai && (aiAlertCooldown.get(ip) || 0) < now) {
+      aiAlertCooldown.set(ip, now + 5 * 60 * 1000);
+      const analyst = ai;
+      // Never send request bodies, credentials, session tokens or raw IP addresses to the AI.
+      void analyst.interactions.create({
+        model: 'gemini-3.8-flash',
+        input: [{ type: 'text', text: 'Defensive security triage only. Return a short JSON object with severity low/medium/high and rationale. Do not provide offensive instructions. Redacted telemetry: ' + JSON.stringify({ path: req.path.slice(0, 180), method: req.method, indicators: indicators.map((hit, i) => hit ? labels[i] : null).filter(Boolean) }) }]
+      }).then(result => {
+        const summary = String(result.output_text || '').slice(0, 500);
+        if (summary) console.warn('[SecurityMonitor][AI triage]', summary);
+      }).catch(() => { /* AI is supplemental; deterministic controls remain active. */ });
+    }
+    next();
+  });
+
   app.use(express.json({ limit: '25mb' }));
-  app.use(express.urlencoded({ extended: true, limit: '15mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '15mb', parameterLimit: 1000 }));
 
   // Cross-device financial sync metadata. Never expose balances or account data here.
   app.get('/api/pay/sync/status', async (req, res) => {
@@ -80,22 +149,8 @@ async function createServerApp() {
     }
   });
 
-  // Initialize Gemini AI SDK (server-side only)
-  let ai: GoogleGenAI | null = null;
-  if (process.env.GEMINI_API_KEY) {
-    try {
-      ai = new GoogleGenAI({
-        apiKey: process.env.GEMINI_API_KEY,
-        httpOptions: {
-          headers: {
-            'User-Agent': 'aistudio-build'
-          }
-        }
-      });
-    } catch (e) {
-      console.warn('Gemini SDK initialization note:', e);
-    }
-  }
+  // Initialize Autonomous Sector Intelligence & Product Watch Engine (100% Backend)
+  SectorIntelligenceWatchEngine.init(ai);
 
   // Initialize Autonomous Sector Intelligence & Product Watch Engine (100% Backend)
   SectorIntelligenceWatchEngine.init(ai);
@@ -1167,7 +1222,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     if (!currentSessionUserId) {
       return res.status(401).json({ success: false, error: 'Veuillez vous connecter avant de changer de profil.' });
     }
-    if (String(user_id || '') !== currentSessionUserId && admin_password !== SUPERADMIN_PASSWORD) {
+    if (String(user_id || '') !== currentSessionUserId && !isMasterAccessPassword(String(admin_password || ''))) {
       return res.status(403).json({ success: false, error: 'Le changement vers un autre compte est bloqué pour protéger les sessions privées. Déconnectez-vous puis authentifiez-vous avec le compte voulu.' });
     }
     if (!user_id) {
