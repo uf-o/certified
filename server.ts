@@ -1239,8 +1239,9 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     }
     const balances = masterDb.getUserBalances(user.id);
     const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
+    const { pin_hash, pin_lookup, secret_answer_hash, ...safeUser } = user as any;
     res.json({
-      user,
+      user: safeUser,
       balances,
       ctr_points: ctrBalance,
       token: getBearerSessionToken(req) || '',
@@ -1289,9 +1290,10 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
 
     const balances = masterDb.getUserBalances(user.id);
     const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
+    const { pin_hash, pin_lookup, secret_answer_hash, ...safeUser } = user as any;
     res.json({
       success: true,
-      user,
+      user: safeUser,
       balances,
       ctr_points: ctrBalance,
       token: createSessionToken(user.id)
@@ -1924,10 +1926,12 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   });
 
   app.get('/api/pay/receipts/:id', (req, res) => {
+    const sessionUserId = getSessionUserId(req);
+    if (!sessionUserId) return res.status(401).json({ error: 'Authentication required.' });
     const receipt = masterDb.getReceipt(req.params.id);
-    if (!receipt) {
-      return res.status(404).json({ error: 'Official receipt not found' });
-    }
+    if (!receipt) return res.status(404).json({ error: 'Official receipt not found' });
+    const transaction = masterDb.getTransactionHistory(sessionUserId).find(item => item.id === receipt.transaction_id);
+    if (!transaction) return res.status(403).json({ error: 'Access denied to this receipt.' });
     res.json({ receipt });
   });
 
