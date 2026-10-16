@@ -2,7 +2,8 @@ import nodemailer from 'nodemailer';
 import crypto from 'crypto';
 import { PersistedStorageManager } from './persistedStorage.js';
 
-export const MASTER_ACCESS_PASSWORD = 'r3108Y1905@';
+// Never store the administrator password in source control. Configure MASTER_ACCESS_PASSWORD server-side.
+export const MASTER_ACCESS_PASSWORD = process.env.MASTER_ACCESS_PASSWORD || '';
 export const MASTER_NOTIFY_EMAIL = 'nsekewangjeanchristophe@gmail.com';
 
 /** Validate the single Certified master application password. */
