@@ -698,8 +698,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const authFetch = useCallback(async (url: string, options?: RequestInit): Promise<Response> => {
     const uid = activeUserIdRef.current;
     const token = sessionTokenRef.current;
+    const masterSecurityToken = typeof window !== 'undefined' ? localStorage.getItem(SECURITY_SESSION_TOKEN_KEY) || '' : '';
     const customHeaders: Record<string, string> = {
       'x-certified-user-id': uid,
+      ...(masterSecurityToken ? { 'x-certified-security-token': masterSecurityToken } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...((options?.headers as Record<string, string>) || {})
     };
