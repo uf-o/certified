@@ -296,60 +296,9 @@ const MainContent: React.FC = () => {
 
       {module === 'market' ? (
         <div className="space-y-6 relative z-10">
-          <nav aria-label="Market sub-navigation" className="flex flex-wrap items-center gap-2 bg-white border border-[#CBD5E1] p-2">
-            <button type="button" onClick={() => setMarketView('workflow')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer ${marketView === 'workflow' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Étapes Job (01→03)</button>
-            <button type="button" onClick={() => setMarketView('deliverables')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer flex items-center space-x-1.5 ${marketView === 'deliverables' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE] hover:border-[#2563EB]'}`}>
-              <span>Dépôt & Coffre Livrables (1 Go)</span>
-              <span className="px-1.5 py-0.2 text-[8px] font-black uppercase bg-white text-[#2563EB] border border-[#BFDBFE]">Coffre</span>
-            </button>
-            <button type="button" onClick={() => setMarketView('teams')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer flex items-center space-x-1.5 ${marketView === 'teams' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE] hover:border-[#2563EB]'}`}>
-              <span>Équipes & Projets</span>
-              <span className="px-1.5 py-0.2 text-[8px] font-black uppercase bg-[#2563EB] text-white border border-[#1D4ED8]">Nouveau</span>
-            </button>
-            <button type="button" onClick={() => setMarketView('mediatheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer ${marketView === 'mediatheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Médiathèque</button>
-            <button type="button" onClick={() => setMarketView('audiotheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer ${marketView === 'audiotheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Audiothèque</button>
-            <button type="button" onClick={() => setMarketView('mondotheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer flex items-center space-x-1.5 ${marketView === 'mondotheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE] hover:border-[#2563EB]'}`}>
-              <span>Mondothèque</span>
-              <span className="px-1.5 py-0.2 text-[8px] font-black uppercase bg-[#2563EB] text-white border border-[#1D4ED8]">3D WORLDS</span>
-            </button>
-            <button type="button" onClick={() => setMarketView('charatheque')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer flex items-center space-x-1.5 ${marketView === 'charatheque' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE] hover:border-[#2563EB]'}`}>
-              <span>Charathèque</span>
-              <span className="px-1.5 py-0.2 text-[8px] font-black uppercase bg-[#2563EB] text-white border border-[#1D4ED8]">3D CHARACTERS</span>
-            </button>
-          </nav>
-          {marketView === 'teams' ? (
-            <TeamsAndProjectsHub
-              onGoToDeliverables={() => setMarketView('deliverables')}
-              onGoToWorkflow={() => setMarketView('workflow')}
-            />
-          ) : marketView === 'deliverables' ? (
-            <DeliverablesVaultHub />
-          ) : marketView === 'audiotheque' ? (
-            audiothequeUnlocked ? (
-              <CertifiedAudioLibraryPage />
-            ) : (
-              <AudioUnlockScreen onUnlock={() => setAudiothequeUnlocked(true)} />
-            )
-          ) : marketView === 'mondotheque' ? (
-            mondothequeUnlocked ? (
-              <CertifiedMondothequePage />
-            ) : (
-              <MondoUnlockScreen onUnlock={() => setMondothequeUnlocked(true)} />
-            )
-          ) : marketView === 'charatheque' ? (
-            charathequeUnlocked ? (
-              <CertifiedCharathequePage />
-            ) : (
-              <CharaUnlockScreen onUnlock={() => setCharathequeUnlocked(true)} />
-            )
-          ) : marketView === 'mediatheque' ? (
-            mediathequeUnlocked ? (
-              <CertifiedMediathequePage />
-            ) : (
-              <UnlockScreen onUnlock={() => setMediathequeUnlocked(true)} />
-            )
-          ) : null}
-          {marketView === 'workflow' && marketPhase === 0 && (
+
+
+          {marketPhase === 0 && (
             <section className="bg-white border border-[#CBD5E1] p-6">
               <div className="text-[10px] font-mono font-black uppercase text-[#2563EB]">MARKET / CREATIVE WORKFLOW</div>
               <h1 className="mt-2 text-2xl font-display font-black uppercase">Creative Job Workflow</h1>
@@ -357,11 +306,11 @@ const MainContent: React.FC = () => {
               <button type="button" onClick={() => setMarketPhase(1)} className="mt-4 px-4 py-2 bg-[#2563EB] text-white text-xs font-mono font-black uppercase">Commencer la découverte</button>
             </section>
           )}
-          {marketView === 'workflow' && marketPhase === 1 && <Phase1CompanySearch />}
-          {marketView === 'workflow' && marketPhase === 2 && <Phase2IdeasGenerator />}
-          {marketView === 'workflow' && marketPhase === 3 && <Phase3ProjectBrief />}
-          {marketView === 'workflow' && marketPhase === 4 && <Phase4PostStudio />}
-          {marketView === 'workflow' && marketPhase === 5 && <Phase5GetPaid />}
+          {marketPhase === 1 && <Phase1CompanySearch />}
+          {marketPhase === 2 && <Phase2IdeasGenerator />}
+          {marketPhase === 3 && <Phase3ProjectBrief />}
+          {marketPhase === 4 && <Phase4PostStudio />}
+          {marketPhase === 5 && <Phase5GetPaid />}
         </div>
       ) : module === 'pay' ? (
         <div className="relative z-10">
@@ -597,8 +546,6 @@ const AppContainer: React.FC = () => {
         />
       )}
 
-      {/* Clean White & Royal Blue Typography Footer with Partners */}
-      <AppFooter />
     </div>
   );
 };
