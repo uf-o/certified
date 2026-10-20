@@ -27,6 +27,7 @@ import { CertifiedLearnPage } from './components/tutorial/CertifiedLearnPage.js'
 import { AppWalkthroughTour } from './components/tutorial/AppWalkthroughTour.js';
 import { DesignSystemModal } from './components/admin/DesignSystemModal.js';
 import { CertifiedLandingPage } from './components/landing/CertifiedLandingPage.js';
+import { CertifiedSecurityGate } from './components/security/CertifiedSecurityGate.js';
 import { generateUserManualPdf } from './utils/generateUserManualPdf.js';
 import {
   CheckCircle2,
@@ -532,7 +533,7 @@ class CertifiedErrorBoundary extends React.Component<
 }
 
 const AppContainer: React.FC = () => {
-  const { viewMode, setViewMode, language, setLanguage } = useApp() as any;
+  const { viewMode, setViewMode, language, setLanguage, isAppUnlocked } = useApp() as any;
   const [urlValidateExpenseCode, setUrlValidateExpenseCode] = React.useState<string | null>(null);
 
   React.useEffect(() => {
@@ -548,6 +549,16 @@ const AppContainer: React.FC = () => {
   const expenseToken = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('expense') : null;
   if (expenseToken) {
     return <ExpenseValidationPage />;
+  }
+
+  // Master Security Gate: Prompt password 'r3108Y1905@' before granting access
+  if (!isAppUnlocked) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] tech-grid-subtle flex flex-col font-sans selection:bg-[#2563EB] selection:text-white overflow-x-hidden w-full max-w-full">
+        <CertifiedSecurityGate />
+        <ToastContainer />
+      </div>
+    );
   }
 
   if (viewMode === 'landing') {

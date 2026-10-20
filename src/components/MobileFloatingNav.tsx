@@ -72,7 +72,7 @@ export const MobileFloatingNav: React.FC = () => {
           </div>
         </button>
 
-        {/* CATEGORY 3: MONEY */}
+        {/* CATEGORY 3: P2P */}
         <button
           id="mobile-tab-pay"
           onClick={() => handleNavigate('app', 'pay')}
@@ -81,12 +81,12 @@ export const MobileFloatingNav: React.FC = () => {
               ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-md'
               : 'bg-[#F8FAFC] text-[#475569] border-[#CBD5E1] hover:border-[#2563EB]'
           }`}
-          title={isFr ? "Hub de Paiement & Règlements sans frais" : "Pay Hub & Zero-Fee Settlements"}
+          title={isFr ? "Hub de Paiement & Règlements P2P sans frais" : "P2P Hub & Zero-Fee Settlements"}
         >
           <div className="flex items-center space-x-1">
             <CreditCard className={`w-3.5 h-3.5 ${!isLanding && module === 'pay' ? 'text-white' : 'text-[#2563EB]'}`} />
             <span className="font-display font-black text-[11px] tracking-wider uppercase leading-none">
-              MONEY
+              P2P
             </span>
           </div>
           <div className={`mt-0.5 text-[8px] font-mono font-black uppercase px-1 py-0.2 ${!isLanding && module === 'pay' ? 'bg-white text-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB]'} truncate max-w-full`}>
