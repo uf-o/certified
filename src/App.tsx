@@ -297,7 +297,7 @@ const MainContent: React.FC = () => {
       {module === 'market' ? (
         <div className="space-y-6 relative z-10">
           <nav aria-label="Market sub-navigation" className="flex flex-wrap items-center gap-2 bg-white border border-[#CBD5E1] p-2">
-            <button type="button" onClick={() => setMarketView('workflow')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer ${marketView === 'workflow' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Étapes Job (01→05)</button>
+            <button type="button" onClick={() => setMarketView('workflow')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer ${marketView === 'workflow' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:border-[#2563EB]'}`}>Étapes Job (01→03)</button>
             <button type="button" onClick={() => setMarketView('deliverables')} className={`px-3 py-2 text-[10px] font-mono font-black uppercase border transition-all cursor-pointer flex items-center space-x-1.5 ${marketView === 'deliverables' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB] border-[#BFDBFE] hover:border-[#2563EB]'}`}>
               <span>Dépôt & Coffre Livrables (1 Go)</span>
               <span className="px-1.5 py-0.2 text-[8px] font-black uppercase bg-white text-[#2563EB] border border-[#BFDBFE]">Coffre</span>
@@ -561,7 +561,7 @@ const AppContainer: React.FC = () => {
     );
   }
 
-  if (viewMode === 'landing') {
+  if (viewMode === 'landing' && false) {
     return (
       <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] tech-grid-subtle flex flex-col font-sans selection:bg-[#2563EB] selection:text-white overflow-x-hidden w-full max-w-full pb-16 sm:pb-20">
         <CertifiedLandingPage
