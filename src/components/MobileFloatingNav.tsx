@@ -3,17 +3,15 @@ import { useApp } from '../context/AppContext.js';
 import { Layers } from 'lucide-react';
 
 export const MobileFloatingNav: React.FC = () => {
-  const { module, setModule, marketPhase, balances, residencies, t, setViewMode, viewMode, language } = useApp() as any;
-  const isFr = language === 'fr';
-  const residenciesCount = residencies?.length || 0;
+  const { setModule, marketPhase, setViewMode, t } = useApp() as any;
 
   const phaseLabels: Record<number, string> = {
     0: t('phase_0_short', '00. GUIDE'),
     1: t('phase_1_short', '01. DÉCOUVERTE'),
     2: t('phase_2_short', '02. IDÉES'),
-    3: t('phase_3_short', '03. BRIEF'),
-    4: t('phase_4_short', '04. POST X'),
-    5: t('phase_5_short', '05. PAIEMENT')
+    3: t('phase_3_short', '03. BRIEF & PAIEMENT'),
+    4: t('phase_3_short', '03. BRIEF & PAIEMENT'),
+    5: t('phase_3_short', '03. BRIEF & PAIEMENT')
   };
 
   const handleNavigate = () => {
