@@ -17,6 +17,7 @@ import {
   Download,
   Share2,
   ShieldCheck,
+  CreditCard,
   Users,
   Target
 } from 'lucide-react';
@@ -106,7 +107,7 @@ export const Phase3ProjectBrief: React.FC = () => {
           <div>
             <div className="flex items-center space-x-2 text-xs text-[#2563EB] uppercase tracking-widest mb-1.5 font-black">
               <OfficialCertificationBadge size="xs" />
-              <span>{t('p3_header_tag', "ÉTAPE 03 / 05 — CAHIER DES CHARGES & LIVRABLES DÉTAILLÉS")}</span>
+              <span>{t('p3_header_tag', "ÉTAPE 03 / 03 — BRIEF CRÉATIF & PAIEMENT")}</span>
             </div>
             <h1 className="text-3xl lg:text-4xl font-display font-black text-[#0F172A] uppercase tracking-tighter leading-none">
               {projectBrief.title}
@@ -297,17 +298,20 @@ export const Phase3ProjectBrief: React.FC = () => {
         {/* CTA Proceed to Phase 4 (Post Studio) */}
         <div className="pt-4 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-xs text-[#64748B]">
-            {isFr ? "Étape suivante : Génération des 3 angles de publication X et prévisualisation officielle." : "Next step: Generation of 3 X publication angles and official preview."}
+            {isFr ? "Étape 03/03 : téléchargez le brief créatif, puis réclamez votre paiement avant de commencer la mission." : "Step 03/03: download the creative brief, then claim your payment before starting the mission."}
           </div>
 
-          <button
-            id="btn-proceed-to-phase4"
-            onClick={() => setMarketPhase(4)}
-            className="w-full sm:w-auto px-8 py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-xs uppercase tracking-wider shadow-sm flex items-center justify-center space-x-2 transition-all cursor-pointer"
+          <a
+            id="btn-claim-payment-before-work"
+            href="https://monetic.ai.studio/?mode=app&claim1000=certipay-monetic-5000000-permanent-v1"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto px-8 py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-xs uppercase tracking-wider shadow-sm flex items-center justify-center space-x-2 transition-all"
           >
-            <span>{t('p3_proceed_post_studio', 'PASSER AU POST STUDIO X (ÉTAPE 04)')}</span>
+            <CreditCard className="w-4 h-4" />
+            <span>{isFr ? '3. SE FAIRE PAYER AVANT DE COMMENCER' : '3. GET PAID BEFORE STARTING'}</span>
             <ArrowRight className="w-4 h-4" />
-          </button>
+          </a>
         </div>
       </div>
     </div>
