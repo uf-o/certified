@@ -405,15 +405,6 @@ const AppFooter: React.FC = () => {
               <FileDown className="w-4 h-4 transition-colors" />
             </button>
 
-            <button
-              id="btn-footer-tutorial"
-              onClick={() => (openTutorial ? openTutorial(1) : setShowTutorialModal(true))}
-              className="w-8 h-8 flex items-center justify-center bg-[#EFF6FF] hover:bg-[#2563EB] text-[#2563EB] hover:text-white border border-[#2563EB] transition-all cursor-pointer shadow-2xs group"
-              title="Learn (12 Steps)"
-              aria-label="Learn (12 Steps)"
-            >
-              <BookOpen className="w-4 h-4 transition-colors" />
-            </button>
 
             <a
               id="link-social-x"
