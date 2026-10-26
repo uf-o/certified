@@ -108,8 +108,9 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
   const availableBalance = balances?.find((b: any) => (b.currency_code || b.currency) === currency)?.balance_formatted || '0.00';
 
   const getFullShareUrl = (token: string) => {
-    const base = 'https://certified.ai.studio/';
-    return `${base}?mode=app&claim1000=${encodeURIComponent(token)}`;
+    if (typeof window === 'undefined') return `?claim1000=${token}`;
+    const base = `${window.location.origin}${window.location.pathname}`;
+    return `${base}?claim1000=${token}`;
   };
 
   const handleCreateLink = async () => {
@@ -169,19 +170,14 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
   const handleNativeShare = async (token: string, linkAmount: number, linkCurr: string) => {
     const url = getFullShareUrl(token);
     const formattedAmount = formatLinkAmount(linkAmount, linkCurr);
-    const senderName = currentUser?.display_name || (isFr ? 'un utilisateur CERTIFIED' : 'a CERTIFIED user');
-    const paymentReason = latestGeneratedLink?.token === token
-      ? (latestGeneratedLink.memo || '')
-      : (userPaymentLinks || []).find((item: any) => item.token === token)?.memo || '';
-    const cleanReason = paymentReason.trim() || (isFr ? 'Paiement envoyé via CERTIFIED' : 'Payment sent via CERTIFIED');
     const shareText = isFr
-      ? `Vous recevez un paiement de ${senderName} via CERTIFIED. Motif : ${cleanReason}. Montant : ${formattedAmount}. Ouvrez ce lien pour consulter les détails et accéder au paiement : ${url}`
-      : `You are receiving a payment from ${senderName} via CERTIFIED. Reason: ${cleanReason}. Amount: ${formattedAmount}. Open this link to review the details and access the payment: ${url}`;
+      ? `Bonjour ! Voici un virement de ${formattedAmount} via Certified Pay. Cliquez sur ce lien pour réclamer vos fonds immédiatement avec ou sans compte : ${url}`
+      : `Hello! Here is a transfer of ${formattedAmount} via Certified Pay. Click this link to claim your funds instantly with or without an account: ${url}`;
 
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `${isFr ? 'Paiement envoyé par' : 'Payment sent by'} ${senderName} — CERTIFIED`,
+          title: `Certified Pay — ${formattedAmount}`,
           text: shareText,
           url
         });
@@ -408,25 +404,6 @@ export const PaymentLinkCard: React.FC<PaymentLinkCardProps> = ({
               </span>
             </div>
 
-            <div className="bg-white border border-emerald-300 p-3 flex items-start gap-3">
-              <div className="w-12 h-12 shrink-0 flex items-center justify-center bg-[#2563EB] text-white rounded-md">
-                <svg width="38" height="38" viewBox="0 0 48 48" fill="none" aria-label="CERTIFIED">
-                  <path d="M24 2 L28.5 6.2 L34.5 5.5 L36.8 11.2 L42.5 13.5 L42.1 19.6 L46.2 24 L42.1 28.4 L42.5 34.5 L36.8 36.8 L34.5 42.5 L28.5 41.8 L24 46 L19.5 41.8 L13.5 42.5 L11.2 36.8 L5.5 34.5 L5.9 28.4 L1.8 24 L5.9 19.6 L5.5 13.5 L11.2 11.2 L13.5 5.5 L19.5 6.2 Z" fill="#FFFFFF" stroke="#DBEAFE" strokeWidth="1.5"/>
-                  <path d="M16 24.5 L21.5 30 L32 18.5" stroke="#2563EB" strokeWidth="3.6" strokeLinecap="square" strokeLinejoin="miter"/>
-                </svg>
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-[10px] uppercase tracking-widest font-black text-[#2563EB]">CERTIFIED · {isFr ? 'Paiement envoyé' : 'Payment sent'}</div>
-                <div className="text-sm font-black text-[#0F172A] mt-1">{isFr ? 'Expéditeur :' : 'Sender:'} {latestGeneratedLink.sender_name || currentUser?.display_name}</div>
-                <div className="text-xs text-[#475569] mt-1">{isFr ? 'Motif :' : 'Reason:'} {latestGeneratedLink.memo || (isFr ? 'Paiement envoyé via CERTIFIED' : 'Payment sent via CERTIFIED')}</div>
-                <div className="text-xs font-bold text-[#0F172A] mt-1">{formatLinkAmount(Number(latestGeneratedLink.amount), latestGeneratedLink.currency)}</div>
-              </div>
-            </div>
-            <p className="text-[11px] text-emerald-950 font-sans leading-relaxed">
-              {isFr
-                ? 'Ce message et cette prévisualisation accompagnent le lien partagé. Le destinataire peut consulter le nom de l’expéditeur et le motif avant de poursuivre.'
-                : 'This message and preview accompany the shared link. The recipient can review the sender name and payment reason before continuing.'}
-            </p>
             <div className="flex flex-col sm:flex-row items-center gap-2">
               <input
                 type="text"

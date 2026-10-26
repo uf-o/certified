@@ -1,5 +1,4 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
 import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, updateDoc } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 
@@ -19,8 +18,7 @@ export const firebaseConfig = {
 // Initialize Firebase App
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
-// Initialize Firebase Authentication and Firestore
-export const auth = getAuth(app);
+// Initialize Firestore
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId || undefined);
 
 // Shared Global Sync Room / State document ID

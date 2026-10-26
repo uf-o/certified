@@ -27,10 +27,7 @@ import {
   BookmarkCheck,
   FolderPlus,
   FolderCheck,
-  FolderOpen,
-  BookOpen,
-  ExternalLink,
-  X
+  FolderOpen
 } from 'lucide-react';
 
 export const Phase2IdeasGenerator: React.FC = () => {
@@ -59,34 +56,12 @@ export const Phase2IdeasGenerator: React.FC = () => {
 
   const isFr = language === 'fr';
 
-  // These values come from the selected company's dossier and inform the utility copy.
-  // Use the exact bottleneck field shown in the company dossier. problem_solved is a separate target/objective field.
-  const companyBottleneck =
-    selectedCompany?.problem_key_title ||
-    selectedCompany?.problem_title ||
-    (isFr ? 'goulot d’étranglement non précisé dans le dossier' : 'bottleneck not specified in the dossier');
-  const companyStrategicMission =
-    selectedCompany?.mission_title ||
-    selectedCompany?.mission_key_title ||
-    (isFr ? 'objectif stratégique non précisé dans le dossier' : 'strategic objective not specified in the dossier');
-
-  const getClientUtility = (utility?: string, productName?: string) => {
-    const conciseUtility = utility?.trim();
-    if (conciseUtility) return conciseUtility;
-
-    return isFr
-      ? `${productName || "Ce concept"} aide ${selectedCompany?.name || "l’entreprise"} à répondre à ${companyBottleneck} et à faire progresser ${companyStrategicMission}.`
-      : `${productName || "This concept"} helps ${selectedCompany?.name || "the company"} address ${companyBottleneck} and advance ${companyStrategicMission}.`;
-  };
-
   const [selectedCatId, setSelectedCatId] = useState<string>(skillCategories[0]?.id || 'cat_vis');
   const [useCustomDiscipline, setUseCustomDiscipline] = useState(false);
   const [isGeneratingAllSkills, setIsGeneratingAllSkills] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
-  const [readerBlobUrl, setReaderBlobUrl] = useState<string | null>(null);
-  const [showReaderModal, setShowReaderModal] = useState(false);
 
-  const handleDownloadPdf = (openReaderModal = false) => {
+  const handleDownloadPdf = () => {
     if (!selectedCompany || generatedOpportunities.length === 0) {
       addToast(
         'error',
@@ -98,25 +73,17 @@ export const Phase2IdeasGenerator: React.FC = () => {
 
     try {
       setIsExportingPdf(true);
-      const result = exportIdeasToPdf({
+      exportIdeasToPdf({
         company: selectedCompany,
         skill: selectedSkill,
         customDiscipline,
         opportunities: generatedOpportunities,
         language: isFr ? 'fr' : 'en'
       });
-
-      if (result?.blobUrl) {
-        setReaderBlobUrl(result.blobUrl);
-        if (openReaderModal) {
-          setShowReaderModal(true);
-        }
-      }
-
       addToast(
         'success',
-        isFr ? 'PDF & Mode Liseuse Prêts' : 'PDF & E-Reader Ready',
-        isFr ? 'Le document a été généré en mode liseuse (ajusté à l’écran) et téléchargé avec succès.' : 'The e-reader document (fit-to-screen) has been generated and downloaded successfully.'
+        isFr ? 'Dossier PDF Téléchargé' : 'PDF Dossier Downloaded',
+        isFr ? 'Le document récapitulatif des 7 concepts a été généré avec succès.' : 'The 7 concepts overview document has been successfully generated.'
       );
     } catch (err: any) {
       console.error('Error generating PDF:', err);
@@ -235,7 +202,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2 self-start">
             <button
               id="btn-download-ideas-pdf-top"
-              onClick={() => handleDownloadPdf()}
+              onClick={handleDownloadPdf}
               disabled={isExportingPdf || generatedOpportunities.length === 0 || isGeneratingOpps}
               className="flex items-center space-x-1.5 text-xs font-mono uppercase font-black text-white bg-[#2563EB] hover:bg-[#1D4ED8] border border-[#2563EB] px-3.5 py-2.5 transition-all shadow-xs cursor-pointer disabled:opacity-50 active:scale-98"
               title={isFr ? "Télécharger le dossier complet des 7 concepts en PDF" : "Download complete 7 concepts dossier as PDF"}
@@ -486,35 +453,24 @@ export const Phase2IdeasGenerator: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              id="btn-open-ereader-modal"
-              onClick={() => handleDownloadPdf(true)}
-              disabled={isExportingPdf || generatedOpportunities.length === 0 || isGeneratingOpps}
-              className="flex items-center space-x-2 px-3.5 py-2 bg-[#0F172A] hover:bg-[#1E293B] text-white font-mono text-xs font-black uppercase tracking-wider shadow-sm transition-all cursor-pointer disabled:opacity-50 active:scale-98"
-              title={isFr ? "Ouvrir les 7 concepts en mode liseuse plein écran adapté à votre appareil" : "Open the 7 concepts in full-screen e-reader mode adapted to your screen"}
-            >
-              <BookOpen className="w-4 h-4 text-[#38BDF8]" />
-              <span>{isFr ? "Mode Liseuse (Écran)" : "E-Reader Mode"}</span>
-            </button>
-
+          <div className="flex items-center space-x-2 shrink-0">
             <button
               id="btn-download-ideas-pdf-main"
-              onClick={() => handleDownloadPdf(false)}
+              onClick={handleDownloadPdf}
               disabled={isExportingPdf || generatedOpportunities.length === 0 || isGeneratingOpps}
               className="flex items-center space-x-2 px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono text-xs font-black uppercase tracking-wider shadow-sm transition-all cursor-pointer disabled:opacity-50 active:scale-98"
-              title={isFr ? "Télécharger le PDF optimisé pour téléphone et ordinateur" : "Download PDF optimized for phones and desktops"}
+              title={isFr ? "Télécharger les 7 concepts en document PDF compréhensible pour choisir une mission" : "Download the 7 concepts as a comprehensible PDF document to choose a mission"}
             >
               <FileDown className={`w-4 h-4 ${isExportingPdf ? 'animate-bounce' : ''}`} />
               <span>
                 {isExportingPdf
-                  ? (isFr ? 'Création...' : 'Creating...')
-                  : (isFr ? 'Télécharger PDF' : 'Download PDF')}
+                  ? (isFr ? 'Création du PDF...' : 'Creating PDF...')
+                  : (isFr ? 'Télécharger les Idées (PDF)' : 'Download Ideas (PDF)')}
               </span>
             </button>
 
             <span className="text-xs bg-[#2563EB]/10 text-[#2563EB] px-3 py-2 border border-[#2563EB]/30 font-black uppercase tracking-wider">
-              {isFr ? "7 sur 7 Concepts" : "7 of 7 Concepts"}
+              {isFr ? "7 sur 7 Concepts Prêts" : "7 of 7 Concepts Ready"}
             </span>
           </div>
         </div>
@@ -583,19 +539,6 @@ export const Phase2IdeasGenerator: React.FC = () => {
                     </div>
                   </div>
 
-                {/* Utilité Directe pour le Client (ROI & Valeur Opérationnelle) */}
-                <div className="bg-[#1E3A8A] border-2 border-[#3B82F6] p-4 space-y-1.5 shadow-sm text-white">
-                  <div className="flex items-center space-x-2">
-                    <Target className="w-4 h-4 text-white shrink-0" />
-                    <span className="text-[11px] text-white uppercase font-black tracking-wider">
-                      {t('p2_client_utility', isFr ? "Utilité Directe pour le Client (Valeur Ajoutée & ROI)" : "Direct Client Utility (Added Value & ROI)")}
-                    </span>
-                  </div>
-                  <p className="text-xs text-white leading-relaxed font-sans font-medium pl-6">
-                    {getClientUtility(opp.client_utility, opp.name)}
-                  </p>
-                </div>
-
                 {/* Narrative Breakdown */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                   <div className="bg-[#F8FAFC] p-3.5 border border-[#E2E8F0]">
@@ -609,7 +552,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
 
                   <div className="bg-red-50/40 p-3.5 border border-red-200">
                     <span className="text-[9px] text-red-700 uppercase font-black tracking-wider block mb-1">
-                      {isFr ? "Utilité Concrète — Goulot d'Étranglement" : "Case-Specific Utility — Bottleneck"}
+                      {isFr ? "Résolution du Goulot" : "Problem Solution"}
                     </span>
                     <p className="text-[#334155] leading-relaxed">
                       {opp.how_it_solves_problem}
@@ -618,7 +561,7 @@ export const Phase2IdeasGenerator: React.FC = () => {
 
                   <div className="bg-blue-50/40 p-3.5 border border-blue-200">
                     <span className="text-[9px] text-[#2563EB] uppercase font-black tracking-wider block mb-1">
-                      {isFr ? "Contribution à la Strategic Mission" : "Contribution to the Strategic Mission"}
+                      {isFr ? "Alignement Mission" : "Mission Alignment"}
                     </span>
                     <p className="text-[#334155] leading-relaxed">
                       {opp.how_it_supports_mission}

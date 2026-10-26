@@ -3,8 +3,7 @@ import {
   Company,
   GeneratedOpportunity,
   OpportunityClassification,
-  OpportunityCreativeTask,
-  SectorProduct
+  OpportunityCreativeTask
 } from '../types.js';
 
 export interface CraftOpportunityArchetype {
@@ -39,53 +38,46 @@ export class CraftSectorOpportunityEngine {
     company: Company,
     skill: CreativeSkill | { id: string; name: string; category_id?: string; description?: string; capabilities?: string[]; typical_deliverables?: string[] },
     problemText?: string,
-    missionText?: string,
-    targetProduct?: SectorProduct | null,
-    techEnrichment?: string
+    missionText?: string
   ): GeneratedOpportunity[] {
     const timestamp = new Date().toISOString();
-    const problem = problemText || company?.problem_title || company?.problem_key_title || company?.problem_solved || 'Goulot opérationnel et défi de performance numérique';
-    const mission = missionText || company?.mission_title || company?.mission_key_title || 'Expansion stratégique et leadership technologique de marché';
-    const sectorName = company?.sector_name || 'Secteur Entreprise';
-    const countryName = company?.country_name || 'Marché International';
-    const skillName = skill?.name || 'Métier Créatif Digital';
-    const catId = skill?.category_id || 'cat_dev_tech';
+    const problem = problemText || company.problem_title || company.problem_key_title || 'Goulot opérationnel et défi de performance numérique';
+    const mission = missionText || company.mission_title || company.mission_key_title || 'Expansion stratégique et leadership technologique de marché';
+    const sectorName = company.sector_name || 'Secteur Entreprise';
+    const countryName = company.country_name || 'Marché International';
+    const skillName = skill.name;
+    const catId = skill.category_id || 'cat_dev_tech';
 
     const archetypes = this.getArchetypesForCategory(catId, skillName, sectorName);
 
     return archetypes.slice(0, 7).map((arch, idx) => {
       const oppId = `opp_${Date.now()}_${idx + 1}`;
-      const name = arch.titleTemplate(skillName, company?.name || 'Entreprise Partenaire', sectorName);
-      const tagline = arch.tagline(skillName, company?.name || 'Entreprise Partenaire', sectorName);
-      const creativeAngle = arch.skillAngle(skillName, problem, mission, company?.name || 'Entreprise Partenaire');
-      const solves = arch.solvesProblem(problem, company?.name || 'Entreprise Partenaire');
-      const supports = arch.supportsMission(mission, company?.name || 'Entreprise Partenaire');
-      const keyFeatures = arch.features(skillName, company?.name || 'Entreprise Partenaire', sectorName);
-      const creativeTasks = arch.tasks(skillName, company?.name || 'Entreprise Partenaire', sectorName, problem);
-
-      // Keep fallback utility concise and specific to each archetype's actual deliverable.
-      const utilityMechanism = creativeTasks[0]?.deliverable || keyFeatures[0] || name;
-      const clientUtility = `${name} aide ${company?.name || "l'entreprise"} à traiter "${problem}" grâce à ${utilityMechanism.toLowerCase()}, en contribuant à "${mission}".`;
+      const name = arch.titleTemplate(skillName, company.name, sectorName);
+      const tagline = arch.tagline(skillName, company.name, sectorName);
+      const creativeAngle = arch.skillAngle(skillName, problem, mission, company.name);
+      const solves = arch.solvesProblem(problem, company.name);
+      const supports = arch.supportsMission(mission, company.name);
+      const keyFeatures = arch.features(skillName, company.name, sectorName);
+      const creativeTasks = arch.tasks(skillName, company.name, sectorName, problem);
 
       const opportunity: GeneratedOpportunity = {
         id: oppId,
-        company_id: company?.id || 'comp_custom',
-        sector_id: company?.sector_id || 'sec_general',
-        problem_id: company?.problem_id || 'prob_default',
-        mission_id: company?.mission_id || 'miss_default',
-        creative_skill_id: skill?.id || 'custom',
+        company_id: company.id,
+        sector_id: company.sector_id,
+        problem_id: company.problem_id,
+        mission_id: company.mission_id,
+        creative_skill_id: skill.id,
         name,
         tagline,
         category: arch.category,
         product_classification: arch.classification,
         creative_skill_angle: creativeAngle,
-        client_utility: clientUtility,
         how_it_solves_problem: solves,
         how_it_supports_mission: supports,
         key_features: keyFeatures,
         creative_tasks: creativeTasks,
-        target_audience: `Utilisateurs finaux, partenaires d'affaires et équipes de ${company?.name || "l'entreprise"} (${countryName})`,
-        visual_concept_description: `${arch.visualVibe} — Architecture digitale certifiée pour ${company?.name || "l'entreprise"} intégrant les contraintes du secteur ${sectorName}.`,
+        target_audience: `Utilisateurs finaux, partenaires d'affaires et équipes de ${company.name} (${countryName})`,
+        visual_concept_description: `${arch.visualVibe} — Architecture digitale certifiée pour ${company.name} intégrant les contraintes du secteur ${sectorName}.`,
         innovation_score: arch.innovationScore,
         feasibility_score: arch.feasibilityScore,
         impact_potential: arch.impactScore,

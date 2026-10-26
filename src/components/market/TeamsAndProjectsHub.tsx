@@ -139,7 +139,7 @@ export const TeamsAndProjectsHub: React.FC<TeamsAndProjectsHubProps> = ({
     if (typeof window !== 'undefined') {
       return `${window.location.origin}/?joinProject=${code}`;
     }
-    return `https://certified.ai.studio/?joinProject=${code}`;
+    return `https://certified.app/?joinProject=${code}`;
   };
 
   const handleCopyInviteLink = (code: string) => {
@@ -892,7 +892,7 @@ export const TeamsAndProjectsHub: React.FC<TeamsAndProjectsHubProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      navigator.clipboard.writeText(exp.paymentLinkUrl || `https://certified.ai.studio/?validateExpense=${exp.paymentLinkCode}`);
+                                      navigator.clipboard.writeText(exp.paymentLinkUrl || `https://certified.app/?validateExpense=${exp.paymentLinkCode}`);
                                       addToast('success', isFr ? 'Lien de Dépense Copié' : 'Expense Link Copied', exp.paymentLinkCode);
                                     }}
                                     className="px-2 py-0.5 bg-white hover:bg-slate-100 text-[#2563EB] border border-[#CBD5E1] text-[9px] font-bold uppercase flex items-center space-x-1 cursor-pointer"

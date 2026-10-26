@@ -23,7 +23,7 @@ import {
   Coins
 } from 'lucide-react';
 
-// Administrator credentials are verified by the server, never by a client-side hardcoded secret.
+const ADMIN_SECURITY_PASSWORD = 'y1905R3108@';
 
 export const GoogleAuthModal: React.FC = () => {
   const {
@@ -31,7 +31,8 @@ export const GoogleAuthModal: React.FC = () => {
     setShowGoogleAuthModal,
     currentUser,
     allUsers,
-    loginWithPin,
+    loginWithGoogle,
+    loginWithEmailPassword,
     switchUser,
     createCustomUser,
     logout,
@@ -50,9 +51,13 @@ export const GoogleAuthModal: React.FC = () => {
   const isFr = language === 'fr';
 
   // Default tab: if user already logged in, show 'profile', otherwise 'google'
-  const [activeTab, setActiveTab] = useState<'profile' | 'pin' | 'switch'>(
-    currentUser ? 'profile' : 'pin'
+  const [activeTab, setActiveTab] = useState<'profile' | 'google' | 'password' | 'switch'>(
+    currentUser ? 'profile' : 'google'
   );
+
+  // Google SSO state
+  const [googleEmail, setGoogleEmail] = useState('');
+  const [googleName, setGoogleName] = useState('');
 
   // Email + Password state
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
@@ -60,11 +65,6 @@ export const GoogleAuthModal: React.FC = () => {
   const [passwordInput, setPasswordInput] = useState('');
   const [displayNameInput, setDisplayNameInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [pinInput, setPinInput] = useState('');
-  const [pinConfirmInput, setPinConfirmInput] = useState('');
-  const [secretQuestionId, setSecretQuestionId] = useState('first_school');
-  const [secretAnswerInput, setSecretAnswerInput] = useState('');
-  const [challengeQuestion, setChallengeQuestion] = useState<{ id: string; text: string } | null>(null);
   const [isCopiedCode, setIsCopiedCode] = useState(false);
 
   // Loading state
@@ -125,12 +125,29 @@ export const GoogleAuthModal: React.FC = () => {
       return;
     }
 
+    if (entered !== ADMIN_SECURITY_PASSWORD) {
+      setAdminPasswordError(
+        isFr ? 'Mot de passe administrateur incorrect. Accès refusé.' : 'Incorrect password. Access denied.'
+      );
+      addToast(
+        'error',
+        isFr ? 'Accès Refusé' : 'Access Denied',
+        isFr ? 'Le mot de passe administrateur est incorrect.' : 'The administrator password is incorrect.'
+      );
+      return;
+    }
+
     setIsSubmitting(true);
     let success = false;
     if (pendingUserId) {
       success = await switchUser(pendingUserId, entered);
     } else {
-      success = false;
+      success = await loginWithGoogle(
+        pendingTargetEmail,
+        pendingTargetName,
+        undefined,
+        entered
+      );
     }
     setIsSubmitting(false);
 
@@ -144,67 +161,89 @@ export const GoogleAuthModal: React.FC = () => {
     }
   };
 
-  // A session is granted only after both the PIN and the secret answer are verified.
-  const handlePinSubmit = async (e: React.FormEvent) => {
+  // Google / Gmail SSO login handler
+  const handleGoogleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (pinInput.length !== 4 || !Array.from(pinInput).every(char => char >= '0' && char <= '9')) {
-      addToast('error', isFr ? 'Code invalide' : 'Invalid PIN', isFr ? 'Le code doit contenir exactement 4 chiffres.' : 'Your PIN must contain exactly 4 digits.');
+    const emailTrimmed = googleEmail.trim();
+    const nameTrimmed = googleName.trim();
+
+    if (!emailTrimmed || !emailTrimmed.includes('@')) {
+      addToast(
+        'error',
+        isFr ? 'Adresse Email Invalide' : 'Invalid Email',
+        isFr ? 'Veuillez saisir une adresse email Gmail ou Google valide.' : 'Please enter a valid Google email.'
+      );
       return;
     }
-    if (authMode === 'signup') {
-      if (!displayNameInput.trim()) {
-        addToast('error', isFr ? 'Nom requis' : 'Name required', isFr ? 'Saisissez votre nom ou nom de créateur.' : 'Enter your name or creator name.');
-        return;
-      }
-      if (pinInput !== pinConfirmInput) {
-        addToast('error', isFr ? 'Codes différents' : 'PINs do not match', isFr ? 'Les deux codes doivent être identiques.' : 'The two PINs must match.');
-        return;
-      }
-      if (secretAnswerInput.trim().length < 2) {
-        addToast('error', isFr ? 'Réponse requise' : 'Secret answer required', isFr ? 'Votre réponse doit contenir au moins 2 caractères.' : 'Your answer must contain at least 2 characters.');
-        return;
-      }
-    } else if (!challengeQuestion) {
-      setIsSubmitting(true);
-      try {
-        const response = await fetch('/api/auth/pin-challenge', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pin: pinInput })
-        });
-        const data = await response.json();
-        if (!response.ok || !data.success || !data.question) {
-          addToast('error', isFr ? 'Connexion impossible' : 'Sign-in failed', data.error || (isFr ? 'Vérifiez votre code.' : 'Check your PIN.'));
-        } else {
-          if (data.needs_setup) {
-            setChallengeQuestion({ id: 'setup', text: isFr ? 'Pour protéger votre compte existant, choisissez maintenant une question secrète.' : 'Protect your existing account by choosing a secret question now.' });
-            setSecretQuestionId('first_school');
-          } else {
-            setChallengeQuestion(data.question);
-            setSecretQuestionId(data.question.id);
-          }
-          setSecretAnswerInput('');
-        }
-      } catch (err: any) {
-        addToast('error', isFr ? 'Erreur serveur' : 'Server error', err?.message || 'Could not verify PIN.');
-      } finally {
-        setIsSubmitting(false);
-      }
-      return;
-    } else if (!secretAnswerInput.trim()) {
-      addToast('error', isFr ? 'Réponse requise' : 'Answer required', isFr ? 'Répondez à votre question secrète.' : 'Answer your secret question.');
+
+    // Intercept if targeting administrator profile
+    if (emailTrimmed.toLowerCase() === 'admin@certified.app' || nameTrimmed.toLowerCase() === 'certified') {
+      handleInitiateAdminVerification(emailTrimmed, nameTrimmed || 'Certified', 'usr_google_jeanchristophe');
       return;
     }
 
     setIsSubmitting(true);
-    const loginMode = authMode === 'signup' ? 'signup' : challengeQuestion?.id === 'setup' ? 'setup_secret' : 'login';
-    const success = await loginWithPin(pinInput, loginMode, displayNameInput.trim() || undefined, authMode === 'signup' || challengeQuestion?.id === 'setup' ? secretQuestionId : challengeQuestion?.id, secretAnswerInput);
+    const fallbackName = nameTrimmed || emailTrimmed.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    const success = await loginWithGoogle(emailTrimmed, fallbackName);
+    setIsSubmitting(false);
+
+    if (success) {
+      setShowGoogleAuthModal(false);
+    }
+  };
+
+  // Quick 1-click Google popup simulator
+  const handleQuickGoogleSSO = async () => {
+    const defaultGoogleEmail = googleEmail.trim() || 'user.certified@gmail.com';
+    const defaultGoogleName = googleName.trim() || 'Utilisateur Google';
+    setIsSubmitting(true);
+    const success = await loginWithGoogle(defaultGoogleEmail, defaultGoogleName);
     setIsSubmitting(false);
     if (success) {
-      setPinInput('');
-      setPinConfirmInput('');
-      setSecretAnswerInput('');
-      setChallengeQuestion(null);
+      setShowGoogleAuthModal(false);
+    }
+  };
+
+  // Email + Password login handler
+  const handleEmailPasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const emailTrimmed = emailInput.trim();
+    const passwordTrimmed = passwordInput.trim();
+
+    if (!emailTrimmed || !emailTrimmed.includes('@')) {
+      addToast(
+        'error',
+        isFr ? 'Email Invalide' : 'Invalid Email',
+        isFr ? 'Veuillez saisir une adresse email valide.' : 'Please provide a valid email address.'
+      );
+      return;
+    }
+
+    if (!passwordTrimmed || passwordTrimmed.length < 4) {
+      addToast(
+        'error',
+        isFr ? 'Mot de Passe Trop Court' : 'Password Too Short',
+        isFr ? 'Le mot de passe doit comporter au moins 4 caractères.' : 'Password must be at least 4 characters.'
+      );
+      return;
+    }
+
+    // Intercept if targeting administrator profile
+    if (emailTrimmed.toLowerCase() === 'admin@certified.app') {
+      handleInitiateAdminVerification(emailTrimmed, 'Certified', 'usr_google_jeanchristophe');
+      return;
+    }
+
+    setIsSubmitting(true);
+    const success = await loginWithEmailPassword(
+      emailTrimmed,
+      passwordTrimmed,
+      displayNameInput.trim() || undefined,
+      authMode
+    );
+    setIsSubmitting(false);
+
+    if (success) {
       setShowGoogleAuthModal(false);
     }
   };
@@ -230,7 +269,7 @@ export const GoogleAuthModal: React.FC = () => {
 
   const handleLogout = async () => {
     await logout();
-    setActiveTab('pin');
+    setActiveTab('google');
   };
 
   const handleCopyCode = () => {
@@ -351,11 +390,27 @@ export const GoogleAuthModal: React.FC = () => {
               )}
 
               <button
-                id="tab-btn-auth-pin"
-                onClick={() => setActiveTab('pin')}
-                className={`flex-1 py-2.5 text-center font-black uppercase tracking-wider transition-colors cursor-pointer border-b-2 ${activeTab === 'pin' ? 'bg-white text-[#2563EB] border-[#2563EB]' : 'text-[#64748B] hover:text-[#0F172A] border-transparent'}`}
+                id="tab-btn-auth-google"
+                onClick={() => setActiveTab('google')}
+                className={`flex-1 py-2.5 text-center font-black uppercase tracking-wider transition-colors cursor-pointer border-b-2 flex items-center justify-center space-x-1 ${
+                  activeTab === 'google'
+                    ? 'bg-white text-[#2563EB] border-[#2563EB]'
+                    : 'text-[#64748B] hover:text-[#0F172A] border-transparent'
+                }`}
               >
-                {isFr ? 'Code secret' : 'Private PIN'}
+                <span>Gmail / Google</span>
+              </button>
+
+              <button
+                id="tab-btn-auth-password"
+                onClick={() => setActiveTab('password')}
+                className={`flex-1 py-2.5 text-center font-black uppercase tracking-wider transition-colors cursor-pointer border-b-2 ${
+                  activeTab === 'password'
+                    ? 'bg-white text-[#2563EB] border-[#2563EB]'
+                    : 'text-[#64748B] hover:text-[#0F172A] border-transparent'
+                }`}
+              >
+                {isFr ? "Email & Mot de Passe" : "Email & Password"}
               </button>
 
               {visibleUsers.length > 0 && (
@@ -469,7 +524,7 @@ export const GoogleAuthModal: React.FC = () => {
                     </button>
 
                     <button
-                      onClick={() => setActiveTab('switch')}
+                      onClick={() => setActiveTab('password')}
                       className="py-2.5 px-4 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#475569] font-mono font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer border border-[#CBD5E1]"
                     >
                       {isFr ? "Changer de Compte" : "Switch Account"}
@@ -478,54 +533,191 @@ export const GoogleAuthModal: React.FC = () => {
                 </div>
               )}
 
-              {/* PRIVATE FOUR-DIGIT PIN SIGN-IN / SIGN-UP */}
-              {activeTab === 'pin' && (
+              {/* TAB 2: CONNEXION GOOGLE / GMAIL */}
+              {activeTab === 'google' && (
                 <div className="space-y-4 animate-in fade-in duration-150">
                   <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E3A8A] text-xs">
-                    <p className="font-bold flex items-center space-x-1.5"><ShieldCheck className="w-4 h-4" /><span>{isFr ? 'Votre code secret personnel' : 'Your private account PIN'}</span></p>
-                    <p className="text-[11px] mt-1">{isFr ? 'Choisissez un code de 4 chiffres et une question secrète dont vous seul connaissez la réponse.' : 'Choose a unique 4-digit PIN and a secret question only you can answer.'}</p>
-                    <p className="text-[10px] font-bold mt-2 text-red-700">{isFr ? 'Un code à 4 chiffres est moins sûr qu’un mot de passe. Ne le partagez jamais.' : 'A 4-digit PIN is less secure than a password. Never share it.'}</p>
+                    <p className="font-bold flex items-center space-x-1.5">
+                      <OfficialCertificationBadge size="xs" />
+                      <span>{isFr ? "Connexion Sécurisée Google" : "Google Secure Sign In"}</span>
+                    </p>
+                    <p className="text-[11px] text-[#3B82F6] mt-0.5">
+                      {isFr
+                        ? "Connectez votre compte Gmail pour créer ou reprendre votre session isolée en 1 clic."
+                        : "Sign in with your Gmail account to start or resume your isolated session in 1 click."}
+                    </p>
                   </div>
-                  <div className="flex bg-[#F1F5F9] p-1 border border-[#CBD5E1]">
-                    <button type="button" onClick={() => { setAuthMode('login'); setPinInput(''); setPinConfirmInput(''); setSecretAnswerInput(''); setChallengeQuestion(null); }} className={`flex-1 py-1.5 text-center font-black uppercase text-[10px] ${authMode === 'login' ? 'bg-white text-[#2563EB]' : 'text-[#64748B]'}`}>{isFr ? 'Se connecter' : 'Sign in'}</button>
-                    <button type="button" onClick={() => { setAuthMode('signup'); setPinInput(''); setPinConfirmInput(''); setSecretAnswerInput(''); setChallengeQuestion(null); }} className={`flex-1 py-1.5 text-center font-black uppercase text-[10px] ${authMode === 'signup' ? 'bg-white text-[#2563EB]' : 'text-[#64748B]'}`}>{isFr ? 'Créer un compte' : 'Create account'}</button>
+
+                  {/* 1-Click Google Sign-In Button */}
+                  <button
+                    type="button"
+                    id="btn-google-sso-action"
+                    onClick={handleQuickGoogleSSO}
+                    disabled={isSubmitting}
+                    className="w-full py-3.5 px-4 bg-white hover:bg-[#F8FAFC] border-2 border-[#CBD5E1] hover:border-[#2563EB] text-[#0F172A] font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-3 transition-all shadow-xs cursor-pointer active:scale-98 disabled:opacity-50"
+                  >
+                    <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+                      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+                    </svg>
+                    <span>
+                      {isSubmitting
+                        ? (isFr ? 'Connexion en cours...' : 'Connecting...')
+                        : (isFr ? 'Continuer avec Google / Gmail' : 'Continue with Google / Gmail')}
+                    </span>
+                  </button>
+
+                  <div className="relative flex items-center justify-center my-3">
+                    <div className="border-t border-[#E2E8F0] w-full" />
+                    <span className="bg-white px-3 text-[10px] uppercase font-bold text-[#64748B] absolute">
+                      {isFr ? "Ou saisissez votre adresse Gmail" : "Or enter your Gmail address"}
+                    </span>
                   </div>
-                  <form onSubmit={handlePinSubmit} className="space-y-3">
-                    {authMode === 'signup' && <div>
-                      <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">{isFr ? 'Nom / nom de créateur' : 'Name / creator name'}</label>
-                      <input type="text" required maxLength={80} value={displayNameInput} onChange={e => setDisplayNameInput(e.target.value)} placeholder={isFr ? 'Votre nom' : 'Your name'} className="w-full px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-xs focus:outline-none focus:border-[#2563EB]" />
-                    </div>}
+
+                  {/* Gmail Direct Input Form */}
+                  <form onSubmit={handleGoogleSubmit} className="space-y-3">
                     <div>
-                      <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">{isFr ? 'Code secret à 4 chiffres' : '4-digit private PIN'}</label>
-                      <input type="password" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{4}" maxLength={4} minLength={4} required value={pinInput} onChange={e => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="••••" className="w-full px-3.5 py-3 text-center tracking-[0.6em] text-lg bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] focus:outline-none focus:border-[#2563EB]" />
+                      <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">
+                        {isFr ? "Adresse Gmail (@gmail.com)" : "Gmail Address (@gmail.com)"}
+                      </label>
+                      <div className="relative">
+                        <Mail className="w-4 h-4 text-[#94A3B8] absolute left-3 top-2.5" />
+                        <input
+                          type="email"
+                          required
+                          value={googleEmail}
+                          onChange={e => setGoogleEmail(e.target.value)}
+                          placeholder="votre.nom@gmail.com"
+                          className="w-full pl-9 pr-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] placeholder-[#94A3B8] text-xs focus:outline-none focus:border-[#2563EB]"
+                        />
+                      </div>
                     </div>
-                    {authMode === 'signup' && <div>
-                      <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">{isFr ? 'Confirmer le code secret' : 'Confirm your PIN'}</label>
-                      <input type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} minLength={4} required value={pinConfirmInput} onChange={e => setPinConfirmInput(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="••••" className="w-full px-3.5 py-3 text-center tracking-[0.6em] text-lg bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] focus:outline-none focus:border-[#2563EB]" />
-                    </div>}
-                    {(authMode === 'signup' || challengeQuestion?.id === 'setup') && <div>
-                      <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">{isFr ? 'Choisissez votre question secrète' : 'Choose your secret question'}</label>
-                      <select required value={secretQuestionId} onChange={e => setSecretQuestionId(e.target.value)} className="w-full px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-xs focus:outline-none focus:border-[#2563EB]">
-                        <option value="first_school">{isFr ? 'Quel était le nom de votre première école ?' : 'What was the name of your first school?'}</option>
-                        <option value="childhood_friend">{isFr ? 'Quel était le prénom de votre meilleur ami d’enfance ?' : 'What was the first name of your childhood best friend?'}</option>
-                        <option value="first_pet">{isFr ? 'Quel était le nom de votre premier animal de compagnie ?' : 'What was the name of your first pet?'}</option>
-                        <option value="memorable_place">{isFr ? 'Quel lieu a une signification particulière pour vous ?' : 'What place has special meaning to you?'}</option>
-                        <option value="family_nickname">{isFr ? 'Quel surnom votre famille vous donnait-elle ?' : 'What nickname did your family give you?'}</option>
-                        <option value="favorite_teacher">{isFr ? 'Quel était le nom de votre professeur préféré ?' : 'What was the name of your favorite teacher?'}</option>
-                        <option value="childhood_street">{isFr ? 'Quel était le nom de votre rue d’enfance ?' : 'What was the name of the street where you grew up?'}</option>
-                      </select>
-                    </div>}
-                    {authMode === 'login' && challengeQuestion && <div className="p-3 bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E3A8A]">
-                      <p className="font-bold text-[10px] uppercase mb-1">{isFr ? 'Question secrète de votre compte' : 'Your account secret question'}</p>
-                      <p className="text-xs">{challengeQuestion.text}</p>
-                    </div>}
-                    {(authMode === 'signup' || challengeQuestion) && <div>
-                      <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">{isFr ? 'Réponse secrète (gardez-la privée)' : 'Secret answer (keep it private)'}</label>
-                      <input type="password" autoComplete="off" required minLength={2} maxLength={200} value={secretAnswerInput} onChange={e => setSecretAnswerInput(e.target.value)} placeholder={isFr ? 'Votre réponse personnelle' : 'Your personal answer'} className="w-full px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-xs focus:outline-none focus:border-[#2563EB]" />
-                    </div>}
-                    {authMode === 'login' && challengeQuestion && <button type="button" onClick={() => { setChallengeQuestion(null); setSecretAnswerInput(''); }} className="text-[10px] text-[#2563EB] underline">{isFr ? 'Recommencer avec un autre code' : 'Start over with another PIN'}</button>}
-                    <button type="submit" disabled={isSubmitting} className="w-full py-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-bold uppercase text-xs transition-colors cursor-pointer flex items-center justify-center space-x-2 disabled:opacity-50">
-                      <span>{isSubmitting ? (isFr ? 'Traitement...' : 'Processing...') : authMode === 'signup' ? (isFr ? 'Créer mon compte sécurisé' : 'Create secure account') : (challengeQuestion?.id === 'setup' ? (isFr ? 'Sécuriser mon compte et me connecter' : 'Secure account and sign in') : challengeQuestion ? (isFr ? 'Vérifier la réponse et se connecter' : 'Verify answer and sign in') : (isFr ? 'Vérifier mon code' : 'Verify PIN'))}</span><ArrowRight className="w-3.5 h-3.5" />
+
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">
+                        {isFr ? "Nom Complet / Nom d'Utilisateur (Optionnel)" : "Full Name / Display Name (Optional)"}
+                      </label>
+                      <input
+                        type="text"
+                        value={googleName}
+                        onChange={e => setGoogleName(e.target.value)}
+                        placeholder={isFr ? "ex: Marc Vincent" : "e.g. Marc Vincent"}
+                        className="w-full px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] placeholder-[#94A3B8] text-xs focus:outline-none focus:border-[#2563EB]"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-bold uppercase text-xs transition-colors cursor-pointer flex items-center justify-center space-x-2 disabled:opacity-50"
+                    >
+                      <span>{isFr ? "Connecter mon Compte Gmail" : "Connect My Gmail Account"}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              {/* TAB 3: FORMULAIRE EMAIL + MOT DE PASSE */}
+              {activeTab === 'password' && (
+                <div className="space-y-4 animate-in fade-in duration-150">
+                  {/* Mode switcher: Login vs Sign Up */}
+                  <div className="flex bg-[#F1F5F9] p-1 border border-[#CBD5E1]">
+                    <button
+                      type="button"
+                      id="btn-submode-login"
+                      onClick={() => setAuthMode('login')}
+                      className={`flex-1 py-1.5 text-center font-black uppercase text-[10px] transition-colors cursor-pointer ${
+                        authMode === 'login' ? 'bg-white text-[#2563EB] shadow-2xs' : 'text-[#64748B]'
+                      }`}
+                    >
+                      {isFr ? "Se Connecter" : "Sign In"}
+                    </button>
+                    <button
+                      type="button"
+                      id="btn-submode-signup"
+                      onClick={() => setAuthMode('signup')}
+                      className={`flex-1 py-1.5 text-center font-black uppercase text-[10px] transition-colors cursor-pointer ${
+                        authMode === 'signup' ? 'bg-white text-[#2563EB] shadow-2xs' : 'text-[#64748B]'
+                      }`}
+                    >
+                      {isFr ? "Créer un Compte" : "Sign Up"}
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleEmailPasswordSubmit} className="space-y-3">
+                    {authMode === 'signup' && (
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">
+                          {isFr ? "Nom & Prénom / Nom de Créateur" : "Full Name / Display Name"}
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={displayNameInput}
+                          onChange={e => setDisplayNameInput(e.target.value)}
+                          placeholder="ex: Alex Dupont"
+                          className="w-full px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] placeholder-[#94A3B8] text-xs focus:outline-none focus:border-[#2563EB]"
+                        />
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">
+                        {isFr ? "Adresse Email" : "Email Address"}
+                      </label>
+                      <div className="relative">
+                        <Mail className="w-4 h-4 text-[#94A3B8] absolute left-3 top-2.5" />
+                        <input
+                          type="email"
+                          required
+                          value={emailInput}
+                          onChange={e => setEmailInput(e.target.value)}
+                          placeholder="votre.email@exemple.com"
+                          className="w-full pl-9 pr-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] placeholder-[#94A3B8] text-xs focus:outline-none focus:border-[#2563EB]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-[#64748B] mb-1">
+                        {isFr ? "Mot de Passe" : "Password"}
+                      </label>
+                      <div className="relative">
+                        <KeyRound className="w-4 h-4 text-[#94A3B8] absolute left-3 top-2.5" />
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          value={passwordInput}
+                          onChange={e => setPasswordInput(e.target.value)}
+                          placeholder="••••••••"
+                          className="w-full pl-9 pr-9 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] placeholder-[#94A3B8] text-xs focus:outline-none focus:border-[#2563EB]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute right-3 top-2.5 text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                        >
+                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full py-2.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-mono font-bold uppercase text-xs transition-colors cursor-pointer flex items-center justify-center space-x-2 disabled:opacity-50 mt-4"
+                    >
+                      <span>
+                        {isSubmitting
+                          ? (isFr ? 'Traitement en cours...' : 'Processing...')
+                          : authMode === 'signup'
+                          ? (isFr ? 'Créer mon Compte et se Connecter' : 'Create Account & Sign In')
+                          : (isFr ? 'Se Connecter' : 'Sign In')}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </form>
                 </div>

@@ -33,7 +33,7 @@ const SEED_PROJECT_TEAMS: ProjectTeam[] = [
         spentByHandle: '@elena_3d',
         receiptReference: 'FAC-GPU-8841-A',
         paymentLinkCode: 'PAY-EXP-RN8841',
-        paymentLinkUrl: 'https://certified.ai.studio/?validateExpense=PAY-EXP-RN8841',
+        paymentLinkUrl: 'https://certified.app/?validateExpense=PAY-EXP-RN8841',
         status: 'settled',
         validatedAt: '2026-09-25T16:45:00Z',
         validatedBy: 'Marc Dubois (RenderForge Support)'
@@ -51,7 +51,7 @@ const SEED_PROJECT_TEAMS: ProjectTeam[] = [
         spentByHandle: '@malik_audio',
         receiptReference: 'FAC-AUDIO-9921-S',
         paymentLinkCode: 'PAY-EXP-AU9921',
-        paymentLinkUrl: 'https://certified.ai.studio/?validateExpense=PAY-EXP-AU9921',
+        paymentLinkUrl: 'https://certified.app/?validateExpense=PAY-EXP-AU9921',
         status: 'settled',
         validatedAt: '2026-09-26T12:00:00Z',
         validatedBy: 'Billing SpatialAudio'
@@ -69,7 +69,7 @@ const SEED_PROJECT_TEAMS: ProjectTeam[] = [
         spentByHandle: '@elena_3d',
         receiptReference: 'FAC-PBR-4402-T',
         paymentLinkCode: 'PAY-EXP-TX4402',
-        paymentLinkUrl: 'https://certified.ai.studio/?validateExpense=PAY-EXP-TX4402',
+        paymentLinkUrl: 'https://certified.app/?validateExpense=PAY-EXP-TX4402',
         status: 'settled',
         validatedAt: '2026-09-27T09:30:00Z',
         validatedBy: 'Claire Lefebvre'
@@ -161,7 +161,7 @@ const SEED_PROJECT_TEAMS: ProjectTeam[] = [
         spentByHandle: '@alain_cad',
         receiptReference: 'FAC-CAD-1029',
         paymentLinkCode: 'PAY-EXP-CAD102',
-        paymentLinkUrl: 'https://certified.ai.studio/?validateExpense=PAY-EXP-CAD102',
+        paymentLinkUrl: 'https://certified.app/?validateExpense=PAY-EXP-CAD102',
         status: 'settled',
         validatedAt: '2026-09-20T15:15:00Z',
         validatedBy: 'Ing. Pierre Moreau'
@@ -179,7 +179,7 @@ const SEED_PROJECT_TEAMS: ProjectTeam[] = [
         spentByHandle: '@malik_hardmesh',
         receiptReference: 'FAC-PROTO-5512',
         paymentLinkCode: 'PAY-EXP-PR5512',
-        paymentLinkUrl: 'https://certified.ai.studio/?validateExpense=PAY-EXP-PR5512',
+        paymentLinkUrl: 'https://certified.app/?validateExpense=PAY-EXP-PR5512',
         status: 'settled',
         validatedAt: '2026-09-22T11:00:00Z',
         validatedBy: 'Lucie Bernard (QA Lead)'
@@ -256,7 +256,7 @@ export const getStoredProjectTeams = (): ProjectTeam[] => {
             return {
               ...e,
               paymentLinkCode: code,
-              paymentLinkUrl: e.paymentLinkUrl || `https://certified.ai.studio/?validateExpense=${code}`,
+              paymentLinkUrl: e.paymentLinkUrl || `https://certified.app/?validateExpense=${code}`,
               status: e.status || 'settled'
             };
           })
@@ -545,7 +545,7 @@ export const spendProjectBudget = (params: {
     spentByHandle: spentByHandle?.trim() || '@leader',
     receiptReference: receiptReference?.trim() || `DEP-${Math.floor(1000 + Math.random() * 9000)}`,
     paymentLinkCode: codeToken,
-    paymentLinkUrl: `https://certified.ai.studio/?validateExpense=${codeToken}`,
+    paymentLinkUrl: `https://certified.app/?validateExpense=${codeToken}`,
     status: 'settled',
     validatedAt: new Date().toISOString(),
     validatedBy: spentBy.trim() || 'Lead Projet'

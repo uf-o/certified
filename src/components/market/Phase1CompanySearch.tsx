@@ -472,9 +472,7 @@ export const Phase1CompanySearch: React.FC = () => {
                       <button
                         onClick={() => {
                           const targetCompany = companies.find(c => c.id === dossier.company_id);
-                          if (targetCompany) {
-                            setSelectedCompany(targetCompany);
-                          }
+                          if (targetCompany) setSelectedCompany(targetCompany);
                           if (dossier.opportunity_payload) {
                             loadProjectBrief(dossier.opportunity_payload);
                           } else {
@@ -919,11 +917,6 @@ export const Phase1CompanySearch: React.FC = () => {
                               {brief.generation_context?.craft_name || brief.creative_skill_id}
                             </div>
                             <div className="text-[11px] font-bold text-[#0F172A] truncate">{brief.name}</div>
-                            {brief.client_utility && (
-                              <div className="text-[10px] text-emerald-700 truncate font-medium">
-                                <span className="font-bold">{isFr ? 'Utilité :' : 'Utility:'}</span> {brief.client_utility}
-                              </div>
-                            )}
                             <div className="text-[10px] text-[#64748B] truncate">{brief.how_it_solves_problem}</div>
                           </div>
                           <button

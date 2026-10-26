@@ -1,3277 +1,1683 @@
 import { CreativeSkillCategory, CreativeSkill } from '../types.js';
 
-// Restored from the original CERTIFIED-Ply catalog: 91 Creative Crafts in 12 categories.
 export const SKILL_CATEGORIES_DATA: CreativeSkillCategory[] = [
   {
-    "id": "cat_creative_01",
-    "name": "🎨 Visual Arts, Fine Arts & Fine Crafts",
-    "description": "Creative craft category: Visual Arts, Fine Arts & Fine Crafts.",
-    "display_order": 1,
-    "icon_name": "Palette"
+    id: 'cat_dev_tech',
+    name: 'Développement & Tech',
+    description: 'Front-End, Back-End, Full-Stack, Mobile, Embarqué/IoT, Blockchain, DevOps, DevSecOps, Cloud, QA, FinOps, Green IT, DBA, CTO.',
+    display_order: 1,
+    icon_name: 'Code'
   },
   {
-    "id": "cat_creative_02",
-    "name": "🎬 Audiovisual, Cinema & Video",
-    "description": "Creative craft category: Audiovisual, Cinema & Video.",
-    "display_order": 2,
-    "icon_name": "Clapperboard"
+    id: 'cat_design_ux',
+    name: 'Design, Création & Expérience Utilisateur (UX/UI)',
+    description: 'Product Designer IoT, Product Maker IoT, UX Research, UX/UI Design, Product Design, Interaction (IxD), UX Writing, Service Design, Motion, Design Systems, etc.',
+    display_order: 2,
+    icon_name: 'Palette'
   },
   {
-    "id": "cat_creative_03",
-    "name": "🎵 Music & Audio Industry",
-    "description": "Creative craft category: Music & Audio Industry.",
-    "display_order": 3,
-    "icon_name": "Music"
+    id: 'cat_marketing_growth',
+    name: 'Marketing Digital & Croissance (Growth)',
+    description: 'SEO, SEA, Social Ads, Media Buying, Growth Hacking, Inbound, Lead Gen, CRM, Content Management, Rédacteur Web, Affiliation, Growth Engineer, CMO.',
+    display_order: 3,
+    icon_name: 'TrendingUp'
   },
   {
-    "id": "cat_creative_04",
-    "name": "🎭 Performing Arts (Theater, Dance, Circus, Opera)",
-    "description": "Creative craft category: Performing Arts (Theater, Dance, Circus, Opera).",
-    "display_order": 4,
-    "icon_name": "PenTool"
+    id: 'cat_social_community',
+    name: 'Réseaux Sociaux & Communauté',
+    description: 'Community Management, Social Media Strategy, Influence, Brand Advocacy, Social Listening, Création Vidéo Social (TikTok/Reels).',
+    display_order: 4,
+    icon_name: 'Users'
   },
   {
-    "id": "cat_creative_05",
-    "name": "📚 Publishing, Books & Literature",
-    "description": "Creative craft category: Publishing, Books & Literature.",
-    "display_order": 5,
-    "icon_name": "Shirt"
+    id: 'cat_data_ai',
+    name: 'Data & Intelligence Artificielle (IA)',
+    description: 'Data Analytics, Data Science, Data Engineering, Architecture Data, Machine Learning / Deep Learning, IA Générative / NLP, Prompt Engineering, CDO.',
+    display_order: 5,
+    icon_name: 'Brain'
   },
   {
-    "id": "cat_creative_06",
-    "name": "✒️ Graphic Arts, Illustration & Comics",
-    "description": "Creative craft category: Graphic Arts, Illustration & Comics.",
-    "display_order": 6,
-    "icon_name": "Hammer"
+    id: 'cat_product_project',
+    name: 'Gestion de Projet & Produit (Product Management)',
+    description: 'Product Management (PM), Product Ownership (PO), Chef de Projet Digital, Scrum Master, Agile Coaching, Product Operations (ProdOps), VP Product, RTE.',
+    display_order: 6,
+    icon_name: 'Layers'
   },
   {
-    "id": "cat_creative_07",
-    "name": "👠 Fashion, Textile & Wearable Design",
-    "description": "Creative craft category: Fashion, Textile & Wearable Design.",
-    "display_order": 7,
-    "icon_name": "BookOpen"
+    id: 'cat_cyber_security',
+    name: 'Cybersécurité & Réseaux',
+    description: 'Consultant Sécurité, Pentest, Analyste SOC, Sécurité Cloud, Cryptographie, RSSI / CISO, Admin Systèmes & Réseaux, DPO (RGPD), Forensics.',
+    display_order: 7,
+    icon_name: 'Shield'
   },
   {
-    "id": "cat_creative_08",
-    "name": "🎮 Video Games & Interactive Digital Creation",
-    "description": "Creative craft category: Video Games & Interactive Digital Creation.",
-    "display_order": 8,
-    "icon_name": "Camera"
+    id: 'cat_strategy_business',
+    name: 'Stratégie, Business & Direction',
+    description: 'BizDev Digital, Account Executive, Customer Success Management, Sales Ops, Transformation Digitale, Chief Digital Officer, E-Commerce, COO Digital.',
+    display_order: 8,
+    icon_name: 'Briefcase'
   },
   {
-    "id": "cat_creative_09",
-    "name": "📐 Global, Product & Spatial Design",
-    "description": "Creative craft category: Global, Product & Spatial Design.",
-    "display_order": 9,
-    "icon_name": "Drama"
-  },
-  {
-    "id": "cat_creative_10",
-    "name": "📢 Advertising, Brand & Visual Strategy",
-    "description": "Creative craft category: Advertising, Brand & Visual Strategy.",
-    "display_order": 10,
-    "icon_name": "Flower2"
-  },
-  {
-    "id": "cat_creative_11",
-    "name": "🏛️ Architecture, Heritage & Scenography",
-    "description": "Creative craft category: Architecture, Heritage & Scenography.",
-    "display_order": 11,
-    "icon_name": "Mic"
-  },
-  {
-    "id": "cat_creative_12",
-    "name": "📻 Media, Journalism & Content Creation",
-    "description": "Creative craft category: Media, Journalism & Content Creation.",
-    "display_order": 12,
-    "icon_name": "Sparkles"
+    id: 'cat_transverse_hr_legal',
+    name: 'Autres métiers transverses (Ressources Humaines & Juridique)',
+    description: 'Tech Recruiter / Chasseur de têtes IT, Avocat Droit du Numérique / Juriste IT, Chief Happiness Officer / Workplace Manager.',
+    display_order: 9,
+    icon_name: 'Scale'
   }
 ];
 
 export const CREATIVE_SKILLS_DATA: CreativeSkill[] = [
-  {
-    "id": "fine_artist",
-    "category_id": "cat_creative_01",
-    "name": "Visual / Fine Artist",
-    "slug": "fine-artist",
-    "description": "Creates contemporary multi-medium artworks and installations.",
-    "capabilities": [
-      "Creates contemporary multi-medium artworks and installations."
-    ],
-    "typical_deliverables": [
-      "Visual / Fine Artist deliverable"
-    ],
-    "typical_services": [
-      "Visual / Fine Artist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving visual / fine artist."
-    ],
-    "creative_methods": [
-      "Creates contemporary multi-medium artworks and installations."
-    ],
-    "output_types": [
-      "Visual / Fine Artist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "painter",
-    "category_id": "cat_creative_01",
-    "name": "Painter / Muralist",
-    "slug": "painter",
-    "description": "Produces pictorial works on canvas, structures, or architectural walls.",
-    "capabilities": [
-      "Produces pictorial works on canvas, structures, or architectural walls."
-    ],
-    "typical_deliverables": [
-      "Painter / Muralist deliverable"
-    ],
-    "typical_services": [
-      "Painter / Muralist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving painter / muralist."
-    ],
-    "creative_methods": [
-      "Produces pictorial works on canvas, structures, or architectural walls."
-    ],
-    "output_types": [
-      "Painter / Muralist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "sculptor",
-    "category_id": "cat_creative_01",
-    "name": "Sculptor",
-    "slug": "sculptor",
-    "description": "Shapes 3D volumes in stone, wood, metal, composite or clay.",
-    "capabilities": [
-      "Shapes 3D volumes in stone, wood, metal, composite or clay."
-    ],
-    "typical_deliverables": [
-      "Sculptor deliverable"
-    ],
-    "typical_services": [
-      "Sculptor"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving sculptor."
-    ],
-    "creative_methods": [
-      "Shapes 3D volumes in stone, wood, metal, composite or clay."
-    ],
-    "output_types": [
-      "Sculptor"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "ceramicist",
-    "category_id": "cat_creative_01",
-    "name": "Ceramicist / Potter",
-    "slug": "ceramicist",
-    "description": "Shapes and fires high-temperature earthen and ceramic objects.",
-    "capabilities": [
-      "Shapes and fires high-temperature earthen and ceramic objects."
-    ],
-    "typical_deliverables": [
-      "Ceramicist / Potter deliverable"
-    ],
-    "typical_services": [
-      "Ceramicist / Potter"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving ceramicist / potter."
-    ],
-    "creative_methods": [
-      "Shapes and fires high-temperature earthen and ceramic objects."
-    ],
-    "output_types": [
-      "Ceramicist / Potter"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "stained_glass_mosaic",
-    "category_id": "cat_creative_01",
-    "name": "Stained Glass / Mosaic Artist",
-    "slug": "stained-glass-mosaic",
-    "description": "Assembles glass or tesserae to construct luminous decorative works.",
-    "capabilities": [
-      "Assembles glass or tesserae to construct luminous decorative works."
-    ],
-    "typical_deliverables": [
-      "Stained Glass / Mosaic Artist deliverable"
-    ],
-    "typical_services": [
-      "Stained Glass / Mosaic Artist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving stained glass / mosaic artist."
-    ],
-    "creative_methods": [
-      "Assembles glass or tesserae to construct luminous decorative works."
-    ],
-    "output_types": [
-      "Stained Glass / Mosaic Artist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "printmaker_engraver",
-    "category_id": "cat_creative_01",
-    "name": "Printmaker / Engraver / Lithographer",
-    "slug": "printmaker-engraver",
-    "description": "Etches or engraves matrices for high-precision fine art printing.",
-    "capabilities": [
-      "Etches or engraves matrices for high-precision fine art printing."
-    ],
-    "typical_deliverables": [
-      "Printmaker / Engraver / Lithographer deliverable"
-    ],
-    "typical_services": [
-      "Printmaker / Engraver / Lithographer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving printmaker / engraver / lithographer."
-    ],
-    "creative_methods": [
-      "Etches or engraves matrices for high-precision fine art printing."
-    ],
-    "output_types": [
-      "Printmaker / Engraver / Lithographer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "jeweler_metalsmith",
-    "category_id": "cat_creative_01",
-    "name": "Jeweler / Goldsmith / Metalsmith",
-    "slug": "jeweler-metalsmith",
-    "description": "Crafts precious metals, gems, and ornamental body adornments.",
-    "capabilities": [
-      "Crafts precious metals, gems, and ornamental body adornments."
-    ],
-    "typical_deliverables": [
-      "Jeweler / Goldsmith / Metalsmith deliverable"
-    ],
-    "typical_services": [
-      "Jeweler / Goldsmith / Metalsmith"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving jeweler / goldsmith / metalsmith."
-    ],
-    "creative_methods": [
-      "Crafts precious metals, gems, and ornamental body adornments."
-    ],
-    "output_types": [
-      "Jeweler / Goldsmith / Metalsmith"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "art_blacksmith",
-    "category_id": "cat_creative_01",
-    "name": "Artistic Blacksmith / Ironworker",
-    "slug": "art-blacksmith",
-    "description": "Shapes wrought iron for structural, aesthetic, and decorative purposes.",
-    "capabilities": [
-      "Shapes wrought iron for structural, aesthetic, and decorative purposes."
-    ],
-    "typical_deliverables": [
-      "Artistic Blacksmith / Ironworker deliverable"
-    ],
-    "typical_services": [
-      "Artistic Blacksmith / Ironworker"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving artistic blacksmith / ironworker."
-    ],
-    "creative_methods": [
-      "Shapes wrought iron for structural, aesthetic, and decorative purposes."
-    ],
-    "output_types": [
-      "Artistic Blacksmith / Ironworker"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "fine_woodworker",
-    "category_id": "cat_creative_01",
-    "name": "Fine Cabinetmaker / Wood Artist",
-    "slug": "fine-woodworker",
-    "description": "Designs and builds bespoke high-end furniture and wooden masterpieces.",
-    "capabilities": [
-      "Designs and builds bespoke high-end furniture and wooden masterpieces."
-    ],
-    "typical_deliverables": [
-      "Fine Cabinetmaker / Wood Artist deliverable"
-    ],
-    "typical_services": [
-      "Fine Cabinetmaker / Wood Artist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving fine cabinetmaker / wood artist."
-    ],
-    "creative_methods": [
-      "Designs and builds bespoke high-end furniture and wooden masterpieces."
-    ],
-    "output_types": [
-      "Fine Cabinetmaker / Wood Artist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "glassblower",
-    "category_id": "cat_creative_01",
-    "name": "Glassblower",
-    "slug": "glassblower",
-    "description": "Manipulates molten glass to craft functional and sculptural forms.",
-    "capabilities": [
-      "Manipulates molten glass to craft functional and sculptural forms."
-    ],
-    "typical_deliverables": [
-      "Glassblower deliverable"
-    ],
-    "typical_services": [
-      "Glassblower"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving glassblower."
-    ],
-    "creative_methods": [
-      "Manipulates molten glass to craft functional and sculptural forms."
-    ],
-    "output_types": [
-      "Glassblower"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "calligrapher",
-    "category_id": "cat_creative_01",
-    "name": "Calligrapher / Lettering Artist",
-    "slug": "calligrapher",
-    "description": "Practices ornate manuscript lettering and expressive typography.",
-    "capabilities": [
-      "Practices ornate manuscript lettering and expressive typography."
-    ],
-    "typical_deliverables": [
-      "Calligrapher / Lettering Artist deliverable"
-    ],
-    "typical_services": [
-      "Calligrapher / Lettering Artist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving calligrapher / lettering artist."
-    ],
-    "creative_methods": [
-      "Practices ornate manuscript lettering and expressive typography."
-    ],
-    "output_types": [
-      "Calligrapher / Lettering Artist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "art_conservator",
-    "category_id": "cat_creative_01",
-    "name": "Art Conservator / Restorer",
-    "slug": "art-conservator",
-    "description": "Preserves and rehabilitates historical paintings, sculptures, and textiles.",
-    "capabilities": [
-      "Preserves and rehabilitates historical paintings, sculptures, and textiles."
-    ],
-    "typical_deliverables": [
-      "Art Conservator / Restorer deliverable"
-    ],
-    "typical_services": [
-      "Art Conservator / Restorer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving art conservator / restorer."
-    ],
-    "creative_methods": [
-      "Preserves and rehabilitates historical paintings, sculptures, and textiles."
-    ],
-    "output_types": [
-      "Art Conservator / Restorer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "film_director",
-    "category_id": "cat_creative_02",
-    "name": "Film / Creative Director",
-    "slug": "film-director",
-    "description": "Steers the artistic and technical direction of film and media.",
-    "capabilities": [
-      "Steers the artistic and technical direction of film and media."
-    ],
-    "typical_deliverables": [
-      "Film / Creative Director deliverable"
-    ],
-    "typical_services": [
-      "Film / Creative Director"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving film / creative director."
-    ],
-    "creative_methods": [
-      "Steers the artistic and technical direction of film and media."
-    ],
-    "output_types": [
-      "Film / Creative Director"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "screenwriter",
-    "category_id": "cat_creative_02",
-    "name": "Screenwriter / Dialogue Writer",
-    "slug": "screenwriter",
-    "description": "Crafts narrative arcs, dramatic structures, scripts, and dialogues.",
-    "capabilities": [
-      "Crafts narrative arcs, dramatic structures, scripts, and dialogues."
-    ],
-    "typical_deliverables": [
-      "Screenwriter / Dialogue Writer deliverable"
-    ],
-    "typical_services": [
-      "Screenwriter / Dialogue Writer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving screenwriter / dialogue writer."
-    ],
-    "creative_methods": [
-      "Crafts narrative arcs, dramatic structures, scripts, and dialogues."
-    ],
-    "output_types": [
-      "Screenwriter / Dialogue Writer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "cinematographer",
-    "category_id": "cat_creative_02",
-    "name": "Cinematographer / Director of Photography",
-    "slug": "cinematographer",
-    "description": "Shapes the visual identity through lighting, cameras, and optics.",
-    "capabilities": [
-      "Shapes the visual identity through lighting, cameras, and optics."
-    ],
-    "typical_deliverables": [
-      "Cinematographer / Director of Photography deliverable"
-    ],
-    "typical_services": [
-      "Cinematographer / Director of Photography"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving cinematographer / director of photography."
-    ],
-    "creative_methods": [
-      "Shapes the visual identity through lighting, cameras, and optics."
-    ],
-    "output_types": [
-      "Cinematographer / Director of Photography"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "camera_operator",
-    "category_id": "cat_creative_02",
-    "name": "Camera Operator / Videographer",
-    "slug": "camera-operator",
-    "description": "Controls framing, lens dynamics, and camera motion on set.",
-    "capabilities": [
-      "Controls framing, lens dynamics, and camera motion on set."
-    ],
-    "typical_deliverables": [
-      "Camera Operator / Videographer deliverable"
-    ],
-    "typical_services": [
-      "Camera Operator / Videographer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving camera operator / videographer."
-    ],
-    "creative_methods": [
-      "Controls framing, lens dynamics, and camera motion on set."
-    ],
-    "output_types": [
-      "Camera Operator / Videographer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "video_editor",
-    "category_id": "cat_creative_02",
-    "name": "Film & Video Editor",
-    "slug": "video-editor",
-    "description": "Assembles footage, pacing, and narrative flow in post-production.",
-    "capabilities": [
-      "Assembles footage, pacing, and narrative flow in post-production."
-    ],
-    "typical_deliverables": [
-      "Film & Video Editor deliverable"
-    ],
-    "typical_services": [
-      "Film & Video Editor"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving film & video editor."
-    ],
-    "creative_methods": [
-      "Assembles footage, pacing, and narrative flow in post-production."
-    ],
-    "output_types": [
-      "Film & Video Editor"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "foley_artist",
-    "category_id": "cat_creative_02",
-    "name": "Foley Artist / Sound Editor",
-    "slug": "foley-artist",
-    "description": "Designs, captures, and synchronizes real-world action sound effects.",
-    "capabilities": [
-      "Designs, captures, and synchronizes real-world action sound effects."
-    ],
-    "typical_deliverables": [
-      "Foley Artist / Sound Editor deliverable"
-    ],
-    "typical_services": [
-      "Foley Artist / Sound Editor"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving foley artist / sound editor."
-    ],
-    "creative_methods": [
-      "Designs, captures, and synchronizes real-world action sound effects."
-    ],
-    "output_types": [
-      "Foley Artist / Sound Editor"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "sound_re_recording_mixer",
-    "category_id": "cat_creative_02",
-    "name": "Sound Mixer & Audio Post Engineer",
-    "slug": "sound-re-recording-mixer",
-    "description": "Balances dialogues, music, and ambient soundscapes.",
-    "capabilities": [
-      "Balances dialogues, music, and ambient soundscapes."
-    ],
-    "typical_deliverables": [
-      "Sound Mixer & Audio Post Engineer deliverable"
-    ],
-    "typical_services": [
-      "Sound Mixer & Audio Post Engineer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving sound mixer & audio post engineer."
-    ],
-    "creative_methods": [
-      "Balances dialogues, music, and ambient soundscapes."
-    ],
-    "output_types": [
-      "Sound Mixer & Audio Post Engineer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "production_designer",
-    "category_id": "cat_creative_02",
-    "name": "Production Designer / Prop Master",
-    "slug": "production-designer",
-    "description": "Conceives and builds physical set environments and key props.",
-    "capabilities": [
-      "Conceives and builds physical set environments and key props."
-    ],
-    "typical_deliverables": [
-      "Production Designer / Prop Master deliverable"
-    ],
-    "typical_services": [
-      "Production Designer / Prop Master"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving production designer / prop master."
-    ],
-    "creative_methods": [
-      "Conceives and builds physical set environments and key props."
-    ],
-    "output_types": [
-      "Production Designer / Prop Master"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "costume_sfx_makeup",
-    "category_id": "cat_creative_02",
-    "name": "Costume Designer / SFX Makeup Artist",
-    "slug": "costume-sfx-makeup",
-    "description": "Designs character wardrobes, prosthetic FX, and creature looks.",
-    "capabilities": [
-      "Designs character wardrobes, prosthetic FX, and creature looks."
-    ],
-    "typical_deliverables": [
-      "Costume Designer / SFX Makeup Artist deliverable"
-    ],
-    "typical_services": [
-      "Costume Designer / SFX Makeup Artist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving costume designer / sfx makeup artist."
-    ],
-    "creative_methods": [
-      "Designs character wardrobes, prosthetic FX, and creature looks."
-    ],
-    "output_types": [
-      "Costume Designer / SFX Makeup Artist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "storyboard_artist",
-    "category_id": "cat_creative_02",
-    "name": "Storyboard Artist",
-    "slug": "storyboard-artist",
-    "description": "Translates scripts into frame-by-frame visual shot sequences.",
-    "capabilities": [
-      "Translates scripts into frame-by-frame visual shot sequences."
-    ],
-    "typical_deliverables": [
-      "Storyboard Artist deliverable"
-    ],
-    "typical_services": [
-      "Storyboard Artist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving storyboard artist."
-    ],
-    "creative_methods": [
-      "Translates scripts into frame-by-frame visual shot sequences."
-    ],
-    "output_types": [
-      "Storyboard Artist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "colorist",
-    "category_id": "cat_creative_02",
-    "name": "Film Colorist / Color Grader",
-    "slug": "colorist",
-    "description": "Harmonizes and grades color palettes across footage.",
-    "capabilities": [
-      "Harmonizes and grades color palettes across footage."
-    ],
-    "typical_deliverables": [
-      "Film Colorist / Color Grader deliverable"
-    ],
-    "typical_services": [
-      "Film Colorist / Color Grader"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving film colorist / color grader."
-    ],
-    "creative_methods": [
-      "Harmonizes and grades color palettes across footage."
-    ],
-    "output_types": [
-      "Film Colorist / Color Grader"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "vfx_supervisor",
-    "category_id": "cat_creative_02",
-    "name": "VFX Supervisor / 3D Compositor",
-    "slug": "vfx-supervisor",
-    "description": "Imagines, simulates, and integrates photoreal digital visual effects.",
-    "capabilities": [
-      "Imagines, simulates, and integrates photoreal digital visual effects."
-    ],
-    "typical_deliverables": [
-      "VFX Supervisor / 3D Compositor deliverable"
-    ],
-    "typical_services": [
-      "VFX Supervisor / 3D Compositor"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving vfx supervisor / 3d compositor."
-    ],
-    "creative_methods": [
-      "Imagines, simulates, and integrates photoreal digital visual effects."
-    ],
-    "output_types": [
-      "VFX Supervisor / 3D Compositor"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "showrunner",
-    "category_id": "cat_creative_02",
-    "name": "Showrunner / Series Creator",
-    "slug": "showrunner",
-    "description": "Leads overall narrative direction and executive production.",
-    "capabilities": [
-      "Leads overall narrative direction and executive production."
-    ],
-    "typical_deliverables": [
-      "Showrunner / Series Creator deliverable"
-    ],
-    "typical_services": [
-      "Showrunner / Series Creator"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving showrunner / series creator."
-    ],
-    "creative_methods": [
-      "Leads overall narrative direction and executive production."
-    ],
-    "output_types": [
-      "Showrunner / Series Creator"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "music_composer",
-    "category_id": "cat_creative_03",
-    "name": "Music Composer / Orchestrator",
-    "slug": "music-composer",
-    "description": "Writes original melodies, harmonies, and thematic orchestral scores.",
-    "capabilities": [
-      "Writes original melodies, harmonies, and thematic orchestral scores."
-    ],
-    "typical_deliverables": [
-      "Music Composer / Orchestrator deliverable"
-    ],
-    "typical_services": [
-      "Music Composer / Orchestrator"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving music composer / orchestrator."
-    ],
-    "creative_methods": [
-      "Writes original melodies, harmonies, and thematic orchestral scores."
-    ],
-    "output_types": [
-      "Music Composer / Orchestrator"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "singer_songwriter",
-    "category_id": "cat_creative_03",
-    "name": "Singer-Songwriter / Lyricist",
-    "slug": "singer-songwriter",
-    "description": "Composes lyrics, melodies, and vocal performances.",
-    "capabilities": [
-      "Composes lyrics, melodies, and vocal performances."
-    ],
-    "typical_deliverables": [
-      "Singer-Songwriter / Lyricist deliverable"
-    ],
-    "typical_services": [
-      "Singer-Songwriter / Lyricist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving singer-songwriter / lyricist."
-    ],
-    "creative_methods": [
-      "Composes lyrics, melodies, and vocal performances."
-    ],
-    "output_types": [
-      "Singer-Songwriter / Lyricist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "music_arranger",
-    "category_id": "cat_creative_03",
-    "name": "Music Arranger / Producer",
-    "slug": "music-arranger",
-    "description": "Adapts and arranges compositions across diverse instrumentations.",
-    "capabilities": [
-      "Adapts and arranges compositions across diverse instrumentations."
-    ],
-    "typical_deliverables": [
-      "Music Arranger / Producer deliverable"
-    ],
-    "typical_services": [
-      "Music Arranger / Producer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving music arranger / producer."
-    ],
-    "creative_methods": [
-      "Adapts and arranges compositions across diverse instrumentations."
-    ],
-    "output_types": [
-      "Music Arranger / Producer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "beatmaker",
-    "category_id": "cat_creative_03",
-    "name": "Beatmaker / Music Producer",
-    "slug": "beatmaker",
-    "description": "Engineers rhythmic foundations and contemporary production tracks.",
-    "capabilities": [
-      "Engineers rhythmic foundations and contemporary production tracks."
-    ],
-    "typical_deliverables": [
-      "Beatmaker / Music Producer deliverable"
-    ],
-    "typical_services": [
-      "Beatmaker / Music Producer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving beatmaker / music producer."
-    ],
-    "creative_methods": [
-      "Engineers rhythmic foundations and contemporary production tracks."
-    ],
-    "output_types": [
-      "Beatmaker / Music Producer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "sound_designer",
-    "category_id": "cat_creative_03",
-    "name": "Sound Designer / Acoustic Architect",
-    "slug": "sound-designer",
-    "description": "Creates acoustic brand identities, UI auditory cues, and sonic landscapes.",
-    "capabilities": [
-      "Creates acoustic brand identities, UI auditory cues, and sonic landscapes."
-    ],
-    "typical_deliverables": [
-      "Sound Designer / Acoustic Architect deliverable"
-    ],
-    "typical_services": [
-      "Sound Designer / Acoustic Architect"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving sound designer / acoustic architect."
-    ],
-    "creative_methods": [
-      "Creates acoustic brand identities, UI auditory cues, and sonic landscapes."
-    ],
-    "output_types": [
-      "Sound Designer / Acoustic Architect"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "music_artistic_director",
-    "category_id": "cat_creative_03",
-    "name": "Musical Artistic Director / A&R",
-    "slug": "music-artistic-director",
-    "description": "Guides aesthetic vision, talent curation, and sonic brand identities.",
-    "capabilities": [
-      "Guides aesthetic vision, talent curation, and sonic brand identities."
-    ],
-    "typical_deliverables": [
-      "Musical Artistic Director / A&R deliverable"
-    ],
-    "typical_services": [
-      "Musical Artistic Director / A&R"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving musical artistic director / a&r."
-    ],
-    "creative_methods": [
-      "Guides aesthetic vision, talent curation, and sonic brand identities."
-    ],
-    "output_types": [
-      "Musical Artistic Director / A&R"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "dj_electronic_artist",
-    "category_id": "cat_creative_03",
-    "name": "Electronic Producer / DJ",
-    "slug": "dj-electronic-artist",
-    "description": "Creates and remixes electronic music for stage and digital release.",
-    "capabilities": [
-      "Creates and remixes electronic music for stage and digital release."
-    ],
-    "typical_deliverables": [
-      "Electronic Producer / DJ deliverable"
-    ],
-    "typical_services": [
-      "Electronic Producer / DJ"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving electronic producer / dj."
-    ],
-    "creative_methods": [
-      "Creates and remixes electronic music for stage and digital release."
-    ],
-    "output_types": [
-      "Electronic Producer / DJ"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "luthier",
-    "category_id": "cat_creative_03",
-    "name": "Luthier / Instrument Maker",
-    "slug": "luthier",
-    "description": "Designs, crafts, and restores precision acoustic and string instruments.",
-    "capabilities": [
-      "Designs, crafts, and restores precision acoustic and string instruments."
-    ],
-    "typical_deliverables": [
-      "Luthier / Instrument Maker deliverable"
-    ],
-    "typical_services": [
-      "Luthier / Instrument Maker"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving luthier / instrument maker."
-    ],
-    "creative_methods": [
-      "Designs, crafts, and restores precision acoustic and string instruments."
-    ],
-    "output_types": [
-      "Luthier / Instrument Maker"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "music_supervisor",
-    "category_id": "cat_creative_03",
-    "name": "Music Supervisor",
-    "slug": "music-supervisor",
-    "description": "Curates, clears, and synchronizes music soundtracks for visual media.",
-    "capabilities": [
-      "Curates, clears, and synchronizes music soundtracks for visual media."
-    ],
-    "typical_deliverables": [
-      "Music Supervisor deliverable"
-    ],
-    "typical_services": [
-      "Music Supervisor"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving music supervisor."
-    ],
-    "creative_methods": [
-      "Curates, clears, and synchronizes music soundtracks for visual media."
-    ],
-    "output_types": [
-      "Music Supervisor"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "stage_director",
-    "category_id": "cat_creative_04",
-    "name": "Stage Director / Theater Director",
-    "slug": "stage-director",
-    "description": "Directs actor performances and physical stagecraft.",
-    "capabilities": [
-      "Directs actor performances and physical stagecraft."
-    ],
-    "typical_deliverables": [
-      "Stage Director / Theater Director deliverable"
-    ],
-    "typical_services": [
-      "Stage Director / Theater Director"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving stage director / theater director."
-    ],
-    "creative_methods": [
-      "Directs actor performances and physical stagecraft."
-    ],
-    "output_types": [
-      "Stage Director / Theater Director"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "choreographer",
-    "category_id": "cat_creative_04",
-    "name": "Choreographer / Movement Director",
-    "slug": "choreographer",
-    "description": "Invents and structures expressive dance routines and body kinetics.",
-    "capabilities": [
-      "Invents and structures expressive dance routines and body kinetics."
-    ],
-    "typical_deliverables": [
-      "Choreographer / Movement Director deliverable"
-    ],
-    "typical_services": [
-      "Choreographer / Movement Director"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving choreographer / movement director."
-    ],
-    "creative_methods": [
-      "Invents and structures expressive dance routines and body kinetics."
-    ],
-    "output_types": [
-      "Choreographer / Movement Director"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "dramaturg",
-    "category_id": "cat_creative_04",
-    "name": "Dramaturg / Script Consultant",
-    "slug": "dramaturg",
-    "description": "Researches, contextualizes, and refines theatrical texts.",
-    "capabilities": [
-      "Researches, contextualizes, and refines theatrical texts."
-    ],
-    "typical_deliverables": [
-      "Dramaturg / Script Consultant deliverable"
-    ],
-    "typical_services": [
-      "Dramaturg / Script Consultant"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving dramaturg / script consultant."
-    ],
-    "creative_methods": [
-      "Researches, contextualizes, and refines theatrical texts."
-    ],
-    "output_types": [
-      "Dramaturg / Script Consultant"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "scenographer",
-    "category_id": "cat_creative_04",
-    "name": "Scenographer / Stage Designer",
-    "slug": "scenographer",
-    "description": "Conceives spatial volumes, interactive sets, and theatrical architecture.",
-    "capabilities": [
-      "Conceives spatial volumes, interactive sets, and theatrical architecture."
-    ],
-    "typical_deliverables": [
-      "Scenographer / Stage Designer deliverable"
-    ],
-    "typical_services": [
-      "Scenographer / Stage Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving scenographer / stage designer."
-    ],
-    "creative_methods": [
-      "Conceives spatial volumes, interactive sets, and theatrical architecture."
-    ],
-    "output_types": [
-      "Scenographer / Stage Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "lighting_designer",
-    "category_id": "cat_creative_04",
-    "name": "Lighting Designer",
-    "slug": "lighting-designer",
-    "description": "Engineers dramatic lighting moods and narrative illumination.",
-    "capabilities": [
-      "Engineers dramatic lighting moods and narrative illumination."
-    ],
-    "typical_deliverables": [
-      "Lighting Designer deliverable"
-    ],
-    "typical_services": [
-      "Lighting Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving lighting designer."
-    ],
-    "creative_methods": [
-      "Engineers dramatic lighting moods and narrative illumination."
-    ],
-    "output_types": [
-      "Lighting Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "actor_performer",
-    "category_id": "cat_creative_04",
-    "name": "Actor / Dancer / Stage Performer",
-    "slug": "actor-performer",
-    "description": "Physically and vocally embodies characters live on stage.",
-    "capabilities": [
-      "Physically and vocally embodies characters live on stage."
-    ],
-    "typical_deliverables": [
-      "Actor / Dancer / Stage Performer deliverable"
-    ],
-    "typical_services": [
-      "Actor / Dancer / Stage Performer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving actor / dancer / stage performer."
-    ],
-    "creative_methods": [
-      "Physically and vocally embodies characters live on stage."
-    ],
-    "output_types": [
-      "Actor / Dancer / Stage Performer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "circus_puppeteer",
-    "category_id": "cat_creative_04",
-    "name": "Circus Artist / Puppeteer",
-    "slug": "circus-puppeteer",
-    "description": "Masters aerial, acrobatic, or physical object manipulation.",
-    "capabilities": [
-      "Masters aerial, acrobatic, or physical object manipulation."
-    ],
-    "typical_deliverables": [
-      "Circus Artist / Puppeteer deliverable"
-    ],
-    "typical_services": [
-      "Circus Artist / Puppeteer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving circus artist / puppeteer."
-    ],
-    "creative_methods": [
-      "Masters aerial, acrobatic, or physical object manipulation."
-    ],
-    "output_types": [
-      "Circus Artist / Puppeteer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "illusionist_magician",
-    "category_id": "cat_creative_04",
-    "name": "Illusionist / Magic Designer",
-    "slug": "illusionist-magician",
-    "description": "Engineers perceptual mysteries and sensory illusions.",
-    "capabilities": [
-      "Engineers perceptual mysteries and sensory illusions."
-    ],
-    "typical_deliverables": [
-      "Illusionist / Magic Designer deliverable"
-    ],
-    "typical_services": [
-      "Illusionist / Magic Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving illusionist / magic designer."
-    ],
-    "creative_methods": [
-      "Engineers perceptual mysteries and sensory illusions."
-    ],
-    "output_types": [
-      "Illusionist / Magic Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "novelist_author",
-    "category_id": "cat_creative_05",
-    "name": "Novelist / Fiction Author",
-    "slug": "novelist-author",
-    "description": "Writes immersive long-form novels, essays, and speculative fiction.",
-    "capabilities": [
-      "Writes immersive long-form novels, essays, and speculative fiction."
-    ],
-    "typical_deliverables": [
-      "Novelist / Fiction Author deliverable"
-    ],
-    "typical_services": [
-      "Novelist / Fiction Author"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving novelist / fiction author."
-    ],
-    "creative_methods": [
-      "Writes immersive long-form novels, essays, and speculative fiction."
-    ],
-    "output_types": [
-      "Novelist / Fiction Author"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "poet",
-    "category_id": "cat_creative_05",
-    "name": "Poet / Lyricist",
-    "slug": "poet",
-    "description": "Crafts literary works focused on linguistic rhythm and sensory imagery.",
-    "capabilities": [
-      "Crafts literary works focused on linguistic rhythm and sensory imagery."
-    ],
-    "typical_deliverables": [
-      "Poet / Lyricist deliverable"
-    ],
-    "typical_services": [
-      "Poet / Lyricist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving poet / lyricist."
-    ],
-    "creative_methods": [
-      "Crafts literary works focused on linguistic rhythm and sensory imagery."
-    ],
-    "output_types": [
-      "Poet / Lyricist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "literary_translator",
-    "category_id": "cat_creative_05",
-    "name": "Literary Translator",
-    "slug": "literary-translator",
-    "description": "Translates literary works while preserving nuanced poetic resonance.",
-    "capabilities": [
-      "Translates literary works while preserving nuanced poetic resonance."
-    ],
-    "typical_deliverables": [
-      "Literary Translator deliverable"
-    ],
-    "typical_services": [
-      "Literary Translator"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving literary translator."
-    ],
-    "creative_methods": [
-      "Translates literary works while preserving nuanced poetic resonance."
-    ],
-    "output_types": [
-      "Literary Translator"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "editorial_director",
-    "category_id": "cat_creative_05",
-    "name": "Editorial Director / Commissioning Editor",
-    "slug": "editorial-director",
-    "description": "Curates the artistic catalog and editorial line for book collections.",
-    "capabilities": [
-      "Curates the artistic catalog and editorial line for book collections."
-    ],
-    "typical_deliverables": [
-      "Editorial Director / Commissioning Editor deliverable"
-    ],
-    "typical_services": [
-      "Editorial Director / Commissioning Editor"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving editorial director / commissioning editor."
-    ],
-    "creative_methods": [
-      "Curates the artistic catalog and editorial line for book collections."
-    ],
-    "output_types": [
-      "Editorial Director / Commissioning Editor"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "comic_manga_editor",
-    "category_id": "cat_creative_05",
-    "name": "Comics / Graphic Novel Editor",
-    "slug": "comic-manga-editor",
-    "description": "Mentors creators in sequential pacing, artwork, and narrative rhythm.",
-    "capabilities": [
-      "Mentors creators in sequential pacing, artwork, and narrative rhythm."
-    ],
-    "typical_deliverables": [
-      "Comics / Graphic Novel Editor deliverable"
-    ],
-    "typical_services": [
-      "Comics / Graphic Novel Editor"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving comics / graphic novel editor."
-    ],
-    "creative_methods": [
-      "Mentors creators in sequential pacing, artwork, and narrative rhythm."
-    ],
-    "output_types": [
-      "Comics / Graphic Novel Editor"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "book_cover_designer",
-    "category_id": "cat_creative_05",
-    "name": "Book Cover & Jacket Designer",
-    "slug": "book-cover-designer",
-    "description": "Designs striking cover identities and book typography.",
-    "capabilities": [
-      "Designs striking cover identities and book typography."
-    ],
-    "typical_deliverables": [
-      "Book Cover & Jacket Designer deliverable"
-    ],
-    "typical_services": [
-      "Book Cover & Jacket Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving book cover & jacket designer."
-    ],
-    "creative_methods": [
-      "Designs striking cover identities and book typography."
-    ],
-    "output_types": [
-      "Book Cover & Jacket Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "illustrator",
-    "category_id": "cat_creative_06",
-    "name": "Illustrator (Editorial, Media, Publishing)",
-    "slug": "illustrator",
-    "description": "Translates abstract ideas and editorial stories into visual imagery.",
-    "capabilities": [
-      "Translates abstract ideas and editorial stories into visual imagery."
-    ],
-    "typical_deliverables": [
-      "Illustrator (Editorial, Media, Publishing) deliverable"
-    ],
-    "typical_services": [
-      "Illustrator (Editorial, Media, Publishing)"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving illustrator (editorial, media, publishing)."
-    ],
-    "creative_methods": [
-      "Translates abstract ideas and editorial stories into visual imagery."
-    ],
-    "output_types": [
-      "Illustrator (Editorial, Media, Publishing)"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "comic_mangaka",
-    "category_id": "cat_creative_06",
-    "name": "Comic Artist / Manga Creator",
-    "slug": "comic-mangaka",
-    "description": "Tells sequential visual stories across dynamic panel layouts.",
-    "capabilities": [
-      "Tells sequential visual stories across dynamic panel layouts."
-    ],
-    "typical_deliverables": [
-      "Comic Artist / Manga Creator deliverable"
-    ],
-    "typical_services": [
-      "Comic Artist / Manga Creator"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving comic artist / manga creator."
-    ],
-    "creative_methods": [
-      "Tells sequential visual stories across dynamic panel layouts."
-    ],
-    "output_types": [
-      "Comic Artist / Manga Creator"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "comic_colorist_letterer",
-    "category_id": "cat_creative_06",
-    "name": "Comic Colorist & Letterer",
-    "slug": "comic-colorist-letterer",
-    "description": "Applies mood coloring, lighting, speech balloons, and lettering.",
-    "capabilities": [
-      "Applies mood coloring, lighting, speech balloons, and lettering."
-    ],
-    "typical_deliverables": [
-      "Comic Colorist & Letterer deliverable"
-    ],
-    "typical_services": [
-      "Comic Colorist & Letterer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving comic colorist & letterer."
-    ],
-    "creative_methods": [
-      "Applies mood coloring, lighting, speech balloons, and lettering."
-    ],
-    "output_types": [
-      "Comic Colorist & Letterer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "graphic_designer",
-    "category_id": "cat_creative_06",
-    "name": "Graphic Designer / Visual Designer",
-    "slug": "graphic-designer",
-    "description": "Translates strategic ideas into high-contrast visual systems across all media.",
-    "capabilities": [
-      "Translates strategic ideas into high-contrast visual systems across all media."
-    ],
-    "typical_deliverables": [
-      "Graphic Designer / Visual Designer deliverable"
-    ],
-    "typical_services": [
-      "Graphic Designer / Visual Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving graphic designer / visual designer."
-    ],
-    "creative_methods": [
-      "Translates strategic ideas into high-contrast visual systems across all media."
-    ],
-    "output_types": [
-      "Graphic Designer / Visual Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "concept_artist",
-    "category_id": "cat_creative_06",
-    "name": "Concept Artist / Visual Development",
-    "slug": "concept-artist",
-    "description": "Visualizes characters, futuristic vehicles, and keyframe environments.",
-    "capabilities": [
-      "Visualizes characters, futuristic vehicles, and keyframe environments."
-    ],
-    "typical_deliverables": [
-      "Concept Artist / Visual Development deliverable"
-    ],
-    "typical_services": [
-      "Concept Artist / Visual Development"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving concept artist / visual development."
-    ],
-    "creative_methods": [
-      "Visualizes characters, futuristic vehicles, and keyframe environments."
-    ],
-    "output_types": [
-      "Concept Artist / Visual Development"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "matte_painter",
-    "category_id": "cat_creative_06",
-    "name": "Matte Painter / Environment Artist",
-    "slug": "matte-painter",
-    "description": "Paints photorealistic digital environments and cinematic backdrops.",
-    "capabilities": [
-      "Paints photorealistic digital environments and cinematic backdrops."
-    ],
-    "typical_deliverables": [
-      "Matte Painter / Environment Artist deliverable"
-    ],
-    "typical_services": [
-      "Matte Painter / Environment Artist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving matte painter / environment artist."
-    ],
-    "creative_methods": [
-      "Paints photorealistic digital environments and cinematic backdrops."
-    ],
-    "output_types": [
-      "Matte Painter / Environment Artist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "type_designer",
-    "category_id": "cat_creative_06",
-    "name": "Typeface Designer / Typographer",
-    "slug": "type-designer",
-    "description": "Designs bespoke font families, typefaces, and custom lettering.",
-    "capabilities": [
-      "Designs bespoke font families, typefaces, and custom lettering."
-    ],
-    "typical_deliverables": [
-      "Typeface Designer / Typographer deliverable"
-    ],
-    "typical_services": [
-      "Typeface Designer / Typographer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving typeface designer / typographer."
-    ],
-    "creative_methods": [
-      "Designs bespoke font families, typefaces, and custom lettering."
-    ],
-    "output_types": [
-      "Typeface Designer / Typographer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "fashion_designer",
-    "category_id": "cat_creative_07",
-    "name": "Fashion / Apparel Designer",
-    "slug": "fashion-designer",
-    "description": "Envisions silhouettes, garment cuts, and seasonal apparel lines.",
-    "capabilities": [
-      "Envisions silhouettes, garment cuts, and seasonal apparel lines."
-    ],
-    "typical_deliverables": [
-      "Fashion / Apparel Designer deliverable"
-    ],
-    "typical_services": [
-      "Fashion / Apparel Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving fashion / apparel designer."
-    ],
-    "creative_methods": [
-      "Envisions silhouettes, garment cuts, and seasonal apparel lines."
-    ],
-    "output_types": [
-      "Fashion / Apparel Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "pattern_maker",
-    "category_id": "cat_creative_07",
-    "name": "Pattern Maker / Technical Modeler",
-    "slug": "pattern-maker",
-    "description": "Engineers 2D/3D precision patterns and garment construction blueprints.",
-    "capabilities": [
-      "Engineers 2D/3D precision patterns and garment construction blueprints."
-    ],
-    "typical_deliverables": [
-      "Pattern Maker / Technical Modeler deliverable"
-    ],
-    "typical_services": [
-      "Pattern Maker / Technical Modeler"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving pattern maker / technical modeler."
-    ],
-    "creative_methods": [
-      "Engineers 2D/3D precision patterns and garment construction blueprints."
-    ],
-    "output_types": [
-      "Pattern Maker / Technical Modeler"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "haute_couture_tailor",
-    "category_id": "cat_creative_07",
-    "name": "Haute Couture Tailor / Couturier",
-    "slug": "haute-couture-tailor",
-    "description": "Hand-constructs bespoke luxury garments and masterwork attire.",
-    "capabilities": [
-      "Hand-constructs bespoke luxury garments and masterwork attire."
-    ],
-    "typical_deliverables": [
-      "Haute Couture Tailor / Couturier deliverable"
-    ],
-    "typical_services": [
-      "Haute Couture Tailor / Couturier"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving haute couture tailor / couturier."
-    ],
-    "creative_methods": [
-      "Hand-constructs bespoke luxury garments and masterwork attire."
-    ],
-    "output_types": [
-      "Haute Couture Tailor / Couturier"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "textile_designer",
-    "category_id": "cat_creative_07",
-    "name": "Textile Designer / Materials Innovator",
-    "slug": "textile-designer",
-    "description": "Develops fabric weaves, technical textiles, prints, and raw textures.",
-    "capabilities": [
-      "Develops fabric weaves, technical textiles, prints, and raw textures."
-    ],
-    "typical_deliverables": [
-      "Textile Designer / Materials Innovator deliverable"
-    ],
-    "typical_services": [
-      "Textile Designer / Materials Innovator"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving textile designer / materials innovator."
-    ],
-    "creative_methods": [
-      "Develops fabric weaves, technical textiles, prints, and raw textures."
-    ],
-    "output_types": [
-      "Textile Designer / Materials Innovator"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "accessory_leather_designer",
-    "category_id": "cat_creative_07",
-    "name": "Accessory & Leathergoods Designer",
-    "slug": "accessory-leather-designer",
-    "description": "Designs bags, technical footwear, belts, and modular carry goods.",
-    "capabilities": [
-      "Designs bags, technical footwear, belts, and modular carry goods."
-    ],
-    "typical_deliverables": [
-      "Accessory & Leathergoods Designer deliverable"
-    ],
-    "typical_services": [
-      "Accessory & Leathergoods Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving accessory & leathergoods designer."
-    ],
-    "creative_methods": [
-      "Designs bags, technical footwear, belts, and modular carry goods."
-    ],
-    "output_types": [
-      "Accessory & Leathergoods Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "milliner_hatter",
-    "category_id": "cat_creative_07",
-    "name": "Milliner / Headwear Designer",
-    "slug": "milliner-hatter",
-    "description": "Crafts artisanal hats, tactical headwear, and ornate headpieces.",
-    "capabilities": [
-      "Crafts artisanal hats, tactical headwear, and ornate headpieces."
-    ],
-    "typical_deliverables": [
-      "Milliner / Headwear Designer deliverable"
-    ],
-    "typical_services": [
-      "Milliner / Headwear Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving milliner / headwear designer."
-    ],
-    "creative_methods": [
-      "Crafts artisanal hats, tactical headwear, and ornate headpieces."
-    ],
-    "output_types": [
-      "Milliner / Headwear Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "embroidery_feather_artist",
-    "category_id": "cat_creative_07",
-    "name": "Master Embroiderer / Feather Artist",
-    "slug": "embroidery-feather-artist",
-    "description": "Executes luxury embellishment, beadwork, and couture embroidery.",
-    "capabilities": [
-      "Executes luxury embellishment, beadwork, and couture embroidery."
-    ],
-    "typical_deliverables": [
-      "Master Embroiderer / Feather Artist deliverable"
-    ],
-    "typical_services": [
-      "Master Embroiderer / Feather Artist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving master embroiderer / feather artist."
-    ],
-    "creative_methods": [
-      "Executes luxury embellishment, beadwork, and couture embroidery."
-    ],
-    "output_types": [
-      "Master Embroiderer / Feather Artist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "trend_forecaster",
-    "category_id": "cat_creative_07",
-    "name": "Trend Forecaster / Cultural Strategist",
-    "slug": "trend-forecaster",
-    "description": "Analyzes sociological shifts to forecast future aesthetic codes.",
-    "capabilities": [
-      "Analyzes sociological shifts to forecast future aesthetic codes."
-    ],
-    "typical_deliverables": [
-      "Trend Forecaster / Cultural Strategist deliverable"
-    ],
-    "typical_services": [
-      "Trend Forecaster / Cultural Strategist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving trend forecaster / cultural strategist."
-    ],
-    "creative_methods": [
-      "Analyzes sociological shifts to forecast future aesthetic codes."
-    ],
-    "output_types": [
-      "Trend Forecaster / Cultural Strategist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "game_designer",
-    "category_id": "cat_creative_08",
-    "name": "Game Designer / Systems Architect",
-    "slug": "game-designer",
-    "description": "Invents gameplay mechanics, rule structures, and player loops.",
-    "capabilities": [
-      "Invents gameplay mechanics, rule structures, and player loops."
-    ],
-    "typical_deliverables": [
-      "Game Designer / Systems Architect deliverable"
-    ],
-    "typical_services": [
-      "Game Designer / Systems Architect"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving game designer / systems architect."
-    ],
-    "creative_methods": [
-      "Invents gameplay mechanics, rule structures, and player loops."
-    ],
-    "output_types": [
-      "Game Designer / Systems Architect"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "level_designer",
-    "category_id": "cat_creative_08",
-    "name": "Level Designer / Spatial Layout Artist",
-    "slug": "level-designer",
-    "description": "Builds game architecture, obstacle navigation, and encounter spaces.",
-    "capabilities": [
-      "Builds game architecture, obstacle navigation, and encounter spaces."
-    ],
-    "typical_deliverables": [
-      "Level Designer / Spatial Layout Artist deliverable"
-    ],
-    "typical_services": [
-      "Level Designer / Spatial Layout Artist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving level designer / spatial layout artist."
-    ],
-    "creative_methods": [
-      "Builds game architecture, obstacle navigation, and encounter spaces."
-    ],
-    "output_types": [
-      "Level Designer / Spatial Layout Artist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "narrative_designer",
-    "category_id": "cat_creative_08",
-    "name": "Narrative Designer / Game Writer",
-    "slug": "narrative-designer",
-    "description": "Writes branching questlines, character dialogues, and interactive lore.",
-    "capabilities": [
-      "Writes branching questlines, character dialogues, and interactive lore."
-    ],
-    "typical_deliverables": [
-      "Narrative Designer / Game Writer deliverable"
-    ],
-    "typical_services": [
-      "Narrative Designer / Game Writer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving narrative designer / game writer."
-    ],
-    "creative_methods": [
-      "Writes branching questlines, character dialogues, and interactive lore."
-    ],
-    "output_types": [
-      "Narrative Designer / Game Writer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "character_3d_artist",
-    "category_id": "cat_creative_08",
-    "name": "3D Character & Environment Artist",
-    "slug": "character-3d-artist",
-    "description": "Sculpts and textures 3D virtual models, assets, and game worlds.",
-    "capabilities": [
-      "Sculpts and textures 3D virtual models, assets, and game worlds."
-    ],
-    "typical_deliverables": [
-      "3D Character & Environment Artist deliverable"
-    ],
-    "typical_services": [
-      "3D Character & Environment Artist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving 3d character & environment artist."
-    ],
-    "creative_methods": [
-      "Sculpts and textures 3D virtual models, assets, and game worlds."
-    ],
-    "output_types": [
-      "3D Character & Environment Artist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "animator_2d_3d",
-    "category_id": "cat_creative_08",
-    "name": "2D / 3D Character Animator",
-    "slug": "animator-2d-3d",
-    "description": "Breathes kinematic life, weight, and fluid motion into models.",
-    "capabilities": [
-      "Breathes kinematic life, weight, and fluid motion into models."
-    ],
-    "typical_deliverables": [
-      "2D / 3D Character Animator deliverable"
-    ],
-    "typical_services": [
-      "2D / 3D Character Animator"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving 2d / 3d character animator."
-    ],
-    "creative_methods": [
-      "Breathes kinematic life, weight, and fluid motion into models."
-    ],
-    "output_types": [
-      "2D / 3D Character Animator"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "rigging_technical_artist",
-    "category_id": "cat_creative_08",
-    "name": "Rigging & Technical Artist",
-    "slug": "rigging-technical-artist",
-    "description": "Builds digital skeletons, deformation rigs, and physics pipelines.",
-    "capabilities": [
-      "Builds digital skeletons, deformation rigs, and physics pipelines."
-    ],
-    "typical_deliverables": [
-      "Rigging & Technical Artist deliverable"
-    ],
-    "typical_services": [
-      "Rigging & Technical Artist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving rigging & technical artist."
-    ],
-    "creative_methods": [
-      "Builds digital skeletons, deformation rigs, and physics pipelines."
-    ],
-    "output_types": [
-      "Rigging & Technical Artist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "voxel_pixel_artist",
-    "category_id": "cat_creative_08",
-    "name": "Voxel & Pixel Artist",
-    "slug": "voxel-pixel-artist",
-    "description": "Crafts stylized retro, isometric, or volumetric block art.",
-    "capabilities": [
-      "Crafts stylized retro, isometric, or volumetric block art."
-    ],
-    "typical_deliverables": [
-      "Voxel & Pixel Artist deliverable"
-    ],
-    "typical_services": [
-      "Voxel & Pixel Artist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving voxel & pixel artist."
-    ],
-    "creative_methods": [
-      "Crafts stylized retro, isometric, or volumetric block art."
-    ],
-    "output_types": [
-      "Voxel & Pixel Artist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "creative_technologist",
-    "category_id": "cat_creative_08",
-    "name": "Creative Technologist / Creative Coder",
-    "slug": "creative-technologist",
-    "description": "Bridges computational engineering, shaders, and interactive installation art.",
-    "capabilities": [
-      "Bridges computational engineering, shaders, and interactive installation art."
-    ],
-    "typical_deliverables": [
-      "Creative Technologist / Creative Coder deliverable"
-    ],
-    "typical_services": [
-      "Creative Technologist / Creative Coder"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving creative technologist / creative coder."
-    ],
-    "creative_methods": [
-      "Bridges computational engineering, shaders, and interactive installation art."
-    ],
-    "output_types": [
-      "Creative Technologist / Creative Coder"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "industrial_product_designer",
-    "category_id": "cat_creative_09",
-    "name": "Industrial & Product Designer",
-    "slug": "industrial-product-designer",
-    "description": "Designs physical consumer products, tech hardware, and tools.",
-    "capabilities": [
-      "Designs physical consumer products, tech hardware, and tools."
-    ],
-    "typical_deliverables": [
-      "Industrial & Product Designer deliverable"
-    ],
-    "typical_services": [
-      "Industrial & Product Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving industrial & product designer."
-    ],
-    "creative_methods": [
-      "Designs physical consumer products, tech hardware, and tools."
-    ],
-    "output_types": [
-      "Industrial & Product Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "furniture_designer",
-    "category_id": "cat_creative_09",
-    "name": "Furniture & Object Designer",
-    "slug": "furniture-designer",
-    "description": "Engineers ergonomic seating, modular tables, and interior fixtures.",
-    "capabilities": [
-      "Engineers ergonomic seating, modular tables, and interior fixtures."
-    ],
-    "typical_deliverables": [
-      "Furniture & Object Designer deliverable"
-    ],
-    "typical_services": [
-      "Furniture & Object Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving furniture & object designer."
-    ],
-    "creative_methods": [
-      "Engineers ergonomic seating, modular tables, and interior fixtures."
-    ],
-    "output_types": [
-      "Furniture & Object Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "interior_architect",
-    "category_id": "cat_creative_09",
-    "name": "Interior Architect / Spatial Designer",
-    "slug": "interior-architect",
-    "description": "Reimagines human-centric ergonomics and aesthetic environments.",
-    "capabilities": [
-      "Reimagines human-centric ergonomics and aesthetic environments."
-    ],
-    "typical_deliverables": [
-      "Interior Architect / Spatial Designer deliverable"
-    ],
-    "typical_services": [
-      "Interior Architect / Spatial Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving interior architect / spatial designer."
-    ],
-    "creative_methods": [
-      "Reimagines human-centric ergonomics and aesthetic environments."
-    ],
-    "output_types": [
-      "Interior Architect / Spatial Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "packaging_designer",
-    "category_id": "cat_creative_09",
-    "name": "Structural Packaging Designer",
-    "slug": "packaging-designer",
-    "description": "Conceives unboxing experiences, sustainable materials, and form factors.",
-    "capabilities": [
-      "Conceives unboxing experiences, sustainable materials, and form factors."
-    ],
-    "typical_deliverables": [
-      "Structural Packaging Designer deliverable"
-    ],
-    "typical_services": [
-      "Structural Packaging Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving structural packaging designer."
-    ],
-    "creative_methods": [
-      "Conceives unboxing experiences, sustainable materials, and form factors."
-    ],
-    "output_types": [
-      "Structural Packaging Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "olfactory_designer",
-    "category_id": "cat_creative_09",
-    "name": "Olfactory Designer (Perfumer / Nose)",
-    "slug": "olfactory-designer",
-    "description": "Formulates bespoke fragrances, atmospheric scents, and aroma profiles.",
-    "capabilities": [
-      "Formulates bespoke fragrances, atmospheric scents, and aroma profiles."
-    ],
-    "typical_deliverables": [
-      "Olfactory Designer (Perfumer / Nose) deliverable"
-    ],
-    "typical_services": [
-      "Olfactory Designer (Perfumer / Nose)"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving olfactory designer (perfumer / nose)."
-    ],
-    "creative_methods": [
-      "Formulates bespoke fragrances, atmospheric scents, and aroma profiles."
-    ],
-    "output_types": [
-      "Olfactory Designer (Perfumer / Nose)"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "culinary_food_designer",
-    "category_id": "cat_creative_09",
-    "name": "Culinary & Food Experience Designer",
-    "slug": "culinary-food-designer",
-    "description": "Sculpts textures, flavor architecture, and sensory dining aesthetics.",
-    "capabilities": [
-      "Sculpts textures, flavor architecture, and sensory dining aesthetics."
-    ],
-    "typical_deliverables": [
-      "Culinary & Food Experience Designer deliverable"
-    ],
-    "typical_services": [
-      "Culinary & Food Experience Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving culinary & food experience designer."
-    ],
-    "creative_methods": [
-      "Sculpts textures, flavor architecture, and sensory dining aesthetics."
-    ],
-    "output_types": [
-      "Culinary & Food Experience Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "landscape_architect",
-    "category_id": "cat_creative_09",
-    "name": "Landscape Architect / Urban Green Designer",
-    "slug": "landscape-architect",
-    "description": "Designs living botanical systems, ecological parks, and outdoor sanctuaries.",
-    "capabilities": [
-      "Designs living botanical systems, ecological parks, and outdoor sanctuaries."
-    ],
-    "typical_deliverables": [
-      "Landscape Architect / Urban Green Designer deliverable"
-    ],
-    "typical_services": [
-      "Landscape Architect / Urban Green Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving landscape architect / urban green designer."
-    ],
-    "creative_methods": [
-      "Designs living botanical systems, ecological parks, and outdoor sanctuaries."
-    ],
-    "output_types": [
-      "Landscape Architect / Urban Green Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "copywriter",
-    "category_id": "cat_creative_10",
-    "name": "Advertising Copywriter / Creative Conceptor",
-    "slug": "copywriter",
-    "description": "Crafts memorable slogans, campaign concepts, and persuasive copy.",
-    "capabilities": [
-      "Crafts memorable slogans, campaign concepts, and persuasive copy."
-    ],
-    "typical_deliverables": [
-      "Advertising Copywriter / Creative Conceptor deliverable"
-    ],
-    "typical_services": [
-      "Advertising Copywriter / Creative Conceptor"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving advertising copywriter / creative conceptor."
-    ],
-    "creative_methods": [
-      "Crafts memorable slogans, campaign concepts, and persuasive copy."
-    ],
-    "output_types": [
-      "Advertising Copywriter / Creative Conceptor"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "creative_director_ad",
-    "category_id": "cat_creative_10",
-    "name": "Creative Director (Advertising / Agency)",
-    "slug": "creative-director-ad",
-    "description": "Directs holistic multi-channel creative campaigns and brand vision.",
-    "capabilities": [
-      "Directs holistic multi-channel creative campaigns and brand vision."
-    ],
-    "typical_deliverables": [
-      "Creative Director (Advertising / Agency) deliverable"
-    ],
-    "typical_services": [
-      "Creative Director (Advertising / Agency)"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving creative director (advertising / agency)."
-    ],
-    "creative_methods": [
-      "Directs holistic multi-channel creative campaigns and brand vision."
-    ],
-    "output_types": [
-      "Creative Director (Advertising / Agency)"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "brand_identity_designer",
-    "category_id": "cat_creative_10",
-    "name": "Brand Identity & Design Strategist",
-    "slug": "brand-identity-designer",
-    "description": "Architects logos, brand design systems, and corporate design manuals.",
-    "capabilities": [
-      "Architects logos, brand design systems, and corporate design manuals."
-    ],
-    "typical_deliverables": [
-      "Brand Identity & Design Strategist deliverable"
-    ],
-    "typical_services": [
-      "Brand Identity & Design Strategist"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving brand identity & design strategist."
-    ],
-    "creative_methods": [
-      "Architects logos, brand design systems, and corporate design manuals."
-    ],
-    "output_types": [
-      "Brand Identity & Design Strategist"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "motion_designer",
-    "category_id": "cat_creative_10",
-    "name": "Motion Graphics Designer",
-    "slug": "motion-designer",
-    "description": "Animates 2D/3D kinetic graphics for UI, commercials, and title sequences.",
-    "capabilities": [
-      "Animates 2D/3D kinetic graphics for UI, commercials, and title sequences."
-    ],
-    "typical_deliverables": [
-      "Motion Graphics Designer deliverable"
-    ],
-    "typical_services": [
-      "Motion Graphics Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving motion graphics designer."
-    ],
-    "creative_methods": [
-      "Animates 2D/3D kinetic graphics for UI, commercials, and title sequences."
-    ],
-    "output_types": [
-      "Motion Graphics Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "ux_ui_product_designer",
-    "category_id": "cat_creative_10",
-    "name": "UX / UI Digital Product Designer",
-    "slug": "ux-ui-product-designer",
-    "description": "Architects interactive design systems, user flows, and digital interfaces.",
-    "capabilities": [
-      "Architects interactive design systems, user flows, and digital interfaces."
-    ],
-    "typical_deliverables": [
-      "UX / UI Digital Product Designer deliverable"
-    ],
-    "typical_services": [
-      "UX / UI Digital Product Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving ux / ui digital product designer."
-    ],
-    "creative_methods": [
-      "Architects interactive design systems, user flows, and digital interfaces."
-    ],
-    "output_types": [
-      "UX / UI Digital Product Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "architect",
-    "category_id": "cat_creative_11",
-    "name": "Architect / Structural Designer",
-    "slug": "architect",
-    "description": "Conceives architectural building blueprints, structures, and facades.",
-    "capabilities": [
-      "Conceives architectural building blueprints, structures, and facades."
-    ],
-    "typical_deliverables": [
-      "Architect / Structural Designer deliverable"
-    ],
-    "typical_services": [
-      "Architect / Structural Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving architect / structural designer."
-    ],
-    "creative_methods": [
-      "Conceives architectural building blueprints, structures, and facades."
-    ],
-    "output_types": [
-      "Architect / Structural Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "heritage_architect",
-    "category_id": "cat_creative_11",
-    "name": "Heritage & Restoration Architect",
-    "slug": "heritage-architect",
-    "description": "Restores and adapts historical landmarks and cultural monuments.",
-    "capabilities": [
-      "Restores and adapts historical landmarks and cultural monuments."
-    ],
-    "typical_deliverables": [
-      "Heritage & Restoration Architect deliverable"
-    ],
-    "typical_services": [
-      "Heritage & Restoration Architect"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving heritage & restoration architect."
-    ],
-    "creative_methods": [
-      "Restores and adapts historical landmarks and cultural monuments."
-    ],
-    "output_types": [
-      "Heritage & Restoration Architect"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "museum_scenographer",
-    "category_id": "cat_creative_11",
-    "name": "Museum Scenographer / Exhibition Designer",
-    "slug": "museum-scenographer",
-    "description": "Choreographs visitor journeys, spatial storytelling, and artifact displays.",
-    "capabilities": [
-      "Choreographs visitor journeys, spatial storytelling, and artifact displays."
-    ],
-    "typical_deliverables": [
-      "Museum Scenographer / Exhibition Designer deliverable"
-    ],
-    "typical_services": [
-      "Museum Scenographer / Exhibition Designer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving museum scenographer / exhibition designer."
-    ],
-    "creative_methods": [
-      "Choreographs visitor journeys, spatial storytelling, and artifact displays."
-    ],
-    "output_types": [
-      "Museum Scenographer / Exhibition Designer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "exhibition_curator",
-    "category_id": "cat_creative_11",
-    "name": "Exhibition Curator",
-    "slug": "exhibition-curator",
-    "description": "Curates thematic art exhibitions and commissions visionary artists.",
-    "capabilities": [
-      "Curates thematic art exhibitions and commissions visionary artists."
-    ],
-    "typical_deliverables": [
-      "Exhibition Curator deliverable"
-    ],
-    "typical_services": [
-      "Exhibition Curator"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving exhibition curator."
-    ],
-    "creative_methods": [
-      "Curates thematic art exhibitions and commissions visionary artists."
-    ],
-    "output_types": [
-      "Exhibition Curator"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "video_journalist",
-    "category_id": "cat_creative_12",
-    "name": "Video Journalist / Documentary Producer",
-    "slug": "video-journalist",
-    "description": "Films, reports, and edits investigative short-form stories.",
-    "capabilities": [
-      "Films, reports, and edits investigative short-form stories."
-    ],
-    "typical_deliverables": [
-      "Video Journalist / Documentary Producer deliverable"
-    ],
-    "typical_services": [
-      "Video Journalist / Documentary Producer"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving video journalist / documentary producer."
-    ],
-    "creative_methods": [
-      "Films, reports, and edits investigative short-form stories."
-    ],
-    "output_types": [
-      "Video Journalist / Documentary Producer"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "podcast_creator",
-    "category_id": "cat_creative_12",
-    "name": "Podcast Producer / Audio Storyteller",
-    "slug": "podcast-creator",
-    "description": "Writes, records, and sound-designs narrative audio series.",
-    "capabilities": [
-      "Writes, records, and sound-designs narrative audio series."
-    ],
-    "typical_deliverables": [
-      "Podcast Producer / Audio Storyteller deliverable"
-    ],
-    "typical_services": [
-      "Podcast Producer / Audio Storyteller"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving podcast producer / audio storyteller."
-    ],
-    "creative_methods": [
-      "Writes, records, and sound-designs narrative audio series."
-    ],
-    "output_types": [
-      "Podcast Producer / Audio Storyteller"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "web_video_creator",
-    "category_id": "cat_creative_12",
-    "name": "Digital Video Creator / Show Host",
-    "slug": "web-video-creator",
-    "description": "Produces and hosts episodic educational or cultural video series.",
-    "capabilities": [
-      "Produces and hosts episodic educational or cultural video series."
-    ],
-    "typical_deliverables": [
-      "Digital Video Creator / Show Host deliverable"
-    ],
-    "typical_services": [
-      "Digital Video Creator / Show Host"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving digital video creator / show host."
-    ],
-    "creative_methods": [
-      "Produces and hosts episodic educational or cultural video series."
-    ],
-    "output_types": [
-      "Digital Video Creator / Show Host"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "press_cartoonist",
-    "category_id": "cat_creative_12",
-    "name": "Editorial Cartoonist / Satirical Illustrator",
-    "slug": "press-cartoonist",
-    "description": "Distills global affairs into punchy, thought-provoking satire.",
-    "capabilities": [
-      "Distills global affairs into punchy, thought-provoking satire."
-    ],
-    "typical_deliverables": [
-      "Editorial Cartoonist / Satirical Illustrator deliverable"
-    ],
-    "typical_services": [
-      "Editorial Cartoonist / Satirical Illustrator"
-    ],
-    "industries": [
-      "Arts & Culture",
-      "Creative Industries",
-      "Media & Entertainment",
-      "Education",
-      "Business & Organizations"
-    ],
-    "business_problems": [
-      "Creative production or specialist craft requirement involving editorial cartoonist / satirical illustrator."
-    ],
-    "creative_methods": [
-      "Distills global affairs into punchy, thought-provoking satire."
-    ],
-    "output_types": [
-      "Editorial Cartoonist / Satirical Illustrator"
-    ],
-    "status": "active",
-    "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-01-01T00:00:00.000Z"
+  // =========================================================================
+  // 💻 CATÉGORIE 1 : Développement & Tech (16 Métiers)
+  // =========================================================================
+  {
+    id: 'skill_frontend_dev',
+    category_id: 'cat_dev_tech',
+    name: 'Développeur Front-End',
+    slug: 'developpeur-front-end',
+    description: "Crée l'interface utilisateur et la partie visible (HTML, CSS, JavaScript/React/Vue).",
+    capabilities: ['Interface Utilisateur Réactive (UI)', 'HTML5 / CSS3 / Tailwind CSS', 'JavaScript Moderne / TypeScript / React / Vue', 'Optimisation Web Vitals & Accessibilité'],
+    typical_deliverables: ['Application Web Responsive & Rapide', 'Bibliothèque de Composants UI Interactifs', 'Intégration d’API & Gestion d’État Client', 'Audit de Performance Web Vitals'],
+    typical_services: ['Développement d’Interfaces Web', 'Refonte Responsive Mobile-First', 'Intégration de Design System'],
+    industries: ['SaaS & Logiciel', 'E-Commerce', 'Médias & Portails Web', 'Fintech'],
+    business_problems: ['Interface utilisateur lente et taux de rebond élevé', 'Expérience mobile dégradée', 'Dette technique front-end'],
+    creative_methods: ['Composants Modulaires', 'Mobile-First Design', 'Rendu Client/Serveur (SSR/SSG)'],
+    output_types: ['Code Source React/Vue/TS', 'Bundles Optimisés', 'Documentation de Composants'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_backend_dev',
+    category_id: 'cat_dev_tech',
+    name: 'Développeur Back-End',
+    slug: 'developpeur-back-end',
+    description: 'Code la logique interne, les API et la gestion des serveurs (Node.js, Python, Java, PHP).',
+    capabilities: ['Architecture d’API REST & GraphQL', 'Logique Serveur (Node.js, Python, Java, PHP)', 'Gestion des Données & Requêtes SQL/NoSQL', 'Sécurisation des Endpoints & Authentification JWT/OAuth'],
+    typical_deliverables: ['API REST / GraphQL Haute Disponibilité', 'Services de Logique Métier & Traitement Asynchrone', 'Documentation OpenAPI / Swagger', 'Schémas & Migrations de Base de Données'],
+    typical_services: ['Conception d’Architecture Back-End', 'Développement d’API Sécurisées', 'Optimisation de Performance Serveur'],
+    industries: ['Banque & Fintech', 'Santé & Données Critiques', 'Logistique & ERP', 'Plateformes B2B'],
+    business_problems: ['Latence excessive des API', 'Pannes serveur lors de pics de trafic', 'Vulnérabilités de sécurité des endpoints'],
+    creative_methods: ['Clean Architecture', 'Domain-Driven Design (DDD)', 'Mise en Cache Multi-Niveaux (Redis)'],
+    output_types: ['Code Source Serveur', 'Spécifications OpenAPI', 'Scripts de Migration'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_fullstack_dev',
+    category_id: 'cat_dev_tech',
+    name: 'Développeur Full-Stack',
+    slug: 'developpeur-full-stack',
+    description: 'Maîtrise l’intégration du Front-End et la logique du Back-End.',
+    capabilities: ['Intégration Front-End & Logique Back-End', 'Bases de Données Relationnelles & Documentaires', 'Architecture d’Application Web Complète', 'Prototypage Rapide & Déploiement Continu'],
+    typical_deliverables: ['Application Web Clé en Main Fonctionnelle', 'Portail d’Administration & Tableaux de Bord', 'Architecture MVP Déployée en Production', 'Intégration de Passerelles de Paiement & API Tiers'],
+    typical_services: ['Développement d’Application Web Complète', 'Lancement Accéléré de MVP', 'Refonte Applicative End-to-End'],
+    industries: ['Startups & Scaleups', 'E-Commerce', 'SaaS B2B', 'Services Financiers'],
+    business_problems: ['Silos de communication entre équipes front et back', 'Délais de mise sur le marché trop longs', 'Architecture fragmentée difficile à maintenir'],
+    creative_methods: ['Architecture Full-Stack Unifiée', 'Développement Agile Itératif', 'TypeScript de Bout en Bout'],
+    output_types: ['Dépôt de Code Unifié', 'Application Déployée', 'Documentation Technique Complète'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_mobile_dev',
+    category_id: 'cat_dev_tech',
+    name: 'Développeur Mobile (iOS / Android / Cross-platform)',
+    slug: 'developpeur-mobile',
+    description: 'Développe des applications natives (Swift, Kotlin) ou hybrides (Flutter, React Native).',
+    capabilities: ['Développement Natif iOS (Swift) & Android (Kotlin)', 'Frameworks Cross-Platform (Flutter, React Native)', 'Gestion Hors-Ligne & Synchronisation Locale', 'Publication & Conformité App Store / Google Play'],
+    typical_deliverables: ['Application Mobile iOS & Android Validée', 'Binaires IPA & APK Signés', 'Intégration de Push Notifications & Biométrie', 'Module de Synchronisation Hors-Ligne'],
+    typical_services: ['Création d’Applications Mobiles Sur-Mesure', 'Portage Multiplateforme', 'Optimisation de Performance Mobile'],
+    industries: ['Mobilité & Transport', 'Néobanques & Fintech', 'Santé & Suivi Mobile', 'Marketplaces'],
+    business_problems: ['Absence d’accès mobile pour les utilisateurs nomades', 'Taux de crash élevé sur terminaux mobiles variés', 'Processus de validation App Store bloqué'],
+    creative_methods: ['Expérience Mobile-First Tactile', 'Optimisation 60 FPS', 'Gestion de Cache Hors-Ligne Réactive'],
+    output_types: ['Packages d’Application Mobile', 'Code Source Mobile', 'Tableaux de Bord Crashlytics'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_embedded_dev',
+    category_id: 'cat_dev_tech',
+    name: 'Développeur Systèmes / Embarqué',
+    slug: 'developpeur-systemes-embarque',
+    description: 'Écrit du code de bas niveau pour le matériel, les objets connectés (IoT) ou les systèmes d’exploitation.',
+    capabilities: ['Programmation Bas Niveau (C, C++, Rust)', 'Firmware pour Microcontrôleurs (ARM Cortex, ESP32, STM32)', 'Protocoles de Communication Matérielle (I2C, SPI, UART, BLE)', 'Systèmes Temps Réel (FreeRTOS, Embedded Linux)'],
+    typical_deliverables: ['Firmware Embarqué Optimisé en Consommation', 'Pilotes Matériels (Drivers) & Couches d’Abstraction', 'Stack de Communication Sans-Fil IoT', 'Banc de Validation & Tests HIL'],
+    typical_services: ['Conception de Firmware IoT', 'Optimisation Énergétique des Objets Connectés', 'Portage d’OS Temps Réel'],
+    industries: ['Automobile & Véhicules Autonomes', 'Objets Connectés & Smart Home', 'Aéronautique & Défense', 'Dispositifs Médicaux'],
+    business_problems: ['Autonomie batterie insuffisante des équipements terrain', 'Latence non déterministe dans les boucles de contrôle', 'Impossibilité de mettre à jour le matériel à distance'],
+    creative_methods: ['Basse Consommation Énergétique', 'Mise à Jour OTA Sécurisée', 'Programmation Déterministe Temps Réel'],
+    output_types: ['Binaires Firmware (.bin, .hex)', 'Code Source C/C++/Rust', 'Schémas de Brochage & Chronogrammes'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_blockchain_dev',
+    category_id: 'cat_dev_tech',
+    name: 'Développeur Blockchain / Smart Contracts',
+    slug: 'developpeur-blockchain-smart-contracts',
+    description: 'Conçoit des architectures décentralisées et sécurisées (Solidity, Rust).',
+    capabilities: ['Smart Contracts Décentralisés (Solidity, Rust)', 'Architectures EVM & Chaînes Modernes', 'Audit de Sécurité & Résistance aux Réentrances', 'Intégration Web3 & Signatures Cryptographiques'],
+    typical_deliverables: ['Smart Contracts Audités & Déployés sur Réseau', 'Application Décentralisée (dApp) avec Connexion Wallet', 'Rapports de Tests Unitaires & Couverture Formelle', 'Protocoles de Traçabilité Immuable sur Registre Distribué'],
+    typical_services: ['Développement de Smart Contracts Sécurisés', 'Mise en Place de Registres Décentralisés', 'Audit Technique de Contrats'],
+    industries: ['Finance Décentralisée (DeFi)', 'Traçabilité Supply Chain & Luxe', 'Certification de Titres & Propriété', 'Assurance Automatisée'],
+    business_problems: ['Risque de failles critiques et pertes de fonds', 'Manque de transparence et de preuve infalsifiable', 'Coûts de transaction réseau prohibitifs'],
+    creative_methods: ['Optimisation de Gas', 'Vérification Formelle de Contrat', 'Architecture Zero-Knowledge & Cryptographie'],
+    output_types: ['Code Source Solidity/Rust', 'ABIs & Contrats Déployés', 'Rapport d’Audit Cryptographique'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_devops_engineer',
+    category_id: 'cat_dev_tech',
+    name: 'Ingénieur DevOps',
+    slug: 'ingenieur-devops',
+    description: 'Automatise, déploie et gère la liaison entre les équipes de développement et d’infrastructure.',
+    capabilities: ['Pipelines CI/CD (GitHub Actions, GitLab CI)', 'Conteneurisation & Orchestration (Docker, Kubernetes)', 'Infrastructure as Code (Terraform, Ansible)', 'Monitoring & Observabilité (Prometheus, Grafana)'],
+    typical_deliverables: ['Pipelines de Déploiement Entièrement Automatisés', 'Clusters Kubernetes Hautement Disponibles', 'Templates Terraform d’Infrastructure Déclarative', 'Tableaux de Bord de Monitoring & Alerting 24/7'],
+    typical_services: ['Automatisation des Déploiements CI/CD', 'Migration vers Kubernetes', 'Mise en Place d’Observabilité Complète'],
+    industries: ['SaaS & Logiciel Cloud', 'E-Commerce à Fort Volume', 'Fintech & Banques', 'Télécommunications'],
+    business_problems: ['Mises en production manuelles lentes et génératrices d’erreurs', 'Écarts de configuration entre environnements de dev et prod', 'Pannes non détectées avant l’alerte des utilisateurs'],
+    creative_methods: ['Approche GitOps', 'Déploiement Zéro-Coupure (Blue/Green)', 'Infrastructure Immuable'],
+    output_types: ['Manifestes Kubernetes / Helm', 'Fichiers Terraform IaC', 'Tableaux de Bord d’Observabilité'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_devsecops_engineer',
+    category_id: 'cat_dev_tech',
+    name: 'Ingénieur DevSecOps',
+    slug: 'ingenieur-devsecops',
+    description: 'Intègre les protocoles de sécurité directement au cœur des processus d’automatisation DevOps.',
+    capabilities: ['Sécurité Intégrée CI/CD (SAST, DAST, SCA)', 'Gestion Sécurisée des Clés & Secrets (HashiCorp Vault, KMS)', 'Durcissement des Conteneurs & Scans de Vulnérabilités', 'Conformité Continue & Politiques as Code (OPA)'],
+    typical_deliverables: ['Pipelines CI/CD Sécurisés avec Blocage Automatique des Failles', 'Gestionnaire Centralisé de Secrets Chiffrés', 'Matrice de Conformité de Sécurité & SBOM', 'Rapport de Durcissement d’Infrastructure Cloud'],
+    typical_services: ['Intégration de la Sécurité dans le Cycle DevOps', 'Sécurisation de la Chaîne d’Approvisionnement Logicielle', 'Audit Automatisé de Vulnérabilités'],
+    industries: ['Secteur Bancaire & Assurances', 'Santé & Données Patient', 'Secteur Public & Défense', 'Grandes Entreprises Tech'],
+    business_problems: ['Failles de sécurité découvertes trop tard en production', 'Secrets et clés API fuité(e)s dans le code source', 'Non-conformité bloquante lors des audits de sécurité'],
+    creative_methods: ['Shift-Left Security', 'Contrôles Automatisés Sans Friction', 'Défense en Profondeur'],
+    output_types: ['Rapports de Sécurité Automatisés', 'Politiques OPA/Kyverno', 'Audit de Chaîne d’Approvisionnement Logicielle'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_cloud_engineer',
+    category_id: 'cat_dev_tech',
+    name: 'Ingénieur Cloud / Architecte Cloud',
+    slug: 'ingenieur-cloud-architecte-cloud',
+    description: 'Conçoit, migre et optimise les infrastructures sur les plateformes Cloud (AWS, Azure, GCP).',
+    capabilities: ['Architecture Multi-Cloud (AWS, Azure, GCP)', 'Conception Haute Disponibilité & Résilience', 'Réseaux Virtuels & Cloisonnement (VPC, Peering, WAF)', 'Plan de Continuité & Reprise d’Activité (PCA/PRA)'],
+    typical_deliverables: ['Architecture Cloud Haute Résilience Multi-Zones', 'Plan Détaillé de Migration vers le Cloud', 'Topologie Réseau Sécurisée & Schémas d’Accès IAM', 'Stratégie de Sauvegarde & Reprise d’Activité (PRA)'],
+    typical_services: ['Migration d’Infrastructures vers le Cloud', 'Audit d’Architecture Cloud', 'Conception d’Infrastructures Serverless & Microservices'],
+    industries: ['Grandes Entreprises & Banques', 'Éditeurs de Logiciels SaaS', 'Médias & Streaming Vidéo', 'Industrie & Distribution'],
+    business_problems: ['Infrastructures sur site rigides et coûteuses à maintenir', 'Temps d’arrêt non planifiés et absence de PRA validé', 'Difficulté à scaler pour accompagner l’internationalisation'],
+    creative_methods: ['Architecture Cloud-Native', 'Auto-Scaling Prédictif', 'Cloisonnement Strict par Défense Périmétrique'],
+    output_types: ['Schémas d’Architecture Cloud', 'Fichiers d’Infrastructure IaC Déployés', 'Manuel de Reprise d’Activité (DRP)'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_software_architect',
+    category_id: 'cat_dev_tech',
+    name: 'Architecte Logiciel / Solution',
+    slug: 'architecte-logiciel-solution',
+    description: 'Définit la structure technique globale, les patrons de conception et les technologies d’un système.',
+    capabilities: ['Design Patterns & Principes SOLID/Clean Code', 'Systèmes Distribués & Architectures Événementielles', 'Modélisation C4 & Cartographie des Flux Applicatifs', 'Sélection Technologique & Arbitrage Performance/Coût'],
+    typical_deliverables: ['Dossier d’Architecture Technique (DAT)', 'Diagrammes d’Architecture C4 (Système, Conteneur, Composant)', 'Feuille de Route d’Évolution Technique', 'Dossier de Décisions d’Architecture (ADR)'],
+    typical_services: ['Cadrage d’Architecture de Systèmes Complexes', 'Refonte de Monolithe vers Microservices', 'Audit de Scalabilité Logicielle'],
+    industries: ['Fintech & Banques', 'E-Commerce à Très Grande Échelle', 'Télécommunications', 'Transports Intelligents'],
+    business_problems: ['Dette technique paralysante bloquant les nouvelles fonctionnalités', 'Systèmes monolithiques interconnectés provoquant des pannes en cascade', 'Manque de cohérence technique entre équipes produits'],
+    creative_methods: ['Domain-Driven Design (DDD)', 'Architectures Découplées par Événements', 'Modélisation Systémique Rigoureuse'],
+    output_types: ['Dossier d’Architecture Technique (DAT)', 'Diagrammes C4 Structurés', 'Registres de Décisions ADR'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_qa_engineer',
+    category_id: 'cat_dev_tech',
+    name: 'QA Engineer / Ingénieur Test et Qualité',
+    slug: 'qa-engineer-test-qualite',
+    description: 'Crée des scénarios de test et automatise la détection des bugs.',
+    capabilities: ['Élaboration de Stratégies de Test & Cahiers de Recette', 'Tests Fonctionnels, Exploratoires & Non-Régression', 'Gestion des Cycles d’Anomalies (Bug Tracking)', 'Validation des Critères d’Acceptation Métier (UAT)'],
+    typical_deliverables: ['Plan de Test Global & Cahiers de Recette Fonctionnels', 'Matrice de Traçabilité des Exigences Métier', 'Rapports Détaillés d’Anomalies Reproductibles', 'Indicateurs de Couverture de Recette & Décision de Release'],
+    typical_services: ['Assurance Qualité Logicielle', 'Pilotage de la Recette Utilisateur', 'Audit Qualité Pré-Lancement'],
+    industries: ['Santé & Dispositifs Médicaux', 'Applications Bancaires & Paiement', 'E-Commerce', 'SaaS B2B'],
+    business_problems: ['Bugs critiques récurrents découverts par les clients en production', 'Régressions fréquentes après chaque déploiement', 'Incertitude sur la stabilité des versions livrées'],
+    creative_methods: ['Tests Basés sur les Risques', 'Approche Shift-Left QA', 'Recette Collaborative BDD'],
+    output_types: ['Plans de Test Fonctionnels', 'Tickets d’Anomalies Documentés', 'Rapports de Clôture de Recette'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_test_automation_engineer',
+    category_id: 'cat_dev_tech',
+    name: 'Ingénieur Automatisation des Tests',
+    slug: 'ingenieur-automatisation-tests',
+    description: 'Spécialiste technique qui développe des scripts de test automatique (Selenium, Cypress).',
+    capabilities: ['Frameworks d’Automatisation End-to-End (Cypress, Playwright, Selenium)', 'Automatisation des Tests d’API (Postman, REST Assured)', 'Tests de Montée en Charge & Stress (k6, JMeter)', 'Intégration des Suites de Test dans la CI/CD'],
+    typical_deliverables: ['Suite de Tests Automatisés E2E Rejouable', 'Framework de Test Modulaire & Maintenable', 'Rapports de Tests de Performance & Seuils de Rupture', 'Intégration CI/CD avec Rapport d’Exécution en Temps Réel'],
+    typical_services: ['Mise en Place de Framework de Test Automatique', 'Automatisation des Parcours Utilisateurs Critiques', 'Tests de Charge & Performance'],
+    industries: ['E-Commerce à Trafic Élevé', 'Fintech & Trading', 'Plateformes SaaS', 'Applications Mobiles'],
+    business_problems: ['Campagnes de tests manuelles interminables ralentissant les livraisons', 'Incapacité à vérifier la non-régression sur tous les navigateurs', 'Crashs imprévus lors des opérations commerciales à fort trafic'],
+    creative_methods: ['Page Object Model (POM)', 'Exécution Parallélisée en Conteneurs', 'Génération Dynamique de Jeux de Données'],
+    output_types: ['Code Source des Tests Automatisés', 'Rapports Allure / HTML d’Exécution', 'Rapports de Stress k6/JMeter'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_finops_engineer',
+    category_id: 'cat_dev_tech',
+    name: 'Ingénieur FinOps',
+    slug: 'ingenieur-finops',
+    description: 'Analyse et optimise les coûts liés à la consommation des infrastructures Cloud.',
+    capabilities: ['Audit de Facturation Cloud & Détection des Gaspillages', 'Dimensionnement Optimisé des Ressources (Rightsizing)', 'Stratégies d’Engagements (Savings Plans, Reserved Instances)', 'Gouvernance Financière & Tableaux de Bord de Coûts Unitaires'],
+    typical_deliverables: ['Audit Détaillé de Dépenses Cloud & Plan d’Économies', 'Politique de Tagging & Allocation des Coûts par Équipe', 'Tableaux de Bord FinOps en Temps Réel', 'Règles Automatisées d’Extinction des Ressources Inactives'],
+    typical_services: ['Optimisation des Factures Cloud AWS/GCP/Azure', 'Mise en Place de Gouvernance FinOps', 'Automatisation du Dimensionnement des Ressources'],
+    industries: ['Scaleups en Forte Croissance', 'Grandes Entreprises Multi-Cloud', 'Éditeurs SaaS', 'Médias & Données'],
+    business_problems: ['Factures cloud mensuelles en augmentation incontrôlée', 'Manque de visibilité sur le coût réel de chaque fonctionnalité', 'Ressources dormantes facturées inutilement'],
+    creative_methods: ['Culture de Responsabilisation FinOps', 'Extinction Automatique des Environnements Hors Heures Ouvrées', 'Arbitrage Spot & Économies d’Échelle'],
+    output_types: ['Rapports d’Économies Réalisées', 'Tableaux de Bord FinOps', 'Scripts d’Automatisation Budgétaire'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_green_it_engineer',
+    category_id: 'cat_dev_tech',
+    name: 'Ingénieur Green IT / Développeur Éco-conception',
+    slug: 'ingenieur-green-it-eco-conception',
+    description: 'Développe des logiciels et architectures limitant l’empreinte carbone et la consommation énergétique.',
+    capabilities: ['Éco-conception Logicielle & Sobriété Numérique', 'Bilan Carbone des Systèmes d’Information & Indicateurs RGESN', 'Allègement du Poids Applicatif & Efficacité Énergétique', 'Optimisation des Cycles CPU et de l’Empreinte Réseau'],
+    typical_deliverables: ['Audit d’Empreinte Carbone & Environnementale Logicielle', 'Plan d’Action d’Éco-Conception Applicative', 'Code Source Optimisé pour Basse Consommation Énergétique', 'Tableau de Bord RSE de Suivi d’Impact Numérique'],
+    typical_services: ['Audit d’Éco-Conception Numérique', 'Allègement de Sites & Applications Mobiles', 'Accompagnement Conformité RSE & CSRD'],
+    industries: ['Énergie & Environnement', 'Secteur Public & Collectivités', 'Grandes Entreprises Engagées RSE', 'Tech Éco-Responsable'],
+    business_problems: ['Poids démesuré des pages web augmentant les émissions de CO2', 'Risques de non-conformité face aux réglementations RSE', 'Dégradation de l’image de marque par l’inaction environnementale'],
+    creative_methods: ['Allègement Drastique des Requêtes', 'Sobriété Fonctionnelle et Visuelle', 'Mesure Continue de l’Éco-Index'],
+    output_types: ['Rapport d’Audit Environnemental IT', 'Code Source Allégé', 'Certification d’Éco-Conception Logicielle'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_dba',
+    category_id: 'cat_dev_tech',
+    name: 'Administrateur de Bases de Données (DBA)',
+    slug: 'administrateur-bases-donnees-dba',
+    description: 'Configure, optimise et assure la maintenance des systèmes de gestion de bases de données.',
+    capabilities: ['Administration SGBD (PostgreSQL, MySQL, Oracle, MongoDB)', 'Tuning de Requêtes SQL & Optimisation d’Index', 'Haute Disponibilité, Réplication & Sauvegardes Fiables', 'Sécurisation, Chiffrement & Intégrité des Données'],
+    typical_deliverables: ['Audit de Performance SGBD & Résolution des Verrous (Locks)', 'Plan d’Indexation & Réécriture des Requêtes Lentes', 'Architecture de Réplication & Haute Disponibilité', 'Procédure de Sauvegarde & Restauration Validée'],
+    typical_services: ['Optimisation de Performance SGBD', 'Sécurisation & Haute Disponibilité des Bases', 'Migration de Schémas de Données'],
+    industries: ['Banque & Assurance', 'E-Commerce à Fort Volume', 'ERP & Logistique', 'Santé & Données Critiques'],
+    business_problems: ['Ralentissement global de l’application causé par des requêtes bloquantes', 'Risque de perte de données en cas de panne matérielle', 'Saturation de l’espace disque et temps de sauvegarde excessifs'],
+    creative_methods: ['Analyse Fine des Plans d’Exécution SQL', 'Partitionnement Intelligent des Tables Volumineuses', 'Supervision Dédiée des I/O et Connexions'],
+    output_types: ['Configurations SGBD Optimisées', 'Scripts d’Indexation & Maintenance', 'Rapports de Performance de Base de Données'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_cto',
+    category_id: 'cat_dev_tech',
+    name: 'Directeur Technique (CTO - Chief Technology Officer)',
+    slug: 'directeur-technique-cto',
+    description: 'Dirige l’ensemble de la stratégie technologique et des équipes d’ingénierie.',
+    capabilities: ['Vision Stratégique Technologique & Innovation', 'Structuration & Leadership des Équipes d’Ingénierie', 'Gouvernance de la Stack Technique & Arbitrages Décisifs', 'Gestion Budgétaire R&D & Alignement avec la Direction Générale'],
+    typical_deliverables: ['Feuille de Route Technologique Stratégique à 3 Ans', 'Modèle Organisationnel & Processus d’Ingénierie', 'Schéma Directeur des Systèmes d’Information', 'Audit Technique Due Diligence'],
+    typical_services: ['Direction Technique de Transition ou Fractionnée', 'Définition de la Vision Technologique', 'Audit & Restructuration du Pôle Technique'],
+    industries: ['Startups & Scaleups Technologiques', 'PME en Transformation Digitale', 'Fonds d’Investissement', 'Grands Groupes'],
+    business_problems: ['Absence de cap technologique clair dispersant les efforts d’équipe', 'Difficulté à attirer et fidéliser les talents d’ingénierie', 'Retards chroniques de livraison des projets stratégiques'],
+    creative_methods: ['Alignement Stratégique Business-Tech', 'Méthodologie d’Ingénierie Agile Éprouvée', 'Culture d’Excellence et de Responsabilisation'],
+    output_types: ['Schéma Directeur Technologique', 'Matrice de Recrutement & Compétences', 'Plan d’Investissement R&D'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+
+  // =========================================================================
+  // 🎨 CATÉGORIE 2 : Design, Création & Expérience Utilisateur (UX/UI) (15 Métiers)
+  // =========================================================================
+  {
+    id: 'skill_product_designer_iot',
+    category_id: 'cat_design_ux',
+    name: 'Product Designer IoT',
+    slug: 'product-designer-iot',
+    description: 'Définit l’apparence visuelle des objets, des robots et des animaux connectés, tout en codant lui-même leurs fonctionnalités techniques.',
+    capabilities: ['Design Visuel d’Objets & Robots Connectés', 'Codage Technique & Logique Embarquée (C++/Python/JS)', 'Interface Homme-Machine (IHM) Matérielle & Tactile', 'Prototypage Matériel & Connectivité IoT'],
+    typical_deliverables: ['Modélisation 3D CAO & Design Visuel d’Objet Connecté', 'Code Firmware & Logique Fonctionnelle Embarquée', 'Prototype Interactif Fonctionnel (Matériel + Code)', 'Spécifications d’Interface Visuelle & Retours Haptiques'],
+    typical_services: ['Conception Complète de Produits IoT', 'Design Visuel & Développement de Robots Connectés', 'Prototypage Hybride Design-Tech'],
+    industries: ['Robotique & Drones', 'Santé Connectée & MedTech', 'Domotique & Smart Home', 'Animaux Connectés & PetTech'],
+    business_problems: ['Objets connectés fonctionnels mais visuellement rébarbatifs', 'Fossé entre designers qui ne codent pas et ingénieurs sans sensibilité design', 'Interfaces physiques peu intuitives et déconnectées du code sous-jacent'],
+    creative_methods: ['Design-Engineering Hybride', 'Prototypage Physique-Code Simultané', 'Itérations Visuelles & Tests d’Usage Réels'],
+    output_types: ['Fichiers 3D CAO (STEP/STL) & Code Source Embarqué', 'Maquettes Fonctionnelles', 'Dossier de Conception Produit IoT'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_product_maker_iot',
+    category_id: 'cat_design_ux',
+    name: 'Product Maker IoT',
+    slug: 'product-maker-iot',
+    description: 'Matérialise le produit IoT imaginé par le product Designer IoT.',
+    capabilities: ['Fabrication Numérique (Impression 3D, Découpe Laser, Usinage CNC)', 'Assemblage Électronique & Soudure de Composants', 'Intégration Mécatronique & Boîtiers', 'Tests Physiques d’Endurance & Validation de Série'],
+    typical_deliverables: ['Prototype Physique Fonctionnel Prêt pour Démonstration', 'Dossier de Fabrication & Fichiers Gerber / STL', 'Nomenclature Matérielle Détaillée (BOM)', 'Rapport de Tests Physiques & Assemblage'],
+    typical_services: ['Matérialisation Physique de Produits IoT', 'Fabrication Rapide de Prototypes Matériels', 'Industrialisation Petite Série'],
+    industries: ['Fablabs & Incubateurs Hardware', 'Robotique Industrielle & Grand Public', 'Objets Connectés', 'Automobile & Mobilité'],
+    business_problems: ['Difficulté à passer du concept 3D à un objet physique réel', 'Composants mal ajustés causant des défaillances mécaniques', 'Délais de fabrication prohibitifs pour les démonstrateurs'],
+    creative_methods: ['Prototypage Rapide en Atelier', 'Itérations d’Assemblage Mécatronique', 'Optimisation pour la Fabrication (DFM)'],
+    output_types: ['Objet Physique Assemblé & Testé', 'Fichiers de Fabrication FAO', 'Dossier Nomenclature Composants'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_ux_researcher',
+    category_id: 'cat_design_ux',
+    name: 'UX Researcher (Chercheur UX)',
+    slug: 'ux-researcher',
+    description: 'Mène les études utilisateurs, les interviews, les tests d’utilisabilité et analyse les comportements.',
+    capabilities: ['Interviews Utilisateurs & Enquêtes Qualitatives', 'Tests d’Utilisabilité Modérés & Non-Modérés', 'Cartographie d’Empathie & Personas', 'Analyse Comportementale & Synthèse des Insights'],
+    typical_deliverables: ['Rapport de Recherche Utilisateur & Insights Clés', 'Fiches Personas & Parcours Émotionnels', 'Rapport d’Audit d’Utilisabilité avec Recommandations', 'Matrice des Besoins Non Satisfaits'],
+    typical_services: ['Recherche Utilisateur Pré-Projet', 'Tests d’Utilisabilité sur Produits Existants', 'Étude d’Impact et d’Adoption'],
+    industries: ['SaaS & Applications Métier', 'E-Commerce', 'Santé & Dispositifs Médicaux', 'Services Publics Numériques'],
+    business_problems: ['Fonctionnalités développées dont personne ne veut', 'Taux d’abandon inexpliqué dans les parcours clés', 'Hypothèses de marché non vérifiées sur le terrain'],
+    creative_methods: ['Entretiens Semi-Directifs', 'Tri par Cartes (Card Sorting)', 'Tests Guerilla & Analytiques Comportementaux'],
+    output_types: ['Dossier de Recherche Utilisateur (PDF)', 'Vidéos de Tests Annotées', 'Cartes d’Empathie et Personas'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_ux_designer',
+    category_id: 'cat_design_ux',
+    name: 'UX Designer',
+    slug: 'ux-designer',
+    description: 'Cartographie les parcours utilisateurs, crée les architectures d’information et dessine les wireframes (squelettes).',
+    capabilities: ['Parcours Utilisateurs (User Journeys & Flowcharts)', 'Architecture de l’Information & Arborescences', 'Wireframing Basse & Moyenne Fidélité', 'Prototypage Rapide d’Expérience'],
+    typical_deliverables: ['Cartographie des Parcours Utilisateurs (User Flows)', 'Wireframes Détaillés de l’Application', 'Schéma d’Architecture de l’Information', 'Spécifications Fonctionnelles d’Interaction'],
+    typical_services: ['Conception d’Expérience Utilisateur', 'Refonte de Parcours Critiques (Onboarding, Checkout)', 'Audit Ergonomique de Plateforme'],
+    industries: ['Banque & Assurance', 'E-Commerce', 'SaaS d’Entreprise', 'Plateformes Collaboratives'],
+    business_problems: ['Parcours utilisateurs trop complexes et confus', 'Taux de conversion insuffisant', 'Frustration et incompréhension des usagers'],
+    creative_methods: ['Design Thinking', 'Ateliers de Co-conception (Crazy Eights)', 'Itérations Rapides sur Wireframes'],
+    output_types: ['Wireframes Figma', 'Diagrammes de Flux Utilisateur', 'Rapport d’Architecture UX'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_ui_designer',
+    category_id: 'cat_design_ux',
+    name: 'UI Designer',
+    slug: 'ui-designer',
+    description: 'Conçoit la charte graphique, les maquettes haute fidélité, l’iconographie et l’esthétique visuelle des interfaces.',
+    capabilities: ['Maquettes Haute Fidélité (Figma, Sketch)', 'Systèmes Typographiques & Palettes Chromatiques', 'Création Iconographique & Composants Visuels', 'Design Responsive & Adaptabilité Multi-Écrans'],
+    typical_deliverables: ['Maquettes Haute Fidélité Complètes Écran par Écran', 'Charte Graphique UI & Guide de Styles', 'Set d’Icônes & Éléments Graphiques Vectoriels', 'Spécifications Graphiques pour Développeurs (Design Handoff)'],
+    typical_services: ['Conception Visuelle d’Interfaces Web & Mobile', 'Modernisation Graphique de Logiciels', 'Création de Charte Graphique Digitale'],
+    industries: ['Mode & Luxe Digital', 'Fintech & Néobanques', 'Gaming & Divertissement', 'Applications Grand Public'],
+    business_problems: ['Interface visuellement vieillotte et peu attractive', 'Manque de cohérence graphique entre les écrans', 'Mauvaise perception de la valeur par les utilisateurs'],
+    creative_methods: ['Moodboards & Recherches Graphiques', 'Grilles de Mise en Page Rigoureuses', 'Micro-contrastes et Lisibilité Parfaite'],
+    output_types: ['Fichiers Sources Figma Haute Fidélité', 'Assets Graphiques Vectoriels (SVG)', 'Guide de Styles UI'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_product_designer',
+    category_id: 'cat_design_ux',
+    name: 'Product Designer',
+    slug: 'product-designer',
+    description: 'Profil global gérant tout le cycle de vie du design, de la recherche utilisateur à la livraison des maquettes UI.',
+    capabilities: ['Vision Produit Globale & Stratégie Design', 'Recherche Utilisateur & Wireframing', 'UI Haute Fidélité & Prototypage Interactif', 'Collaboration Étroite avec Développeurs & Product Managers'],
+    typical_deliverables: ['Solution Produit Complète (de la Recherche à l’UI Finale)', 'Prototypes Interactifs Avancés', 'Documentation de Conception & User Stories Visuelles', 'Analyses d’Impact Produit Post-Lancement'],
+    typical_services: ['Prise en Charge Complète du Design d’un Produit', 'Accélération de Cycle Produit', 'Refonte Globale Produit'],
+    industries: ['Scaleups & Startups Technologiques', 'SaaS B2B', 'Applications Mobiles Grand Public', 'Marketplaces'],
+    business_problems: ['Friction entre les besoins métier et l’expérience utilisateur', 'Fragmentation entre UX et UI nuisant à la cohérence', 'Produits livrés ne répondant pas aux métriques d’engagement'],
+    creative_methods: ['Double Diamant', 'Conception Centrée Utilisateur', 'Boucles Rapides Build-Measure-Learn'],
+    output_types: ['Fichier Produit Figma Complet', 'Prototypes Cliquables Animés', 'Spécifications de Livraison Développeurs'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_interaction_designer',
+    category_id: 'cat_design_ux',
+    name: 'Interaction Designer (IxD)',
+    slug: 'interaction-designer-ixd',
+    description: 'Se focalise exclusivement sur la dynamique des animations, les transitions et les réactions du système aux actions de l’utilisateur.',
+    capabilities: ['Micro-Interactions & Animations d’Interface', 'Transitions Fluides & Rétroaction Visuelle', 'Cinématique d’Écran & Gestuelle Tactile', 'Prototypage Avancé (Principle, Protopie, Rive)'],
+    typical_deliverables: ['Prototypes Animés Haute Fidélité avec Micro-Interactions', 'Spécifications de Courbes d’Animation (Easing & Timings)', 'Composants Rive / Lottie Interactifs Prêts pour Intégration', 'Guide des Principes de Mouvement de la Marque'],
+    typical_services: ['Conception de Micro-Interactions Avancées', 'Dynamisation Visuelle d’Interfaces', 'Création d’Assets Rive / Lottie Intelligents'],
+    industries: ['Applications Mobiles Premium', 'Jeux Vidéo & Interfaces Immersives', 'Automobile (IHM Tableau de Bord)', 'Produits Connectés'],
+    business_problems: ['Interfaces statiques, rigides et sans vie', 'Manque de retour utilisateur lors d’actions complexes', 'Sensations tactiles et gestuelles saccadées'],
+    creative_methods: ['Physique du Mouvement Appliquée à l’UI', 'Chorégraphie Visuelle d’Interface', 'Optimisation de la Latence Perçue'],
+    output_types: ['Prototypes Interactifs Protopie/Principle', 'Fichiers JSON Lottie & Fichiers .riv Rive', 'Tableau de Paramètres d’Animation CSS/Code'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_ux_writer',
+    category_id: 'cat_design_ux',
+    name: 'UX Writer / Content Designer',
+    slug: 'ux-writer-content-designer',
+    description: 'Rédige les textes de l’interface pour guider l’utilisateur de manière claire et inclusive.',
+    capabilities: ['Microcopie d’Interface (Boutons, Messages d’Erreur, Onboarding)', 'Clarté, Brièveté & Ton de Voix de Marque', 'Accessibilité Rédactionnelle & Inclusivité', 'Hiérarchie de l’Information Textuelle'],
+    typical_deliverables: ['Guide de Style Rédactionnel UI (Tone of Voice)', 'Rédaction Complète de tous les Textes de l’Application', 'Optimisation des Messages d’Erreur & Textes d’Aide', 'Tests A/B sur les Libellés de Conversion'],
+    typical_services: ['Refonte Éditoriale d’Interface', 'Définition du Ton de Voix Produit', 'Optimisation de la Microcopie de Conversion'],
+    industries: ['Fintech & Services Bancaires', 'Santé & Assurances', 'E-Commerce', 'SaaS B2B Complexe'],
+    business_problems: ['Textes jargonneux effrayant les utilisateurs', 'Messages d’erreur incompréhensibles provoquant des abandons', 'Incohérence des termes utilisés d’un écran à l’autre'],
+    creative_methods: ['Écriture Directe et Empathique', 'Tests de Compréhension Utilisateur', 'Alignement Lexical avec la Stratégie de Marque'],
+    output_types: ['Matrice des Contenus Écran par Écran', 'Guide de Rédaction UX', 'Fichiers de Localisation Traduisibles'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_service_designer',
+    category_id: 'cat_design_ux',
+    name: 'Service Designer (Designer de services)',
+    slug: 'service-designer',
+    description: 'Conçoit l’expérience utilisateur globale d’un service, en combinant les interactions digitales et physiques.',
+    capabilities: ['Cartographie de Service (Service Blueprint)', 'Points de Contact Omnicanaux (Phygital)', 'Alignement Front-Stage & Back-Stage', 'Recherche & Cocréation Multidisciplinaire'],
+    typical_deliverables: ['Service Blueprint Global Détaillé', 'Cartographie Écosystémique des Points de Contact', 'Plan de Transformation de l’Expérience Client', 'Cahier des Scénarios d’Usage Phygitaux'],
+    typical_services: ['Design de Services Hybrides', 'Audit et Harmonisation Omnicanale', 'Ateliers Stratégiques de Conception de Service'],
+    industries: ['Transports & Mobilité', 'Hôtellerie & Restauration', 'Banque & Agences Physiques', 'Santé & Hôpitaux'],
+    business_problems: ['Rupture flagrante entre l’expérience en ligne et l’expérience physique', 'Processus internes déconnectés des attentes clients', 'Parcours client morcelé entre plusieurs canaux'],
+    creative_methods: ['Modélisation Service Blueprint', 'Immersions Terrain', 'Co-conception avec les Équipes Opérationnelles'],
+    output_types: ['Schéma Service Blueprint Haute Résolution', 'Cartographies de Points de Contact', 'Dossier de Recommandations Stratégiques'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_motion_designer',
+    category_id: 'cat_design_ux',
+    name: 'Motion Designer',
+    slug: 'motion-designer',
+    description: 'Crée des animations graphiques, des vidéos explicatives ou des éléments visuels animés pour le web ou les applications.',
+    capabilities: ['Animation Graphique 2D/3D (After Effects, Blender)', 'Vidéos Pédagogiques & Teasers Produits', 'Design Sonore Synchronisé aux Visuels', 'Optimisation Formats Web (MP4, WebM, Lottie)'],
+    typical_deliverables: ['Vidéo Explicative de Produit Haute Définition', 'Packs d’Animations Graphiques pour Réseaux Sociaux & Web', 'Animations de Logo & Identité Dynamique', 'Éléments Animés pour Interfaces Numériques'],
+    typical_services: ['Production de Vidéos de Présentation Produit', 'Animation d’Identité Visuelle', 'Création de Contenus Animés pour Campagnes'],
+    industries: ['Startups & Produits SaaS', 'Publicité & Médias Digitaux', 'E-Commerce', 'Divertissement'],
+    business_problems: ['Produit abstrait ou difficile à expliquer par du simple texte', 'Manque d’engagement sur les supports visuels statiques', 'Faible mémorisation de la marque lors des lancements'],
+    creative_methods: ['Storyboarding Rigoureux', 'Rythme & Dynamique Visuelle', 'Synchronisation Visuelle et Sonore'],
+    output_types: ['Exports Vidéo ProRes & H.264', 'Fichiers After Effects / Sources', 'Packs de Boucles Graphiques Optimisées'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_digital_illustrator',
+    category_id: 'cat_design_ux',
+    name: 'Illustrateur Digital / Concept Artist',
+    slug: 'illustrateur-digital-concept-artist',
+    description: 'Crée des visuels uniques, des décors ou des personnages pour des interfaces, des jeux ou du contenu web.',
+    capabilities: ['Illustration Numérique Vectorielle & Raster', 'Concept Art de Personnages, Décors & Objets', 'Direction Artistique Visuelle Spécifique', 'Mascottes de Marque & Narration Visuelle'],
+    typical_deliverables: ['Banque d’Illustrations Sur-Mesure de Marque', 'Concept Art Détaillé pour Décors ou Produits', 'Mascottes & Personnages Déclinés en Situations Clés', 'Fonds Visuels & Visuels Héros pour Sites Web'],
+    typical_services: ['Création d’Univers Illustré Exclusif', 'Conception Visuelle de Mascotte', 'Concept Art pour Médias Interactifs'],
+    industries: ['Jeux Vidéo & Divertissement', 'Éditeurs de Logiciels & Applications', 'Édition Numérique & Médias', 'Marques D2C'],
+    business_problems: ['Utilisation d’images de banques impersonnelles diluant l’identité', 'Manque de personnalité et de chaleur dans l’interface', 'Difficulté à projeter un univers visuel original'],
+    creative_methods: ['Recherche Graphique & Croquis Préparatoires', 'Harmonies Colorimétriques Maîtrisées', 'Rendu Texturé Numérique'],
+    output_types: ['Fichiers Haute Résolution PSD/Procreate', 'Vecteurs Éditables SVG/AI', 'Planches de Recherche Graphique'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_brand_designer',
+    category_id: 'cat_design_ux',
+    name: 'Brand / Visual Designer',
+    slug: 'brand-visual-designer',
+    description: 'Décline l’identité de marque (branding) sur l’ensemble des points de contact digitaux.',
+    capabilities: ['Identité Visuelle & Logotypes Numériques', 'Chartes Graphiques & Directives de Marque', 'Déclinaison Multicanale (Réseaux, Web, Print, Packaging)', 'Direction Artistique Globale de Marque'],
+    typical_deliverables: ['Brand Book / Charte Graphique Complète', 'Logotype & Système de Signes Déclinés', 'Kit de Templates Digitaux & Réseaux Sociaux', 'Présentation de Marque Haute Qualité'],
+    typical_services: ['Création ou Refonte d’Identité de Marque', 'Harmonisation Visuelle Multicanale', 'Direction Artistique Digitale'],
+    industries: ['Marques D2C & Retail', 'Fintech & Startups', 'Agences de Communication', 'Luxe & Cosmétique'],
+    business_problems: ['Identité visuelle floue, incohérente et peu reconnaissable', 'Disparités graphiques entre les différents supports marketing', 'Image perçue en décalage avec le niveau réel de l’entreprise'],
+    creative_methods: ['Analyse Sémantique & Positionnement', 'Exploration Conceptuelle Approfondie', 'Systématisation des Codes Graphiques'],
+    output_types: ['Brand Book (PDF & Figma)', 'Package de Logos Formats Vectoriels & Web', 'Templates Réutilisables'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_design_systems_manager',
+    category_id: 'cat_design_ux',
+    name: 'Design Systems Manager',
+    slug: 'design-systems-manager',
+    description: 'Crée et maintient la bibliothèque centralisée de composants UI et de règles de design réutilisables par les développeurs.',
+    capabilities: ['Architecture de Design System & Tokens', 'Composants Figma Réutilisables & Variantes', 'Synchronisation Design-Code (Storybook, Zeroheight)', 'Gouvernance & Adoption auprès des Équipes'],
+    typical_deliverables: ['Bibliothèque Figma Complète de Composants UI', 'Documentation Exhaustive du Design System', 'Spécifications des Design Tokens (Couleurs, Typo, Espaces)', 'Processus de Contribution & Versionnage'],
+    typical_services: ['Création de Design System d’Entreprise', 'Audit & Unification de Composants Disparates', 'Mise en Place de la Gouvernance Design System'],
+    industries: ['Grandes Entreprises Tech', 'SaaS B2B Multi-Produits', 'Banques & Assurances', 'Équipes Produit Scalables'],
+    business_problems: ['Incohérences visuelles majeures entre produits de la même marque', 'Temps perdu par les développeurs à recoder les mêmes boutons', 'Difficulté à déployer une mise à jour graphique globale'],
+    creative_methods: ['Atomic Design', 'Normalisation par Design Tokens', 'Collaboration Étroite Designers-Développeurs'],
+    output_types: ['Fichier Librairie Figma Publié', 'Documentation Interactive', 'Dépôt de Tokens Exportables en CSS/JSON'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_creative_director',
+    category_id: 'cat_design_ux',
+    name: 'Creative Director / Directeur de Création',
+    slug: 'creative-director-directeur-creation',
+    description: 'Supervise l’orientation artistique globale de l’agence ou de l’entreprise.',
+    capabilities: ['Vision Artistique & Orientation Créative Globale', 'Leadership d’Équipes de Designers & Créatifs', 'Conception de Campagnes Marquantes & Storytelling', 'Garantie de l’Excellence et de la Cohérence Créative'],
+    typical_deliverables: ['Manifeste Artistique & Vision Créative', 'Pitchs Créatifs & Concepts de Campagne', 'Stratégie Visuelle d’Entreprise', 'Supervision & Validation de Projets Clés'],
+    typical_services: ['Direction Artistique Exécutive', 'Conception de Campagnes Majeures', 'Conseil en Stratégie Créative auprès du Top Management'],
+    industries: ['Grandes Marques Internationales', 'Agences Créatives & Digitales', 'Médias & Divertissement', 'Mode & Luxe'],
+    business_problems: ['Campagnes visuelles fades et invisibles dans le paysage concurrentiel', 'Manque de vision unificatrice entre les pôles créatifs', 'Positionnement de marque sans aspérité émotionnelle'],
+    creative_methods: ['Inspiration Croisée Art & Tech', 'Critique Créative Structurante', 'Storytelling Stratégique'],
+    output_types: ['Dossier de Vision Créative', 'Planches de Campagne & Moodboards Référents', 'Directives Stratégiques de Création'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_design_ops',
+    category_id: 'cat_design_ux',
+    name: 'Design Ops',
+    slug: 'design-ops',
+    description: 'Optimise les processus opérationnels, les outils et la collaboration au sein de l’équipe de design.',
+    capabilities: ['Optimisation des Flux de Travail Design', 'Gestion de la Stack d’Outils (Figma, Miro, Jira)', 'Mesure de la Maturité & Efficacité Design', 'Facilitation de la Collaboration Design-Tech-Produit'],
+    typical_deliverables: ['Cartographie des Processus & Guide Opérationnel Design', 'Plan d’Optimisation des Outils & Budgets Licences', 'Framework de Montée en Compétences des Designers', 'Tableaux de Bord de Vélocité et Satisfaction Équipe'],
+    typical_services: ['Audit Opérationnel de l’Équipe Design', 'Mise en Place de Cadres Opérationnels Design Ops', 'Optimisation du Handoff Design-to-Code'],
+    industries: ['Équipes Design de Plus de 10 Personnes', 'Scaleups en Forte Croissance', 'Grands Groupes Digitaux', 'Agences Multidisciplinaires'],
+    business_problems: ['Désorganisation et perte de temps sur la gestion des fichiers', 'Frustration et incompréhension entre designers et ingénieurs', 'Incapacité à mesurer la valeur et le ROI du pôle design'],
+    creative_methods: ['Standardisation Agile des Processus', 'Rituels Collaboratifs Structurés', 'Amélioration Continue (Kaizen)'],
+    output_types: ['Playbook Opérationnel Design', 'Cartographies des Flux de Travail', 'Rapports d’Efficacité Opérationnelle'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+
+  // =========================================================================
+  // 📈 CATÉGORIE 3 : Marketing Digital & Croissance (Growth) (13 Métiers)
+  // =========================================================================
+  {
+    id: 'skill_seo_consultant',
+    category_id: 'cat_marketing_growth',
+    name: 'Consultant SEO (Référencement naturel)',
+    slug: 'consultant-seo',
+    description: 'Optimise l’architecture et le contenu d’un site pour maximiser sa visibilité sur les moteurs de recherche.',
+    capabilities: ['Audit Technique SEO (Crawl, Indexabilité, Vitesse)', 'Recherche de Mots-Clés & Cartographie Sémantique', 'Stratégie de Contenu SEO & Balisage Structuré', 'Netlinking & Autorité de Domaine'],
+    typical_deliverables: ['Audit SEO Technique Détaillé avec Recommandations', 'Stratégie de Mots-Clés & Arborescence Sémantique', 'Cahier de Recommandations On-Page & Schema.org', 'Plan d’Acquisition de Backlinks Qualifiés'],
+    typical_services: ['Audit & Optimisation SEO Technique', 'Accompagnement SEO Mensuel', 'Migration de Site Sans Perte de Trafic'],
+    industries: ['E-Commerce', 'Médias & Blogs', 'SaaS B2B', 'Services aux Entreprises'],
+    business_problems: ['Trafic organique en baisse ou invisible face aux concurrents', 'Pénalités d’algorithmes ou pages non indexées', 'Dépendance excessive à la publicité payante'],
+    creative_methods: ['Cocons Sémantiques', 'Optimisation Technique Sans Concession', 'SEO Centré sur l’Intention de Recherche'],
+    output_types: ['Rapport d’Audit SEO (PDF)', 'Feuille de Route Mots-Clés (Excel)', 'Recommandations Techniques Développeurs'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_sea_traffic_manager',
+    category_id: 'cat_marketing_growth',
+    name: 'Consultant SEA / Traffic Manager',
+    slug: 'consultant-sea-traffic-manager',
+    description: 'Gère, budgétise et optimise les campagnes publicitaires payantes (Google Ads, Bing Ads).',
+    capabilities: ['Gestion Google Ads (Search, Shopping, Display, Performance Max)', 'Ciblage par Mots-Clés & Intentions d’Achat', 'Optimisation du Quality Score & Coût Par Clic (CPC)', 'Suivi des Conversions & Analyse du ROAS'],
+    typical_deliverables: ['Structure Complète de Campagnes Google Ads', 'Plan de Mots-Clés Payants & Annonces Rédactionnelles', 'Tableau de Bord de Suivi du ROAS et du CPA', 'Plan de Retargeting Multi-Canal'],
+    typical_services: ['Gestion de Campagnes Google Ads', 'Audit de Comptes Publicitaires Existants', 'Optimisation du Retour sur Dépense Publicitaire (ROAS)'],
+    industries: ['E-Commerce & Retail', 'Génération de Leads B2B', 'Services Locaux', 'Éducation & Formations'],
+    business_problems: ['Budget publicitaire gaspillé sur des clics sans conversion', 'Coût d’acquisition client (CAC) trop élevé', 'Baisse soudaine de rentabilité des campagnes existantes'],
+    creative_methods: ['A/B Testing Continu des Annonces', 'Enchères Automatisées Intelligentes', 'Segmentation Précise par Intention d’Achat'],
+    output_types: ['Comptes Google Ads Structurés', 'Rapports Mensuels de Performance ROAS', 'Scripts d’Optimisation des Enchères'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_social_ads_manager',
+    category_id: 'cat_marketing_growth',
+    name: 'Social Ads Manager',
+    slug: 'social-ads-manager',
+    description: 'Spécialiste de l’achat d’espace publicitaire sur les réseaux sociaux (Meta, TikTok, LinkedIn Ads).',
+    capabilities: ['Campagnes Publicitaires Meta, TikTok & LinkedIn Ads', 'Ciblage d’Audience & Audiences Similaires (Lookalike)', 'Création de Stratégies Créatives Dédiées (UGC, Hooks)', 'Suivi des Pixels, API de Conversions & Tracking iOS'],
+    typical_deliverables: ['Plan Média & Campagnes Social Ads Structurées', 'Briefs Créatifs pour Visuels & Vidéos Publicitaires', 'Configuration du Pixel & API de Conversions (CAPI)', 'Rapports d’Analyse des Coûts par Acquisition'],
+    typical_services: ['Pilotage de Budgets Social Ads', 'Stratégie Créative pour l’Acquisition Sociale', 'Campagnes de Retargeting Social Dynamique'],
+    industries: ['Marques D2C & Mode', 'Applications Mobiles', 'Génération de Leads B2B (LinkedIn)', 'Événementiel & Loisirs'],
+    business_problems: ['Fatigue publicitaire épuisant les créas rapidement', 'Tracking imprécis causé par les restrictions iOS', 'Coûts par prospect trop élevés sur les réseaux'],
+    creative_methods: ['Testing Massif de Hooks Visuels', 'Formats UGC Dynamiques', 'Segmentation d’Audience Multi-Niveaux'],
+    output_types: ['Campagnes Paramétrées dans les Business Managers', 'Feuilles de Route Créatives', 'Tableaux de Bord Datastudio/Looker'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_media_buyer',
+    category_id: 'cat_marketing_growth',
+    name: 'Media Buyer',
+    slug: 'media-buyer',
+    description: 'Négocie et achète des espaces publicitaires à grande échelle sur divers réseaux et régies en ligne.',
+    capabilities: ['Achat Programmatique & DSP (Display & Vidéo 360)', 'Négociation d’Espaces Directs & Régies Publicitaires', 'Allocation Budgétaire Multi-Canaux & Pacing', 'Contrôle de Brand Safety & Lutte Contre la Fraude aux Clics'],
+    typical_deliverables: ['Plan Média Global Consolidé', 'Négociations Contractuelles avec Régies Partenaires', 'Campagnes Programmatiques Déployées', 'Bilan de Clôture de Campagne & Analyse CPM/CPA'],
+    typical_services: ['Stratégie d’Achat Média Grande Échelle', 'Gestion d’Enveloppes Budgétaires Publicitaires', 'Médiaplanning International'],
+    industries: ['Grandes Marques FMCG', 'Banques & Assurances', 'Automobile & Voyage', 'Télécommunications'],
+    business_problems: ['Dispersion budgétaire sans vue unifiée sur la rentabilité', 'Exposition de la marque sur des sites peu fiables', 'Frais d’intermédiation opaques dans la chaîne publicitaire'],
+    creative_methods: ['Médiaplanning Précis', 'Arbitrage Budgétaire Temps Réel', 'Protection Stricte de Brand Safety'],
+    output_types: ['Plans Média Consolidés (Excel)', 'Contrats Régies Validés', 'Rapports d’Investissement Publicitaire'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_growth_marketer',
+    category_id: 'cat_marketing_growth',
+    name: 'Growth Marketer / Growth Hacker',
+    slug: 'growth-marketer-growth-hacker',
+    description: 'Conçoit des expérimentations rapides (A/B testing, automation) sur tout le tunnel marketing pour accélérer la croissance.',
+    capabilities: ['Framework AARRR (Acquisition, Activation, Rétention, Revenu, Recommandation)', 'Expérimentations Rapides & Tests A/B Statistiques', 'Automatisation No-Code/Low-Code (Make, Zapier)', 'Optimisation du Taux de Conversion (CRO)'],
+    typical_deliverables: ['Backlog d’Expérimentations Growth Priorisées (ICE/PIE)', 'Funnels de Conversion Automatisés', 'Rapports de Tests A/B avec Conclusions Statistiques', 'Boucles de Croissance Virales & Mécanismes de Parrainage'],
+    typical_services: ['Accélération du Tunnel de Conversion', 'Mise en Place de Boucles de Rétention', 'Automatisation de Processus Marketing'],
+    industries: ['Startups SaaS', 'Marketplaces', 'Applications Mobiles', 'Plateformes Web3'],
+    business_problems: ['Croissance stagnante malgré les investissements publicitaires', 'Faible taux de conversion lors de l’inscription ou de l’onboarding', 'Désabonnement précoce (churn) des utilisateurs'],
+    creative_methods: ['Boucles de Croissance (Growth Loops)', 'Scraping Éthique & Enrichissement de Données', 'Tests Rapides à Faible Coût'],
+    output_types: ['Tableaux d’Expériences Growth', 'Scénarios d’Automatisation Déployés', 'Analyses de Cohortes et Rétention'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_inbound_marketer',
+    category_id: 'cat_marketing_growth',
+    name: 'Inbound Marketer',
+    slug: 'inbound-marketer',
+    description: 'Attire les prospects via une stratégie de création de valeur et de contenus ciblés.',
+    capabilities: ['Stratégie de Contenus Inbound & Lead Magnets', 'Parcours d’Achat Buyer Persona & Nurturing', 'Automatisation Marketing (HubSpot, ActiveCampaign)', 'Alignement Marketing-Ventes (Smarketing)'],
+    typical_deliverables: ['Stratégie Inbound Marketing Complète', 'Lead Magnets Haute Valeur (Ebooks, Webinaires, Modèles)', 'Scénarios de Lead Nurturing Automatisés', 'Modèle de Qualification des Leads (MQL/SQL)'],
+    typical_services: ['Mise en Place de Stratégie Inbound', 'Création de Funnels de Contenu Magnétique', 'Automatisation du Nurturing'],
+    industries: ['SaaS B2B', 'Sociétés de Conseil & Services', 'Écoles & Formations Supérieures', 'Logiciels d’Entreprise'],
+    business_problems: ['Cycle de vente trop long et prospects peu informés', 'Difficulté à générer des prises de contact sans démarchage agressif', 'Pertes de prospects au milieu du tunnel d’achat'],
+    creative_methods: ['Génération de Valeur Avant Vente', 'Contenus Éducatifs Approfondis', 'Scénarios de Maturation Progressive'],
+    output_types: ['Guides & Ressources Téléchargeables', 'Workflows HubSpot/Marketing Automation', 'Rapports d’Origine des Ventes'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_lead_gen_manager',
+    category_id: 'cat_marketing_growth',
+    name: 'Lead Generation Manager',
+    slug: 'lead-generation-manager',
+    description: 'Se concentre exclusivement sur les tactiques d’acquisition et de capture de coordonnées de prospects qualifiés.',
+    capabilities: ['Prospection Multicanale B2B (Email, LinkedIn)', 'Enrichissement & Nettoyage de Bases de Données (Apollo, Clearbit)', 'Création de Landing Pages à Forte Conversion', 'Scoring & Qualification Rigoureuse des Prospects'],
+    typical_deliverables: ['Bases de Données de Prospects Qualifiés & Vérifiés', 'Séquences de Prospection Automatisées (Cold Email & LinkedIn)', 'Landing Pages de Capture de Leads Optimisées', 'Système de Transmission des Leads aux Commerciaux'],
+    typical_services: ['Génération de Flux Continu de Leads B2B', 'Mise en Place de Campagnes Outbound Ciblées', 'Optimisation des Pages de Capture'],
+    industries: ['Cabinets de Recrutement & Conseil', 'Éditeurs de Logiciels B2B', 'Agences Digitales', 'Immobilier B2B'],
+    business_problems: ['Pipelines commerciaux vides et absence de nouveaux prospects', 'Coordonnées de contacts obsolètes ou non vérifiées', 'Taux de réponse dérisoire aux emails de prospection'],
+    creative_methods: ['Hyper-Personnalisation des Messages', 'Segmentation Métier Chirurgicale', 'Optimisation A/B des Landing Pages'],
+    output_types: ['Listes de Contacts Qualifiés CSV', 'Campagnes de Prospection Configurées', 'Tableaux de Suivi du Pipe Commercial'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_crm_manager',
+    category_id: 'cat_marketing_growth',
+    name: 'CRM Manager / Responsable Fidélisation',
+    slug: 'crm-manager-responsable-fidelisation',
+    description: 'Segmenter la base de données clients et scénarise les campagnes d’emailing ou de SMS.',
+    capabilities: ['Segmentation de Base Clients (RFM, Cycles de Vie)', 'Campagnes d’Emailing & SMS Automatisées (Klaviyo, Brevo)', 'Programmes de Fidélité & Réactivation d’Inactifs', 'Analyse de la Valeur Vie Client (LTV) & Rétention'],
+    typical_deliverables: ['Cartographie des Scénarios Relationnels Clients', 'Séquences Automatisées de Bienvenue, Relance Panier & Post-Achat', 'Modèle de Segmentation RFM Dynamique', 'Rapports de Rétention & Chiffre d’Affaires Généré par le CRM'],
+    typical_services: ['Gestion Stratégique du CRM', 'Refonte des Automatisations d’Emailing', 'Programme de Réactivation et Fidélisation'],
+    industries: ['E-Commerce & Retail', 'Services par Abonnement', 'Voyages & Hôtellerie', 'Médias & Presse'],
+    business_problems: ['Clients à achat unique sans réachat (faible LTV)', 'Taux d’ouverture et de clic d’emails en chute libre', 'Envoi d’emails génériques non personnalisés créant des désabonnements'],
+    creative_methods: ['Personnalisation Dynamique des Contenus', 'Déclencheurs Comportementaux Temps Réel', 'Copywriting Relationnel Empathique'],
+    output_types: ['Templates d’Emails HTML Responsives', 'Scénarios d’Automatisation Actifs', 'Tableaux de Bord de Revenu CRM'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_content_manager',
+    category_id: 'cat_marketing_growth',
+    name: 'Content Manager / Responsable Éditorial',
+    slug: 'content-manager-responsable-editorial',
+    description: 'Planifie, produit et supervise le calendrier des contenus textuels et visuels de l’entreprise.',
+    capabilities: ['Ligne Éditoriale & Charte de Contenu', 'Gestion de Calendrier Éditorial Multi-Supports', 'Supervision d’Équipes de Rédacteurs & Graphistes', 'Diffusion & Recyclage Intelligent des Contenus'],
+    typical_deliverables: ['Charte Éditoriale de Marque', 'Calendrier Éditorial Annuel & Mensuel', 'Articles de Fond, Études de Cas & Livres Blancs', 'Stratégie de Recyclage de Contenu Multi-Format'],
+    typical_services: ['Définition de la Ligne Éditoriale', 'Pilotage de la Production de Contenus', 'Stratégie de Brand Content'],
+    industries: ['Médias & Édition', 'B2B & Marques Corporatives', 'E-Commerce de Niche', 'Secteur Culturel & Éducation'],
+    business_problems: ['Production de contenus désorganisée et irrégulière', 'Absence de voix éditoriale reconnaissable pour la marque', 'Contenus coûteux peu rentabilisés faute de diffusion adéquate'],
+    creative_methods: ['Piliers de Contenu & Thématiques Fortes', 'Approche "Create Once, Distribute Forever"', 'Storytelling de Marque Cohérent'],
+    output_types: ['Calendriers Éditoriaux Notion/Airtable', 'Articles Maîtres & Études de Cas', 'Guides de Recommandations Rédactionnelles'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_web_copywriter',
+    category_id: 'cat_marketing_growth',
+    name: 'Rédacteur Web / Concepteur-Rédacteur',
+    slug: 'redacteur-web-concepteur-redacteur',
+    description: 'Rédige des articles de blog, des pages de vente et des contenus optimisés pour le digital.',
+    capabilities: ['Copywriting Persuasif & Pages de Vente', 'Rédaction Web Optimisée SEO', 'Accroches Publicitaires & Titraille Percutante', 'Storytelling Émotionnel & Appels à l’Action (CTA)'],
+    typical_deliverables: ['Pages de Vente (Landing Pages) Haute Conversion', 'Articles de Blog Approfondis Optimisés SEO', 'Séquences d’Emails de Vente & Newsletters', 'Scripts Vidéo & Textes Publicitaires Percutants'],
+    typical_services: ['Rédaction de Pages de Vente', 'Rédaction de Contenus SEO d’Autorité', 'Conception-Rédaction Publicitaire'],
+    industries: ['Infoprenariat & Formations', 'Startups & Produits SaaS', 'E-Commerce', 'Agences de Communication'],
+    business_problems: ['Textes froids ne déclenchant aucune émotion ni achat', 'Visiteurs nombreux mais taux de transformation quasi nul', 'Articles de blog creux sans réelle valeur ajoutée'],
+    creative_methods: ['Formules Éprouvées (AIDA, PAS, BAB)', 'Vocabulaire Évocateur et Précis', 'Structure de Lecture Rythmée'],
+    output_types: ['Textes de Vente Finalisés', 'Articles Web Prêts pour Publication CMS', 'Scripts Vidéo Formatés'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_affiliate_manager',
+    category_id: 'cat_marketing_growth',
+    name: 'Affiliate & Partnership Manager',
+    slug: 'affiliate-partnership-manager',
+    description: 'Gère le réseau de partenaires et d’affiliés qui touchent une commission en vendant les produits de la marque.',
+    capabilities: ['Structuration de Programmes d’Affiliation', 'Recrutement & Animation de Réseaux de Partenaires', 'Gestion des Plateformes d’Affiliation (Impact, CJ, Awin)', 'Suivi des Attributions & Rémunérations à la Performance'],
+    typical_deliverables: ['Programme d’Affiliation Clé en Main & Conditions Générales', 'Kit Média & Ressources Visuelles pour Affiliés', 'Tableau de Bord de Suivi des Ventes par Partenaire', 'Contrats de Partenariats Co-Brandés'],
+    typical_services: ['Création & Lancement de Programme d’Affiliation', 'Animation & Recrutement d’Affiliés Stratégiques', 'Négociation de Partenariats B2B'],
+    industries: ['E-Commerce & Mode', 'Logiciels SaaS', 'Voyages & Assurances', 'Finance Personnelle'],
+    business_problems: ['Difficulté à trouver des partenaires prêts à promouvoir la marque', 'Fraude à l’affiliation et détournement de trafic', 'Absence d’animation décourageant les affiliés actifs'],
+    creative_methods: ['Relations Partenaires Personnalisées', 'Kits Marketing Prêts à l’Emploi', 'Incentives & Défis de Vente Stimulants'],
+    output_types: ['Contrats d’Affiliation', 'Kits Promotionnels Affiliés', 'Rapports Mensuels de Commissions'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_growth_engineer',
+    category_id: 'cat_marketing_growth',
+    name: 'Growth Engineer',
+    slug: 'growth-engineer',
+    description: 'Développeur spécialisé dans le codage d’outils et de scripts techniques pour soutenir les campagnes des Growth Marketers.',
+    capabilities: ['Développement d’Outils Internes & Scripts d’Automatisation', 'Intégration d’API Marketing & Webhooks', 'Scraping de Données Web & Pipelines d’Enrichissement', 'Implémentation de Pixels Complexes & Tracking Server-Side'],
+    typical_deliverables: ['Scripts Techniques de Prospection & Scraping', 'Tracking Server-Side (Google Tag Manager Server, Meta CAPI)', 'Micro-Applications Marketing pour Générer des Leads', 'Outils Internes d’Automatisation des Ventes'],
+    typical_services: ['Développement d’Outils Growth Sur-Mesure', 'Implémentation de Tracking Avancé', 'Automatisation Technique de Processus Commerciaux'],
+    industries: ['Scaleups Technologiques', 'Marketplaces', 'Fintech', 'Agences de Growth Marketing'],
+    business_problems: ['Limites des outils no-code face aux volumes de données', 'Perte de signaux publicitaires due aux bloqueurs de pubs', 'Besoin d’expérimentations techniques non réalisables par les marketeurs seuls'],
+    creative_methods: ['Ingénierie Logicielle Orientée Acquisition', 'Tracking Résilient Côté Serveur', 'Micro-Outils Gratuits Utilisés comme Lead Magnets'],
+    output_types: ['Code Source des Scripts Growth', 'Conteneurs GTM Server-Side Déployés', 'API et Webhooks Opérationnels'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_cmo',
+    category_id: 'cat_marketing_growth',
+    name: 'Directeur Marketing Digital (CMO - Chief Marketing Officer)',
+    slug: 'directeur-marketing-digital-cmo',
+    description: 'Pilote la stratégie marketing globale et l’allocation des budgets d’acquisition.',
+    capabilities: ['Stratégie Marketing Globale & Positionnement', 'Gestion des Budgets Multicanaux & Arbitrage du ROI', 'Direction des Équipes d’Acquisition, Contenu & Marque', 'Alignement Marketing avec les Objectifs de Chiffre d’Affaires'],
+    typical_deliverables: ['Plan Marketing Stratégique Annuel', 'Budget Prévisionnel & Répartition des Canaux d’Acquisition', 'Tableau de Bord Exécutif des Métriques Clés (CAC, LTV, ROAS)', 'Audit de Positionnement Concurrentiel & Notoriété'],
+    typical_services: ['Direction Marketing Fractionnée', 'Refonte de la Stratégie d’Acquisition Globale', 'Structuration & Recrutement du Pôle Marketing'],
+    industries: ['Scaleups & PME en Transition', 'Grandes Entreprises D2C', 'Groupes E-Commerce', 'Éditeurs de Logiciels'],
+    business_problems: ['Marketing dispersé sans cohérence globale', 'Coûts d’acquisition qui s’envolent sans rentabilité claire', 'Manque d’alignement entre campagnes marketing et ventes réelles'],
+    creative_methods: ['Arbitrage Basé sur la Donnée et la Valeur Client', 'Marque Forte Combinée à l’Excellence de la Performance', 'Leadership Mobilisateur'],
+    output_types: ['Plan Marketing Stratégique (PDF/Slides)', 'Modèle Financier Marketing', 'Tableau de Bord des KPI Exécutifs'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+
+  // =========================================================================
+  // 👥 CATÉGORIE 4 : Réseaux Sociaux & Communauté (6 Métiers)
+  // =========================================================================
+  {
+    id: 'skill_community_manager',
+    category_id: 'cat_social_community',
+    name: 'Community Manager',
+    slug: 'community-manager',
+    description: 'Anime les communautés au quotidien, modère les commentaires, répond aux messages et crée de l’engagement à court terme.',
+    capabilities: ['Animation Quotidienne des Réseaux Sociaux', 'Modération Active & Gestion des Avis Clients', 'Interaction & Engagement Temps Réel avec l’Audience', 'Création de Mini-Contenus Viraux & Stories'],
+    typical_deliverables: ['Planning d’Animation Quotidienne & Calendrier des Posts', 'Rapports d’Engagement Hebdomadaire & Statistiques d’Interaction', 'Guide des Réponses Types (FAQ & Gestion des Trolls)', 'Animation d’Événements en Ligne (Lives, Concours, Q&A)'],
+    typical_services: ['Gestion Opérationnelle des Réseaux Sociaux', 'Modération 7j/7 & Service Client Social', 'Animation de Groupes & Canaux Communautaires'],
+    industries: ['Marques Grand Public (B2C)', 'Gaming & Esport', 'Restauration & Hôtellerie', 'Divertissement'],
+    business_problems: ['Commentaires négatifs sans réponse nuisant à la réputation', 'Communauté passive et taux d’engagement au point mort', 'Manque de présence et de réactivité face aux abonnés'],
+    creative_methods: ['Ton Authentique et Proche', 'Newsjacking & Réactivité sur les Tendances', 'Mise en Valeur des Membres de la Communauté'],
+    output_types: ['Publications Déployées sur Réseaux', 'Rapports Mensuels d’Engagement', 'Chartes de Modération'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_social_media_manager',
+    category_id: 'cat_social_community',
+    name: 'Social Media Manager',
+    slug: 'social-media-manager',
+    description: 'Établit la stratégie de présence d’une marque sur les réseaux sociaux, définit la ligne éditoriale et analyse les performances.',
+    capabilities: ['Stratégie Globale Social Media Multi-Plateformes', 'Définition de la Ligne Éditoriale & Piliers de Contenu', 'Analyse Approfondie des Métriques & Benchmarks Concurrentiels', 'Supervision des Équipes de Community Management & Créatifs'],
+    typical_deliverables: ['Stratégie Réseaux Sociaux Annuelle & Charte Social Media', 'Calendrier Éditorial Stratégique Multi-Réseaux', 'Tableaux de Bord de Performance & Croissance d’Audience', 'Rapport d’Analyse Concurrentielle & Recommandations'],
+    typical_services: ['Élaboration de Stratégie Social Media', 'Audit de Présence sur les Réseaux Sociaux', 'Direction Stratégique des Campagnes de Marque'],
+    industries: ['Grandes Marques Nationales & Internationales', 'Startups & Scaleups', 'Luxe & Beauté', 'Médias & Divertissement'],
+    business_problems: ['Absence de stratégie claire conduisant à des publications désordonnées', 'Incapacité à mesurer l’impact réel des réseaux sur le business', 'Plateformes mal choisies par rapport à la cible véritable'],
+    creative_methods: ['Positionnement Social Différenciant', 'Planification Basée sur les Données', 'Synergie Social Media & Marque'],
+    output_types: ['Document de Stratégie Social Media', 'Calendriers Éditoriaux Partagés', 'Rapports de Performance Mensuels'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_influence_manager',
+    category_id: 'cat_social_community',
+    name: 'Responsable de l’Influence (Influence Manager)',
+    slug: 'responsable-influence-influence-manager',
+    description: 'Identifie, négocie et pilote les campagnes de communication avec les influenceurs et créateurs de contenu.',
+    capabilities: ['Casting & Sélection d’Influenceurs (Nano à Macro)', 'Négociation Contractuelle & Cession de Droits d’Image', 'Scénarisation & Briefing des Collaborations', 'Mesure du ROI & Taux d’Engagement des Campagnes d’Influence'],
+    typical_deliverables: ['Cartographie des Influenceurs Pertinents & Vérification d’Audience', 'Briefs Créatifs & Contrats de Partenariat Validés', 'Supervision Opérationnelle des Publications des Créateurs', 'Bilan ROI de Campagne (Reach, Ventes, Codes Promos, Trafic)'],
+    typical_services: ['Gestion de Campagnes d’Influence de A à Z', 'Sélection & Audit de Crédibilité d’Influenceurs', 'Programmes d’Ambassadeurs Long Terme'],
+    industries: ['Mode & Cosmétique', 'Tech & Gadgets', 'Voyage & Tourisme', 'Applications & Jeux Mobiles'],
+    business_problems: ['Fraude à l’influence (faux abonnés et faux engagements)', 'Bad buzz causé par des créateurs mal alignés avec la marque', 'Rémunérations exorbitantes sans retour sur investissement'],
+    creative_methods: ['Casting d’Affinité Authentique', 'Briefs Libres mais Exigeants', 'Partenariats Pérennes Basés sur la Confiance'],
+    output_types: ['Contrats de Partenariats d’Influence', 'Briefs Créateurs Détaillés', 'Rapports de Bilan de Campagnes'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_brand_advocate_manager',
+    category_id: 'cat_social_community',
+    name: 'Brand Advocate Manager',
+    slug: 'brand-advocate-manager',
+    description: 'Mobilise et anime une communauté d’ambassadeurs internes (employés) ou externes (clients fans) pour valoriser la marque.',
+    capabilities: ['Programmes d’Employee Advocacy (Salariés Ambassadeurs)', 'Animation de Communautés de Clients Passionnés', 'Création de Contenus Générés par les Utilisateurs (UGC)', 'Gamification & Récompenses des Ambassadeurs'],
+    typical_deliverables: ['Programme d’Advocacy Clé en Main & Charte d’Ambassadeur', 'Kits de Contenus Partageables pour Collaborateurs', 'Plateforme Communautaire Animée (Discord, Slack, Forum Privé)', 'Mesure de la Notoriété Organique Gagnée (Earned Media Value)'],
+    typical_services: ['Lancement de Programme Salariés Ambassadeurs', 'Fédération de Communauté de Super-Utilisateurs', 'Stratégie de Collecte et Diffusion UGC'],
+    industries: ['Entreprises B2B & Cabinets de Recrutement', 'Marques Communautaires D2C', 'Logiciels Collaboratifs', 'Secteur Automobile & Passion'],
+    business_problems: ['Manque de crédibilité des messages corporatifs officiels', 'Difficulté à recruter sans marque employeur incarnée', 'Sous-utilisation de l’enthousiasme des clients existants'],
+    creative_methods: ['Valorisation de la Voix Humaine', 'Gamification Positive', 'Partage d’Informations Exclusives aux Membres'],
+    output_types: ['Guide des Ambassadeurs de Marque', 'Packs de Contenus à Partager', 'Tableaux de Bord d’Advocacy'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_social_listening_manager',
+    category_id: 'cat_social_community',
+    name: 'Social Listening / E-Réputation Manager',
+    slug: 'social-listening-e-reputation-manager',
+    description: 'Surveille ce qui se dit sur le web et les réseaux sociaux à propos de la marque pour anticiper les crises.',
+    capabilities: ['Veille en Temps Réel & Surveillance Multicanale (Talkwalker, Brandwatch)', 'Analyse du Sentiment & Détection des Signaux Faibles', 'Gestion de Crise Numérique & Protocoles d’Escalade', 'Audit d’Image & E-Réputation de Marque'],
+    typical_deliverables: ['Rapports de Veille & Sentiment d’Opinion', 'Système d’Alertes Immédiates en Cas de Pic Négatif', 'Plan de Gestion de Crise & Réponses Types', 'Audit Complet d’E-Réputation avec Recommandations'],
+    typical_services: ['Mise en Place d’Outils de Social Listening', 'Veille de Crise 24/7', 'Audit & Nettoyage d’E-Réputation'],
+    industries: ['Grandes Marques de Grande Consommation', 'Dirigeants & Personnalités Publiques', 'Banques & Assurances', 'Transports & Énergie'],
+    business_problems: ['Bad buzz viral non détecté à temps causant des dégâts majeurs', 'Incompréhension des reproches formulés par les clients sur le web', 'Perte de confiance des partenaires suite à des rumeurs non contrées'],
+    creative_methods: ['Analyse Sémantique des Conversations', 'Détection Prédictive des Risques', 'Communication de Crise Factuelle et Calme'],
+    output_types: ['Rapports de Social Listening Périodiques', 'Tableaux de Bord de Sentiment Web', 'Plans d’Intervention de Crise'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_social_video_creator',
+    category_id: 'cat_social_community',
+    name: 'Créateur de Contenu / Vidéaste Social (TikTok/Reels)',
+    slug: 'createur-contenu-videaste-social-tiktok-reels',
+    description: 'Pense, filme et monte des formats vidéo courts et impactants spécifiquement pour les plateformes sociales.',
+    capabilities: ['Conception de Scripts Courts & Accroches Visuelles (Hooks)', 'Tournage Vidéo Mobile Vertical (9:16) & Éclairage', 'Montage Rythmé (CapCut, Premiere Pro) & Sous-Titrage Dynamique', 'Maîtrise des Algorithmes & Codes Culturels TikTok/Instagram'],
+    typical_deliverables: ['Packs de Vidéos Courtes Verticales Clés en Main (TikTok/Reels/Shorts)', 'Scripts Vidéo avec Hooks Captivants et Call-to-Action', 'Vidéos Formats UGC Authentiques pour Produits', 'Banque de Chutes & Variations de Début pour A/B Testing'],
+    typical_services: ['Production Mensuelle de Vidéos Courtes', 'Création de Contenus UGC pour Campagnes Publicitaires', 'Formation aux Codes TikTok/Reels'],
+    industries: ['Marques D2C & Cosmétiques', 'E-Commerce & Mode', 'Applications Mobiles & Tech', 'Restauration & Tourisme'],
+    business_problems: ['Vidéos traditionnelles trop lentes ignorées par les utilisateurs', 'Incapacité à capter l’attention dans les 3 premières secondes', 'Absence de visibilité sur TikTok et Instagram face à la concurrence'],
+    creative_methods: ['Hooks Visuels et Textuels Immédiats', 'Rythme Effréné et Dynamique', 'Authenticité Brute Préférée au Trop Léché'],
+    output_types: ['Fichiers Vidéo Verticaux MP4 9:16', 'Fichiers Projets de Montage', 'Documents de Scripts Détaillés'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+
+  // =========================================================================
+  // 📊 CATÉGORIE 5 : Data & Intelligence Artificielle (IA) (12 Métiers)
+  // =========================================================================
+  {
+    id: 'skill_data_analyst',
+    category_id: 'cat_data_ai',
+    name: 'Data Analyst',
+    slug: 'data-analyst',
+    description: 'Nettoie, explore et visualise les données business pour fournir des rapports et des tableaux de bord d’aide à la décision.',
+    capabilities: ['Analyse de Données & Requêtage SQL Avancé', 'Visualisation de Données & Tableaux de Bord (Power BI, Tableau, Looker)', 'Nettoyage & Préparation des Jeux de Données (Python, Pandas)', 'Formulation de Recommandations Décisionnelles Actionnables'],
+    typical_deliverables: ['Tableaux de Bord Décisionnels Interactifs', 'Rapports d’Analyse des Tendances & KPI Métier', 'Modèles d’Extraction & Nettoyage de Données SQL', 'Présentations Stratégiques pour le Management'],
+    typical_services: ['Création de Tableaux de Bord de Pilotage', 'Audit de Cohérence des Données Business', 'Analyses Ad-Hoc d’Opportunités'],
+    industries: ['E-Commerce & Vente au Détail', 'Banque & Assurance', 'Logistique & Transport', 'SaaS & Télécoms'],
+    business_problems: ['Données dispersées dans des fichiers disparates et inutilisées', 'Manque d’indicateurs fiables pour piloter l’activité en temps réel', 'Décisions managériales prises au doigt mouillé sans preuve chiffrée'],
+    creative_methods: ['Data Storytelling Visuel', 'Rigueur d’Analyse Statistique', 'Approche Orientée Décision Immédiate'],
+    output_types: ['Tableaux de Bord Interactifs', 'Rapports PDF Exécutifs', 'Requêtes SQL Documentées'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_data_scientist',
+    category_id: 'cat_data_ai',
+    name: 'Data Scientist',
+    slug: 'data-scientist',
+    description: 'Développe des modèles statistiques avancés et des algorithmes prédictifs pour résoudre des problèmes complexes.',
+    capabilities: ['Modélisation Prédictive & Statistique Avancée', 'Machine Learning Supervisé & Non-Supervisé (Scikit-Learn, XGBoost)', 'Exploration Approfondie & Feature Engineering (Python, R)', 'Évaluation de Performance & Validation Croisée des Modèles'],
+    typical_deliverables: ['Modèle Algorithmique Prédictif Validé & Documenté', 'Notebooks d’Analyse Exploratoire & Justifications Mathématiques', 'Pipelines d’Entraînement & Inférence de Modèles', 'Rapport d’Interprétabilité et Impact Métier'],
+    typical_services: ['Développement de Modèles de Prédiction (Churn, Scoring, Ventes)', 'Segmentation Avancée par Clustering', 'Optimisation d’Algorithmes Métier'],
+    industries: ['Fintech & Détection de Fraude', 'Santé & Prédiction Médicale', 'Assurance & Actuariat', 'Marketing Prédictif'],
+    business_problems: ['Incapacité à anticiper le comportement futur des clients', 'Pertes financières dues aux fraudes non détectées à l’avance', 'Processus de tarification ou de scoring inefficaces'],
+    creative_methods: ['Ingénierie des Variables (Feature Engineering)', 'Validation Rigoureuse Hors-Échantillon', 'Explicabilité des Modèles (SHAP values)'],
+    output_types: ['Notebooks Jupyter / Scripts Python', 'Fichiers Modèles Exportés (.pkl, ONNX)', 'Dossiers de Validation Scientifique'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_data_engineer',
+    category_id: 'cat_data_ai',
+    name: 'Data Engineer',
+    slug: 'data-engineer',
+    description: 'Conçoit et maintient les pipelines d’extraction (ETL) et les infrastructures de stockage de la donnée (Data Lakes, Data Warehouses).',
+    capabilities: ['Pipelines de Données ETL/ELT (Airflow, dbt, Spark)', 'Entrepôts de Données Modernes (Snowflake, BigQuery, Databricks)', 'Architecture de Données Distribuées & Streaming (Kafka)', 'Assurance Qualité & Fiabilité des Données (DataOps)'],
+    typical_deliverables: ['Pipelines ETL Automatisés & Résilients aux Pannes', 'Data Warehouse / Data Lake Structuré et Partitionné', 'Schémas de Données Modélisés & Documentés', 'Système d’Alertes sur la Qualité et la Fraîcheur des Données'],
+    typical_services: ['Construction d’Infrastructure Data Centralisée', 'Migration vers des Data Warehouses Cloud', 'Automatisation des Flux de Données d’Entreprise'],
+    industries: ['Grandes Banques & Assurances', 'E-Commerce à Fort Trafic', 'Plateformes IoT & Mobilité', 'Médias & Streaming'],
+    business_problems: ['Pipelines de données fragiles qui plantent fréquemment', 'Données obsolètes non synchronisées entre les départements', 'Coûts astronomiques de requêtage sur des bases mal structurées'],
+    creative_methods: ['Paradigme DataOps', 'Modélisation Dimensionnelle en Étoile', 'Traitement Hybride Batch et Streaming'],
+    output_types: ['DAGs Airflow & Modèles dbt', 'Schémas de Tables dans BigQuery/Snowflake', 'Documentation d’Architecture Data'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_data_architect',
+    category_id: 'cat_data_ai',
+    name: 'Architecte Data',
+    slug: 'architecte-data',
+    description: 'Conçoit la structure et la gouvernance globale de l’écosystème de données de l’entreprise.',
+    capabilities: ['Conception d’Architectures de Données Globales (Data Mesh, Lakehouse)', 'Définition des Modèles Conceptuels & Logiques d’Entreprise', 'Stratégie de Scalabilité & Choix Technologiques Data', 'Sécurité, Chiffrement & Ségrégation des Données Sensibles'],
+    typical_deliverables: ['Dossier d’Architecture Data Globale d’Entreprise', 'Modèle Conceptuel des Données (MCD) Unifié', 'Feuille de Route Technologique Data à Long Terme', 'Principes Directeurs d’Échange & Interopérabilité des Données'],
+    typical_services: ['Cadrage d’Architecture Data d’Entreprise', 'Transition vers des Modèles Data Mesh ou Lakehouse', 'Audit de Performance et de Sécurité de l’Écosystème Data'],
+    industries: ['Grands Groupes Industriels', 'Services Financiers & Banques', 'Santé & Pharmaceutique', 'Opérateurs Télécoms'],
+    business_problems: ['Écosystème de données anarchique et en silos hermétiques', 'Incompatibilité technique entre les multiples solutions adoptées', 'Incapacité à absorber la croissance des volumes de données'],
+    creative_methods: ['Vision Systémique des Flux d’Information', 'Découplage des Responsabilités par Domaine', 'Architecture Orientée Événements et Services'],
+    output_types: ['Dossiers d’Architecture Data (DAT)', 'Cartographies Globales des Données', 'Normes & Standards Data de l’Organisation'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_ml_dl_engineer',
+    category_id: 'cat_data_ai',
+    name: 'Ingénieur Machine Learning / Deep Learning',
+    slug: 'ingenieur-machine-learning-deep-learning',
+    description: 'Entraîne, déploie et optimise des algorithmes d’apprentissage automatique en production.',
+    capabilities: ['Entraînement de Réseaux de Neurones Profonds (PyTorch, TensorFlow)', 'Déploiement & MLOps (MLflow, Kubeflow, BentoML)', 'Optimisation pour Inférence Rapide (Quantization, TensorRT, ONNX)', 'Vision par Ordinateur & Traitement du Signal'],
+    typical_deliverables: ['Modèle Deep Learning Entraîné et Converti pour Production', 'API d’Inférence Haute Vitesse et Faible Latence', 'Pipeline MLOps de Réentraînement Continu et Monitoring de Dérive (Drift)', 'Rapport de Profiling de Performance & Ressources GPU/CPU'],
+    typical_services: ['Industrialisation de Modèles de Machine Learning', 'Mise en Production de Solutions de Vision par Ordinateur', 'Optimisation d’Inférence pour Réduction des Coûts GPU'],
+    industries: ['Véhicules Autonomes & Robotique', 'Imagerie Médicale & Diagnostic', 'Vidéoprotection & Reconnaissance Visuelle', 'Industrie 4.0'],
+    business_problems: ['Modèles bloqués au stade de laboratoire (PoC) jamais déployés', 'Latence d’inférence trop élevée incompatible avec les besoins réels', 'Dégradation silencieuse de la précision du modèle au fil du temps'],
+    creative_methods: ['MLOps Rigoureux', 'Optimisation Matérielle et Parallélisation GPU', 'Surveillance Active de la Dérive de Données'],
+    output_types: ['Conteneurs Docker d’Inférence', 'Poids et Modèles Optimisés (ONNX/TensorRT)', 'Pipelines de Déploiement Kubeflow/MLflow'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_genai_nlp_engineer',
+    category_id: 'cat_data_ai',
+    name: 'Ingénieur IA Générative / NLP (Natural Language Processing)',
+    slug: 'ingenieur-ia-generative-nlp',
+    description: 'Spécialisé dans le traitement du langage naturel et le développement de modèles de langage (LLM).',
+    capabilities: ['Architectures RAG (Retrieval-Augmented Generation) & Bases Vectorielles', 'Fine-Tuning & Alignement de Modèles de Langage (HuggingFace, LoRA)', 'Développement d’Agents Intelligents & Orchestration (LangChain, LlamaIndex)', 'Évaluation de Fiabilité & Prévention des Hallucinations'],
+    typical_deliverables: ['Système RAG Déployé Connecté aux Connaissances de l’Entreprise', 'Modèle LLM Spécialisé Fine-Tuné sur le Métier', 'API d’Agents Autonomes Multi-Tâches', 'Suite d’Évaluation des Réponses et Benchmarks de Qualité'],
+    typical_services: ['Déploiement de Solutions RAG pour Entreprises', 'Fine-Tuning de Modèles LLM Dédiés', 'Création d’Agents Conversationnels et Opérationnels'],
+    industries: ['Secteur Juridique & Conformité', 'Support Client & Centres de Contact', 'Services Financiers & Gestion de Contrats', 'Médias & Création de Contenus'],
+    business_problems: ['Hallucinations et réponses imprécises des IA génériques', 'Impossibilité d’interroger la documentation interne en langage naturel', 'Fuite de données sensibles lors de l’utilisation d’outils tiers non sécurisés'],
+    creative_methods: ['Chunking Sémantique Intelligent', 'RAG Avancé avec Reranking', 'Fine-Tuning Efficace en Paramètres (PEFT/LoRA)'],
+    output_types: ['Pipelines RAG Vectorisés', 'Modèles Adaptés LoRA / Safetensors', 'API d’Agents IA Sécurisées'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_prompt_engineer',
+    category_id: 'cat_data_ai',
+    name: 'Prompt Engineer',
+    slug: 'prompt-engineer',
+    description: 'Conçoit et affine les requêtes textuelles complexes pour maximiser la pertinence des réponses des IA génératives.',
+    capabilities: ['Techniques Avancées de Prompting (Few-Shot, Chain-of-Thought, ReAct)', 'Optimisation du Format de Sortie Structuré (JSON, Schémas Contraints)', 'Réduction du Bruit & Maîtrise de la Fenêtre de Contexte', 'Tests Comparatifs & Benchmarks Systématiques des Prompts'],
+    typical_deliverables: ['Bibliothèque de Prompts Optimisés et Versionnés', 'Gabarits de Prompts pour Sorties JSON Strictes', 'Documentation des Règles de Guidage et Contraintes', 'Rapport d’Évaluation de la Précision et Stabilité des Réponses'],
+    typical_services: ['Optimisation de Prompts pour Applications en Production', 'Création de Systèmes de Guidage IA Spécialisés', 'Formation aux Techniques Avancées de Requêtage IA'],
+    industries: ['Éditeurs de Logiciels Intégrant l’IA', 'Agences de Marketing Digital', 'Support Client Automatisé', 'Recherche & Synthèse Documentaire'],
+    business_problems: ['Réponses des IA instables, changeantes ou non conformes aux formats attendus', 'Coûts de tokens excessifs dus à des invites trop longues et verbeuses', 'Difficulté à faire respecter des consignes strictes aux modèles'],
+    creative_methods: ['Décomposition en Chaîne de Raisonnement (CoT)', 'Contrôle Déterministe des Sorties', 'Optimisation Sémantique de Tokens'],
+    output_types: ['Fichiers de Prompts Versionnés YAML/JSON', 'Jeux de Tests d’Évaluation', 'Guides de Bonnes Pratiques de Prompting'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_ai_trainer',
+    category_id: 'cat_data_ai',
+    name: 'IA Trainer / Annotateur de Données',
+    slug: 'ia-trainer-annotateur-donnees',
+    description: 'Labellise, catégorise et nettoie les volumes de données textuelles ou visuelles pour permettre l’entraînement des IA.',
+    capabilities: ['Labellisation & Annotation de Données (Texte, Image, Audio)', 'Contrôle Qualité & Réduction des Biais d’Annotation', 'Création de Jeux de Données de Référence (Gold Standards)', 'Évaluation Humaine des Réponses de Modèles (RLHF)'],
+    typical_deliverables: ['Jeux de Données Annotés Haute Qualité Prêts pour l’Entraînement', 'Guide d’Annotation Détaillé avec Exemples Types', 'Rapport de Contrôle Qualité et Accord Inter-Annotateurs', 'Données de Préférence Humaine pour Alignement RLHF'],
+    typical_services: ['Campagnes d’Annotation de Données Sur-Mesure', 'Vérification et Nettoyage de Datasets Existants', 'Évaluation de Modèles par Feedback Humain'],
+    industries: ['Recherche en Intelligence Artificielle', 'Imagerie & Reconnaissance Médicale', 'Véhicules Autonomes', 'Traitement Automatique des Langues'],
+    business_problems: ['Données brutes inexploitables car non étiquetées', 'Biais ou erreurs d’annotation faussant l’apprentissage des algorithmes', 'Modèles qui déraillent faute de retours humains structurés'],
+    creative_methods: ['Consignes d’Annotation Strictes et Illustrées', 'Double Vérification Croisée', 'Élimination des Aberrations de Données'],
+    output_types: ['Datasets Formatés (JSONL, CSV, COCO)', 'Guides d’Annotation Normalisés', 'Métriques de Fiabilité d’Annotation'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_web_analyst',
+    category_id: 'cat_data_ai',
+    name: 'Web Analyst / Digital Analyst',
+    slug: 'web-analyst-digital-analyst',
+    description: 'Spécialiste de la collecte et de l’analyse des données de navigation web et mobile (Google Analytics, Piano).',
+    capabilities: ['Plans de Tagging & Marquage Web (Google Tag Manager, Matomo)', 'Configuration Avancée d’Outils d’Analyse (GA4, Piano Analytics)', 'Analyse des Entonnoirs de Conversion & Taux d’Abandon', 'Conformité RGPD / Cookies & Gestion du Consentement'],
+    typical_deliverables: ['Plan de Marquage (Tracking Plan) Complet Spécifié pour Développeurs', 'Configuration Opérationnelle de Google Tag Manager & GA4', 'Tableaux de Bord de Navigation & Analyse des Tunnels d’Achat', 'Audit de Conformité CNIL/RGPD des Outils de Mesure d’Audience'],
+    typical_services: ['Mise en Place de Plans de Tagging Web & App', 'Audit de Données de Navigation & Fiabilisation', 'Analyse Comportementale des Parcours Clients'],
+    industries: ['E-Commerce & Retail', 'Médias & Presse en Ligne', 'SaaS & Applications Mobiles', 'Banque & Assurance'],
+    business_problems: ['Données de trafic faussées par un double comptage ou des tags cassés', 'Incapacité à identifier où les clients abandonnent leurs paniers', 'Risques de sanctions réglementaires liées aux cookies non déclarés'],
+    creative_methods: ['Plan de Marquage Strictement Documenté', 'Recette Rigoureuse des Événements Envoyés', 'Respect de la Vie Privée par Conception'],
+    output_types: ['Plans de Tagging (Excel/Notion)', 'Conteneurs GTM Exportés et Testés', 'Tableaux de Bord GA4 / Looker Studio'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_data_governance_officer',
+    category_id: 'cat_data_ai',
+    name: 'Data Governance Officer / Data Steward',
+    slug: 'data-governance-officer-data-steward',
+    description: 'Assure la qualité, la conformité légale, la traçabilité et la sécurité de la donnée au sein de l’organisation.',
+    capabilities: ['Gouvernance des Données & Gestion des Catalogues de Données', 'Définition des Dictionnaires & Glossaires Métier Communs', 'Conformité Réglementaire (RGPD, AI Act, BCBS 239)', 'Contrôle de Qualité & Traçabilité du Lignage (Data Lineage)'],
+    typical_deliverables: ['Catalogue de Données Centralisé & Dictionnaire Métier', 'Politique Interne de Gouvernance & Cycle de Vie des Données', 'Cartographie du Lignage des Données (Data Lineage)', 'Rapports d’Audit de Qualité & Conformité des Données'],
+    typical_services: ['Mise en Place d’un Cadre de Gouvernance des Données', 'Création de Dictionnaires et Catalogues de Données', 'Audit de Conformité Réglementaire des Données'],
+    industries: ['Banque & Finance', 'Assurance & Mutuelle', 'Santé & Laboratoires', 'Grands Groupes Industriels'],
+    business_problems: ['Divergences de définitions d’indicateurs entre services créant des litiges', 'Données en doublon ou périmées polluant les rapports officiels', 'Non-conformité lors des audits de régulation entraînant des sanctions'],
+    creative_methods: ['Normalisation Rigoureuse des Définitions Métier', 'Responsabilisation des Propriétaires de Données', 'Automatisation du Contrôle de Qualité'],
+    output_types: ['Catalogues de Données Métier', 'Politiques de Gouvernance Officielles', 'Matrices de Lignage et Traçabilité'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_cdo',
+    category_id: 'cat_data_ai',
+    name: 'CDO (Chief Data Officer)',
+    slug: 'cdo-chief-data-officer',
+    description: 'Dirige la stratégie d’exploitation de la donnée, de sa collecte à sa transformation en valeur business.',
+    capabilities: ['Stratégie Globale de Valorisation de la Donnée', 'Transformation Culturelle Vers une Entreprise Data-Driven', 'Pilotage des Investissements en IA & Infrastructures Data', 'Gouvernance, Éthique & Monétisation des Actifs de Données'],
+    typical_deliverables: ['Schéma Directeur Data & IA à 3 Ans', 'Portefeuille de Cas d’Usage Data Priorisés par Valeur Business', 'Modèle Opérationnel & Organisation des Équipes Data', 'Politique Globale d’Éthique et Valorisation des Données'],
+    typical_services: ['Direction de la Stratégie Data d’Entreprise', 'Audit de Maturité Data & Feuille de Route de Transformation', 'Cadrage de Projets Majeurs d’IA et de Valorisation'],
+    industries: ['Grandes Banques & Assurances', 'Retail & Grande Distribution', 'Télécommunications', 'Transports & Énergie'],
+    business_problems: ['Investissements technologiques coûteux sans création de valeur concrète', 'Résistance culturelle à l’utilisation des données dans les décisions', 'Fragmentation des initiatives data sans vision d’ensemble'],
+    creative_methods: ['Focus sur le Retour sur Investissement Métier', 'Évangélisation et Acculturation des Équipes', 'Priorisation Agile des Cas d’Usage'],
+    output_types: ['Schéma Directeur Stratégique Data/IA', 'Feuille de Route des Projets Data Prioritaires', 'Rapports de Valeur Créée par la Donnée'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_mlops_engineer',
+    category_id: 'cat_data_ai',
+    name: 'Ingénieur MLOps (Machine Learning Operations)',
+    slug: 'ingenieur-mlops-machine-learning-operations',
+    description: 'Automatise, déploie, supervise et fiabilise la mise en production continue des modèles d’apprentissage automatique et d’IA générative (CI/CD pour l’IA, feature store, monitoring de dérive et infrastructure GPU).',
+    capabilities: [
+      'Pipelines CI/CD pour le Machine Learning (GitLab CI, GitHub Actions, CML)',
+      'Déploiement & Scalabilité de Modèles (Kubernetes, KServe, Triton, BentoML)',
+      'Gestion des Registres de Modèles & Feature Stores (MLflow, Feast, DVC)',
+      'Surveillance en Temps Réel de Dérive des Données et Performances (Data Drift, Evidently AI)'
+    ],
+    typical_deliverables: [
+      'Pipeline de Réentraînement & Déploiement Continu de Modèles Automatisé',
+      'Infrastructure d’Inférence Haute Disponibilité avec Autoscaling GPU',
+      'Tableau de Bord de Monitoring de Performance & Dérive des Modèles en Production',
+      'Registre Centralisé et Versionné de Modèles avec Protocoles de Rollback'
+    ],
+    typical_services: [
+      'Mise en Place de Plateforme MLOps d’Entreprise',
+      'Industrialisation & Passage en Production de Modèles IA',
+      'Audit de Performance, Latence et Coûts d’Inférence des Algorithmes'
+    ],
+    industries: [
+      'Entreprises Déployant l’IA à Grande Échelle',
+      'Fintech & Détection Temps Réel de Fraude',
+      'E-Commerce & Moteurs de Recommandation',
+      'Santé Numérique & Diagnostic Algorithmique'
+    ],
+    business_problems: [
+      'Modèles de Data Science bloqués en local et incapables d’être déployés à grande échelle',
+      'Dérive silencieuse de la précision des modèles en production sans alerte automatisée',
+      'Processus de mise à jour manuels longs, risqués et provoquant des interruptions de service'
+    ],
+    creative_methods: [
+      'Automatisation CI/CD Dédiée aux Modèles et Données',
+      'Infrastructure Immuable et Versionnage Rigoureux (Code, Données, Poids)',
+      'Observabilité Complète du Cycle de Vie Algorithmique'
+    ],
+    output_types: [
+      'Manifestes Kubernetes & Pipelines CI/CD',
+      'Serveurs d’Inférence Triton/BentoML Opérationnels',
+      'Tableaux de Bord de Surveillance Prometheus/Grafana'
+    ],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+
+  // =========================================================================
+  // 🛠️ CATÉGORIE 6 : Gestion de Projet & Produit (Product Management) (8 Métiers)
+  // =========================================================================
+  {
+    id: 'skill_product_manager',
+    category_id: 'cat_product_project',
+    name: 'Product Manager (PM)',
+    slug: 'product-manager-pm',
+    description: 'Propriétaire de la vision stratégique d’un produit (le "Pourquoi" et le "Quoi"), responsable de sa feuille de route (roadmap) et de son ROI.',
+    capabilities: ['Vision Stratégique & Feuille de Route Produit (Product Roadmap)', 'Analyse des Besoins Clients & Opportunités de Marché', 'Priorisation des Fonctionnalités (RICE, MoSCoW, Kano)', 'Alignement des Équipes Tech, Design, Ventes & Direction'],
+    typical_deliverables: ['Feuille de Route Produit Partagée & Actualisée', 'Dossiers de Spécifications Produit (PRD)', 'Analyses de Métriques Produit (NPS, Rétention, Taux d’Adoption)', 'Bilan de Rentabilité (ROI) des Fonctionnalités Livrées'],
+    typical_services: ['Définition de la Vision & Roadmap Produit', 'Cadrage Stratégique de Nouveaux Produits', 'Optimisation du Cycle de Vie Produit'],
+    industries: ['SaaS B2B & B2C', 'Startups & Scaleups Technologiques', 'E-Commerce', 'Fintech'],
+    business_problems: ['Produits développant des fonctionnalités inutiles non adoptées', 'Feuille de route floue et désalignement entre développeurs et direction', 'Pertes financières dues à des retards de lancement sur le marché'],
+    creative_methods: ['Orientation Résultats Plutôt Que Fonctionnalités (Outcomes vs Outputs)', 'Validation Continue par les Retours Utilisateurs', 'Priorisation Stricte Basée sur la Valeur'],
+    output_types: ['Roadmaps Produit Visuelles', 'Documents PRD Structurés', 'Tableaux de Bord de Suivi de Métriques Produit'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_product_owner',
+    category_id: 'cat_product_project',
+    name: 'Product Owner (PO)',
+    slug: 'product-owner-po',
+    description: 'Membre de l’équipe technique agile, il traduit la vision du PM en spécifications détaillées (User Stories) et gère le backlog.',
+    capabilities: ['Gestion & Ordonnancement du Backlog Produit', 'Rédaction de User Stories Détaillées & Critères d’Acceptation', 'Participation aux Rituels Agiles (Planning, Démos, Rétros)', 'Clarification Permanente des Exigences pour les Développeurs'],
+    typical_deliverables: ['Backlog Produit Nettoyé et Priorisé dans Jira/Linear', 'User Stories Complètes avec Critères d’Acceptation Gherkin', 'Plans de Sprints & Suivi de Vélocité de l’Équipe', 'Notes de Version (Release Notes) Détaillées'],
+    typical_services: ['Pilotage Opérationnel de Sprints Agiles', 'Rédaction de Spécifications Techniques et Fonctionnelles', 'Gestion et Dépollution de Backlog'],
+    industries: ['Éditeurs de Logiciels', 'Grands Comptes en Mode Produit', 'Banques & Assurances', 'Commerce Connecté'],
+    business_problems: ['User Stories mal formulées bloquant les développeurs en plein sprint', 'Backlog obèse encombré de demandes obsolètes', 'Livrables ne correspondant pas aux attentes des clients'],
+    creative_methods: ['Spécification par l’Exemple', 'Découpage Fin en Valeur Livrable Immédiate', 'Communication Quotidienne Fluide avec les Développeurs'],
+    output_types: ['Backlog Jira/Linear Structuré', 'Dossiers de User Stories Validées', 'Bilans de Fin de Sprint'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_digital_project_manager',
+    category_id: 'cat_product_project',
+    name: 'Chef de Projet Digital (Web / Mobile)',
+    slug: 'chef-projet-digital-web-mobile',
+    description: 'Planifie, budgétise et coordonne les ressources (créas, développeurs, marketing) pour livrer un projet digital défini.',
+    capabilities: ['Planification de Projet (Gantt, Chemin Critique)', 'Gestion des Budgets, Délais & Ressources Allouées', 'Coordination Interdisciplinaire (Designers, Devs, Métier)', 'Gestion des Risques & Communication avec les Parties Prenantes'],
+    typical_deliverables: ['Planning Détaillé de Projet & Jalons Clés', 'Cahier des Charges Fonctionnel & Matrice des Risques', 'Comptes-Rendus de Comités de Pilotage (Copil) & Suivi Budgétaire', 'Dossier de Recette Finale & Clôture de Projet'],
+    typical_services: ['Pilotage de Projets de Refonte de Site ou d’Application', 'Gestion de Déploiements Digitaux Complexes', 'Coordination d’Équipes Multi-Partenaires'],
+    industries: ['Agences Digitales & ESN', 'Grandes Entreprises & Collectivités', 'Commerce & Retail', 'Santé & Mutuelle'],
+    business_problems: ['Projets livrés avec des mois de retard et des dépassements budgétaires', 'Mauvaise coordination entre équipes techniques et créatives', 'Objectifs initiaux perdus de vue en cours de route'],
+    creative_methods: ['Suivi Rigoureux des Jalons', 'Anticipation Active des Blocages Opérationnels', 'Transparence Totale dans la Communication'],
+    output_types: ['Plannings Gantt Partagés', 'Matrices de Suivi des Risques', 'Comptes-Rendus de Gouvernance'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_scrum_master',
+    category_id: 'cat_product_project',
+    name: 'Scrum Master',
+    slug: 'scrum-master',
+    description: 'Garanti de l’application de la méthodologie Scrum, il aide l’équipe à s’auto-organiser et lève tous les blocages opérationnels.',
+    capabilities: ['Facilitation des Rituels Scrum (Daily, Sprint Planning, Review, Rétrospective)', 'Suppression des Obstacles (Impediment Removal) Freinant l’Équipe', 'Coaching d’Équipe vers l’Auto-Organisation & l’Amélioration Continue', 'Protection de l’Équipe contre les Interruptions Externes'],
+    typical_deliverables: ['Comptes-Rendus et Plans d’Actions de Rétrospectives', 'Tableaux de Bord de Santé d’Équipe & Métriques Agiles (Burn-down, Vélocité)', 'Matrice de Résolution des Points de Blocage', 'Ateliers d’Optimisation de l’Efficacité Opérationnelle'],
+    typical_services: ['Facilitation & Coaching d’Équipes Scrum', 'Mise en Place du Cadre Scrum dans une Organisation', 'Animation d’Ateliers de Résolution de Problèmes'],
+    industries: ['Éditeurs Logiciels & SaaS', 'DSI de Grandes Entreprises', 'Fintech & Néobanques', 'Startups en Structuration'],
+    business_problems: ['Réunions quotidiennes longues, inefficaces et démoralisantes', 'Équipes submergées d’interruptions externes non filtrées', 'Répétition des mêmes erreurs sprint après sprint sans amélioration'],
+    creative_methods: ['Rétrospectives Créatives et Participatives', 'Leadership Serviteur (Servant Leadership)', 'Amélioration Continue Incrémentale'],
+    output_types: ['Plans d’Action d’Amélioration d’Équipe', 'Graphiques de Suivi de Vélocité', 'Chartes d’Accords d’Équipe'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_agile_coach',
+    category_id: 'cat_product_project',
+    name: 'Agile Coach (Coach Agile)',
+    slug: 'agile-coach-coach-agile',
+    description: 'Accompagne l’ensemble de l’organisation dans la transition et l’adoption des pratiques et de l’état d’esprit agiles.',
+    capabilities: ['Transformation Agile d’Entreprise & Conduite du Changement', 'Déploiement de Frameworks Agiles à l’Échelle (SAFe, LeSS, Spotify Model)', 'Coaching des Dirigeants & Managers sur le Leadership Agile', 'Audit de Maturité Agile des Organisations'],
+    typical_deliverables: ['Plan de Transformation Agile Global', 'Audit de Maturité Agile avec Recommandations d’Évolution', 'Programmes de Formation & Ateliers pour le Top Management', 'Cadre Opérationnel Agile Standardisé pour l’Entreprise'],
+    typical_services: ['Accompagnement de Transformations Agiles d’Envergure', 'Coaching Individuel et Collectif des Équipes de Direction', 'Audit et Réalignement des Pratiques Agiles'],
+    industries: ['Grandes Banques & Assurances', 'Grands Groupes Industriels', 'Entreprises Télécoms', 'Secteur Public en Modernisation'],
+    business_problems: ['Agilité dévoyée appliquée comme un simple vernis méthodologique rigide', 'Résistance culturelle du management intermédiaire face au changement', 'Difficulté à faire collaborer des dizaines d’équipes agiles ensemble'],
+    creative_methods: ['Approche Systémique et Bienveillante', 'Changement Progressif par Expérimentations Pilotes', 'Valorisation de l’Autonomie des Collaborateurs'],
+    output_types: ['Feuilles de Route de Transformation Agile', 'Rapports d’Audit de Maturité Organisationnelle', 'Supports d’Ateliers de Formation Agile'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_product_operations',
+    category_id: 'cat_product_project',
+    name: 'Product Operations (ProdOps)',
+    slug: 'product-operations-prodops',
+    description: 'Rationalise les outils, centralise les données utilisateurs et optimise les processus internes des équipes produit.',
+    capabilities: ['Standardisation des Processus & Outils Produit (Product Stack)', 'Centralisation & Démocratisation des Données Utilisateurs', 'Facilitation de la Communication Inter-Équipes (Product-Sales-Support)', 'Mesure de l’Efficacité & Vélocité des Équipes Produit'],
+    typical_deliverables: ['Playbook Opérationnel Produit Partagé', 'Stack d’Outils Produit Rationalisée & Connectée', 'Système de Centralisation des Retours Clients pour les PMs', 'Tableaux de Bord de Suivi de l’Efficacité Opérationnelle'],
+    typical_services: ['Mise en Place du Pôle Product Operations', 'Audit & Optimisation des Outils Produit', 'Structuration de la Remontée des Retours Clients'],
+    industries: ['Scaleups en Hypercroissance', 'Grandes Entreprises SaaS', 'Marketplaces Multi-Produits', 'Éditeurs de Plateformes Mobiles'],
+    business_problems: ['Product Managers passant leur temps sur l’administratif plutôt que la stratégie', 'Données clients éparpillées entre le support, les ventes et les PMs', 'Incohérence des méthodes de travail entre différentes équipes produits'],
+    creative_methods: ['Automatisation des Tâches Répétitives', 'Centralisation de l’Information Produit', 'Processus Légers et Scalables'],
+    output_types: ['Product Operations Playbook', 'Cartographie des Outils & Flux de Travail', 'Rapports d’Efficacité Produit'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_vp_product',
+    category_id: 'cat_product_project',
+    name: 'Directeur de Produit (VP of Product / CPO)',
+    slug: 'directeur-produit-vp-product-cpo',
+    description: 'Pilote la stratégie de l’ensemble du portefeuille de produits de l’entreprise et encadre les PM.',
+    capabilities: ['Vision Stratégique Multi-Produits & Alignement Business', 'Recrutement, Structuration & Mentorat des Équipes Produit', 'Gouvernance des Investissements R&D & Arbitrage de Portefeuille', 'Représentation du Produit auprès du Conseil d’Administration'],
+    typical_deliverables: ['Stratégie Globale du Portefeuille Produits à 3-5 Ans', 'Organisation & Matrice de Compétences de l’Équipe Produit', 'Tableau de Bord Exécutif de Rentabilité et Adoption Globale', 'Politique d’Innovation & Lancement de Nouveaux Produits'],
+    typical_services: ['Direction Produit Exécutive / Fractionnée', 'Audit et Réorganisation Complète du Pôle Produit', 'Définition de la Stratégie Multi-Produits d’Entreprise'],
+    industries: ['Startups & Scaleups Technologiques', 'Grands Groupes Digitaux', 'Fonds de Capital-Risque', 'PME en Pivot Numérique'],
+    business_problems: ['Manque de vision unifiée conduisant à la cannibalisation entre produits', 'Difficulté à encadrer et faire grandir les Product Managers', 'Déconnexion entre la stratégie de direction et les développements réels'],
+    creative_methods: ['Stratégie de Portefeuille Inspirée', 'Culture d’Excellence et d’Empathie Client', 'Alignement Rigoureux avec la Croissance Financière'],
+    output_types: ['Document Stratégique de Portefeuille Produit', 'Plan de Recrutement & Organisation Produit', 'Tableaux de Bord Exécutifs CPO'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_release_train_engineer',
+    category_id: 'cat_product_project',
+    name: 'Release Train Engineer (RTE)',
+    slug: 'release-train-engineer-rte',
+    description: 'Coordonne et anime de grandes équipes travaillant sur le même programme selon des frameworks agiles à l’échelle (SAFE).',
+    capabilities: ['Animation des Événements PI Planning (Program Increment)', 'Gestion des Dépendances Multi-Équipes & Suppression des Risques', 'Pilotage du Train Agile (Agile Release Train - ART)', 'Amélioration Continue à l’Échelle du Programme'],
+    typical_deliverables: ['Plan Global de Program Increment (PI Plan) Validé', 'Cartographie des Dépendances & Matrice des Risques (ROAM)', 'Tableau de Bord d’Avancement du Train Agile', 'Bilan des Objectifs de Programme Réalisés (Business Value Delivered)'],
+    typical_services: ['Pilotage d’Agile Release Trains (ART) dans les Grands Groupes', 'Animation d’Événements PI Planning à Grande Échelle', 'Résolution des Dépendances Complexes Multi-Projets'],
+    industries: ['Grandes Banques & Établissements Financiers', 'Secteur Aéronautique & Défense', 'Télécommunications & Médias', 'Secteur Automobile'],
+    business_problems: ['Blocages permanents causés par des dépendances non anticipées entre 15 équipes', 'Difficulté à aligner plus de 100 ingénieurs sur les mêmes priorités trimestrielles', 'Manque de visibilité globale sur l’avancement du programme d’entreprise'],
+    creative_methods: ['Facilitation Bienveillante à Grande Échelle', 'Gestion Transparente des Risques et Blocages', 'Synchronisation Régulière des Cadences'],
+    output_types: ['Tableaux de Dépendances PI Planning', 'Matrices des Risques ROAM', 'Rapports de Livraisons de Train Agile'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+
+  // =========================================================================
+  // 🔒 CATÉGORIE 7 : Cybersécurité & Réseaux (9 Métiers)
+  // =========================================================================
+  {
+    id: 'skill_cybersecurity_consultant',
+    category_id: 'cat_cyber_security',
+    name: 'Consultant en Cybersécurité / Auditeur Sécurité',
+    slug: 'consultant-cybersecurite-auditeur-securite',
+    description: 'Évalue le niveau de sécurité des systèmes d’information des entreprises et préconise des plans d’action.',
+    capabilities: ['Audit de Sécurité des Systèmes d’Information & Normes ISO 27001', 'Analyse des Risques (EBIOS RM, NIST)', 'Recommandations & Élaboration de Politiques de Sécurité (PSSI)', 'Sensibilisation des Équipes & Prévention des Risques Humains'],
+    typical_deliverables: ['Rapport d’Audit de Sécurité avec Cartographie des Vulnérabilités', 'Plan d’Action Priorisé de Remédiation', 'Politique de Sécurité des Systèmes d’Information (PSSI)', 'Supports de Sensibilisation & Simulations de Phishing'],
+    typical_services: ['Audit Organisationnel et Technique de Cybersécurité', 'Accompagnement vers la Certification ISO 27001', 'Élaboration de PSSI et Gouvernance Cyber'],
+    industries: ['Secteur Bancaire & Assurances', 'Santé & Données Sensibles', 'Secteur Public & OIV', 'Grandes Entreprises & PME Stratégiques'],
+    business_problems: ['Systèmes d’information vulnérables aux cyberattaques et rançongiciels', 'Non-conformité vis-à-vis des normes de sécurité réglementaires', 'Manque de culture cyber des employés ouvrant la porte aux intrusions'],
+    creative_methods: ['Méthodologie d’Analyse des Risques Approfondie', 'Pragmatisme des Recommandations Priorisées', 'Pédagogie de la Sécurité'],
+    output_types: ['Rapports d’Audit de Sécurité Détaillés', 'Documents PSSI Validés', 'Plans de Traitement des Risques Cyber'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_pentester',
+    category_id: 'cat_cyber_security',
+    name: 'Pentester (Hacker Éthique / Analyste d’intrusion)',
+    slug: 'pentester-hacker-ethique-analyste-intrusion',
+    description: 'Réalise des simulations d’attaques informatiques pour identifier les vulnérabilités d’un système.',
+    capabilities: ['Tests d’Intrusion Web, Mobile, Réseau & Cloud (Black, Grey, White Box)', 'Recherche & Exploitation Éthique de Vulnérabilités (OWASP Top 10)', 'Ingénierie Sociale & Simulations d’Intrusion Physique', 'Rédaction de Preuves de Concept (PoC) & Guides de Correction'],
+    typical_deliverables: ['Rapport Technique d’Intrusion avec Preuves d’Exploitation (PoC)', 'Synthèse Managériale des Risques Immédiats', 'Guide de Remédiation Pas à Pas pour les Développeurs', 'Contre-Visite de Validation Après Correction des Failles'],
+    typical_services: ['Tests d’Intrusion Applicatifs & Systèmes', 'Audit de Sécurité Red Team', 'Validation de la Résistance aux Cyberattaques'],
+    industries: ['Fintech & Néobanques', 'E-Commerce & Passerelles de Paiement', 'Santé & Medtech', 'Infrastructures Critiques'],
+    business_problems: ['Failles critiques ignorées pouvant être exploitées par des cybercriminels', 'Fuites potentielles de données clients et sanctions associées', 'Incertitude sur la robustesse réelle des applications face aux attaques'],
+    creative_methods: ['Pensée Latérale Offensive Éthique', 'Exploitation Réaliste des Failles Combinées', 'Recommandations Directement Applicables par les Devs'],
+    output_types: ['Rapports de Pentest Détaillés', 'Preuves de Concept (PoC) Vidéos/Scripts', 'Attestations de Test d’Intrusion'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_soc_analyst',
+    category_id: 'cat_cyber_security',
+    name: 'Analyste SOC (Security Operations Center)',
+    slug: 'analyste-soc-security-operations-center',
+    description: 'Surveille en temps réel les alertes de sécurité, détecte les anomalies et traite les incidents suspects.',
+    capabilities: ['Surveillance SIEM & EDR en Temps Réel (Splunk, Sentinel, Crowdstrike)', 'Analyse des Alertes & Triage des Faux Positifs', 'Réponse Initiale aux Incidents & Isolement des Menaces', 'Création de Règles de Détection & Playbooks d’Intervention'],
+    typical_deliverables: ['Rapport de Traitement des Incidents & Alertes Traitées', 'Playbooks d’Intervention d’Urgence Documentés', 'Règles de Détection SIEM/Sigma Déployées', 'Tableaux de Bord de Surveillance et Posture de Sécurité'],
+    typical_services: ['Supervision de Sécurité 24/7 (SOC Managé)', 'Investigation et Confinement des Menaces Détectées', 'Amélioration Continue des Scénarios de Détection'],
+    industries: ['Banques & Assurances', 'Grandes Entreprises Industrielles', 'Secteur Public & Ministères', 'Hôpitaux & Santé'],
+    business_problems: ['Intrusions silencieuses non détectées pendant des semaines', 'Noyade des équipes sous des milliers de fausses alertes', 'Absence de procédure claire lors d’une attaque suspectée'],
+    creative_methods: ['Triage Analytique Rapide', 'Automatisation SOAR des Tâches Répétitives', 'Chasse Proactive aux Menaces (Threat Hunting)'],
+    output_types: ['Rapports d’Incidents Traités', 'Playbooks d’Intervention SOC', 'Règles de Corrélation SIEM'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_cloud_security_engineer',
+    category_id: 'cat_cyber_security',
+    name: 'Ingénieur Sécurité Cloud',
+    slug: 'ingenieur-securite-cloud',
+    description: 'Spécialisé dans la sécurisation des architectures et des accès hébergés sur les infrastructures Cloud.',
+    capabilities: ['Gestion des Identités & Accès Cloud (IAM, Moindre Privilège)', 'Posture de Sécurité Cloud (CSPM) & Détection des Mauvaises Configurations', 'Chiffrement des Données au Repos & en Transit (KMS, Cloud HSM)', 'Sécurisation Réseau Cloud (VPC Peering, Security Groups, WAF)'],
+    typical_deliverables: ['Audit des Configurations Cloud & Résolution des Failles IAM', 'Politiques IAM Strictes Basées sur le Moindre Privilège', 'Déploiement d’Outils CSPM & Alerting en Temps Réel', 'Architecture Réseau Cloud Cloisonnée et Sécurisée'],
+    typical_services: ['Sécurisation d’Environnements AWS, Azure, GCP', 'Remédiation des Mauvaises Configurations Cloud', 'Mise en Place de Politiques Zero-Trust dans le Cloud'],
+    industries: ['Entreprises Cloud-Native & SaaS', 'Banques & Fintech', 'E-Commerce International', 'Santé & Medtech'],
+    business_problems: ['Buckets de stockage mal configurés exposés publiquement sur Internet', 'Droits d’accès IAM trop permissifs créant des brèches majeures', 'Manque de visibilité sur les modifications d’infrastructure non autorisées'],
+    creative_methods: ['Principe du Moindre Privilège Absolu', 'Sécurité as Code Déclarative', 'Audits Automatiques Continus'],
+    output_types: ['Politiques IAM JSON Durcies', 'Rapports d’Audit CSPM', 'Templates Terraform Sécurisés'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_cryptologist',
+    category_id: 'cat_cyber_security',
+    name: 'Cryptologue / Ingénieur en Cryptographie',
+    slug: 'cryptologue-ingenieur-cryptographie',
+    description: 'Conçoit des systèmes de chiffrement pour sécuriser l’échange et le stockage de données sensibles.',
+    capabilities: ['Conception & Implémentation d’Algorithmes Cryptographiques', 'Gestion des Clés & Infrastructures PKI (Public Key Infrastructure)', 'Cryptographie Post-Quantique & Preuves à Divulgation Nulle (ZKP)', 'Sécurisation des Communications de Données Extrêmement Sensibles'],
+    typical_deliverables: ['Architecture de Chiffrement de Données Sensibles', 'Infrastructure de Gestion de Clés & Autorité de Certification (PKI)', 'Implémentation de Protocoles Cryptographiques Robustes', 'Audit Mathématique et Algorithmique de Systèmes Sécurisés'],
+    typical_services: ['Conception de Solutions Cryptographiques Dédiées', 'Migration vers des Normes Cryptographiques Post-Quantiques', 'Audit de Protocoles de Chiffrement et de Gestion de Clés'],
+    industries: ['Défense & Télécoms Sécurisées', 'Banques & Paiements Électroniques', 'Blockchain & Web3', 'Santé & Données Ultra-Confidentielles'],
+    business_problems: ['Utilisation d’algorithmes obsolètes vulnérables au décryptage', 'Mauvaise gestion des clés privées exposant l’ensemble du système', 'Menace future de l’informatique quantique sur les chiffrements actuels'],
+    creative_methods: ['Rigueur Mathématique Absolue', 'Conception Sans Compromis de Sécurité', 'Veille sur les Standards Post-Quantiques NIST'],
+    output_types: ['Spécifications Cryptographiques Détaillées', 'Code Source Implémentant des Primitives Sécurisées', 'Rapports d’Audit Mathématique'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_rssi_ciso',
+    category_id: 'cat_cyber_security',
+    name: 'Responsable de la Sécurité des Systèmes d’Information (RSSI / CISO)',
+    slug: 'responsable-securite-systemes-information-rssi-ciso',
+    description: 'Définit et pilote la politique globale de sécurité numérique de l’entreprise.',
+    capabilities: ['Stratégie Globale de Sécurité & Gouvernance des Risques Cybers', 'Alignement Réglementaire (NIS 2, DORA, RGPD)', 'Gestion de Crise Cyber & Relations avec les Autorités (ANSSI)', 'Sensibilisation du Comité de Direction & Pilotage Budgétaire Cyber'],
+    typical_deliverables: ['Politique de Sécurité des SI (PSSI) Validée par la Direction', 'Cartographie des Risques Cyber & Plan d’Investissement', 'Plan de Gestion de Crise Cyber & Procédures d’Escalade', 'Tableau de Bord Exécutif de Posture Cyber pour le Conseil d’Administration'],
+    typical_services: ['Direction de la Sécurité Informatique (RSSI Exécutif ou Partagé)', 'Mise en Conformité Réglementaire NIS 2 / DORA', 'Pilotage de la Gestion des Crises Cybers'],
+    industries: ['Grandes Banques & Assurances', 'Opérateurs de Services Essentiels (OSE)', 'Santé & Industrie Stratégique', 'Grandes Entreprises Internationales'],
+    business_problems: ['Absence de pilotage stratégique de la sécurité exposant l’entreprise aux sanctions', 'Budget de sécurité mal alloué sur des outils inadaptés', 'Panique totale et incapacité de réaction en cas de rançongiciel'],
+    creative_methods: ['Sécurité En tant que Levier de Confiance Business', 'Pragmatisme des Investissements Cyber', 'Culture de Résilience Globale'],
+    output_types: ['PSSI d’Entreprise', 'Tableaux de Bord Cyber pour le Board', 'Plans de Continuité d’Activité Sécurisés'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_sysadmin_network',
+    category_id: 'cat_cyber_security',
+    name: 'Administrateur Systèmes, Réseaux et Sécurité',
+    slug: 'administrateur-systemes-reseaux-securite',
+    description: 'Déploie, configure et maintient les infrastructures matérielles, les routeurs, les pare-feux et les droits d’accès.',
+    capabilities: ['Administration Systèmes Linux & Windows Server', 'Configuration Réseaux (VLAN, Routage, VPN, DNS, DHCP)', 'Gestion des Pare-Feux (Firewalls, UTM) & Filtrage de Flux', 'Gestion des Droits d’Accès & Annuaires Centralisés (Active Directory, LDAP)'],
+    typical_deliverables: ['Infrastructure Réseau Configurée & Documentée', 'Règles de Pare-Feu Durcies & VPN Sécurisés', 'Annuaire d’Entreprise (AD/Azure AD) Structuré et Sécurisé', 'Plan de Sauvegarde Systèmes & Procédures d’Exploitation'],
+    typical_services: ['Déploiement & Maintenance d’Infrastructures Réseau', 'Mise en Place de Pare-Feux et VPN Sécurisés', 'Administration Quotidienne des Systèmes Informatiques'],
+    industries: ['PME & Entreprises de Taille Intermédiaire', 'Établissements Scolaires & Universités', 'Secteur Public & Collectivités', 'Industrie & Sites de Production'],
+    business_problems: ['Coupures de réseau récurrentes paralysant l’activité des équipes', 'Failles dans les règles de pare-feux laissant passer des connexions suspectes', 'Comptes utilisateurs orphelins non désactivés après le départ d’employés'],
+    creative_methods: ['Segmentation Réseau Stricte', 'Automatisation des Sauvegardes et Mises à Jour', 'Documentation Exhaustive des Équipements'],
+    output_types: ['Schémas Réseau Détaillés', 'Fichiers de Configuration Équipements', 'Dossiers d’Exploitation Informatique'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_dpo',
+    category_id: 'cat_cyber_security',
+    name: 'DPO (Data Protection Officer / Délégué à la Protection des Données)',
+    slug: 'dpo-delegue-protection-donnees',
+    description: 'Contrôle la conformité de l’entreprise vis-à-vis des réglementations sur les données personnelles (RGPD).',
+    capabilities: ['Tenue du Registre des Traitements de Données Personnelles', 'Analyses d’Impact sur la Protection des Données (AIPD / PIA)', 'Gestion des Droits des Personnes (Accès, Rectification, Oubli)', 'Interface avec la CNIL & Notification des Violations de Données'],
+    typical_deliverables: ['Registre des Traitements RGPD Conforme et à Jour', 'Analyses d’Impact (AIPD) pour les Traitements à Risque', 'Politiques de Confidentialité & Mentions Légales Conformes', 'Processus Documenté de Notification en Cas de Fuite de Données'],
+    typical_services: ['Délégué à la Protection des Données (DPO Externe)', 'Mise en Conformité RGPD Complète', 'Audit des Traitements et Analyse d’Impact'],
+    industries: ['E-Commerce & Plateformes B2C', 'Santé & Données Médicales', 'Ressources Humaines & Recrutement', 'SaaS B2B & Marketing Digital'],
+    business_problems: ['Risques d’amendes financières colossales de la CNIL pour non-respect du RGPD', 'Absence de registre rendant impossible la justification de la conformité', 'Incapacité à répondre dans les délais légaux aux demandes d’exercice de droits'],
+    creative_methods: ['Privacy by Design dès la Conception des Produits', 'Sensibilisation Pragmatique des Équipes Métier', 'Traçabilité Rigoureuse des Consentements'],
+    output_types: ['Registre Officiel des Traitements', 'Dossiers d’AIPD Rédigés', 'Politiques de Confidentialité'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_forensic_analyst',
+    category_id: 'cat_cyber_security',
+    name: 'Analyste en Cyber-Enquêtes / Forensic Expert',
+    slug: 'analyste-cyber-enquetes-forensic-expert',
+    description: 'Intervient après une cyberattaque pour analyser les traces numériques, comprendre le mode opératoire et identifier les attaquants.',
+    capabilities: ['Acquisition & Préservation Légale de Preuves Numériques', 'Analyse Mémoire Vive, Disques & Journaux d’Événements (Logs)', 'Rétro-Ingénierie de Logiciels Malveillants (Malware Analysis)', 'Reconstitution Chronologique d’Attaque (Timeline Analysis)'],
+    typical_deliverables: ['Rapport d’Investigation Forensic Détaillé & Chronologie de l’Attaque', 'Preuves Numériques Scellées Conformes pour Action en Justice', 'Analyse Technique du Malware Impliqué & Indicateurs de Compromission (IoC)', 'Recommandations pour Bloquer Définitivement le Vecteur d’Attaque'],
+    typical_services: ['Investigation Post-Attaque & Réponse à Incident Critique', 'Expertise Judiciaire Numérique', 'Désinfection & Analyse de Logiciels Malveillants'],
+    industries: ['Entreprises Victimes de Ransomware', 'Cabinets d’Avocats & Justice', 'Assurances Cyber', 'Grandes Entreprises & Banques'],
+    business_problems: ['Incapacité à savoir comment les pirates se sont introduits ni quelles données ont été volées', 'Altération des preuves empêchant tout dépôt de plainte recevable', 'Risque d’une réinfection immédiate après restauration des sauvegardes'],
+    creative_methods: ['Préservation Rigoureuse de la Chaîne de Traçabilité', 'Reconstitution Précise des Moindres Traces Numériques', 'Patience et Rigueur d’Enquête'],
+    output_types: ['Rapports d’Expertise Forensic Légaux', 'Listes d’Indicateurs de Compromission (IoC)', 'Images Disques et Scellés Numériques'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+
+  // =========================================================================
+  // 💼 CATÉGORIE 8 : Stratégie, Business & Direction (9 Métiers)
+  // =========================================================================
+  {
+    id: 'skill_digital_bizdev',
+    category_id: 'cat_strategy_business',
+    name: 'Business Developer Digital (BizDev)',
+    slug: 'business-developer-digital-bizdev',
+    description: 'Identifie les opportunités de marché, prospecte et signe des contrats de vente pour des solutions digitales.',
+    capabilities: ['Prospection Commerciale B2B Ciblée & Qualification de Comptes', 'Pitch Commercial & Présentation de Solutions Numériques', 'Négociation Contractuelle & Closing de Ventes', 'Développement de Partenariats Commerciaux Stratégiques'],
+    typical_deliverables: ['Pipeline Commercial Alimenté & Suivi dans le CRM', 'Contrats Commerciaux Signés & Apports de Chiffre d’Affaires', 'Plans de Prospection et Argumentaires de Vente Dédiés', 'Rapports d’Opportunités de Marché Identifiées'],
+    typical_services: ['Chasse Commerciale et Conquête de Nouveaux Clients', 'Lancement Commercial de Nouveaux Produits Numériques', 'Développement de Partenariats B2B'],
+    industries: ['Startups SaaS & Tech', 'Agences Digitales & Conseil', 'Marketplaces B2B', 'Services aux Entreprises'],
+    business_problems: ['Excellents produits techniques qui ne se vendent pas faute de démarche commerciale', 'Pipeline de vente asséché et dépendance au bouche-à-oreille', 'Cycles de signature trop lents pénalisant la trésorerie'],
+    creative_methods: ['Prospection Multicanale Valeur-Ajoutée', 'Écoute Active des Besoins Clients', 'Persévérance et Clôture Structurée'],
+    output_types: ['Pipelines CRM Renseignés', 'Contrats de Vente Signés', 'Argumentaires Commerciaux Personnalisés'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_account_executive',
+    category_id: 'cat_strategy_business',
+    name: 'Account Executive (AE)',
+    slug: 'account-executive-ae',
+    description: 'Responsable de la négociation, de la démonstration produit et de la conclusion de la vente auprès de prospects qualifiés.',
+    capabilities: ['Démonstrations de Produits SaaS Centrées sur la Valeur', 'Méthodologies de Vente Complexe (MEDDIC, BANT, SPIN Selling)', 'Négociation Tarifaire & Traitement des Objections', 'Coordination avec les Équipes Juridiques et Techniques pour Closing'],
+    typical_deliverables: ['Démonstrations Produits Sur-Mesure à Forte Conversion', 'Propositions Commerciales Chiffrées et Devis Validés', 'Contrats de Licence SaaS Signés', 'Plan de Transition Vers l’Équipe Customer Success'],
+    typical_services: ['Prise en Charge des Rendez-Vous de Vente Qualifiés', 'Closing de Contrats SaaS Grands Comptes', 'Optimisation du Taux de Conversion Démo-to-Deal'],
+    industries: ['Logiciels d’Entreprise (Enterprise SaaS)', 'Fintech & Solutions de Paiement', 'Cyberdéfense', 'EdTech B2B'],
+    business_problems: ['Démos produits ennuyeuses axées sur la technique plutôt que les bénéfices métier', 'Deals bloqués pendant des mois au stade de négociation', 'Remises tarifaires excessives détruisant les marges'],
+    creative_methods: ['Démonstrations Storytellées', 'Qualification Chirurgicale MEDDIC', 'Gestion Rigoureuse des Parties Prenantes'],
+    output_types: ['Propositions Commerciales Validées', 'Contrats Signés', 'Dossiers de Passation Démo-Client'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_customer_success_manager',
+    category_id: 'cat_strategy_business',
+    name: 'Customer Success Manager (CSM)',
+    slug: 'customer-success-manager-csm',
+    description: 'Accompagne le client après la vente d’une solution (souvent un logiciel SaaS) pour maximiser son adoption et éviter le désabonnement.',
+    capabilities: ['Onboarding & Formation des Nouveaux Utilisateurs', 'Suivi de l’Adoption & Détection des Signaux de Risque de Churn', 'Conduite des Revues Trimestrielles d’Activité (QBR)', 'Génération d’Opportunités d’Upsell et de Cross-Sell'],
+    typical_deliverables: ['Plan d’Onboarding Client Réussi & Ateliers de Prise en Main', 'Tableau de Bord du Score de Santé Client (Health Score)', 'Revues Trimestrielles de Valeur (QBR) Présentées aux Clients', 'Stratégie de Rétention et de Réduction du Churn'],
+    typical_services: ['Accompagnement de Déploiement et Adoption Logicielle', 'Audit et Réduction du Taux d’Attrition (Churn)', 'Animation de Revues Stratégiques Clients'],
+    industries: ['Éditeurs SaaS B2B', 'Plateformes Cloud', 'Services par Abonnement', 'Solutions RH et Collaboratives'],
+    business_problems: ['Clients qui s’abonnent mais n’utilisent jamais le produit puis résilient', 'Taux de désabonnement élevé annihilant les efforts d’acquisition', 'Mécontentement client silencieux découvert trop tard lors du renouvellement'],
+    creative_methods: ['Accompagnement Proactif et Empathique', 'Mesure Continue du Health Score', 'Valorisation Régulière du Retour sur Investissement Client'],
+    output_types: ['Plans de Déploiement Validés', 'Présentations de QBR', 'Tableaux de Bord de Santé Client'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_account_manager',
+    category_id: 'cat_strategy_business',
+    name: 'Account Manager (Responsable Grand Compte)',
+    slug: 'account-manager-responsable-grand-compte',
+    description: 'Gère la relation commerciale sur le long terme avec les clients existants pour générer des ventes additionnelles (upsell).',
+    capabilities: ['Gestion Stratégique de Portefeuille Grands Comptes', 'Négociation des Renouvellements de Contrats Annuels/Pluriannuels', 'Détection des Besoins Complémentaires (Upsell / Cross-Sell)', 'Cartographie des Décideurs et Extension du Périmètre de Vente'],
+    typical_deliverables: ['Plan de Compte Stratégique Annuel par Client', 'Avenants et Contrats de Renouvellement Négociés', 'Chiffre d’Affaires Additionnel Sécurisé (Expansion Revenue)', 'Cartographie des Décideurs Clés au Sein de l’Entreprise Cliente'],
+    typical_services: ['Gestion et Développement de Portefeuilles Grands Comptes', 'Négociation de Renouvellements Contractuels Complexes', 'Stratégie d’Expansion Commerciale chez les Clients Existants'],
+    industries: ['Télécoms & Réseaux', 'Grandes ESN & Cabinets de Conseil', 'Éditeurs de Logiciels Grands Comptes', 'Médias & Publicité'],
+    business_problems: ['Relations clients réduites à une simple gestion administrative', 'Départs de clients historiques vers des concurrents plus attentifs', 'Sous-exploitation du potentiel de croissance au sein des comptes existants'],
+    creative_methods: ['Partenariat Stratégique de Confiance', 'Écoute Permanente des Évolutions Internes du Client', 'Co-construction de Projets d’Avenir'],
+    output_types: ['Plans de Compte Stratégiques', 'Contrats Cadres Signés', 'Tableaux de Suivi du Revenu d’Expansion'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_sales_ops',
+    category_id: 'cat_strategy_business',
+    name: 'Sales Ops (Sales Operations)',
+    slug: 'sales-ops-sales-operations',
+    description: 'Optimise l’organisation, les processus et les outils (CRM) des équipes commerciales pour accroître leur efficacité.',
+    capabilities: ['Administration & Automatisation du CRM (HubSpot, Salesforce)', 'Optimisation des Processus de Vente & Tunnels Commerciaux', 'Analyse des Données de Vente & Prévisions de Revenu (Forecasting)', 'Gestion des Territoires Commerciaux & Plans de Commissions'],
+    typical_deliverables: ['CRM Optimisé & Entièrement Automatisé', 'Tableaux de Bord de Performance Commerciale en Temps Réel', 'Modèle de Prévision des Ventes (Forecast) Fiabilisé', 'Guide des Processus de Vente (Sales Playbook) Partagé'],
+    typical_services: ['Audit et Restructuration de Processus Commerciaux', 'Paramétrage Avancé de CRM (Salesforce / HubSpot)', 'Mise en Place de Tableaux de Bord de Suivi des Ventes'],
+    industries: ['Scaleups Technologiques en Forte Croissance', 'Entreprises B2B avec Équipes Commerciales d’au Moins 10 Personnes', 'Services Financiers', 'Secteur Pharmaceutique'],
+    business_problems: ['Commerciaux perdant des heures à remplir manuellement des outils mal configurés', 'Données de vente incomplètes faussant les prévisions financières', 'Absence de processus clair provoquant la perte d’opportunités en cours'],
+    creative_methods: ['Simplification Maximale des Interfaces de Saisie', 'Automatisation Intelligente des Tâches Administratives', 'Rigueur des Modèles de Prévision'],
+    output_types: ['Playbook des Opérations Commerciales', 'Tableaux de Bord Salesforce/HubSpot', 'Modèles Prévisionnels de Ventes'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_digital_transformation_consultant',
+    category_id: 'cat_strategy_business',
+    name: 'Consultant en Transformation Digitale',
+    slug: 'consultant-transformation-digitale',
+    description: 'Accompagne les entreprises traditionnelles dans la refonte de leurs processus grâce aux outils numériques.',
+    capabilities: ['Audit de Maturité Digitale & Diagnostic Organisationnel', 'Refonte des Processus Métier par les Outils Numériques', 'Conduite du Changement & Formation des Collaborateurs', 'Sélection & Implémentation de Solutions Logicielles Adaptées'],
+    typical_deliverables: ['Audit de Maturité Digitale Détaillé', 'Feuille de Route de Transformation Numérique Priorisée', 'Cartographie des Nouveaux Processus Métier Digitalisés', 'Plan d’Accompagnement du Changement & Formations Équipes'],
+    typical_services: ['Accompagnement Global de Transformation Digitale', 'Digitalisation de Processus Métier Papier ou Obsolètes', 'Cadrage de Nouveaux Outils Collaboratifs et ERP'],
+    industries: ['Industrie Traditionnelle & Manufacturière', 'BTP & Construction', 'Secteur Médico-Social', 'PME Familiales en Transition Générationnelle'],
+    business_problems: ['Processus papier manuels ralentissant l’activité et générant des erreurs', 'Peur du changement et rejet des nouveaux logiciels par les salariés', 'Outils numériques disparates achetés sans cohérence globale'],
+    creative_methods: ['Pédagogie et Écoute des Collaborateurs de Terrain', 'Numérisation Progressive par Étapes Simples', 'Preuve Rapide de Valeur pour Générer l’Adhésion'],
+    output_types: ['Dossiers de Diagnostic Digital', 'Feuilles de Route de Transformation Numérique', 'Supports de Formation Collaborateurs'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_chief_digital_officer',
+    category_id: 'cat_strategy_business',
+    name: 'Chief Digital Officer (CDO) / Directeur de la Transformation Digitale',
+    slug: 'chief-digital-officer-cdo-directeur-transformation-digitale',
+    description: 'Membre de la direction chargé d’insuffler la culture et les technologies digitales dans toute l’entreprise.',
+    capabilities: ['Vision Stratégique de Transformation Numérique Globale', 'Impulsion de Nouveaux Modèles d’Affaires Digitaux', 'Acculturation Numérique du Comité Exécutif et des Salariés', 'Gouvernance des Grands Programmes de Modernisation Technologique'],
+    typical_deliverables: ['Plan Stratégique Numérique Global d’Entreprise', 'Portefeuille d’Initiatives Digitales et Budgets Associés', 'Baromètre de Maturité et Transformation Numérique Interne', 'Bilan de Création de Valeur et Nouveaux Canaux Numériques'],
+    typical_services: ['Direction de la Transformation Digitale Exécutive', 'Repositionnement Stratégique Numérique d’Entreprise', 'Impulsion de Nouveaux Relais de Croissance Digitaux'],
+    industries: ['Grands Groupes Traditionnels (Banque, Assurance, Retail)', 'Secteur de l’Énergie et des Transports', 'Santé et Pharmacie', 'Groupes Médias et Édition'],
+    business_problems: ['Modèle économique menacé d’ubérisation par des pure players agiles', 'Silos départementaux empêchant une vision client unifiée', 'Culture d’entreprise vieillissante réfractaire aux nouvelles technologies'],
+    creative_methods: ['Leadership Visionnaire et Fédérateur', 'Incubation de Projets Pilotes Innovants', 'Alignement Stratégique avec les Enjeux Financiers'],
+    output_types: ['Schéma Directeur de Transformation Numérique', 'Feuille de Route Stratégique Comex', 'Tableaux de Bord de Suivi de Transformation'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_ecommerce_manager',
+    category_id: 'cat_strategy_business',
+    name: 'E-Commerce Manager / Responsable E-Boutique',
+    slug: 'ecommerce-manager-responsable-eboutique',
+    description: 'Pilote le chiffre d’affaires d’un site marchand en orchestrant les stocks, la technique et l’animation commerciale.',
+    capabilities: ['Gestion Complète de Plateformes Marchandes (Shopify, Magento, WooCommerce)', 'Animation Commerciale & Calendrier des Ventes / Promotions', 'Optimisation du Merchandising Visuel & des Fiches Produits', 'Coordination Logistique, Stocks & Service Client en Ligne'],
+    typical_deliverables: ['Plan d’Animation Commerciale Annuel & Calendrier Promo', 'Optimisation Continue des Taux de Conversion du Site Marchand', 'Tableaux de Bord Quotidiens des Ventes, Paniers Moyens & Marges', 'Gestion des Flux Produits, Stocks & Synchronisation Logistique'],
+    typical_services: ['Pilotage Opérationnel de Sites E-Commerce', 'Optimisation du Chiffre d’Affaires et du Taux de Conversion', 'Lancement de Boutiques en Ligne Clé en Main'],
+    industries: ['Marques D2C & Mode', 'Grande Distribution & Retail', 'Beauté & Cosmétiques', 'Équipement de la Maison & Électronique'],
+    business_problems: ['Taux d’abandon de panier prohibitif sur le site marchand', 'Ruptures de stock ou surstocks causés par une mauvaise synchronisation', 'Ventes stagnantes malgré un trafic de visiteurs élevé'],
+    creative_methods: ['Merchandising Orienté Conversion', 'Offres Promotionnelles Ciblées et Rythmées', 'Optimisation Sans Faille du Processus de Commande'],
+    output_types: ['Boutiques E-Commerce Opérationnelles', 'Calendriers d’Animation Commerciale', 'Rapports Financiers et de Rentabilité E-Commerce'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_coo_digital',
+    category_id: 'cat_strategy_business',
+    name: 'Directeur Général du Digital / Chief Operating Officer (COO) Digital',
+    slug: 'directeur-general-digital-coo-digital',
+    description: 'Pilote l’exécution opérationnelle globale d’une entreprise nativement numérique (Pure Player).',
+    capabilities: ['Exécution Stratégique & Alignement des Opérations Digitales', 'Optimisation des Processus Internes & Efficacité Opérationnelle', 'Gestion des Ressources Humaines, Financières et Technologiques', 'Mise à l’Échelle (Scaling) des Opérations en Phase d’Hypercroissance'],
+    typical_deliverables: ['Plan Opérationnel d’Entreprise & Tableaux de Bord de Performance', 'Cadre d’Objectifs et Résultats Clés (OKR) pour Tous les Départements', 'Optimisation des Coûts d’Exploitation et Marge Opérationnelle', 'Plan de Continuité des Opérations & Scaling'],
+    typical_services: ['Direction des Opérations pour Entreprises Numériques', 'Structuration Opérationnelle de Scaleups', 'Optimisation des Processus d’Entreprises Pure Player'],
+    industries: ['Pure Players & Marketplaces en Ligne', 'Scaleups SaaS B2B / B2C', 'Plateformes Fintech', 'Groupes Médias Numériques'],
+    business_problems: ['Chaos opérationnel lors du passage à l’échelle (crise de croissance)', 'Incapacité à tenir les délais et la qualité lors de l’accélération', 'Manque de rentabilité opérationnelle malgré un chiffre d’affaires en hausse'],
+    creative_methods: ['Exécution Rigoureuse et Déterminée', 'Standardisation des Bonnes Pratiques', 'Culture d’Excellence Opérationnelle'],
+    output_types: ['Plans Opérationnels Annuels', 'Cadres d’OKR Déployés', 'Rapports d’Efficacité Opérationnelle Globale'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+
+  // =========================================================================
+  // 🎓 CATÉGORIE 9 : Autres métiers transverses (Ressources Humaines & Juridique) (3 Métiers)
+  // =========================================================================
+  {
+    id: 'skill_tech_recruiter',
+    category_id: 'cat_transverse_hr_legal',
+    name: 'Tech Recruiter / Chasseur de têtes IT',
+    slug: 'tech-recruiter-chasseur-tetes-it',
+    description: 'Spécialiste des ressources humaines dédié au recrutement des profils pénuriques du digital (Devs, Data, Sécurité).',
+    capabilities: ['Sourcing Ciblé de Profils Pénuriques (LinkedIn Recruiter, GitHub)', 'Compréhension Approfondie des Stacks Techniques & Métiers Numériques', 'Évaluation des Compétences Techniques & Adéquation Culturelle', 'Négociation Salariale & Accompagnement jusqu’au Closing des Candidats'],
+    typical_deliverables: ['Pipelines de Candidats Qualifiés & Disponibles', 'Fiches d’Évaluation des Candidats et Grilles d’Entretiens', 'Stratégie de Marque Employeur Spécifique à la Tech', 'Rapports sur les Tendances Salariales et Rareté des Profils'],
+    typical_services: ['Chasse de Têtes de Profils Rares (Devs, Data Scientists, C-Level Tech)', 'Audit et Optimisation du Processus de Recrutement Technique', 'Conseil en Rémunération et Marque Employeur IT'],
+    industries: ['Startups & Scaleups Technologiques', 'ESN & Cabinets de Recrutement', 'Grandes Entreprises en Recrutement Massif IT', 'Fonds d’Investissement pour Leurs Participations'],
+    business_problems: ['Postes d’ingénieurs vacants pendant des mois bloquant les projets stratégiques', 'Taux de refus élevé des offres d’embauche par les candidats convoités', 'Manque de compréhension technique des recruteurs généralistes effrayant les développeurs'],
+    creative_methods: ['Approche Ultra-Personnalisée et Respectueuse des Développeurs', 'Transparence Totale sur le Projet et la Stack', 'Processus de Recrutement Rapide et Sans Friction'],
+    output_types: ['Shortlists de Candidats Sélectionnés', 'Rapports d’Entretiens d’Évaluation', 'Grilles Salariales du Marché Tech'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_it_lawyer',
+    category_id: 'cat_transverse_hr_legal',
+    name: 'Avocat en Droit du Numérique / Juriste IT',
+    slug: 'avocat-droit-numerique-juriste-it',
+    description: 'Spécialisé dans la propriété intellectuelle sur le web, la rédaction des CGV/CGU, les contrats de logiciels et les litiges numériques.',
+    capabilities: ['Rédaction & Négociation de Contrats Informatiques (SaaS, Licence, Maintenance)', 'Protection de la Propriété Intellectuelle Logicielle & Dépôt de Marques', 'Rédaction de Conditions Générales (CGU, CGV, Politiques de Cookies)', 'Gestion des Litiges Numériques, Contrefaçons et Cyberfraudes'],
+    typical_deliverables: ['Contrats Cadres SaaS & Licences Logicielles Blindés', 'Conditions Générales d’Utilisation et de Vente (CGU/CGV) Conformes', 'Dossier de Dépôt et Protection de Propriété Intellectuelle (INPI)', 'Stratégie Juridique de Résolution de Litiges Numériques'],
+    typical_services: ['Rédaction et Révision de Contrats Informatiques et SaaS', 'Audit Juridique de Sites Web et Applications', 'Protection des Actifs Immatériels et Droit d’Auteur Numérique'],
+    industries: ['Éditeurs de Logiciels & Plateformes SaaS', 'Marketplaces & E-Commerce', 'Startups Numériques en Levée de Fonds', 'Agences de Création et Web'],
+    business_problems: ['Contrats mal ficelés exposant l’entreprise à des pénalités financières massives', 'Vol de code source ou copie illégale d’une plateforme sans recours possible', 'CGU non conformes provoquant des litiges avec les utilisateurs'],
+    creative_methods: ['Sécurisation Juridique Sans Bloquer la Vente Business', 'Clarté Rédactionnelle Évitant les Ambiguïtés', 'Veille Active sur la Jurisprudence Numérique'],
+    output_types: ['Contrats SaaS et Licences Validés', 'CGU/CGV Impeccables', 'Avis Juridiques et Stratégies de Protection PI'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
+  },
+  {
+    id: 'skill_chief_happiness_officer',
+    category_id: 'cat_transverse_hr_legal',
+    name: 'Chief Happiness Officer (CHO) / Workplace Manager',
+    slug: 'chief-happiness-officer-cho-workplace-manager',
+    description: 'Gère la culture d’entreprise, l’environnement de travail et le bien-être des équipes dans la tech.',
+    capabilities: ['Animation de la Culture d’Entreprise & Rituels d’Équipe', 'Organisation d’Événements Internes, Séminaires & Team Buildings', 'Optimisation de l’Environnement de Travail (Bureaux & Télétravail)', 'Écoute Active, Prévention des Risques Psychosociaux & Qualité de Vie au Travail (QVT)'],
+    typical_deliverables: ['Programme d’Événements Internes & Cohésion d’Équipe', 'Baromètre Périodique de Satisfaction et Bien-Être des Collaborateurs', 'Plan d’Optimisation des Espaces de Travail et Outils Collaboratifs', 'Processus d’Onboarding Humain et d’Accueil des Nouveaux Arrivants'],
+    typical_services: ['Structuration de la Culture d’Entreprise dans la Tech', 'Organisation d’Événements et Séminaires d’Équipe', 'Diagnostic et Amélioration de la Qualité de Vie au Travail'],
+    industries: ['Entreprises Tech & Startups', 'Organisations en Télétravail Partiel ou Total (Full Remote)', 'Agences de Conseil & ESN', 'Grandes Entreprises Innovantes'],
+    business_problems: ['Turnover élevé et désengagement silencieux des employés (quiet quitting)', 'Sentiment d’isolement des collaborateurs travaillant à distance', 'Ambiance de travail dégradée nuisant à la productivité globale'],
+    creative_methods: ['Création de Moments de Partage Authentiques', 'Attention Sincère Portée aux Besoins Réels des Équipes', 'Culture Positive et Inclusive'],
+    output_types: ['Plans d’Action QVT', 'Baromètres de Climat Social', 'Guides de Culture d’Entreprise et Onboarding'],
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z'
   }
 ];

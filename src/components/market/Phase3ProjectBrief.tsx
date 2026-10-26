@@ -17,9 +17,7 @@ import {
   Download,
   Share2,
   ShieldCheck,
-  CreditCard,
-  Users,
-  Target
+  Users
 } from 'lucide-react';
 
 export const Phase3ProjectBrief: React.FC = () => {
@@ -107,7 +105,7 @@ export const Phase3ProjectBrief: React.FC = () => {
           <div>
             <div className="flex items-center space-x-2 text-xs text-[#2563EB] uppercase tracking-widest mb-1.5 font-black">
               <OfficialCertificationBadge size="xs" />
-              <span>{t('p3_header_tag', "ÉTAPE 03 / 03 — BRIEF CRÉATIF & PAIEMENT")}</span>
+              <span>{t('p3_header_tag', "ÉTAPE 03 / 05 — CAHIER DES CHARGES & LIVRABLES DÉTAILLÉS")}</span>
             </div>
             <h1 className="text-3xl lg:text-4xl font-display font-black text-[#0F172A] uppercase tracking-tighter leading-none">
               {projectBrief.title}
@@ -173,21 +171,6 @@ export const Phase3ProjectBrief: React.FC = () => {
               ${projectBrief.estimated_rate_per_hour}/{isFr ? "heure" : "hour"} • {projectBrief.total_estimated_hours} {isFr ? "Heures Prévues" : "Estimated Hours"}
             </p>
           </div>
-        </div>
-
-        {/* Utilité Directe pour le Client (ROI & Bénéfices Entreprise) */}
-        <div className="mt-4 bg-[#1E3A8A] border-2 border-[#3B82F6] p-4 text-xs space-y-1.5 shadow-sm text-white">
-          <div className="flex items-center space-x-2">
-            <Target className="w-4 h-4 text-white shrink-0" />
-            <span className="text-[11px] text-white uppercase font-black tracking-wider">
-              {isFr ? "Utilité Directe pour le Client (ROI & Valeur Opérationnelle)" : "Direct Client Utility (ROI & Operational Value)"}
-            </span>
-          </div>
-          <p className="text-white font-medium pl-6 leading-relaxed font-sans text-xs">
-            {projectBrief.client_utility || selectedOpportunity?.client_utility || (isFr
-              ? `Ce brief fournit à ${selectedCompany?.name || "l'entreprise"} une solution opérationnelle clé en main qui élimine le goulot "${projectBrief.problem_statement}", génère des gains de productivité mesurables et garantit un retour sur investissement rapide.`
-              : `This brief provides ${selectedCompany?.name || "the enterprise"} with a turnkey operational solution that resolves "${projectBrief.problem_statement}", unlocks measurable productivity gains, and ensures rapid return on investment.`)}
-          </p>
         </div>
       </div>
 
@@ -298,20 +281,17 @@ export const Phase3ProjectBrief: React.FC = () => {
         {/* CTA Proceed to Phase 4 (Post Studio) */}
         <div className="pt-4 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-xs text-[#64748B]">
-            {isFr ? "Étape 03/03 : téléchargez le brief créatif, puis réclamez votre paiement avant de commencer la mission." : "Step 03/03: download the creative brief, then claim your payment before starting the mission."}
+            {isFr ? "Étape suivante : Génération des 3 angles de publication X et prévisualisation officielle." : "Next step: Generation of 3 X publication angles and official preview."}
           </div>
 
-          <a
-            id="btn-claim-payment-before-work"
-            href="https://monetic.ai.studio/?mode=app&claim1000=certipay-monetic-5000000-permanent-v1"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full sm:w-auto px-8 py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-xs uppercase tracking-wider shadow-sm flex items-center justify-center space-x-2 transition-all"
+          <button
+            id="btn-proceed-to-phase4"
+            onClick={() => setMarketPhase(4)}
+            className="w-full sm:w-auto px-8 py-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black text-xs uppercase tracking-wider shadow-sm flex items-center justify-center space-x-2 transition-all cursor-pointer"
           >
-            <CreditCard className="w-4 h-4" />
-            <span>{isFr ? '3. SE FAIRE PAYER AVANT DE COMMENCER' : '3. GET PAID BEFORE STARTING'}</span>
+            <span>{t('p3_proceed_post_studio', 'PASSER AU POST STUDIO X (ÉTAPE 04)')}</span>
             <ArrowRight className="w-4 h-4" />
-          </a>
+          </button>
         </div>
       </div>
     </div>

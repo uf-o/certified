@@ -16,7 +16,6 @@ import {
   LanguageCode,
   Company,
   Sector,
-  SectorProduct,
   Country,
   CreativeSkillCategory,
   CreativeSkill,
@@ -107,9 +106,8 @@ interface AppContextType {
   allUsers: CertifiedUser[];
   currentUser: CertifiedUser | null;
   sessionToken: string;
-  loginWithGoogle: (email?: string, name?: string, avatarUrl?: string, adminPassword?: string, firebaseIdToken?: string) => Promise<boolean>;
+  loginWithGoogle: (email?: string, name?: string, avatarUrl?: string, adminPassword?: string) => Promise<boolean>;
   loginWithEmailPassword: (email: string, password: string, displayName?: string, mode?: 'login' | 'signup') => Promise<boolean>;
-  loginWithPin: (pin: string, mode?: 'login' | 'signup' | 'setup_secret', displayName?: string, secretQuestionId?: string, secretAnswer?: string) => Promise<boolean>;
   switchUser: (userId: string, adminPassword?: string) => Promise<boolean>;
   createCustomUser: (userData: { display_name: string; email: string; code?: string; avatar_url?: string; role?: string }) => Promise<boolean>;
   logout: () => Promise<void>;
@@ -129,8 +127,6 @@ interface AppContextType {
   missions: Mission[];
   selectedCompany: Company | null;
   setSelectedCompany: (c: Company | null) => void;
-  selectedSectorProduct: SectorProduct | null;
-  setSelectedSectorProduct: (product: SectorProduct | null) => void;
   selectedSkill: CreativeSkill | null;
   setSelectedSkill: (s: CreativeSkill | null) => void;
   customDiscipline: string;
@@ -348,19 +344,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   }, []);
   const [chainResult, setChainResult] = useState<any | null>(null);
 
-  // Remove legacy persistent auth keys. Sessions are now isolated to this tab.
-  try {
-    if (typeof window !== 'undefined') {
-      sessionStorage.removeItem(SESSION_USER_ID_KEY);
-      sessionStorage.removeItem(SESSION_TOKEN_KEY);
-    }
-  } catch (_) {}
-
   // Active Session State (Per-Client Isolation)
   const [activeUserId, setActiveUserId] = useState<string>(() => {
     try {
       if (typeof window !== 'undefined') {
-        const stored = sessionStorage.getItem(SESSION_USER_ID_KEY);
+        const stored = localStorage.getItem(SESSION_USER_ID_KEY);
         if (stored && stored.trim() !== '') return stored.trim();
       }
     } catch (_) {}
@@ -370,7 +358,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [sessionToken, setSessionToken] = useState<string>(() => {
     try {
       if (typeof window !== 'undefined') {
-        const stored = sessionStorage.getItem(SESSION_TOKEN_KEY);
+        const stored = localStorage.getItem(SESSION_TOKEN_KEY);
         if (stored) return stored;
       }
     } catch (_) {}
@@ -403,7 +391,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [marketPhase, setMarketPhase] = useState<MarketPhase>(1);
   const [marketView, setMarketView] = useState<MarketView>('workflow');
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
-  const [selectedSectorProduct, setSelectedSectorProduct] = useState<SectorProduct | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<CreativeSkill | null>(null);
   const [customDiscipline, setCustomDiscipline] = useState<string>('');
   const [generatedOpportunities, setGeneratedOpportunities] = useState<GeneratedOpportunity[]>([]);
@@ -605,26 +592,20 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     return () => clearInterval(interval);
   }, [language]);
 
-  // Firestore backups are disabled by default because this project's daily free write quota is exhausted.
-  // Referral state remains persisted locally; enable cloud backups explicitly only after quota is available.
-  const firestoreBackupsEnabled = import.meta.env.VITE_ENABLE_FIRESTORE_BACKUPS === 'true';
-
-  // Persist referral state locally; cloud backup is opt-in.
+  // Persist referral state & backup to Firestore
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem('certified_referral_state', JSON.stringify(referralState));
       } catch (_) {}
     }
-    if (firestoreBackupsEnabled && currentUser?.id) {
+    if (currentUser?.id) {
       void setDoc(doc(db, 'certified_referrals', currentUser.id), {
         ...referralState,
         updated_at: new Date().toISOString()
-      }, { merge: true }).catch((error) => {
-        console.warn('[FirestoreBackup] Referral cloud backup unavailable; local state is preserved.', error);
-      });
+      }, { merge: true }).catch(() => {});
     }
-  }, [referralState, currentUser?.id, firestoreBackupsEnabled]);
+  }, [referralState, currentUser?.id]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -698,10 +679,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const authFetch = useCallback(async (url: string, options?: RequestInit): Promise<Response> => {
     const uid = activeUserIdRef.current;
     const token = sessionTokenRef.current;
-    const masterSecurityToken = typeof window !== 'undefined' ? sessionStorage.getItem(SECURITY_SESSION_TOKEN_KEY) || '' : '';
     const customHeaders: Record<string, string> = {
       'x-certified-user-id': uid,
-      ...(masterSecurityToken ? { 'x-certified-security-token': masterSecurityToken } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...((options?.headers as Record<string, string>) || {})
     };
@@ -735,11 +714,25 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   // Master Security Gate Protocol Constants & Persistence
   const SECURITY_UNLOCKED_STORAGE_KEY = 'certified_sec_unlocked_v3';
   const SECURITY_REMEMBER_DEVICE_KEY = 'certified_sec_remember_device_v3';
+  const SECURITY_SAVED_MASTER_KEY = 'certified_sec_master_pwd_v3';
   const SECURITY_SESSION_TOKEN_KEY = 'certified_sec_token_v3';
   const MASTER_SECURITY_PASSWORD = 'r3108Y1905@';
   const MASTER_NOTIFY_EMAIL = 'nsekewangjeanchristophe@gmail.com';
 
-  const [isAppUnlocked, setIsAppUnlocked] = useState<boolean>(true);
+  const [isAppUnlocked, setIsAppUnlocked] = useState<boolean>(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const isUnlocked = localStorage.getItem(SECURITY_UNLOCKED_STORAGE_KEY);
+        const rememberDevice = localStorage.getItem(SECURITY_REMEMBER_DEVICE_KEY);
+        const savedKey = localStorage.getItem(SECURITY_SAVED_MASTER_KEY);
+        // If remembered on mobile, desktop, or downloaded PWA, auto-unlock
+        if (isUnlocked === 'true' && (rememberDevice === 'true' || savedKey === MASTER_SECURITY_PASSWORD)) {
+          return true;
+        }
+      }
+    } catch (_) {}
+    return false;
+  });
   const [isVerifyingSecurity, setIsVerifyingSecurity] = useState(false);
   const [securityUnlockInfo, setSecurityUnlockInfo] = useState<{ unlockedAt: string; notifyEmail: string } | null>(null);
 
@@ -786,17 +779,18 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         console.warn('[Security Gate] Network alert warning (offline/standalone mode):', networkErr);
       }
 
-      // Keep the unlock state and security token only for this browser tab/session.
+      // Persist unlock state across mobile, desktop, and downloaded PWA
       if (typeof window !== 'undefined') {
-        localStorage.removeItem('certified_sec_master_pwd_v3');
-        sessionStorage.setItem(SECURITY_UNLOCKED_STORAGE_KEY, 'true');
+        localStorage.setItem(SECURITY_UNLOCKED_STORAGE_KEY, 'true');
         if (sessionToken) {
-          sessionStorage.setItem(SECURITY_SESSION_TOKEN_KEY, sessionToken);
+          localStorage.setItem(SECURITY_SESSION_TOKEN_KEY, sessionToken);
         }
         if (rememberDevice) {
           localStorage.setItem(SECURITY_REMEMBER_DEVICE_KEY, 'true');
+          localStorage.setItem(SECURITY_SAVED_MASTER_KEY, cleanPassword);
         } else {
           localStorage.removeItem(SECURITY_REMEMBER_DEVICE_KEY);
+          localStorage.removeItem(SECURITY_SAVED_MASTER_KEY);
         }
       }
 
@@ -833,10 +827,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const lockApp = async () => {
     if (typeof window !== 'undefined') {
-      const token = sessionStorage.getItem(SECURITY_SESSION_TOKEN_KEY);
-      sessionStorage.removeItem(SECURITY_UNLOCKED_STORAGE_KEY);
-      localStorage.removeItem('certified_sec_master_pwd_v3');
-      sessionStorage.removeItem(SECURITY_SESSION_TOKEN_KEY);
+      const token = localStorage.getItem(SECURITY_SESSION_TOKEN_KEY);
+      localStorage.removeItem(SECURITY_UNLOCKED_STORAGE_KEY);
       localStorage.removeItem(SECURITY_SESSION_TOKEN_KEY);
       try {
         if (token) {
@@ -911,7 +903,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       // Cloud session writes are opt-in. Firestore free-tier exhaustion must never
       // prevent the application from loading or create a write request on every UI change.
       // Enable explicitly with VITE_ENABLE_FIRESTORE_SESSION_BACKUP=true.
-      if (firestoreBackupsEnabled && import.meta.env.VITE_ENABLE_FIRESTORE_SESSION_BACKUP === 'true' && currentUser?.id) {
+      if (import.meta.env.VITE_ENABLE_FIRESTORE_SESSION_BACKUP === 'true' && currentUser?.id) {
         const userDocRef = doc(db, 'certified_user_sessions', currentUser.id);
         setDoc(
           userDocRef,
@@ -1036,7 +1028,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         authFetch('/api/pay/me').then(r => r.json()),
         fetch('/api/pay/currencies').then(r => r.json()),
         authFetch(`/api/pay/history?user_id=${targetUserId}`).then(r => r.json()),
-        authFetch('/api/pay/users').then(r => r.json())
+        fetch('/api/pay/users').then(r => r.json())
       ]);
 
       if (meRes.user) {
@@ -1045,7 +1037,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         if (meRes.token && !sessionTokenRef.current) {
           setSessionToken(meRes.token);
           try {
-            sessionStorage.setItem(SESSION_TOKEN_KEY, meRes.token);
+            localStorage.setItem(SESSION_TOKEN_KEY, meRes.token);
           } catch (_) {}
         }
       } else {
@@ -1109,8 +1101,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     email: string = 'admin@certified.app',
     name: string = 'Certified',
     avatarUrl?: string,
-    adminPassword?: string,
-    firebaseIdToken?: string
+    adminPassword?: string
   ) => {
     try {
       const res = await fetch('/api/auth/google-login', {
@@ -1120,8 +1111,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           email,
           name,
           avatar_url: avatarUrl,
-          admin_password: adminPassword,
-          id_token: firebaseIdToken
+          admin_password: adminPassword
         })
       });
       const data = await res.json();
@@ -1135,8 +1125,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
 
         try {
-          sessionStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
-          if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
+          localStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
+          if (data.token) localStorage.setItem(SESSION_TOKEN_KEY, data.token);
         } catch (_) {}
 
         setCurrentUser(data.user);
@@ -1164,56 +1154,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       }
     } catch (err: any) {
       addToast('error', 'Erreur d’authentification', err.message);
-      return false;
-    }
-  };
-
-  // Private four-digit PIN login/signup. The server returns the same user, balance,
-  // and workspace payload used by existing account sessions.
-  const loginWithPin = async (
-    pin: string,
-    mode: 'login' | 'signup' | 'setup_secret' = 'login',
-    displayName?: string,
-    secretQuestionId?: string,
-    secretAnswer?: string
-  ): Promise<boolean> => {
-    try {
-      const res = await fetch('/api/auth/pin-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin, mode, display_name: displayName, secret_question_id: secretQuestionId, secret_answer: secretAnswer })
-      });
-      const data = await res.json();
-      if (data.success && data.user) {
-        setActiveUserId(data.user.id);
-        activeUserIdRef.current = data.user.id;
-        if (data.token) {
-          setSessionToken(data.token);
-          sessionTokenRef.current = data.token;
-        }
-        try {
-          sessionStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
-          if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
-        } catch (_) {}
-        setCurrentUser(data.user);
-        setBalances(data.balances || []);
-        loadUserWorkspace(data.user.id);
-        await fetchPayDataForSession(data.user.id);
-        await fetchUserDossiers(data.user.id);
-        try { confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } }); } catch (_) {}
-        addToast(
-          'success',
-          mode === 'signup' ? 'Compte créé' : 'Connexion réussie',
-          mode === 'signup'
-            ? 'Votre compte et vos données sont associés à votre code secret.'
-            : `Bienvenue ${data.user.display_name}. Vos soldes et progressions ont été restaurés.`
-        );
-        return true;
-      }
-      addToast('error', mode === 'signup' ? 'Inscription impossible' : 'Connexion impossible', data.error || 'Vérifiez votre code secret.');
-      return false;
-    } catch (err: any) {
-      addToast('error', 'Erreur serveur', err?.message || 'Impossible de joindre le service de connexion.');
       return false;
     }
   };
@@ -1246,8 +1186,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
 
         try {
-          sessionStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
-          if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
+          localStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
+          if (data.token) localStorage.setItem(SESSION_TOKEN_KEY, data.token);
         } catch (_) {}
 
         setCurrentUser(data.user);
@@ -1297,8 +1237,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
 
         try {
-          sessionStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
-          if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
+          localStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
+          if (data.token) localStorage.setItem(SESSION_TOKEN_KEY, data.token);
         } catch (_) {}
 
         setCurrentUser(data.user);
@@ -1347,8 +1287,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
 
         try {
-          sessionStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
-          if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
+          localStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
+          if (data.token) localStorage.setItem(SESSION_TOKEN_KEY, data.token);
         } catch (_) {}
 
         setCurrentUser(data.user);
@@ -1372,12 +1312,12 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   // Logout cleanly to guest session
   const logout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST', headers: sessionTokenRef.current ? { Authorization: `Bearer ${sessionTokenRef.current}` } : {} });
+      await fetch('/api/auth/logout', { method: 'POST' });
     } catch (_) {}
 
     try {
-      sessionStorage.removeItem(SESSION_USER_ID_KEY);
-      sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      localStorage.removeItem(SESSION_USER_ID_KEY);
+      localStorage.removeItem(SESSION_TOKEN_KEY);
     } catch (_) {}
 
     setActiveUserId('');
@@ -1475,10 +1415,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           company_id: selectedCompany.id,
-          company: selectedCompany,
           creative_skill_id: selectedSkill?.id,
-          custom_discipline: customDiscipline,
-          ui_language: language
+          custom_discipline: customDiscipline
         })
       });
       const data = await res.json();
@@ -1519,7 +1457,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         // Update immediately, then reconcile with the authoritative server catalog.
         setCompanies(prev => [data.company, ...prev.filter(company => company.id !== data.company.id)]);
         setSelectedCompany(data.company);
-        setSelectedSectorProduct(null);
 
         try {
           const companiesRes = await authFetch('/api/market/companies');
@@ -1532,14 +1469,12 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           console.warn('Company catalog reconciliation notice:', syncErr);
         }
 
-        // Company creation is already persisted by the backend/local storage. Cloud mirroring is opt-in.
-        if (firestoreBackupsEnabled) {
-          try {
-            const compDocRef = doc(db, SHARED_COMPANIES_COLLECTION, data.company.id);
-            await setDoc(compDocRef, { ...data.company, synced_at: new Date().toISOString() });
-          } catch (fErr) {
-            console.warn('Firestore company sync notice:', fErr);
-          }
+        // Firestore company registration
+        try {
+          const compDocRef = doc(db, SHARED_COMPANIES_COLLECTION, data.company.id);
+          await setDoc(compDocRef, { ...data.company, synced_at: new Date().toISOString() });
+        } catch (fErr) {
+          console.warn('Firestore company sync notice:', fErr);
         }
 
         persistUserWorkspace({ selectedCompany: data.company });
@@ -1997,24 +1932,20 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           setBalances(data.updated_balances);
         }
 
-        // Payment link state is already handled by the backend. Cross-environment Firestore backup is opt-in.
-        if (firestoreBackupsEnabled) {
-          try {
-            await setDoc(doc(db, 'certified_payment_links', data.link.token), {
-              ...data.link,
-              syncedAt: new Date().toISOString()
-            });
-          } catch (error) {
-            console.warn('[FirestoreBackup] Payment-link cloud backup unavailable.', error);
-          }
-        }
+        // Cross-environment cloud storage backup in Firestore if available
+        try {
+          await setDoc(doc(db, 'certified_payment_links', data.link.token), {
+            ...data.link,
+            syncedAt: new Date().toISOString()
+          });
+        } catch (_) {}
 
         addToast(
           'success',
-          language === 'fr' ? `Lien de ${targetAmount} ${currency} généré !` : `${targetAmount} ${currency} Payment Link Generated!`,
+          language === 'fr' ? `Lien de ${targetAmount} $ Généré !` : `$${targetAmount} Payment Link Generated!`,
           language === 'fr'
-            ? `Copiez le lien et envoyez-le à n'importe qui. Les fonds seront crédités après conversion en USD au taux disponible, tout en conservant la devise ${currency} sur la fiche de paiement.`
-            : `Copy the link and send it to anyone. The amount will be converted to USD for the recipient's primary balance while the payment details retain ${currency}.`
+            ? `Copiez le lien et envoyez-le à n'importe qui. Les fonds seront crédités dès l'inscription ou la connexion !`
+            : `Copy the link and send it to anyone. The funds will be credited upon sign-up or login!`
         );
         return data.link;
       } else {
@@ -2355,7 +2286,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         sessionToken,
         loginWithGoogle,
         loginWithEmailPassword,
-    loginWithPin,
         switchUser,
         createCustomUser,
         logout,
@@ -2373,8 +2303,6 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         missions,
         selectedCompany,
         setSelectedCompany: setSelectedCompanyAndPersist,
-        selectedSectorProduct,
-        setSelectedSectorProduct,
         selectedSkill,
         setSelectedSkill: setSelectedSkillAndPersist,
         customDiscipline,

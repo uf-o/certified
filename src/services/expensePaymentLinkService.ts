@@ -6,7 +6,7 @@ export const getExpensePaymentLinkUrl = (code: string): string => {
   if (typeof window !== 'undefined') {
     return `${window.location.origin}/?validateExpense=${encodeURIComponent(code)}`;
   }
-  return `https://certified.ai.studio/?validateExpense=${encodeURIComponent(code)}`;
+  return `https://certified.app/?validateExpense=${encodeURIComponent(code)}`;
 };
 
 // Generate a certified expense payment link for project operational expenditure

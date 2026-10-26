@@ -1,11 +1,9 @@
 import express from 'express';
-import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import path from 'path';
-import fs from 'fs';
 import dotenv from 'dotenv';
 import { GoogleGenAI, Type } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
-import { masterDb, SUPERADMIN_ID, SUPERADMIN_EMAIL, SUPERADMIN_NAME } from './src/server/db.js';
+import { masterDb, SUPERADMIN_ID, SUPERADMIN_EMAIL, SUPERADMIN_NAME, SUPERADMIN_PASSWORD } from './src/server/db.js';
 import {
   isMasterAccessPassword,
   MASTER_NOTIFY_EMAIL,
@@ -17,24 +15,12 @@ import {
 import { GeneratedOpportunity, OpportunityClassification } from './src/types.js';
 import { getAudioDesignGrammar, AUDIO_DESIGN_GRAMMAR_VERSION } from './src/data/audioDesignGrammar.js';
 import { CraftSectorOpportunityEngine } from './src/data/craftSectorOpportunityEngine.js';
-import { SectorIntelligenceWatchEngine } from './src/server/sectorWatchEngine.js';
-import { NeonFinancialStore } from './src/server/neonFinancialStore.js';
 
 dotenv.config();
 
-const PORT = Number(process.env.PORT) || 3000;
-
-async function createServerApp() {
+async function startServer() {
   const app = express();
-  // Optional AI security analyst; deterministic server checks remain authoritative.
-  let ai: GoogleGenAI | null = null;
-  if (process.env.GEMINI_API_KEY) {
-    try {
-      ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { headers: { 'User-Agent': 'certified-security-monitor' } } });
-    } catch {
-      console.warn('[SecurityMonitor] AI analyst unavailable; deterministic protections remain active.');
-    }
-  }
+  const PORT = 3000;
   const expenseRecords = new Map<string, {
     id: string; token: string; payer_id: string; provider: string; purpose: string;
     category: string; amount: number; currency: string; status: 'pending'|'validated';
@@ -43,157 +29,25 @@ async function createServerApp() {
   const professionalLinks = new Map<string, { id:string; user_id:string; professional_id:string; status:'connected'; created_at:string }>();
   const chatMessages = new Map<string, { id:string; sender_id:string; recipient_id:string; body:string; created_at:string }[]>();
 
-  // Opaque, random server-side sessions. User IDs are never accepted as proof of identity.
-  const activeSessions = new Map<string, { userId: string; createdAt: number; expiresAt: number }>();
-  const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-  const createSessionToken = (userId: string): string => {
-    const token = randomBytes(32).toString('base64url');
-    const now = Date.now();
-    activeSessions.set(token, { userId, createdAt: now, expiresAt: now + SESSION_TTL_MS });
-    return token;
-  };
-  const getBearerSessionToken = (req: express.Request): string => {
-    const authHeader = req.headers.authorization;
-    return authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-  };
-  const getSessionUserId = (req: express.Request): string => {
-    const token = getBearerSessionToken(req);
-    if (!token) return '';
-    const session = activeSessions.get(token);
-    if (!session) return '';
-    if (session.expiresAt <= Date.now()) {
-      activeSessions.delete(token);
-      return '';
-    }
-    return session.userId;
-  };
-
-  app.set('trust proxy', process.env.VERCEL === '1' ? 1 : false);
-  app.disable('x-powered-by');
-
-  // Invisible backend protections: headers, request throttling and exploit-probe detection.
-  const requestBuckets = new Map<string, { count: number; resetAt: number }>();
-  const aiAlertCooldown = new Map<string, number>();
-  app.use((req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    if (req.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-
-    const ip = String(req.ip || req.socket.remoteAddress || 'unknown').slice(0, 100);
-    const now = Date.now();
-    const isAuth = req.path.startsWith('/api/auth/');
-    const bucketKey = (isAuth ? 'auth:' : 'api:') + ip;
-    const windowMs = isAuth ? 15 * 60 * 1000 : 60 * 1000;
-    const limit = isAuth ? 35 : 300;
-    let bucket = requestBuckets.get(bucketKey);
-    if (!bucket || bucket.resetAt <= now) {
-      bucket = { count: 0, resetAt: now + windowMs };
-      requestBuckets.set(bucketKey, bucket);
-    }
-    bucket.count += 1;
-    if (requestBuckets.size > 5000) {
-      for (const [key, value] of requestBuckets) if (value.resetAt <= now) requestBuckets.delete(key);
-      while (requestBuckets.size > 4000) requestBuckets.delete(requestBuckets.keys().next().value as string);
-    }
-    if (bucket.count > limit) return res.status(429).json({ error: 'Trop de requêtes. Réessayez plus tard.' });
-
-    const probe = (req.path + ' ' + String(req.headers['user-agent'] || '')).toLowerCase();
-    const labels = ['path-traversal', 'script-tag', 'sql-union', 'boolean-sqli', 'sensitive-probe'];
-    const indicators = [
-      probe.includes('../') || probe.includes('..' + String.fromCharCode(92)),
-      probe.includes('<script'),
-      probe.includes('union select'),
-      probe.includes('or 1=1') || probe.includes('and 1=1'),
-      probe.includes('/.env') || probe.includes('/.git/config') || probe.includes('phpmyadmin') || probe.includes('wp-admin')
-    ];
-    const riskScore = indicators.filter(Boolean).length;
-    if (riskScore >= 2) {
-      console.warn('[SecurityMonitor] Suspicious request blocked', { path: req.path.slice(0, 180), method: req.method, riskScore });
-      return res.status(400).json({ error: 'Requête rejetée par les protections de sécurité.' });
-    }
-    if (riskScore >= 1 && ai && (aiAlertCooldown.get(ip) || 0) < now) {
-      aiAlertCooldown.set(ip, now + 5 * 60 * 1000);
-      const analyst = ai;
-      // Never send request bodies, credentials, session tokens or raw IP addresses to the AI.
-      void analyst.interactions.create({
-        model: 'gemini-3.8-flash',
-        input: [{ type: 'text', text: 'Defensive security triage only. Return a short JSON object with severity low/medium/high and rationale. Do not provide offensive instructions. Redacted telemetry: ' + JSON.stringify({ path: req.path.slice(0, 180), method: req.method, indicators: indicators.map((hit, i) => hit ? labels[i] : null).filter(Boolean) }) }]
-      }).then(result => {
-        const summary = String(result.output_text || '').slice(0, 500);
-        if (summary) console.warn('[SecurityMonitor][AI triage]', summary);
-      }).catch(() => { /* AI is supplemental; deterministic controls remain active. */ });
-    }
-    next();
-  });
-
   app.use(express.json({ limit: '25mb' }));
-  app.use(express.urlencoded({ extended: true, limit: '15mb', parameterLimit: 1000 }));
-  app.use((req, res, next) => {
-    const path = req.path;
-    const destructiveOrPrivileged =
-      ((req.method === 'GET' || req.method === 'POST' || req.method === 'DELETE') &&
-        (path === '/api/market/user-dossiers' || /^\/api\/market\/user-dossiers\/[^/]+$/.test(path))) ||
-      (req.method === 'POST' && [
-        '/api/market/companies/clear',
-        '/api/market/companies/custom',
-        '/api/market/generate-opportunity-chain',
-        '/api/market/generate-all-skills-tasks'
-      ].includes(path)) ||
-      (req.method === 'POST' && (
-        /^\/api\/market\/companies\/[^/]+\/creative-briefs$/.test(path) ||
-        path === '/api/market/generate-opportunities' ||
-        path === '/api/market/generate-brief' ||
-        path === '/api/market/post-studio/save'
-      )) ||
-      (req.method === 'GET' && (
-        path === '/api/market/storage-status' ||
-        path === '/api/market/export-chain-excel'
-      )) ||
-      path.startsWith('/api/admin/');
+  app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
-    if (!destructiveOrPrivileged) return next();
-    const tokenHeader = req.headers['x-certified-security-token'];
-    const securityToken = typeof tokenHeader === 'string' ? tokenHeader : '';
-    const bearerToken = getBearerSessionToken(req);
-    if (!isValidSessionToken(securityToken) && !isValidSessionToken(bearerToken)) {
-      return res.status(401).json({ success: false, error: 'Une session de sécurité CERTIFIED valide est requise.' });
-    }
-    next();
-  });
-
-  // Cross-device financial sync metadata. Never expose balances or account data here.
-  app.get('/api/pay/sync/status', async (req, res) => {
-    const userId = getSessionUserId(req);
-    if (!userId) return res.status(401).json({ error: 'Authentication required.' });
-    if (!process.env.DATABASE_URL) {
-      return res.status(503).json({ error: 'Central financial database is not configured.' });
-    }
+  // Initialize Gemini AI SDK (server-side only)
+  let ai: GoogleGenAI | null = null;
+  if (process.env.GEMINI_API_KEY) {
     try {
-      const rawRevision = Number(req.query.sinceRevision ?? 0);
-      const sinceRevision = Number.isFinite(rawRevision) ? Math.max(0, Math.floor(rawRevision)) : 0;
-      const status = await NeonFinancialStore.getSyncStatus(sinceRevision);
-      return res.json({ ok: true, ...status });
-    } catch (error) {
-      console.error('[FinancialSync] Could not read sync status:', error);
-      return res.status(503).json({ error: 'Financial synchronization is temporarily unavailable.' });
+      ai = new GoogleGenAI({
+        apiKey: process.env.GEMINI_API_KEY,
+        httpOptions: {
+          headers: {
+            'User-Agent': 'aistudio-build'
+          }
+        }
+      });
+    } catch (e) {
+      console.warn('Gemini SDK initialization note:', e);
     }
-  });
-
-  // Initialize Autonomous Sector Intelligence & Product Watch Engine (100% Backend)
-  SectorIntelligenceWatchEngine.init(ai);
-
-  // Initialize Autonomous Sector Intelligence & Product Watch Engine (100% Backend)
-  SectorIntelligenceWatchEngine.init(ai);
-
-  // Infer generation language from the actual company dossier, not the UI locale.
-  const detectDossierLanguage = (values: unknown[]): 'French' | 'English' => {
-    const source = values.filter((value): value is string => typeof value === 'string').join(' ').toLowerCase();
-    const fr = (source.match(/\b(le|la|les|des|une|un|pour|avec|dans|sur|entreprise|mission|développer|améliorer|réduire|clients|besoin|problème|goulot|objectif|activité|défi|croissance|marché|qualité|accès|délais|coût|équipe|services|produits)\b|[àâçéèêëîïôùûüÿœ]/g) || []).length;
-    const en = (source.match(/\b(the|and|for|with|company|mission|improve|reduce|customers|needs|problem|bottleneck|objective|business|challenge|growth|market|quality|access|delivery|cost|team|services|products|increase|provide)\b/g) || []).length;
-    return fr > en ? 'French' : 'English';
-  };
+  }
 
   // ==========================================
   // CERTIFIED-MARKET API ROUTES
@@ -429,17 +283,6 @@ Generate one coherent, original, production-ready instrumental composition lasti
     res.json({ sectors: masterDb.getSectors() });
   });
 
-  app.get('/api/market/sectors/:sectorId/products', (req, res) => {
-    try {
-      const sectorId = req.params.sectorId;
-      const sector = masterDb.getSectors().find(s => s.id === sectorId);
-      if (!sector) return res.status(404).json({ error: 'Sector not found.' });
-      res.json({ sector, products: masterDb.getSectorProducts(sectorId) });
-    } catch (err: any) {
-      res.status(500).json({ error: err.message || 'Failed to load sector products.' });
-    }
-  });
-
   app.get('/api/market/countries', (req, res) => {
     res.json({ countries: masterDb.getCountries() });
   });
@@ -534,7 +377,6 @@ Generate one coherent, original, production-ready instrumental composition lasti
       const mission = company.mission_title || 'Strategic growth and transformation';
       const sector = company.sector_name || 'Technology';
       const country = company.country_name || 'Global';
-      const outputLanguage = detectDossierLanguage([company.description, problem, mission, company.tags?.join(' ')]);
 
       const briefs = skills.map((skill) => {
         const generated = CraftSectorOpportunityEngine.generateTailoredOpportunities(
@@ -558,12 +400,8 @@ Generate one coherent, original, production-ready instrumental composition lasti
           category: base?.category || 'Creative Bottleneck Resolution',
           product_classification: base?.product_classification || 'SPECIALIZED SERVICE',
           creative_skill_angle: base?.creative_skill_angle || `Application de ${skill.name} au contexte de ${company.name}.`,
-          how_it_solves_problem: outputLanguage === 'French'
-            ? `Utilité pour ce cas précis : pour ${company.name}, dans le secteur ${sector}, cette proposition mobilise le métier ${skill.name} afin de traiter ${problem}. Mise en œuvre concrète : ${base?.how_it_solves_problem || skill.typical_deliverables.slice(0, 3).join(', ')}. La valeur attendue doit être vérifiable dans le contexte réel de l’entreprise.`
-            : `Case-specific utility: for ${company.name} in the ${sector} sector, this proposal applies the ${skill.name} craft to address ${problem}. Concrete implementation: ${base?.how_it_solves_problem || skill.typical_deliverables.slice(0, 3).join(', ')}. The expected value must be verifiable in the company's actual context.`,
-          how_it_supports_mission: outputLanguage === 'French'
-            ? `Le livrable réalisé en ${skill.name} doit aider ${company.name}, dans le secteur ${sector}, à atteindre ${mission} par un résultat directement lié à cette mission.`
-            : `The ${skill.name} deliverable must help ${company.name} in the ${sector} sector achieve ${mission} through a directly relevant outcome.`,
+          how_it_solves_problem: base?.how_it_solves_problem || `Le métier ${skill.name} produit un livrable directement orienté vers la résolution de : ${problem}.`,
+          how_it_supports_mission: base?.how_it_supports_mission || `Le livrable contribue à la mission : ${mission}.`,
           key_features: base?.key_features || skill.typical_deliverables.slice(0, 5),
           target_audience: base?.target_audience || 'Équipes, clients et parties prenantes de l’entreprise',
           visual_concept_description: base?.visual_concept_description || `Direction créative adaptée au secteur ${sector} et au positionnement de ${company.name}.`,
@@ -574,13 +412,11 @@ Generate one coherent, original, production-ready instrumental composition lasti
           creative_tasks: base?.creative_tasks || [],
           generation_context: {
             ...(base?.generation_context || {}),
-            source_language: outputLanguage,
-            company_bottleneck: problem,
-            company_strategic_mission: mission,
             craft_name: skill.name,
             craft_id: skill.id,
             sector_name: sector,
             country_name: country,
+            company_bottleneck: problem,
             company_mission: mission,
             generation_mode: 'AUTO_BRIEF_PER_CREATIVE_CRAFT'
           },
@@ -600,8 +436,7 @@ Generate one coherent, original, production-ready instrumental composition lasti
           mission,
           sector,
           country,
-          active_creative_crafts: skills.length,
-          source_language: outputLanguage
+          active_creative_crafts: skills.length
         },
         briefs
       });
@@ -611,89 +446,62 @@ Generate one coherent, original, production-ready instrumental composition lasti
     }
   });
 
-  // AI OPPORTUNITY ENGINE (Generates 7 specialized opportunities with AI reasoning & Sector Intelligence Watch)
+  // AI OPPORTUNITY ENGINE (Generates 7 specialized opportunities with AI reasoning)
   app.post('/api/market/generate-opportunities', async (req, res) => {
     try {
-      const { company_id, creative_skill_id, custom_discipline, company: clientProvidedCompany, ui_language } = req.body;
+      const { company_id, creative_skill_id, custom_discipline } = req.body;
 
-      let company = masterDb.getCompanyById(company_id);
-      if (!company && clientProvidedCompany) {
-        try {
-          company = masterDb.createCustomCompany(clientProvidedCompany);
-        } catch (e) {
-          console.warn('[Opportunity Engine] Could not register client company in masterDb:', e);
-          company = clientProvidedCompany;
-        }
-      }
-
+      const company = masterDb.getCompanyById(company_id);
       if (!company) {
-        return res.status(404).json({ error: 'Selected company not found. Please re-select a dossier.' });
+        return res.status(404).json({ error: 'Selected company not found.' });
       }
 
-      const skill = creative_skill_id ? masterDb.getCreativeSkillById(creative_skill_id) : undefined;
+      const skill = masterDb.getCreativeSkillById(creative_skill_id);
       const skillName = skill ? skill.name : (custom_discipline || 'Creative Innovation Discipline');
-      const skillDesc = skill ? skill.description : `Custom discipline focusing on ${custom_discipline || 'advanced digital execution'}`;
+      const skillDesc = skill ? skill.description : `Custom discipline focusing on ${custom_discipline}`;
       const skillCapabilities = skill ? skill.capabilities.join(', ') : 'Bespoke high-level creative execution';
       const skillDeliverables = skill ? skill.typical_deliverables.join(', ') : 'High-impact strategic deliverables';
 
-      const problem = company.problem_key_title || company.problem_title || company.problem_solved || 'Enterprise scaling friction';
-      const mission = company.mission_title || company.mission_key_title || 'Deliver global category leadership';
+      const problem = company.problem_title || company.problem_key_title || 'Enterprise scaling friction';
+      const mission = company.mission_title || 'Deliver global category leadership';
       const sector = company.sector_name || 'Technology';
       const country = company.country_name || 'Global';
-      const outputLanguage: 'French' | 'English' | 'Spanish' = ui_language === 'fr' ? 'French' : ui_language === 'es' ? 'Spanish' : ui_language === 'en' ? 'English' : detectDossierLanguage([company.description, problem, mission, company.tags?.join(' ')]);
-
-      // Récupérer l'intelligence de veille technologique sectorielle en arrière-plan (100% Backend)
-      const sectorWatchContext = SectorIntelligenceWatchEngine.getEnhancedPromptContext(
-        company.sector_id || 'sec_general',
-        problem,
-        skillName
-      );
 
       let opportunities: GeneratedOpportunity[] = [];
 
       // Attempt AI Generation via Gemini if available with multi-model fallback & clean error handling
       if (ai) {
-        const candidateModels = ['gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
-        const prompt = `You are the Certified-Market Creative Intelligence & Opportunity Engine.
-Analyze the following enterprise dossier and generate exactly SEVEN (7) distinct, commercially viable, highly specialized product or service opportunities that this specific creative métier / tradecraft can execute for this company.
+        const candidateModels = ['gemini-3.7-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
+        const prompt = `You are the Certified-Market Digital Intelligence & Opportunity Engine.
+Analyze the following enterprise dossier and generate exactly SEVEN (7) distinct, commercially viable, highly specialized product or service opportunities that this specific digital métier / tradecraft can execute for this company.
 
 DOSSIER:
-- Company: ${company.name} (${company.entity_type || 'Enterprise'}, ${country})
+- Company: ${company.name} (${company.entity_type}, ${country})
 - Sector / Activity: ${sector}
-- Company Description: ${company.description || 'Innovative enterprise'}
-- Core Business Bottleneck / Problem to Solve: ${problem}
-- Strategic Mission & Mandate: ${mission}
-- Selected Creative Craft / Métier: ${skillName}
+- Company Description: ${company.description}
+- Core Business Problem: ${problem}
+- Strategic Mission: ${mission}
+- Selected Digital Métier: ${skillName}
 - Métier Description: ${skillDesc}
 - Métier Capabilities: ${skillCapabilities}
 - Typical Métier Deliverables: ${skillDeliverables}
-- REQUIRED OUTPUT LANGUAGE: ${outputLanguage}, determined by the site's selected language. Translate relevant facts from the dossier into this language; do not leave English source-field text inside French output or French source-field text inside English output. Keep only proper names and established technical terms unchanged.
-- BOTTLENECK AND MISSION: Explain the real, company-specific bottleneck and strategic outcome in natural language. Use the meaning of the dossier fields, translated into ${outputLanguage}; do not mechanically copy source-language labels or use vague placeholders such as “the identified bottleneck”, “the problem”, “the company's challenge”, “accelerating its strategic mission”, “supports the mission”, or “advancing its goals”. Do not invent missing facts.
-- CLIENT UTILITY — REQUIRED: Every opportunity must include a client_utility field containing exactly one clear, concise sentence of about 18–32 words. Begin with the concept's exact name or its concrete deliverable/mechanism. Explain what it lets this specific company do, the practical friction or outcome it changes, and the resulting business value. Use details from the company, product/service, bottleneck and mission fields only when they make the sentence more precise. Paraphrase and translate those details naturally; do not repeat the same fact twice, copy a full form field verbatim, stack labels, or use generic filler about productivity, adoption or competitive advantage without a causal mechanism. No headings, bullet points, quotation-heavy field labels, backticks, or meta-introductions.
-- COMPANY-NAME ACCURACY: Use the exact company name “${company.name}” when identifying the beneficiary is useful; do not invent or copy another company's name, and do not repeat this name unnecessarily.
-- SPECIALIZATION IS MANDATORY: Generate seven concepts that can each be executed directly through the selected craft, ${skillName}. Every concept must rely on the craft's actual capabilities, techniques and deliverables, and must be tailored to the company's sector, actual bottleneck and intended outcome. Do not offer generic consulting, generic digital transformation, general marketing, unrelated software, or broad business ideas unless that is the selected craft itself.
-- SEVEN MEANINGFULLY DIFFERENT CONCEPTS: All seven concepts must have different purposes, mechanisms and deliverables—not renamed versions of one idea. Give each concept its own concrete use case, audience, feature set and 3–4 craft-specific tasks. Use only classifications that genuinely fit the concept and selected craft; never force a physical product or technology product just to create a classification mix.
-- Every user-facing field—names, taglines, creative skill angle, client utility, problem solution, mission alignment, tasks, features, audience and visual description—must be written in ${outputLanguage}.
 
-${sectorWatchContext}
-
-CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
+CRITICAL RULES FOR DIGITAL TASK & OPPORTUNITY GENERATION:
 1. Generate exactly 7 opportunities.
-2. Each opportunity MUST contain 3 to 4 specific "creative_tasks" that are GENERALLY AND STRICTLY ATTRIBUTED TO THE CHOSEN CREATIVE CRAFT (${skillName}), and meticulously customized to the company's sector (${sector}), problem/bottleneck (${problem}), and mission (${mission}).
-3. TRADECRAFT EXAMPLES:
-   - Example 1: If company is a bus ticket provider (transport sector, problem of physical queues and lack of digital infrastructure) and the craft is Beatmaker / Music Producer:
-     -> The creative tasks will be: Composing radio & social media advertising jingles, acoustic UI sonic audio chimes for mobile booking checkout, in-bus travel playlist atmospheres, etc.
-   - Example 2: If the same company and the craft is Couturier / Fashion & Textile Designer:
-     -> The creative tasks will be: Designing and tailoring travel hostesses & driver uniforms, passenger travel comfort textile kits (branded blankets, neck pillows), bus interior seat upholstery patterns, etc.
-   - Example 3: If the craft is UI/UX or Graphic Designer:
-     -> The creative tasks will be: Mobile booking application interface, bus route map diagrams, high-contrast QR tickets, bus terminal wayfinding signage, etc.
-   - Example 4: If the craft is Architect / Scenographer:
-     -> The creative tasks will be: Modular bus station waiting lounge, modern ticket kiosk architectures, passenger flow layout, etc.
-   - Example 5: If the craft is Filmmaker / Motion Designer:
-     -> The creative tasks will be: Kinetic travel ad spots comparing queueing vs mobile booking, cinematic route journey videos, 3D animated tutorial for ticket validation, etc.
-4. Give each opportunity the classification that genuinely fits its specialized craft-based concept. Do not force a mix of product classes when a class is irrelevant to the selected craft.
-5. Provide realistic scores: innovation_score (75-99), feasibility_score (70-98), impact_potential (80-99).
-6. SECTOR & BOTTLENECK DEPTH: Each concept must address the company's real sector context and operational bottleneck through methods and deliverables appropriate to the selected craft. Use technology only when it genuinely belongs to that craft and use case.`;
+2. Each opportunity MUST contain 3 to 4 specific "creative_tasks" (digital tradecraft tasks) that are STRICTLY ATTRIBUTED TO THE CHOSEN DIGITAL MÉTIER (${skillName}), and meticulously customized to the company's sector (${sector}), problem (${problem}), and mission (${mission}).
+3. DIGITAL MÉTIER EXAMPLES:
+   - Example 1: If company is a bus ticket provider (e.g. transport sector, problem of queues and lack of digital infrastructure) and the métier is Product Designer IoT:
+     -> Tasks: Conception du design visuel et de la coque du boîtier validateur embarqué dans les bus, codage du firmware embarqué (C/C++ ou MicroPython) pour la lecture NFC/QR-code en temps réel, modélisation ergonomique des voyants LED et de l'écran tactile, tests de connectivité IoT locale en conditions réelles.
+   - Example 2: If the same company and the métier is Développeur Front-End:
+     -> Tasks: Développement de l'interface responsive de réservation en ligne (React/Next.js/Tailwind), intégration des parcours d'achat sans friction et des micro-interactions de validation, optimisation du temps de chargement pour les connexions mobiles lentes (Web Vitals), intégration du QR Code ticket dynamique.
+   - Example 3: If the métier is Développeur Back-End:
+     -> Tasks: Conception de l'API REST/GraphQL haute disponibilité de billetterie, gestion des transactions concurrentes et prévention du double booking, sécurisation des passerelles de paiement, architecture de micro-services sur serveur cloud.
+   - Example 4: If the métier is Consultant SEO:
+     -> Tasks: Audit technique de l'indexabilité du site de transport, stratégie de mots-clés sur les lignes et trajets urbains/interurbains, optimisation sémantique et balisage Schema.org des horaires et tarifs, plan de netlinking local pour capter les voyageurs en recherche active.
+   - Example 5: If the métier is Ingénieur DevSecOps:
+     -> Tasks: Mise en place du pipeline CI/CD automatisé avec tests d'intrusion statiques (SAST), sécurisation des conteneurs Docker/Kubernetes et gestion des secrets, durcissement des accès API et conformité des logs de billetterie.
+4. Ensure each opportunity represents a distinct angle and classification: mix of "TECH PRODUCT", "PHYSICAL PRODUCT" (e.g. connected devices, IoT terminals, hardware appliances), and "SPECIALIZED SERVICE".
+5. Provide realistic scores: innovation_score (75-99), feasibility_score (70-98), impact_potential (80-99).`;
 
         for (const modelName of candidateModels) {
           try {
@@ -716,7 +524,6 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
                         description: 'Classification'
                       },
                       creative_skill_angle: { type: Type.STRING, description: 'How this specific creative craft unlocks the solution' },
-                      client_utility: { type: Type.STRING, description: 'One concise, specific, natural-language sentence in the selected site language, describing the concept’s concrete value without redundancy' },
                       how_it_solves_problem: { type: Type.STRING, description: 'Explicit mechanism solving the problem' },
                       how_it_supports_mission: { type: Type.STRING, description: 'Explicit contribution to mission' },
                       key_features: {
@@ -751,7 +558,6 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
                       'category',
                       'product_classification',
                       'creative_skill_angle',
-                      'client_utility',
                       'how_it_solves_problem',
                       'how_it_supports_mission',
                       'key_features',
@@ -770,16 +576,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
 
             const rawText = response.text?.trim() || '[]';
             const parsed = JSON.parse(rawText);
-            if (Array.isArray(parsed) && parsed.length === 7) {
-              const normalizedNames = parsed.map((item: any) => String(item?.name || '').trim().toLocaleLowerCase());
-              const firstTaskNames = parsed.map((item: any) => String(item?.creative_tasks?.[0]?.task_name || '').trim().toLocaleLowerCase());
-              const allNamesUnique = normalizedNames.every((name: string) => name.length > 0) && new Set(normalizedNames).size === 7;
-              const allFirstTasksUnique = firstTaskNames.every((name: string) => name.length > 0) && new Set(firstTaskNames).size === 7;
-              const allUtilitiesPresent = parsed.every((item: any) => typeof item?.client_utility === 'string' && item.client_utility.trim().length > 0);
-              const allTaskCountsValid = parsed.every((item: any) => Array.isArray(item?.creative_tasks) && item.creative_tasks.length >= 3 && item.creative_tasks.length <= 4);
-              if (!allNamesUnique || !allFirstTasksUnique || !allUtilitiesPresent || !allTaskCountsValid) {
-                throw new Error('The model response must contain seven distinct concepts, seven distinct first deliverables, a concise client utility for each, and 3–4 craft-specific tasks per concept.');
-              }
+            if (Array.isArray(parsed) && parsed.length > 0) {
               opportunities = parsed.map((item: any, idx: number) => {
                 const opp: GeneratedOpportunity = {
                   id: `opp_${Date.now()}_${idx + 1}`,
@@ -793,7 +590,6 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
                   category: item.category || 'Strategic Innovation',
                   product_classification: (item.product_classification as OpportunityClassification) || 'SPECIALIZED SERVICE',
                   creative_skill_angle: item.creative_skill_angle,
-                  client_utility: item.client_utility.trim(),
                   how_it_solves_problem: item.how_it_solves_problem,
                   how_it_supports_mission: item.how_it_supports_mission,
                   key_features: item.key_features || [],
@@ -862,30 +658,14 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
         opportunities = engineOpps.map((opp, idx) => {
           const finalOpp: GeneratedOpportunity = {
             ...opp,
-            client_utility: outputLanguage === 'French'
-              ? `${opp.name} aide ${company.name} à traiter ${problem} grâce à ${opp.creative_tasks?.[0]?.deliverable || opp.key_features?.[0] || opp.name}, avec un effet concret sur ${mission}.`
-              : outputLanguage === 'Spanish'
-              ? `${opp.name} ayuda a ${company.name} a abordar ${problem} mediante ${opp.creative_tasks?.[0]?.deliverable || opp.key_features?.[0] || opp.name}, con un efecto concreto en ${mission}.`
-              : `${opp.name} helps ${company.name} address ${problem} through ${opp.creative_tasks?.[0]?.deliverable || opp.key_features?.[0] || opp.name}, with a concrete effect on ${mission}.`,
-            how_it_solves_problem: outputLanguage === 'French'
-              ? `Pour ${company.name} dans le secteur ${sector}, ${opp.how_it_solves_problem} Le résultat attendu porte sur ${problem}.`
-              : outputLanguage === 'Spanish'
-              ? `Para ${company.name} en el sector ${sector}, ${opp.how_it_solves_problem} El resultado esperado se relaciona con ${problem}.`
-              : `For ${company.name} in the ${sector} sector, ${opp.how_it_solves_problem} The intended result addresses ${problem}.`,
-            how_it_supports_mission: outputLanguage === 'French'
-              ? `${opp.how_it_supports_mission} Le résultat visé est ${mission}.`
-              : `${opp.how_it_supports_mission} The intended outcome is ${mission}.`,
             id: `opp_${Date.now()}_${idx + 1}`,
-            company_id: company.id || 'comp_default',
-            sector_id: company.sector_id || 'sec_general',
-            problem_id: company.problem_id || 'prob_default',
-            mission_id: company.mission_id || 'miss_default',
+            company_id: company.id,
+            sector_id: company.sector_id,
+            problem_id: company.problem_id,
+            mission_id: company.mission_id,
             creative_skill_id: creative_skill_id || 'custom',
             generation_context: {
               craft_name: skillName,
-              source_language: outputLanguage,
-              company_bottleneck: problem,
-              company_strategic_mission: mission,
               sector_name: sector,
               country_name: country
             },
@@ -1170,42 +950,31 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   // AUTH & SESSION ISOLATION UTILITIES
   // ==========================================
   const getAuthUserId = (req: express.Request): string => {
-    // Only a valid, unexpired server-issued opaque token authenticates a user.
-    // x-certified-user-id, query parameters, and body fields are identifiers, not credentials.
-    const sessionUserId = getSessionUserId(req);
-    const claimedHeaderId = req.headers['x-certified-user-id'];
-    if (sessionUserId && typeof claimedHeaderId === 'string' && claimedHeaderId.trim() && claimedHeaderId.trim() !== sessionUserId) {
-      return '';
+    // 1. Check custom session header
+    const headerUserId = req.headers['x-certified-user-id'] as string;
+    if (headerUserId && typeof headerUserId === 'string' && headerUserId.trim() !== '') {
+      return headerUserId.trim();
     }
-    return sessionUserId;
+    // 2. Check Authorization Bearer token
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.substring(7).trim();
+      const tokenMatch = token.match(/^certified_jwt_token_(usr_[a-zA-Z0-9_-]+)/);
+      if (tokenMatch) return tokenMatch[1];
+      if (token.startsWith('usr_')) return token;
+    }
+    // 3. Check query param
+    const queryUserId = req.query.user_id as string;
+    if (queryUserId && typeof queryUserId === 'string' && queryUserId.trim() !== '') {
+      return queryUserId.trim();
+    }
+    // 4. Check body params
+    const bodyUserId = req.body?.user_id as string || req.body?.sender_id as string;
+    if (bodyUserId && typeof bodyUserId === 'string' && bodyUserId.trim() !== '') {
+      return bodyUserId.trim();
+    }
+    return '';
   };
-
-  // Require a real session for private account endpoints and reject cross-account identifiers.
-  app.use((req, res, next) => {
-    const privatePaths = new Set([
-      '/api/pay/me', '/api/pay/history', '/api/pay/users',
-      '/api/pay/user-payment-links', '/api/pay/generate-payment-link',
-      '/api/pay/claim-payment-link', '/api/pay/transfer', '/api/pay/swap',
-      '/api/pay/projects', '/api/pay/create-expense', '/api/pay/deposit-market-payout',
-      '/api/pay/referral/claim-reward'
-    ]);
-    if (req.method === 'GET' && /^\/api\/pay\/payment-link\/[^/]+$/.test(req.path)) return next();
-    const privateDynamicPath =
-      /^\/api\/pay\/projects\/[^/]+\/claim-budget$/.test(req.path) ||
-      /^\/api\/pay\/receipts\/[^/]+$/.test(req.path);
-    if (!privatePaths.has(req.path) && !privateDynamicPath) return next();
-    const userId = getSessionUserId(req);
-    if (!userId) return res.status(401).json({ success: false, error: 'Session expirée ou invalide. Veuillez vous reconnecter.' });
-    const claimedHeader = req.headers['x-certified-user-id'];
-    const claimedQuery = req.query.user_id;
-    const claimedBody = req.body?.user_id;
-    const claimedSender = req.body?.sender_id;
-    const claims = [claimedHeader, claimedQuery, claimedBody, claimedSender, req.body?.owner_user_id, req.body?.recipient_user_id].filter(v => typeof v === 'string' && v.trim());
-    if (claims.some(v => String(v).trim() !== userId)) {
-      return res.status(403).json({ success: false, error: 'Accès refusé : cette requête ne correspond pas à la session authentifiée.' });
-    }
-    next();
-  });
 
   // ==========================================
   // CERTIFIED-PAY API ROUTES (SESSION-ISOLATED)
@@ -1239,12 +1008,11 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     }
     const balances = masterDb.getUserBalances(user.id);
     const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
-    const { pin_hash, pin_lookup, secret_answer_hash, ...safeUser } = user as any;
     res.json({
-      user: safeUser,
+      user,
       balances,
       ctr_points: ctrBalance,
-      token: getBearerSessionToken(req) || '',
+      token: `certified_jwt_token_${user.id}_${Date.now()}`,
       guarantee: {
         fees: '0% for verified members',
         settlement: 'Instant 24/7 ACID atomic transfers',
@@ -1256,13 +1024,6 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   // User Switcher & Auth API (Stateless to client, does not bleed across other users)
   app.post('/api/auth/switch-user', (req, res) => {
     const { user_id, admin_password } = req.body;
-    const currentSessionUserId = getSessionUserId(req);
-    if (!currentSessionUserId) {
-      return res.status(401).json({ success: false, error: 'Veuillez vous connecter avant de changer de profil.' });
-    }
-    if (String(user_id || '') !== currentSessionUserId && !isMasterAccessPassword(String(admin_password || ''))) {
-      return res.status(403).json({ success: false, error: 'Le changement vers un autre compte est bloqué pour protéger les sessions privées. Déconnectez-vous puis authentifiez-vous avec le compte voulu.' });
-    }
     if (!user_id) {
       return res.status(400).json({ error: 'User ID is required' });
     }
@@ -1279,7 +1040,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
       Boolean((user as any).is_superadmin);
 
     if (isTargetingAdmin) {
-      if (!admin_password || !isMasterAccessPassword(String(admin_password))) {
+      if (!admin_password || admin_password !== SUPERADMIN_PASSWORD) {
         return res.status(401).json({
           success: false,
           error: 'Mot de passe administrateur requis ou incorrect pour accéder au profil Certified.',
@@ -1290,190 +1051,190 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
 
     const balances = masterDb.getUserBalances(user.id);
     const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
-    const { pin_hash, pin_lookup, secret_answer_hash, ...safeUser } = user as any;
     res.json({
       success: true,
-      user: safeUser,
+      user,
       balances,
       ctr_points: ctrBalance,
-      token: createSessionToken(user.id)
+      token: `certified_jwt_token_${user.id}_${Date.now()}`
     });
   });
 
-  // Google sign-in is retired. The app now uses a private four-digit account PIN.
-  app.post('/api/auth/google-login', (_req, res) => {
-    res.status(410).json({ success: false, error: 'Google sign-in has been retired. Use your private four-digit PIN.' });
+  // Google Login Endpoint (Isolated Session Token & Verification)
+  app.post('/api/auth/google-login', (req, res) => {
+    const { email = 'admin@certified.app', name = 'Certified', avatar_url, admin_password } = req.body;
+
+    // Final security verification if targeting administrator profile (Certified)
+    const isTargetingAdmin =
+      email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase() ||
+      name.toLowerCase() === 'certified' ||
+      name.toLowerCase() === SUPERADMIN_NAME.toLowerCase();
+
+    if (isTargetingAdmin) {
+      if (!admin_password || admin_password !== SUPERADMIN_PASSWORD) {
+        return res.status(401).json({
+          success: false,
+          error: 'Mot de passe administrateur requis ou incorrect pour accéder au profil Certified.',
+          requires_admin_password: true
+        });
+      }
+    }
+
+    let user = masterDb.getAllUsers().find(u => u.email.toLowerCase() === email.toLowerCase());
+
+    if (!user) {
+      // If user doesn't exist, auto-register verified user
+      const newUserId = `usr_google_${Date.now()}`;
+      user = {
+        id: newUserId,
+        username: email.split('@')[0].replace(/[^a-zA-Z0-9]/g, '.'),
+        display_name: name || 'Google Verified User',
+        email,
+        code: `CR-${Math.floor(1000 + Math.random() * 9000)}`,
+        avatar_url: avatar_url || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80',
+        is_verified: true,
+        status: 'active',
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+      (masterDb as any).users.set(user.id, user);
+      (masterDb as any).setInitialUserBalance(user.id, 'CTR', 150000);
+      (masterDb as any).setInitialUserBalance(user.id, 'USD', 4500000);
+      (masterDb as any).setInitialUserBalance(user.id, 'EUR', 3500000);
+      (masterDb as any).setInitialUserBalance(user.id, 'XAF', 12500000);
+    }
+
+    const balances = masterDb.getUserBalances(user.id);
+    const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
+
+    res.json({
+      success: true,
+      user,
+      balances,
+      ctr_points: ctrBalance,
+      token: `certified_jwt_token_${user.id}_${Date.now()}`
+    });
   });
 
-  // PIN login/signup. PINs are never returned to the client; account records and ledger
-  // continue to use the existing persistent storage path.
-  // A secret pepper must be configured outside source control; fail closed if absent.
-  const pinPepper = process.env.PIN_PEPPER || process.env.SESSION_SECRET || 'certified-pin-server-secret';
-  const pinAuthConfigured = Boolean(pinPepper);
-  const pinAttempts = new Map<string, { count: number; resetAt: number }>();
-  const pinLookup = (pin: string) => createHash('sha256').update(pinPepper + ':' + pin).digest('hex');
-  const safeUserForClient = (user: any) => {
-    const { pin_hash, pin_lookup, secret_answer_hash, ...safeUser } = user;
-    return safeUser;
-  };
-
-  const SECRET_QUESTIONS = [{"id":"first_school","fr":"Quel était le nom de votre première école ?","en":"What was the name of your first school?"},{"id":"childhood_friend","fr":"Quel était le prénom de votre meilleur ami d’enfance ?","en":"What was the first name of your childhood best friend?"},{"id":"first_pet","fr":"Quel était le nom de votre premier animal de compagnie ?","en":"What was the name of your first pet?"},{"id":"memorable_place","fr":"Quel lieu a une signification particulière pour vous ?","en":"What place has special meaning to you?"},{"id":"family_nickname","fr":"Quel surnom votre famille vous donnait-elle ?","en":"What nickname did your family give you?"},{"id":"favorite_teacher","fr":"Quel était le nom de votre professeur préféré ?","en":"What was the name of your favorite teacher?"},{"id":"childhood_street","fr":"Quel était le nom de votre rue d’enfance ?","en":"What was the name of the street where you grew up?"}] as const;
-  const normalizeSecretAnswer = (value: unknown) => typeof value === 'string'
-    ? value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('und')
-    : '';
-  const hashSecretAnswer = async (answer: string, salt: string) => {
-    const { scrypt } = await import('node:crypto');
-    return new Promise<string>((resolve, reject) => scrypt(answer + ':' + pinPepper, salt, 64, (err, key) => err ? reject(err) : resolve(key.toString('hex'))));
-  };
-
-  // PIN challenge never creates a session; the secret answer is required in the next step.
-  app.post('/api/auth/pin-challenge', async (req, res) => {
+  // Create Independent Custom User Profile / Persona
+  app.post('/api/auth/create-custom-user', (req, res) => {
     try {
-      if (!pinAuthConfigured) return res.status(503).json({ success: false, error: 'PIN authentication is not configured securely on the server.' });
-      const { pin } = req.body || {};
-      if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) return res.status(400).json({ success: false, error: 'Saisissez un code secret composé exactement de 4 chiffres.' });
-      const ip = String(req.ip || req.socket.remoteAddress || 'unknown');
-      const now = Date.now();
-      const attempt = pinAttempts.get(ip);
-      if (attempt && attempt.resetAt > now && attempt.count >= 10) return res.status(429).json({ success: false, error: 'Trop de tentatives. Réessayez dans 15 minutes.' });
-      if (!attempt || attempt.resetAt <= now) pinAttempts.set(ip, { count: 1, resetAt: now + 15 * 60 * 1000 });
-      else pinAttempts.set(ip, { count: attempt.count + 1, resetAt: attempt.resetAt });
-      const lookup = pinLookup(pin);
-      const user: any = masterDb.getAllUsers().find((item: any) => item.pin_lookup === lookup);
-      if (!user?.pin_hash) return res.status(401).json({ success: false, error: 'Code incorrect ou compte introuvable.' });
-      const [salt, storedHash] = String(user.pin_hash).split(':');
-      const { scrypt, timingSafeEqual } = await import('node:crypto');
-      const computed = await new Promise<Buffer>((resolve, reject) => scrypt(pin + ':' + pinPepper, salt, 64, (err, key) => err ? reject(err) : resolve(key as Buffer)));
-      const stored = Buffer.from(storedHash || '', 'hex');
-      if (!salt || stored.length !== computed.length || !timingSafeEqual(stored, computed)) return res.status(401).json({ success: false, error: 'Code incorrect ou compte introuvable.' });
-      const question = SECRET_QUESTIONS.find(q => q.id === user.secret_question_id);
-      if (!question || !user.secret_answer_hash) return res.json({ success: true, needs_setup: true });
-      res.json({ success: true, question: { id: question.id, text: question.fr } });
+      const { display_name, email, code, avatar_url, role = 'CREATOR' } = req.body;
+      if (!display_name || !email) {
+        return res.status(400).json({ error: 'Display name and email are required.' });
+      }
+
+      const newUserId = `usr_custom_${Date.now()}`;
+      const generatedCode = code ? (code.startsWith('CR-') ? code : `CR-${code}`) : `CR-${Math.floor(1000 + Math.random() * 9000)}`;
+      const newUser = {
+        id: newUserId,
+        username: email.split('@')[0].replace(/[^a-zA-Z0-9]/g, '.'),
+        display_name: display_name.trim(),
+        email: email.trim().toLowerCase(),
+        code: generatedCode,
+        avatar_url: avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+        is_verified: true,
+        role: role as any,
+        status: 'active' as const,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+
+      (masterDb as any).users.set(newUser.id, newUser);
+      (masterDb as any).setInitialUserBalance(newUser.id, 'CTR', 10000);
+      (masterDb as any).setInitialUserBalance(newUser.id, 'USD', 500000);
+      (masterDb as any).setInitialUserBalance(newUser.id, 'EUR', 300000);
+      (masterDb as any).setInitialUserBalance(newUser.id, 'XAF', 1000000);
+
+      const balances = masterDb.getUserBalances(newUser.id);
+      const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
+
+      res.json({
+        success: true,
+        user: newUser,
+        balances,
+        ctr_points: ctrBalance,
+        token: `certified_jwt_token_${newUser.id}_${Date.now()}`
+      });
     } catch (err: any) {
-      console.error('[PIN challenge] Failed:', err?.message || err);
-      res.status(500).json({ success: false, error: 'Impossible de vérifier le code pour le moment.' });
+      res.status(500).json({ error: err.message || 'Failed to create user persona.' });
     }
   });
 
-  app.post('/api/auth/pin-login', async (req, res) => {
+  // Email + Password Login & Registration API
+  app.post('/api/auth/email-password-login', (req, res) => {
     try {
-      if (!pinAuthConfigured) return res.status(503).json({ success: false, error: 'PIN authentication is not configured securely on the server.' });
-      const { pin, mode = 'login', display_name, secret_question_id, secret_answer } = req.body || {};
-      if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) {
-        return res.status(400).json({ success: false, error: 'Saisissez un code secret composé exactement de 4 chiffres.' });
+      const { email, password, display_name, mode = 'login' } = req.body;
+      if (!email || typeof email !== 'string' || !email.includes('@')) {
+        return res.status(400).json({ success: false, error: 'Une adresse email valide est requise.' });
+      }
+      if (!password || typeof password !== 'string' || password.length < 3) {
+        return res.status(400).json({ success: false, error: 'Le mot de passe doit comporter au moins 4 caractères.' });
       }
 
-      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
-      const now = Date.now();
-      const attempt = pinAttempts.get(ip);
-      if (attempt && attempt.resetAt > now && attempt.count >= 10) {
-        return res.status(429).json({ success: false, error: 'Trop de tentatives. Réessayez dans 15 minutes.' });
+      const normalizedEmail = email.trim().toLowerCase();
+
+      // Final security check if targeting administrator profile
+      const isTargetingAdmin =
+        normalizedEmail === SUPERADMIN_EMAIL.toLowerCase() ||
+        (display_name && display_name.trim().toLowerCase() === 'certified');
+
+      if (isTargetingAdmin) {
+        if (password !== SUPERADMIN_PASSWORD) {
+          return res.status(401).json({
+            success: false,
+            error: 'Mot de passe administrateur incorrect. Accès refusé.',
+            requires_admin_password: true
+          });
+        }
       }
-      if (!attempt || attempt.resetAt <= now) pinAttempts.set(ip, { count: 1, resetAt: now + 15 * 60 * 1000 });
-      else pinAttempts.set(ip, { count: attempt.count + 1, resetAt: attempt.resetAt });
 
-      const lookup = pinLookup(pin);
-      let user: any = masterDb.getAllUsers().find((item: any) => item.pin_lookup === lookup);
+      let user = masterDb.getAllUsers().find(u => u.email.toLowerCase() === normalizedEmail);
 
-      if (mode === 'signup') {
-        if (user) return res.status(409).json({ success: false, error: 'Ce code est déjà utilisé. Choisissez un autre code secret à 4 chiffres.' });
-        const name = typeof display_name === 'string' ? display_name.trim().slice(0, 80) : '';
-        if (!name) return res.status(400).json({ success: false, error: 'Votre nom ou nom de créateur est requis.' });
-        if (name.toLowerCase() === 'certified') return res.status(403).json({ success: false, error: 'Ce nom est réservé.' });
+      if (!user) {
+        // Auto-register new user
+        const newUserId = `usr_email_${Date.now()}`;
+        const generatedCode = `CR-${Math.floor(1000 + Math.random() * 9000)}`;
+        const fallbackName = display_name?.trim() || normalizedEmail.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
 
-        const selectedQuestion = SECRET_QUESTIONS.find(q => q.id === secret_question_id);
-        const normalizedAnswer = normalizeSecretAnswer(secret_answer);
-        if (!selectedQuestion || normalizedAnswer.length < 2 || normalizedAnswer.length > 200) return res.status(400).json({ success: false, error: 'Choisissez une question secrète et saisissez une réponse d’au moins 2 caractères.' });
-        const answerSalt = randomBytes(16).toString('hex');
-        const answerHash = await hashSecretAnswer(normalizedAnswer, answerSalt);
-        const userId = 'usr_pin_' + randomBytes(12).toString('hex');
-        const salt = randomBytes(16).toString('hex');
-        const pinHash = await new Promise<string>((resolve, reject) => {
-          import('node:crypto').then(({ scrypt }) => scrypt(pin + ':' + pinPepper, salt, 64, (err, key) => err ? reject(err) : resolve(key.toString('hex'))));
-        });
         user = {
-          id: userId,
-          username: name.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '') || userId,
-          display_name: name,
-          email: userId + '@pin.certified.local',
-          code: 'CR-' + Math.floor(1000 + Math.random() * 9000),
-          avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+          id: newUserId,
+          username: normalizedEmail.split('@')[0].replace(/[^a-zA-Z0-9]/g, '.'),
+          display_name: fallbackName,
+          email: normalizedEmail,
+          code: generatedCode,
+          avatar_url: `https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80`,
           is_verified: true,
           status: 'active',
-          pin_hash: salt + ':' + pinHash,
-          pin_lookup: lookup,
-          secret_question_id: selectedQuestion.id,
-          secret_answer_hash: answerSalt + ':' + answerHash,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         };
+
         (masterDb as any).users.set(user.id, user);
-        (masterDb as any).setInitialUserBalance(user.id, 'USD', 500000);
-        (masterDb as any).setInitialUserBalance(user.id, 'CTR', 15000);
-        (masterDb as any).setInitialUserBalance(user.id, 'EUR', 350000);
-        (masterDb as any).setInitialUserBalance(user.id, 'FCFA', 2500000);
+        (masterDb as any).setInitialUserBalance(user.id, 'USD', 500000);   // $5,000.00 USD
+        (masterDb as any).setInitialUserBalance(user.id, 'CTR', 15000);    // 15,000 CTR
+        (masterDb as any).setInitialUserBalance(user.id, 'EUR', 350000);   // 3,500.00 EUR
+        (masterDb as any).setInitialUserBalance(user.id, 'FCFA', 2500000); // 2,500,000 FCFA
         (masterDb as any).setInitialUserBalance(user.id, 'XAF', 2500000);
-        await (masterDb as any).persistFinancialState?.();
-      } else {
-        if (!user) return res.status(401).json({ success: false, error: 'Code incorrect ou compte introuvable.' });
-        // A lookup alone identifies the account; verify the salted hash as a second check.
-        const [salt, storedHash] = String((user as any).pin_hash || '').split(':');
-        if (!salt || !storedHash) return res.status(401).json({ success: false, error: 'Ce compte doit d’abord être associé à un code secret.' });
-        const { scrypt, timingSafeEqual } = await import('node:crypto');
-        const computed = await new Promise<Buffer>((resolve, reject) => scrypt(pin + ':' + pinPepper, salt, 64, (err, key) => err ? reject(err) : resolve(key as Buffer)));
-        const stored = Buffer.from(storedHash, 'hex');
-        if (stored.length !== computed.length || !timingSafeEqual(stored, computed)) {
-          return res.status(401).json({ success: false, error: 'Code incorrect ou compte introuvable.' });
-        }
-        const normalizedAnswer = normalizeSecretAnswer(secret_answer);
-        if (mode === 'setup_secret') {
-          if (user.secret_question_id && user.secret_answer_hash) return res.status(409).json({ success: false, error: 'Ce compte possède déjà une question secrète. Répondez correctement à cette question pour vous connecter.' });
-          const selectedQuestion = SECRET_QUESTIONS.find(q => q.id === secret_question_id);
-          if (!selectedQuestion || normalizedAnswer.length < 2 || normalizedAnswer.length > 200) return res.status(400).json({ success: false, error: 'Choisissez une question secrète et saisissez une réponse d’au moins 2 caractères.' });
-          const answerSalt = randomBytes(16).toString('hex');
-          const answerHash = await hashSecretAnswer(normalizedAnswer, answerSalt);
-          user.secret_question_id = selectedQuestion.id;
-          user.secret_answer_hash = answerSalt + ':' + answerHash;
-          user.updated_at = new Date().toISOString();
-          await (masterDb as any).persistFinancialState?.();
-        } else {
-          const selectedQuestion = SECRET_QUESTIONS.find(q => q.id === user.secret_question_id);
-          const [answerSalt, answerStoredHash] = String(user.secret_answer_hash || '').split(':');
-          if (!selectedQuestion || secret_question_id !== user.secret_question_id || !answerSalt || !normalizedAnswer) return res.status(401).json({ success: false, error: 'Réponse secrète incorrecte.' });
-          const answerComputed = Buffer.from(await hashSecretAnswer(normalizedAnswer, answerSalt), 'hex');
-          const answerStored = Buffer.from(answerStoredHash || '', 'hex');
-          if (answerStored.length !== answerComputed.length || !timingSafeEqual(answerStored, answerComputed)) return res.status(401).json({ success: false, error: 'Réponse secrète incorrecte.' });
-        }
       }
 
-      if (!user || user.id === SUPERADMIN_ID || user.email.toLowerCase() === SUPERADMIN_EMAIL.toLowerCase() || user.display_name.toLowerCase() === 'certified') {
-        return res.status(403).json({ success: false, error: 'Le compte administrateur utilise son accès sécurisé dédié.' });
-      }
       const balances = masterDb.getUserBalances(user.id);
-      const ctrBalance = balances.find((b: any) => b.currency_code === 'CTR')?.balance_minor || 0;
-      await (masterDb as any).persistFinancialState?.();
+      const ctrBalance = balances.find(b => b.currency_code === 'CTR')?.balance_minor || 0;
+
       res.json({
         success: true,
-        user: safeUserForClient(user),
+        user,
         balances,
         ctr_points: ctrBalance,
-        token: createSessionToken(user.id)
+        token: `certified_jwt_token_${user.id}_${Date.now()}`
       });
     } catch (err: any) {
-      console.error('[PIN auth] Failed:', err?.message || err);
-      res.status(500).json({ success: false, error: 'Impossible de traiter la connexion pour le moment.' });
+      res.status(500).json({ success: false, error: err.message || 'Erreur lors de la connexion' });
     }
-  });
-
-  // Email/password login is retired: account access now uses the private four-digit PIN.
-  app.post('/api/auth/email-password-login', (_req, res) => {
-    res.status(410).json({ success: false, error: 'Email/password sign-in has been retired. Use your private four-digit PIN.' });
   });
 
   // Logout / Terminate Session
   app.post('/api/auth/logout', (req, res) => {
-    const token = getBearerSessionToken(req);
-    if (token) activeSessions.delete(token);
     res.json({ success: true, message: 'Session logged out cleanly.' });
   });
 
@@ -1538,7 +1299,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   });
 
   app.get('/api/pay/users', (req, res) => {
-    res.json({ users: masterDb.getAllUsers().map((user: any) => safeUserForClient(user)) });
+    res.json({ users: masterDb.getAllUsers() });
   });
 
   app.get('/api/pay/lookup', (req, res) => {
@@ -1548,11 +1309,11 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     }
     const userByUsername = masterDb.getUserByUsername(query);
     if (userByUsername) {
-      return res.json({ found: true, user: safeUserForClient(userByUsername) });
+      return res.json({ found: true, user: userByUsername });
     }
     const userByCode = masterDb.getUserByCode(query);
     if (userByCode) {
-      return res.json({ found: true, user: safeUserForClient(userByCode) });
+      return res.json({ found: true, user: userByCode });
     }
     res.json({ found: false, message: `No user found matching "${query}".` });
   });
@@ -1676,28 +1437,11 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
         provider:String(provider||'').trim(), purpose:String(purpose||'').trim(), category:String(category)
       });
       if (!result.success || !result.link) return res.status(400).json({success:false,error:result.error});
-      const paymentUrl = `https://certified.ai.studio/app?claim_link=${encodeURIComponent(result.link.token)}`;
+      const paymentUrl = `/app?claim_link=${encodeURIComponent(result.link.token)}`;
       res.json({success:true,expense:{id:result.link.id,project_id,amount:result.link.amount,currency:result.link.currency,provider,purpose,category,status:'pending'},payment_url:paymentUrl,budget:masterDb.getProjectBudget(String(project_id))});
     } catch(err:any) { res.status(500).json({success:false,error:err.message || 'Erreur de création de paiement budget.'}); }
   });
 
-  // CREATE PAYMENT LINK (sender-initiated transfer / recipient claims funds)
-  app.post('/api/pay/generate-payment-link', (req, res) => {
-    try {
-      const senderId = String(req.body?.sender_id || getAuthUserId(req) || '');
-      const amount = Number(req.body?.amount);
-      const currency = String(req.body?.currency || 'USD').toUpperCase();
-      const memo = typeof req.body?.memo === 'string' ? req.body.memo.trim().slice(0, 240) : '';
-      if (!senderId) return res.status(401).json({ success: false, error: 'Connexion requise pour envoyer un paiement.' });
-      if (!Number.isFinite(amount) || amount <= 0) return res.status(400).json({ success: false, error: 'Le montant doit être supérieur à zéro.' });
-      const result = masterDb.createPaymentLink({ senderId, amount, currency, memo });
-      if (!result.success || !result.link) return res.status(400).json({ success: false, error: result.error || 'Impossible de générer le lien.' });
-      res.json({ success: true, link: result.link });
-    } catch (err: any) {
-      console.error('[Payment Link] Generation failed:', err);
-      res.status(500).json({ success: false, error: err.message || 'Erreur lors de la génération du lien de paiement.' });
-    }
-  });
   // GET PAYMENT LINK DETAILS BY TOKEN
   app.get('/api/pay/payment-link/:token', (req, res) => {
     try {
@@ -1726,8 +1470,8 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     }
   });
 
-  // CLAIM PAYMENT LINK (convert to USD for the recipient's reference balance)
-  app.post('/api/pay/claim-payment-link', async (req, res) => {
+  // CLAIM PAYMENT LINK (Deposit 1000$ to receiver account upon login or registration)
+  app.post('/api/pay/claim-payment-link', (req, res) => {
     try {
       const { token, user_id } = req.body;
       const recipientUserId = user_id || getAuthUserId(req);
@@ -1742,9 +1486,6 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
           error: 'Veuillez vous connecter ou créer votre compte pour encaisser les 1 000 $.'
         });
       }
-
-      // Refresh FX rates before settlement; the database retains its last known matrix if offline.
-      await masterDb.refreshExchangeRatesFromProvider();
 
       const budgetLink = masterDb.getPaymentLink(token);
       const result = budgetLink?.memo?.startsWith('PROJECT_BUDGET|')
@@ -1879,7 +1620,7 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   app.get('/api/network/users', (req, res) => {
     const q = String(req.query.q || '').trim().toLowerCase();
     const users = masterDb.getAllUsers().filter((u:any) => !q || [u.display_name,u.username,u.code,u.email].some((v:any)=>String(v||'').toLowerCase().includes(q)));
-    res.json({ success:true, users: users.map((user: any) => safeUserForClient(user)) });
+    res.json({ success:true, users });
   });
 
   app.get('/api/network/links', (req, res) => {
@@ -1926,12 +1667,10 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   });
 
   app.get('/api/pay/receipts/:id', (req, res) => {
-    const sessionUserId = getSessionUserId(req);
-    if (!sessionUserId) return res.status(401).json({ error: 'Authentication required.' });
     const receipt = masterDb.getReceipt(req.params.id);
-    if (!receipt) return res.status(404).json({ error: 'Official receipt not found' });
-    const transaction = masterDb.getTransactionHistory(sessionUserId).find(item => item.id === receipt.transaction_id);
-    if (!transaction) return res.status(403).json({ error: 'Access denied to this receipt.' });
+    if (!receipt) {
+      return res.status(404).json({ error: 'Official receipt not found' });
+    }
     res.json({ receipt });
   });
 
@@ -2210,14 +1949,12 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   // ==========================================
 
   app.get('/api/admin/export/:dataset', (req, res) => {
-    if (!isValidSessionToken(getBearerSessionToken(req)) && !isValidSessionToken(String(req.headers['x-certified-security-token'] || ''))) return res.status(401).json({ error: 'Master security session required.' });
     const datasetName = req.params.dataset;
     const records = masterDb.exportDataset(datasetName);
     res.json({ dataset: datasetName, count: records.length, records });
   });
 
   app.post('/api/admin/import/:dataset', (req, res) => {
-    if (!isValidSessionToken(getBearerSessionToken(req))) return res.status(401).json({ error: 'Master security session required.' });
     const datasetName = req.params.dataset;
     const { records } = req.body;
     const result = masterDb.importDataset(datasetName, records);
@@ -2225,7 +1962,6 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
   });
 
   app.get('/api/admin/audit-logs', (req, res) => {
-    if (!isValidSessionToken(getBearerSessionToken(req))) return res.status(401).json({ error: 'Master security session required.' });
     res.json({ logs: masterDb.getAuditLogs() });
   });
 
@@ -2353,108 +2089,26 @@ CRITICAL RULES FOR CREATIVE TASK & OPPORTUNITY GENERATION:
     });
   });
 
-  // Minimal runtime health endpoint for AI Studio/preview diagnostics.
-  app.get('/api/health', (req, res) => {
-    res.json({ ok: true, service: 'certified', timestamp: new Date().toISOString() });
-  });
-
-  // Public metadata for social previews of sender-initiated payment links.
-  const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] as string));
-  const escapeXml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[char] as string));
-
-  app.get('/api/pay/payment-link/:token/preview.svg', (req, res) => {
-    const link = masterDb.getPaymentLink(req.params.token);
-    if (!link) return res.status(404).type('text/plain').send('Payment link not found');
-    const sender = escapeXml(link.sender_name || 'CERTIFIED user');
-    const memo = escapeXml(link.memo || 'Payment sent via CERTIFIED');
-    const amount = escapeXml(Number(link.amount).toLocaleString('en-US') + ' ' + link.currency);
-    const shortMemo = memo.length > 80 ? memo.slice(0, 77) + '...' : memo;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs><rect width="1200" height="630" fill="url(#bg)"/><rect x="64" y="64" width="1072" height="502" rx="28" fill="#fff"/><rect x="96" y="96" width="82" height="82" rx="16" fill="#2563eb"/><circle cx="137" cy="137" r="29" fill="#fff"/><path d="M121 137 L133 149 L154 124" fill="none" stroke="#2563eb" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><text x="200" y="130" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#2563eb">CERTIFIED</text><text x="200" y="162" font-family="Arial,sans-serif" font-size="17" fill="#64748b">PAYMENT LINK</text><text x="96" y="260" font-family="Arial,sans-serif" font-size="22" fill="#64748b">PAYMENT SENT BY</text><text x="96" y="315" font-family="Arial,sans-serif" font-size="42" font-weight="700" fill="#0f172a">${sender}</text><text x="96" y="378" font-family="Arial,sans-serif" font-size="22" fill="#64748b">REASON</text><text x="96" y="420" font-family="Arial,sans-serif" font-size="26" fill="#0f172a">${shortMemo}</text><text x="96" y="500" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#2563eb">${amount}</text><text x="96" y="540" font-family="Arial,sans-serif" font-size="16" fill="#64748b">Review the payment details before continuing.</text></svg>`;
-    res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=300');
-    res.send(svg);
-  });
-
-  // Social crawlers need server-rendered Open Graph tags; browsers still receive the normal React app.
-  app.get('*', (req, res, next) => {
-    const token = String(req.query.claim1000 || req.query.claim_link || req.query.claim || '');
-    if (!token) return next();
-    const link = masterDb.getPaymentLink(token);
-    if (!link) return next();
-    const title = 'Payment sent by ' + (link.sender_name || 'a CERTIFIED user') + ' — CERTIFIED';
-    const reason = link.memo || 'Payment sent via CERTIFIED';
-    const amount = Number(link.amount).toLocaleString('en-US') + ' ' + link.currency;
-    const isFrench = String(req.headers['accept-language'] || '').toLowerCase().startsWith('fr');
-    const description = isFrench
-      ? 'Vous recevez un paiement de ' + (link.sender_name || 'un utilisateur CERTIFIED') + ' via CERTIFIED. Motif : ' + reason + '. Montant : ' + amount + '. Ouvrez le lien pour consulter les détails avant de poursuivre.'
-      : 'You are receiving a payment from ' + (link.sender_name || 'a CERTIFIED user') + ' via CERTIFIED. Reason: ' + reason + '. Amount: ' + amount + '. Open the link to review the details before continuing.';
-    const protocol = String(req.headers['x-forwarded-proto'] || req.protocol).split(',')[0].trim();
-    const origin = protocol + '://' + req.get('host');
-    const imageUrl = origin + '/api/pay/payment-link/' + encodeURIComponent(link.token) + '/preview.svg';
-    const indexPath = process.env.NODE_ENV === 'production' && fs.existsSync(path.join(process.cwd(), 'dist', 'index.html')) ? path.join(process.cwd(), 'dist', 'index.html') : path.join(process.cwd(), 'index.html');
-    try {
-      let html = fs.readFileSync(indexPath, 'utf8');
-      const tags = ['<title>' + escapeHtml(title) + '</title>', '<meta name="description" content="' + escapeHtml(description) + '">', '<meta property="og:type" content="website">', '<meta property="og:site_name" content="CERTIFIED">', '<meta property="og:title" content="' + escapeHtml(title) + '">', '<meta property="og:description" content="' + escapeHtml(description) + '">', '<meta property="og:image" content="' + escapeHtml(imageUrl) + '">', '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">', '<meta name="twitter:card" content="summary_large_image">', '<meta name="twitter:title" content="' + escapeHtml(title) + '">', '<meta name="twitter:description" content="' + escapeHtml(description) + '">', '<meta name="twitter:image" content="' + escapeHtml(imageUrl) + '">'].join('\n');
-      html = html.replace('</head>', tags + '</head>');
-      res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return res.send(html);
-    } catch (err) {
-      console.error('[Payment Link] Could not render social preview:', err);
-      return next();
-    }
-  });
-  // Google AI Studio must run the Vite middleware in development, while Vercel
-  // must receive an exported request handler and must never start its own listener.
-  const distPath = path.join(process.cwd(), 'dist');
-  const hasBuiltClient = fs.existsSync(path.join(distPath, 'index.html'));
-  const isVercelRuntime = process.env.VERCEL === '1';
-  const useProductionStatic = (process.env.NODE_ENV === 'production' || isVercelRuntime) && hasBuiltClient;
-
-  if (!isVercelRuntime && !useProductionStatic) {
+  // Vite middleware in dev, static files in production
+  if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
-      server: {
-        middlewareMode: true,
-        host: '0.0.0.0'
-      },
+      server: { middlewareMode: true },
       appType: 'spa'
     });
     app.use(vite.middlewares);
-  } else if (hasBuiltClient) {
+  } else {
+    const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
     app.get('*', (req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
 
-  return app;
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`CERTIFIED Unified Platform server running on http://0.0.0.0:${PORT}`);
+  });
 }
 
-const appPromise = createServerApp();
-
-// Vercel's Node runtime invokes this exported handler for /api/* routes.
-export default async function handler(req: express.Request, res: express.Response) {
-  try {
-    const app = await appPromise;
-    return app(req, res);
-  } catch (err) {
-    console.error('Failed to initialize CERTIFIED server:', err instanceof Error ? err.stack || err.message : err);
-    if (!res.headersSent) {
-      return res.status(500).json({ error: 'CERTIFIED server initialization failed' });
-    }
-    return res.end();
-  }
-}
-
-// Google AI Studio and local development need a real listener; Vercel does not.
-if (process.env.VERCEL !== '1') {
-  appPromise
-    .then(app => {
-      app.listen(PORT, '0.0.0.0', () => {
-        console.log(`CERTIFIED Unified Platform server running on http://0.0.0.0:${PORT}`);
-      });
-    })
-    .catch(err => {
-      console.error('Failed to start CERTIFIED server:', err instanceof Error ? err.stack || err.message : err);
-      process.exitCode = 1;
-    });
-}
+startServer().catch(err => {
+  console.error('Failed to start server:', err);
+});

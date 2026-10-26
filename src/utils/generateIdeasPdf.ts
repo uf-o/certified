@@ -1,19 +1,12 @@
 import { jsPDF } from 'jspdf';
-import { Company, CreativeSkill, GeneratedOpportunity, SectorProduct } from '../types.js';
+import { Company, CreativeSkill, GeneratedOpportunity } from '../types.js';
 
 interface ExportIdeasPdfOptions {
   company: Company;
   skill?: CreativeSkill | null;
   customDiscipline?: string;
-  selectedSectorProduct?: SectorProduct | null;
   opportunities: GeneratedOpportunity[];
   language?: 'fr' | 'en' | 'es';
-}
-
-export interface ExportIdeasPdfResult {
-  doc: jsPDF;
-  blobUrl: string;
-  filename: string;
 }
 
 export function exportIdeasToPdf({
@@ -22,638 +15,551 @@ export function exportIdeasToPdf({
   customDiscipline,
   opportunities,
   language = 'fr'
-}: ExportIdeasPdfOptions): ExportIdeasPdfResult {
+}: ExportIdeasPdfOptions): void {
   const isFr = language === 'fr';
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4'
+  });
 
-  // Format A4 portrait optimisé pour la lecture sur mobile, tablette et ordinateur
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-
-  // CONFIGURATION UNIVERSELLE DU MODE LECTURE (TOUS LECTEURS PDF : ADOBE, CHROME, EDGE, APPLE BOOKS, FOXIT, ETC.)
-  // 1. Définition des métadonnées du document pour un titre propre dans la liseuse
-  try {
-    doc.setProperties({
-      title: `${company.name} • Dossier d'Innovation & Opportunités`,
-      subject: `Dossier d'opportunités et solutions stratégiques pour ${company.name}`,
-      author: 'Certified Market',
-      keywords: 'innovation, opportunites, digital crafts, reader, mode lecture',
-      creator: 'Certified Market Executive E-Reader Engine'
-    });
-  } catch (e) {
-    console.warn('[PDF Engine] setProperties note:', e);
-  }
-
-  // 2. setDisplayMode : 'fullwidth' (FitH = ajusté à la largeur d'écran), 'continuous' (OneColumn = défilement continu fluide)
-  // et 'UseNone' (masque les volets de vignettes/panneaux latéraux pour maximiser l'espace de lecture).
-  try {
-    doc.setDisplayMode('fullwidth', 'continuous');
-  } catch (e) {
-    console.warn('[PDF Engine] setDisplayMode note:', e);
-  }
-
-  // 3. Injection explicite des ViewerPreferences standardisées PDF (ISO 32000-1) dans le catalogue PDF
-  // FitWindow: true -> force le lecteur à adapter immédiatement la page aux dimensions de la fenêtre/écran
-  // CenterWindow: true -> centre automatiquement le document dans le viewport
-  // DisplayDocTitle: true -> affiche le titre clair du document plutôt que le nom de fichier technique
-  // NonFullScreenPageMode: /UseNone -> garantit l'affichage propre sans panneaux intrusifs
-  // PrintScaling: /AppDefault -> respecte la mise à l'échelle naturelle
-  try {
-    doc.internal.events.subscribe('putCatalog', function () {
-      (doc.internal as any).write('/ViewerPreferences << /FitWindow true /CenterWindow true /DisplayDocTitle true /NonFullScreenPageMode /UseNone /PrintScaling /AppDefault >>');
-    });
-  } catch (e) {
-    console.warn('[PDF Engine] ViewerPreferences subscription note:', e);
-  }
-
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-  const margin = 12;
-  const contentWidth = pageWidth - margin * 2;
+  const pageWidth = doc.internal.pageSize.getWidth(); // ~210mm
+  const pageHeight = doc.internal.pageSize.getHeight(); // ~297mm
+  const margin = 14;
+  const contentWidth = pageWidth - margin * 2; // ~182mm
   let currentY = margin;
 
-  // Palette chromatique haute lisibilité (optimisée pour le confort visuel e-reader)
-  const primaryBlue = [37, 99, 235];       // #2563EB
-  const darkNavy = [15, 23, 42];           // #0F172A
-  const textDark = [30, 41, 59];           // #1E293B (Texte principal haute lisibilité)
-  const textMuted = [100, 116, 139];       // #64748B
-  const slateLight = [248, 250, 252];      // #F8FAFC
-  const borderLight = [203, 213, 225];     // #CBD5E1
-  const softBlue = [238, 242, 255];        // #EEF2FF (Fond utilité produit)
-  const borderBlue = [129, 140, 248];      // #818CF8
-  const redAccent = [220, 38, 38];         // #DC2626
-  const emeraldAccent = [5, 150, 105];     // #059669
-
-  const activeDiscipline =
-    customDiscipline ||
-    skill?.name ||
-    (isFr ? 'Métier digital / créatif' : 'Digital / creative craft');
-
-  const clean = (value: unknown): string => {
-    if (value === undefined || value === null || value === '') return '—';
-    return String(value);
-  };
-
-  const join = (values?: string[]): string => (values && values.length ? values.join(' • ') : '—');
-
-  // Découpe et affichage du texte avec interligne aéré de type liseuse
-  const drawWrapped = (
-    text: string,
-    x: number,
-    y: number,
-    width: number,
-    fontSize = 9,
-    maxLines?: number,
-    lineHeightFactor = 0.44
-  ): number => {
-    doc.setFontSize(fontSize);
-    const lines = doc.splitTextToSize(clean(text), width);
-    const visible = maxLines ? lines.slice(0, maxLines) : lines;
-    doc.text(visible, x, y);
-    return visible.length * (fontSize * lineHeightFactor);
-  };
-
-  // Pied de page présent sur toutes les pages avec le message de contact requis
-  const addFooter = (pageNumber?: number, totalPagesCount?: number) => {
-    const pageNum = pageNumber || (doc as any).internal?.getCurrentPageInfo?.()?.pageNumber || doc.getNumberOfPages();
-    const totalPagesStr = totalPagesCount ? ` / ${totalPagesCount}` : '';
-
-    doc.setDrawColor(borderLight[0], borderLight[1], borderLight[2]);
-    doc.setLineWidth(0.35);
-    doc.line(margin, pageHeight - 16, pageWidth - margin, pageHeight - 16);
-
-    // MESSAGE DE CONTACT OFFICIEL EN BAS DE PAGE (REQUIS EXPLICITEMENT)
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.5);
-    doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-    doc.text(
-      "Si vous êtes intéressé, Contactez le 690833412 ou nsekewangjeanchristophe@gmail.com",
-      pageWidth / 2,
-      pageHeight - 10.5,
-      { align: 'center' }
-    );
-
-    // Métadonnées de lecture et pagination
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7);
-    doc.setTextColor(textMuted[0], textMuted[1], textMuted[2]);
-    doc.text('CERTIFIED MARKET • DOSSIER D’INNOVATION (MODE LECTURE)', margin, pageHeight - 5.5);
-    doc.text(`Page ${pageNum}${totalPagesStr}`, pageWidth - margin, pageHeight - 5.5, { align: 'right' });
-  };
-
-  // En-tête courant en haut de page
-  const addRunningHeader = () => {
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8);
-    doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-    doc.text(
-      isFr ? 'CERTIFIED-MARKET • MODE LISEUSE' : 'CERTIFIED-MARKET • E-READER VIEW',
-      margin,
-      9
-    );
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.5);
-    doc.setTextColor(textMuted[0], textMuted[1], textMuted[2]);
-    doc.text(
-      `${company.name} • ${activeDiscipline}`,
-      pageWidth - margin,
-      9,
-      { align: 'right' }
-    );
-    doc.setDrawColor(borderLight[0], borderLight[1], borderLight[2]);
-    doc.setLineWidth(0.3);
-    doc.line(margin, 11.5, pageWidth - margin, 11.5);
-  };
+  // Color Palette
+  const primaryBlue = [37, 99, 235]; // #2563EB
+  const darkNavy = [15, 23, 42]; // #0F172A
+  const slateDark = [51, 65, 85]; // #334155
+  const slateMuted = [100, 116, 139]; // #64748B
+  const slateLight = [241, 245, 249]; // #F1F5F9
+  const borderLight = [226, 232, 240]; // #E2E8F0
+  const redAccent = [185, 28, 28]; // #B91C1C
+  const emeraldAccent = [4, 120, 87]; // #047857
 
   const checkPageBreak = (neededHeight: number) => {
-    if (currentY + neededHeight > pageHeight - 20) {
+    if (currentY + neededHeight > pageHeight - 18) {
+      addFooter();
       doc.addPage();
-      currentY = margin + 6;
+      currentY = margin + 8;
       addRunningHeader();
     }
   };
 
-  const addSectionTitle = (title: string, subtitle?: string) => {
-    checkPageBreak(subtitle ? 15 : 11);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10.5);
-    doc.setTextColor(darkNavy[0], darkNavy[1], darkNavy[2]);
-    doc.text(title, margin, currentY);
-    if (subtitle) {
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(7.5);
-      doc.setTextColor(textMuted[0], textMuted[1], textMuted[2]);
-      doc.text(subtitle, margin, currentY + 4.5);
-      currentY += 5.5;
-    }
-    currentY += 6.5;
-  };
-
-  // Bloc d'information avec typographie aérée pour e-reader
-  const addInfoBlock = (
-    title: string,
-    value: string,
-    x: number,
-    y: number,
-    width: number,
-    height: number,
-    fill = slateLight,
-    titleColor = primaryBlue,
-    fontSize = 8.5
-  ) => {
-    doc.setFillColor(fill[0], fill[1], fill[2]);
-    doc.setDrawColor(borderLight[0], borderLight[1], borderLight[2]);
-    doc.rect(x, y, width, height, 'FD');
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7.5);
-    doc.setTextColor(titleColor[0], titleColor[1], titleColor[2]);
-    doc.text(title, x + 3.5, y + 5.5);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(textDark[0], textDark[1], textDark[2]);
-    const maxLines = Math.max(2, Math.floor((height - 8) / 3.8));
-    drawWrapped(value, x + 3.5, y + 10.5, width - 7, fontSize, maxLines, 0.44);
-  };
-
-  // =========================================================
-  // PAGE 1 : COUVERTURE & VUE SYNTHÉTIQUE EXÉCUTIVE
-  // =========================================================
-  doc.setFillColor(darkNavy[0], darkNavy[1], darkNavy[2]);
-  doc.rect(margin, currentY, contentWidth, 46, 'F');
-  doc.setFillColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-  doc.rect(margin, currentY, 4, 46, 'F');
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-  doc.text(
-    isFr ? 'CERTIFIED-MARKET • DOSSIER D’INNOVATION (MODE LECTURE PLEIN ÉCRAN)' : 'CERTIFIED-MARKET • INNOVATION DOSSIER (FIT-SCREEN READER MODE)',
-    margin + 8,
-    currentY + 9
-  );
-
-  doc.setFontSize(18);
-  doc.setTextColor(255, 255, 255);
-  doc.text(company.name.toUpperCase(), margin + 8, currentY + 20);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.5);
-  doc.setTextColor(203, 213, 225);
-  doc.text(
-    `${isFr ? 'Secteur' : 'Sector'} : ${company.sector_name || company.sector_id}   |   ${isFr ? 'Pays' : 'Country'} : ${company.country_name || company.country_id}`,
-    margin + 8,
-    currentY + 28
-  );
-  doc.text(
-    `${isFr ? 'Métier digital sélectionné' : 'Selected digital craft'} : ${activeDiscipline}`,
-    margin + 8,
-    currentY + 35
-  );
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(7.5);
-  doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-  doc.text(
-    isFr ? 'FORMAT LISEUSE UNIFIÉ : CARACTÈRES AGRANDIS • DÉFILEMENT CONTINU PLEIN ÉCRAN' : 'UNIFIED E-READER FORMAT : ENLARGED FONTS • FULL-WIDTH CONTINUOUS FLOW',
-    margin + 8,
-    currentY + 41.5
-  );
-  currentY += 52;
-
-  // Diagnostic de l'entreprise
-  addSectionTitle(
-    isFr ? '1. CADRE STRATÉGIQUE & GOULOT D’ÉTRANGLEMENT' : '1. STRATEGIC CONTEXT & OPERATIONAL BOTTLENECK'
-  );
-
-  const diagColW = (contentWidth - 4) / 2;
-  addInfoBlock(
-    isFr ? 'GOULOT OPÉRATIONNEL À RÉSOUDRE' : 'OPERATIONAL BOTTLENECK TO SOLVE',
-    clean(company.problem_title || company.problem_key_title || company.problem_solved || 'Défi de mise à l’échelle et friction de performance'),
-    margin,
-    currentY,
-    diagColW,
-    27,
-    [254, 242, 242],
-    redAccent,
-    8.5
-  );
-  addInfoBlock(
-    isFr ? 'MANDAT & MISSION STRATÉGIQUE' : 'STRATEGIC MANDATE & MISSION',
-    clean(company.mission_title || company.mission_key_title || 'Expansion et leadership technologique de marché'),
-    margin + diagColW + 4,
-    currentY,
-    diagColW,
-    27,
-    [238, 242, 255],
-    primaryBlue,
-    8.5
-  );
-  currentY += 32;
-
-  // Matrice synthétique des 7 concepts
-  addSectionTitle(
-    isFr ? '2. MATRICE COMPARATIVE DES 7 CONCEPTS' : '2. COMPARATIVE MATRIX OF THE 7 CONCEPTS',
-    isFr ? 'Vue d’ensemble des solutions modélisées pour comparaison rapide' : 'High-level concept overview for rapid comparison'
-  );
-
-  const headers = [
-    { label: '#', w: 8 },
-    { label: isFr ? 'Concept & Typologie' : 'Concept & Typology', w: 56 },
-    { label: isFr ? 'Goulot résolu' : 'Bottleneck solved', w: 45 },
-    { label: isFr ? 'Angle métier' : 'Craft angle', w: 41 },
-    { label: isFr ? 'Impact' : 'Impact', w: 18 },
-    { label: isFr ? 'Faisab.' : 'Feas.', w: 18 }
-  ];
-
-  doc.setFillColor(darkNavy[0], darkNavy[1], darkNavy[2]);
-  doc.rect(margin, currentY, contentWidth, 8, 'F');
-  let hx = margin;
-  headers.forEach(h => {
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(6.8);
-    doc.setTextColor(255, 255, 255);
-    doc.text(h.label, hx + (h.w > 20 ? 2.5 : h.w / 2), currentY + 5.2, { align: h.w > 20 ? 'left' : 'center' });
-    hx += h.w;
-  });
-  currentY += 8;
-
-  opportunities.forEach((opp, i) => {
-    checkPageBreak(15);
-    const rowH = 15;
-    doc.setFillColor(i % 2 === 0 ? 255 : 248, i % 2 === 0 ? 255 : 250, i % 2 === 0 ? 255 : 252);
-    doc.setDrawColor(borderLight[0], borderLight[1], borderLight[2]);
-    doc.rect(margin, currentY, contentWidth, rowH, 'FD');
-    let x = margin;
-
+  const addRunningHeader = () => {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(7.5);
     doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-    doc.text(String(i + 1), x + 4, currentY + 8.5, { align: 'center' });
-    x += 8;
+    doc.text(
+      isFr ? 'DOSSIER CERTIFIED-MARKET • 7 CONCEPTS CRÉATIFS & STRATÉGIQUES' : 'CERTIFIED-MARKET DOSSIER • 7 STRATEGIC & CREATIVE CONCEPTS',
+      margin,
+      10
+    );
+
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(slateMuted[0], slateMuted[1], slateMuted[2]);
+    doc.text(
+      `${company.name} (${company.country_name || company.country_id})`,
+      pageWidth - margin,
+      10,
+      { align: 'right' }
+    );
+
+    doc.setDrawColor(borderLight[0], borderLight[1], borderLight[2]);
+    doc.setLineWidth(0.3);
+    doc.line(margin, 12, pageWidth - margin, 12);
+  };
+
+  const addFooter = () => {
+    const pageNum = doc.getNumberOfPages();
+    doc.setDrawColor(borderLight[0], borderLight[1], borderLight[2]);
+    doc.setLineWidth(0.3);
+    doc.line(margin, pageHeight - 12, pageWidth - margin, pageHeight - 12);
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(7);
-    doc.setTextColor(darkNavy[0], darkNavy[1], darkNavy[2]);
-    drawWrapped(`${opp.name} (${opp.product_classification})`, x + 2, currentY + 4.5, 52, 7, 2, 0.42);
-    x += 56;
-
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(textDark[0], textDark[1], textDark[2]);
-    drawWrapped(opp.how_it_solves_problem, x + 2, currentY + 4.5, 41, 6.5, 2, 0.42);
-    x += 45;
-
-    drawWrapped(opp.creative_skill_angle, x + 2, currentY + 4.5, 37, 6.5, 2, 0.42);
-    x += 41;
-
-    doc.setFont('helvetica', 'bold');
     doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-    doc.text(`${opp.impact_potential}`, x + 9, currentY + 8.5, { align: 'center' });
-    x += 18;
-
-    doc.setTextColor(emeraldAccent[0], emeraldAccent[1], emeraldAccent[2]);
-    doc.text(`${opp.feasibility_score}`, x + 9, currentY + 8.5, { align: 'center' });
-
-    currentY += rowH;
-  });
-
-  // =========================================================
-  // FICHES DÉTAILLÉES DES CONCEPTS (1 CONCEPT PAR PAGE EN MODE LECTURE)
-  // =========================================================
-  opportunities.forEach((opp, index) => {
-    // Chaque concept commence sur sa propre page pour un confort maximal de lecture sur mobile et PC
-    doc.addPage();
-    currentY = margin + 6;
-    addRunningHeader();
-
-    // 1. Bandeau de titre du concept
-    doc.setFillColor(darkNavy[0], darkNavy[1], darkNavy[2]);
-    doc.rect(margin, currentY, contentWidth, 23, 'F');
-    doc.setFillColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-    doc.rect(margin, currentY, 16, 23, 'F');
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(13);
-    doc.setTextColor(255, 255, 255);
-    doc.text(String(index + 1).padStart(2, '0'), margin + 8, currentY + 15, { align: 'center' });
-
-    doc.setFontSize(11.5);
-    doc.text(opp.name.toUpperCase(), margin + 20, currentY + 9);
+    doc.text('CERTIFIED PROTOCOL • 0% COMMISSION ESCROW GUARANTEE', margin, pageHeight - 7);
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(203, 213, 225);
-    drawWrapped(
-      `${opp.product_classification}   •   ${opp.category || 'Innovation Métier'}   •   ${opp.tagline}`,
-      margin + 20,
-      currentY + 16,
-      contentWidth - 68,
-      8,
-      2,
-      0.44
-    );
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8);
-    doc.setTextColor(255, 255, 255);
+    doc.setTextColor(slateMuted[0], slateMuted[1], slateMuted[2]);
     doc.text(
-      `${opp.impact_potential} IMP • ${opp.innovation_score} INN`,
-      pageWidth - margin - 3,
-      currentY + 9,
+      isFr ? `Page ${pageNum}` : `Page ${pageNum}`,
+      pageWidth - margin,
+      pageHeight - 7,
       { align: 'right' }
     );
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(203, 213, 225);
-    doc.text(
-      `${opp.feasibility_score} ${isFr ? 'FAIS.' : 'FEAS.'}`,
-      pageWidth - margin - 3,
-      currentY + 16,
-      { align: 'right' }
-    );
-    currentY += 27;
+  };
 
-    // 2. UTILITÉ DIRECTE DU PRODUIT / SERVICE & RETOUR SUR INVESTISSEMENT (ROI CLIENT)
-    const clientUtilityText = opp.client_utility || (isFr
-      ? `Permet à ${company.name} d'éliminer le goulot "${opp.how_it_solves_problem}" tout en accélérant sa mission "${opp.how_it_supports_mission}". Génère des gains opérationnels mesurables, modernise les processus et garantit un retour sur investissement direct.`
-      : `Enables ${company.name} to eliminate the bottleneck "${opp.how_it_solves_problem}" while fulfilling its mission "${opp.how_it_supports_mission}". Generates measurable operational gains, modernizes workflows, and guarantees direct ROI.`);
+  // ==========================================
+  // PAGE 1: COVER & EXECUTIVE SYNTHESIS
+  // ==========================================
 
-    addInfoBlock(
-      isFr ? '★ UTILITÉ DU PRODUIT & RETOUR SUR INVESTISSEMENT (VALEUR AJOUTÉE & ROI CLIENT)' : '★ PRODUCT UTILITY & CLIENT ROI (DIRECT ADDED VALUE)',
-      clientUtilityText,
-      margin,
-      currentY,
-      contentWidth,
-      27,
-      softBlue,
-      primaryBlue,
-      9
-    );
-    currentY += 31;
-
-    // 3. DESCRIPTION DÉTAILLÉE DU SERVICE ET DU PRODUIT PROPOSÉ
-    const serviceDescriptionText = opp.visual_concept_description
-      ? `${opp.visual_concept_description}\n\n${isFr ? 'Typologie délivrée :' : 'Delivered typology:'} ${opp.product_classification} (${opp.category || 'Innovation Métier'}) — ${opp.tagline}`
-      : `${opp.product_classification} (${opp.category || 'Innovation Métier'}) — ${opp.tagline}`;
-
-    addInfoBlock(
-      isFr ? 'DESCRIPTION DU SERVICE & DU CONCEPT PROPOSÉ' : 'PROPOSED PRODUCT & SERVICE DESCRIPTION',
-      serviceDescriptionText,
-      margin,
-      currentY,
-      contentWidth,
-      29,
-      slateLight,
-      darkNavy,
-      8.5
-    );
-    currentY += 33;
-
-    // 4. RÉSOLUTION DU GOULOT & ALIGNEMENT MISSION & ANGLE MÉTIER
-    const threeColW = (contentWidth - 6) / 3;
-    addInfoBlock(
-      isFr ? 'GOULOT / PROBLÈME TRAITÉ' : 'BOTTLENECK ADDRESSED',
-      opp.how_it_solves_problem,
-      margin,
-      currentY,
-      threeColW,
-      33,
-      [254, 242, 242],
-      redAccent,
-      8
-    );
-    addInfoBlock(
-      isFr ? 'ALIGNEMENT MISSION' : 'MISSION ALIGNMENT',
-      opp.how_it_supports_mission,
-      margin + threeColW + 3,
-      currentY,
-      threeColW,
-      33,
-      [238, 242, 255],
-      primaryBlue,
-      8
-    );
-    addInfoBlock(
-      isFr ? 'ANGLE D’EXÉCUTION DU MÉTIER' : 'DIGITAL CRAFT ANGLE',
-      opp.creative_skill_angle,
-      margin + (threeColW + 3) * 2,
-      currentY,
-      threeColW,
-      33,
-      [240, 253, 250],
-      emeraldAccent,
-      8
-    );
-    currentY += 37;
-
-    // 5. PUBLIC CIBLE & FONCTIONNALITÉS CLÉS
-    const halfColW = (contentWidth - 4) / 2;
-    addInfoBlock(
-      isFr ? 'PUBLIC / UTILISATEURS CIBLES' : 'TARGET AUDIENCE / USERS',
-      opp.target_audience,
-      margin,
-      currentY,
-      halfColW,
-      24,
-      slateLight,
-      darkNavy,
-      8.5
-    );
-    addInfoBlock(
-      isFr ? 'FONCTIONNALITÉS & COMPOSANTS CLÉS' : 'KEY FEATURES & COMPONENTS',
-      join(opp.key_features),
-      margin + halfColW + 4,
-      currentY,
-      halfColW,
-      24,
-      slateLight,
-      darkNavy,
-      8
-    );
-    currentY += 28;
-
-    // 6. TÂCHES CRÉATIVES SPÉCIFIQUES & LIVRABLES CONCRETS
-    if (opp.creative_tasks && opp.creative_tasks.length > 0) {
-      checkPageBreak(35);
-      addSectionTitle(
-        isFr ? `TÂCHES CRÉATIVES DU MÉTIER (${activeDiscipline})` : `CREATIVE CRAFT TASKS (${activeDiscipline})`,
-        isFr ? 'Livrables concrets, formats techniques et estimations' : 'Concrete deliverables, technical formats, and scopes'
-      );
-
-      opp.creative_tasks.forEach((task, taskIndex) => {
-        checkPageBreak(22);
-        const taskW = contentWidth;
-        const taskH = 20;
-
-        doc.setFillColor(taskIndex % 2 === 0 ? 255 : 248, 255, 255);
-        doc.setDrawColor(borderLight[0], borderLight[1], borderLight[2]);
-        doc.rect(margin, currentY, taskW, taskH, 'FD');
-
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(8);
-        doc.setTextColor(darkNavy[0], darkNavy[1], darkNavy[2]);
-        doc.text(`${taskIndex + 1}. ${task.task_name}`, margin + 3.5, currentY + 5.5);
-
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(7.5);
-        doc.setTextColor(textDark[0], textDark[1], textDark[2]);
-        drawWrapped(task.trade_rationale || task.deliverable, margin + 3.5, currentY + 11, contentWidth - 70, 7.5, 2, 0.44);
-
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(7);
-        doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-        doc.text(`${isFr ? 'Livrable' : 'Deliverable'} : ${clean(task.deliverable)}`, pageWidth - margin - 3.5, currentY + 6, { align: 'right' });
-        doc.text(`${isFr ? 'Format' : 'Format'} : ${clean(task.format)}`, pageWidth - margin - 3.5, currentY + 11.5, { align: 'right' });
-        if (task.estimated_hours) {
-          doc.setFont('helvetica', 'normal');
-          doc.text(`~${task.estimated_hours}h`, pageWidth - margin - 3.5, currentY + 16.5, { align: 'right' });
-        }
-        currentY += taskH + 2.5;
-      });
-    }
-
-    // 7. DIRECTION VISUELLE & FAISABILITÉ
-    checkPageBreak(30);
-    addSectionTitle(
-      isFr ? 'DIRECTION ESTHÉTIQUE & CLASSIFICATION' : 'AESTHETIC DIRECTION & CLASSIFICATION'
-    );
-
-    const vibeW = (contentWidth - 4) / 2;
-    addInfoBlock(
-      isFr ? 'DIRECTION VISUELLE & VIBE' : 'VISUAL DIRECTION & VIBE',
-      opp.recommended_visual_vibe,
-      margin,
-      currentY,
-      vibeW,
-      23,
-      [238, 242, 255],
-      primaryBlue,
-      8.5
-    );
-    addInfoBlock(
-      isFr ? 'CLASSIFICATION DU LIVRABLE' : 'DELIVERABLE CLASSIFICATION',
-      `${opp.product_classification} (${opp.category || 'Innovation Métier'})`,
-      margin + vibeW + 4,
-      currentY,
-      vibeW,
-      23,
-      slateLight,
-      darkNavy,
-      8.5
-    );
-    currentY += 28;
-  });
-
-  // =========================================================
-  // PAGE DE SYNTHÈSE FINALE & TRANSFORMATION EN BRIEF
-  // =========================================================
-  doc.addPage();
-  currentY = margin + 8;
-  addRunningHeader();
-
+  // Top Banner
   doc.setFillColor(darkNavy[0], darkNavy[1], darkNavy[2]);
-  doc.rect(margin, currentY, contentWidth, 50, 'F');
+  doc.rect(margin, currentY, contentWidth, 38, 'F');
+
+  // Decorative blue bar
   doc.setFillColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-  doc.rect(margin, currentY, 4, 50, 'F');
+  doc.rect(margin, currentY, 3, 38, 'F');
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
-  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(8);
+  doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
   doc.text(
-    isFr ? 'SYNTHÈSE DU DOSSIER • DU CONCEPT AU BRIEF OPÉRATIONNEL' : 'DOSSIER SYNTHESIS • FROM CONCEPT TO OPERATIONAL BRIEF',
-    margin + 8,
-    currentY + 11
+    isFr ? 'CERTIFIED-MARKET • GUIDE DE SÉLECTION DE MISSION POUR CRÉATIF' : 'CERTIFIED-MARKET • CREATIVE MISSION SELECTION & CONCEPT DOSSIER',
+    margin + 6,
+    currentY + 8
   );
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.setTextColor(255, 255, 255);
+  doc.text(company.name.toUpperCase(), margin + 6, currentY + 18);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
   doc.setTextColor(203, 213, 225);
-  const finalText = isFr
-    ? 'Chaque fiche relie explicitement l’entreprise cliente, son goulot d’étranglement, son secteur d’activité et la valeur ajoutée concrète du métier digital sélectionné. L’ensemble des 7 concepts présentés offre un éventail de solutions actionnables (produits tech, dispositifs physiques ou prestations spécialisées) prêtes à être déployées.\n\nPour transformer l’un de ces concepts en cahier des charges exécutif avec ventilation budgétaire, sélectionnez simplement l’opportunité dans l’application Certified Market.'
-    : 'Each sheet directly links the enterprise, its operational bottleneck, sector context, and the tangible value added by the chosen digital craft. All 7 concepts provide deployment-ready solutions spanning tech products, physical hardware, and specialized services.\n\nTo transform any concept into an executive project brief with milestones and budget, simply select it inside Certified Market.';
-  drawWrapped(finalText, margin + 8, currentY + 19, contentWidth - 16, 8.5, 6, 0.44);
-  currentY += 58;
-
-  // Contact Box finale
-  doc.setFillColor(softBlue[0], softBlue[1], softBlue[2]);
-  doc.setDrawColor(borderBlue[0], borderBlue[1], borderBlue[2]);
-  doc.rect(margin, currentY, contentWidth, 28, 'FD');
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10.5);
-  doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+  const activeDiscipline = customDiscipline || skill?.name || (isFr ? 'Discipline Créative & Technique' : 'Creative & Technical Craft');
   doc.text(
-    isFr ? 'CONTACT & COLLABORATION' : 'CONTACT & COLLABORATION',
+    `${isFr ? 'Secteur :' : 'Sector:'} ${company.sector_name || company.sector_id}  |  ${isFr ? 'Pays :' : 'Country:'} ${company.country_name || company.country_id}  |  ${isFr ? 'Métier Cible :' : 'Target Craft:'} ${activeDiscipline}`,
+    margin + 6,
+    currentY + 26
+  );
+
+  doc.setFontSize(7.5);
+  doc.setTextColor(148, 163, 184);
+  const synthDate = new Date().toLocaleDateString(isFr ? 'fr-FR' : 'en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+  doc.text(
+    `${isFr ? 'Généré le :' : 'Generated on:'} ${synthDate}  |  ${isFr ? 'Statut :' : 'Status:'} VERIFIED BRIEF (7 CONCEPTS PRÊTS POUR PRODUCTION)`,
+    margin + 6,
+    currentY + 33
+  );
+
+  currentY += 44;
+
+  // Enterprise Context Summary Cards
+  const colW = (contentWidth - 4) / 2;
+
+  // Problem Box
+  doc.setFillColor(254, 242, 242); // red-50
+  doc.setDrawColor(254, 202, 202); // red-200
+  doc.rect(margin, currentY, colW, 28, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(redAccent[0], redAccent[1], redAccent[2]);
+  doc.text(isFr ? 'GOULOT D\'ÉTRANGLEMENT / PROBLÈME IDENTIFIÉ' : 'IDENTIFIED BOTTLENECK / CHALLENGE', margin + 3, currentY + 5);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(darkNavy[0], darkNavy[1], darkNavy[2]);
+  const probText = company.problem_key_title || company.problem_title || (isFr ? 'Optimisation stratégique requise' : 'Strategic optimization required');
+  const splitProb = doc.splitTextToSize(probText, colW - 6);
+  doc.text(splitProb.slice(0, 2), margin + 3, currentY + 11);
+
+  if (company.problem_solved) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(slateDark[0], slateDark[1], slateDark[2]);
+    const splitObj = doc.splitTextToSize(`${isFr ? 'Objectif :' : 'Goal:'} ${company.problem_solved}`, colW - 6);
+    doc.text(splitObj.slice(0, 2), margin + 3, currentY + 22);
+  }
+
+  // Mission Box
+  doc.setFillColor(240, 249, 255); // blue-50
+  doc.setDrawColor(186, 230, 253); // blue-200
+  doc.rect(margin + colW + 4, currentY, colW, 28, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+  doc.text(isFr ? 'MANDAT DE MISSION STRATÉGIQUE' : 'STRATEGIC EXECUTION MANDATE', margin + colW + 7, currentY + 5);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(darkNavy[0], darkNavy[1], darkNavy[2]);
+  const missText = company.mission_title || (isFr ? 'Expansion et leadership sectoriel' : 'Expansion & sector leadership');
+  const splitMiss = doc.splitTextToSize(missText, colW - 6);
+  doc.text(splitMiss.slice(0, 2), margin + colW + 7, currentY + 11);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  doc.setTextColor(slateDark[0], slateDark[1], slateDark[2]);
+  doc.text(
+    isFr ? 'Impact attendu : Valorisation marchande et accélération des conversions.' : 'Expected outcome: Market valuation & accelerated conversions.',
+    margin + colW + 7,
+    currentY + 22
+  );
+
+  currentY += 34;
+
+  // Introduction / Decision Guide for Creative
+  doc.setFillColor(slateLight[0], slateLight[1], slateLight[2]);
+  doc.setDrawColor(borderLight[0], borderLight[1], borderLight[2]);
+  doc.rect(margin, currentY, contentWidth, 18, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(darkNavy[0], darkNavy[1], darkNavy[2]);
+  doc.text(
+    isFr ? 'COMMENT UTILISER CE DOCUMENT POUR CHOISIR VOTRE MISSION :' : 'HOW TO USE THIS DOSSIER TO SELECT YOUR MISSION:',
+    margin + 4,
+    currentY + 5.5
+  );
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  doc.setTextColor(slateDark[0], slateDark[1], slateDark[2]);
+  const guideText = isFr
+    ? 'Ce dossier présente 7 opportunités concrètes et commandables. Chaque concept résout le goulot d\'étranglement de l\'entreprise tout en valorisant votre expertise créative. Consultez la matrice comparative ci-dessous, examinez les fiches détaillées, puis sélectionnez le concept le plus adapté à votre style et calendrier dans l\'application.'
+    : 'This dossier outlines 7 tangible and actionable business opportunities. Each concept resolves the company bottleneck while highlighting your craft. Review the summary matrix below, inspect detailed dossiers, and select the concept matching your schedule and portfolio strengths in the app.';
+  const splitGuide = doc.splitTextToSize(guideText, contentWidth - 8);
+  doc.text(splitGuide, margin + 4, currentY + 10);
+
+  currentY += 23;
+
+  // ==========================================
+  // COMPARATIVE MATRIX TABLE
+  // ==========================================
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(darkNavy[0], darkNavy[1], darkNavy[2]);
+  doc.text(isFr ? 'MATRICE COMPARATIVE DES 7 CONCEPTS' : 'COMPARATIVE MATRIX OF THE 7 CONCEPTS', margin, currentY);
+
+  currentY += 4;
+
+  // Table Header
+  const headers = [
+    { label: '#', w: 8, align: 'center' },
+    { label: isFr ? 'Nom du Concept & Classification' : 'Concept Name & Type', w: 64, align: 'left' },
+    { label: isFr ? 'Angle Métier' : 'Craft Angle', w: 50, align: 'left' },
+    { label: isFr ? 'Impact' : 'Impact', w: 16, align: 'center' },
+    { label: isFr ? 'Innov.' : 'Innov.', w: 16, align: 'center' },
+    { label: isFr ? 'Tâches' : 'Tasks', w: 28, align: 'center' }
+  ];
+
+  doc.setFillColor(darkNavy[0], darkNavy[1], darkNavy[2]);
+  doc.rect(margin, currentY, contentWidth, 7, 'F');
+
+  let curX = margin;
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7);
+  doc.setTextColor(255, 255, 255);
+  headers.forEach(h => {
+    if (h.align === 'center') {
+      doc.text(h.label, curX + h.w / 2, currentY + 4.8, { align: 'center' });
+    } else {
+      doc.text(h.label, curX + 2, currentY + 4.8);
+    }
+    curX += h.w;
+  });
+
+  currentY += 7;
+
+  // Table Rows
+  opportunities.forEach((opp, i) => {
+    const isEven = i % 2 === 0;
+    const rowHeight = 11;
+
+    doc.setFillColor(isEven ? 255 : 248, isEven ? 255 : 250, isEven ? 255 : 252);
+    doc.setDrawColor(borderLight[0], borderLight[1], borderLight[2]);
+    doc.rect(margin, currentY, contentWidth, rowHeight, 'FD');
+
+    let rx = margin;
+
+    // # Index
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.5);
+    doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+    doc.text(`#${i + 1}`, rx + 4, currentY + 7, { align: 'center' });
+    rx += 8;
+
+    // Name + Classification
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.5);
+    doc.setTextColor(darkNavy[0], darkNavy[1], darkNavy[2]);
+    const nameLine = opp.name.length > 34 ? opp.name.substring(0, 32) + '...' : opp.name;
+    doc.text(nameLine, rx + 2, currentY + 4.5);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6);
+    doc.setTextColor(slateMuted[0], slateMuted[1], slateMuted[2]);
+    doc.text(opp.product_classification || 'SPECIALIZED SERVICE', rx + 2, currentY + 8.5);
+    rx += 64;
+
+    // Craft Angle
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.5);
+    doc.setTextColor(slateDark[0], slateDark[1], slateDark[2]);
+    const angleLine = opp.creative_skill_angle.length > 42
+      ? opp.creative_skill_angle.substring(0, 40) + '...'
+      : opp.creative_skill_angle;
+    doc.text(angleLine, rx + 2, currentY + 6.5);
+    rx += 50;
+
+    // Impact
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.5);
+    doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+    doc.text(`${opp.impact_potential}/100`, rx + 8, currentY + 6.8, { align: 'center' });
+    rx += 16;
+
+    // Innovation
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.5);
+    doc.setTextColor(darkNavy[0], darkNavy[1], darkNavy[2]);
+    doc.text(`${opp.innovation_score}/100`, rx + 8, currentY + 6.8, { align: 'center' });
+    rx += 16;
+
+    // Tasks Count & Scope
+    const taskCount = opp.creative_tasks?.length || 4;
+    const totalHours = opp.creative_tasks?.reduce((acc, t) => acc + (t.estimated_hours || 0), 0) || 0;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.5);
+    doc.setTextColor(emeraldAccent[0], emeraldAccent[1], emeraldAccent[2]);
+    doc.text(`${taskCount} ${isFr ? 'tâches' : 'tasks'}${totalHours > 0 ? ` (~${totalHours}h)` : ''}`, rx + 14, currentY + 6.8, { align: 'center' });
+
+    currentY += rowHeight;
+  });
+
+  currentY += 8;
+
+  // ==========================================
+  // DETAILED CONCEPT DOSSIERS (7 Concepts)
+  // ==========================================
+  opportunities.forEach((opp, index) => {
+    // Each detailed concept starts on a new page or well-spaced block
+    checkPageBreak(85);
+
+    // Section Header Box
+    doc.setFillColor(darkNavy[0], darkNavy[1], darkNavy[2]);
+    doc.rect(margin, currentY, contentWidth, 14, 'F');
+
+    // Blue badge for number
+    doc.setFillColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+    doc.rect(margin, currentY, 14, 14, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(255, 255, 255);
+    doc.text(`0${index + 1}`, margin + 7, currentY + 9.5, { align: 'center' });
+
+    // Concept Title & Classification
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(255, 255, 255);
+    const titleText = opp.name.toUpperCase();
+    doc.text(titleText, margin + 17, currentY + 6);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(203, 213, 225);
+    doc.text(
+      `${opp.product_classification}  |  ${opp.tagline}`,
+      margin + 17,
+      currentY + 11
+    );
+
+    // Scores on the right
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(255, 255, 255);
+    doc.text(
+      `${isFr ? 'Impact :' : 'Impact:'} ${opp.impact_potential}/100  |  Innov: ${opp.innovation_score}/100`,
+      pageWidth - margin - 3,
+      currentY + 8.5,
+      { align: 'right' }
+    );
+
+    currentY += 16;
+
+    // 3 Strategic Pillars Grid
+    const pillarW = (contentWidth - 4) / 3;
+    const pillarH = 24;
+
+    // Pillar 1: Trade Angle
+    doc.setFillColor(slateLight[0], slateLight[1], slateLight[2]);
+    doc.setDrawColor(borderLight[0], borderLight[1], borderLight[2]);
+    doc.rect(margin, currentY, pillarW, pillarH, 'FD');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.5);
+    doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+    doc.text(isFr ? 'ANGLE D\'EXÉCUTION MÉTIER' : 'TRADE EXECUTION ANGLE', margin + 2.5, currentY + 4.5);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.5);
+    doc.setTextColor(slateDark[0], slateDark[1], slateDark[2]);
+    const splitAngle = doc.splitTextToSize(opp.creative_skill_angle, pillarW - 5);
+    doc.text(splitAngle.slice(0, 4), margin + 2.5, currentY + 9);
+
+    // Pillar 2: Problem Solution
+    doc.setFillColor(254, 242, 242);
+    doc.setDrawColor(254, 202, 202);
+    doc.rect(margin + pillarW + 2, currentY, pillarW, pillarH, 'FD');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.5);
+    doc.setTextColor(redAccent[0], redAccent[1], redAccent[2]);
+    doc.text(isFr ? 'RÉSOLUTION DU GOULOT' : 'PROBLEM RESOLUTION', margin + pillarW + 4.5, currentY + 4.5);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.5);
+    doc.setTextColor(slateDark[0], slateDark[1], slateDark[2]);
+    const splitSol = doc.splitTextToSize(opp.how_it_solves_problem, pillarW - 5);
+    doc.text(splitSol.slice(0, 4), margin + pillarW + 4.5, currentY + 9);
+
+    // Pillar 3: Mission Alignment
+    doc.setFillColor(240, 249, 255);
+    doc.setDrawColor(186, 230, 253);
+    doc.rect(margin + (pillarW * 2) + 4, currentY, pillarW, pillarH, 'FD');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.5);
+    doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+    doc.text(isFr ? 'ALIGNEMENT MISSION' : 'MISSION ALIGNMENT', margin + (pillarW * 2) + 6.5, currentY + 4.5);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.5);
+    doc.setTextColor(slateDark[0], slateDark[1], slateDark[2]);
+    const splitAlign = doc.splitTextToSize(opp.how_it_supports_mission, pillarW - 5);
+    doc.text(splitAlign.slice(0, 4), margin + (pillarW * 2) + 6.5, currentY + 9);
+
+    currentY += pillarH + 3;
+
+    // Modular Tasks Section (if available)
+    if (opp.creative_tasks && opp.creative_tasks.length > 0) {
+      checkPageBreak(30);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(darkNavy[0], darkNavy[1], darkNavy[2]);
+      doc.text(
+        isFr ? 'TÂCHES CRÉATIVES MODULAIRES & LIVRABLES SPÉCIFIQUES :' : 'MODULAR CREATIVE TASKS & SPECIFIC DELIVERABLES:',
+        margin,
+        currentY + 2
+      );
+
+      currentY += 4;
+
+      const numTasks = opp.creative_tasks.length;
+      const taskCardW = (contentWidth - ((Math.min(numTasks, 4) - 1) * 2)) / Math.min(numTasks, 4);
+
+      opp.creative_tasks.slice(0, 4).forEach((task, tIdx) => {
+        const tx = margin + tIdx * (taskCardW + 2);
+        const cardH = 20;
+
+        doc.setFillColor(255, 255, 255);
+        doc.setDrawColor(borderLight[0], borderLight[1], borderLight[2]);
+        doc.rect(tx, currentY, taskCardW, cardH, 'FD');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.5);
+        doc.setTextColor(darkNavy[0], darkNavy[1], darkNavy[2]);
+        const splitTaskName = doc.splitTextToSize(task.task_name, taskCardW - 4);
+        doc.text(splitTaskName.slice(0, 1), tx + 2, currentY + 4.5);
+
+        if (task.estimated_hours) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(6);
+          doc.setTextColor(slateMuted[0], slateMuted[1], slateMuted[2]);
+          doc.text(`~${task.estimated_hours}h`, tx + taskCardW - 2, currentY + 4.5, { align: 'right' });
+        }
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(5.5);
+        doc.setTextColor(slateDark[0], slateDark[1], slateDark[2]);
+        const splitRat = doc.splitTextToSize(task.trade_rationale || task.deliverable, taskCardW - 4);
+        doc.text(splitRat.slice(0, 2), tx + 2, currentY + 8.5);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(5.5);
+        doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+        doc.text(`${isFr ? 'Format :' : 'Format:'} ${task.format || 'Standard'}`, tx + 2, currentY + 17.5);
+      });
+
+      currentY += 23;
+    }
+
+    // Specifications & Aesthetic Direction
+    checkPageBreak(18);
+
+    doc.setFillColor(slateLight[0], slateLight[1], slateLight[2]);
+    doc.setDrawColor(borderLight[0], borderLight[1], borderLight[2]);
+    doc.rect(margin, currentY, contentWidth, 14, 'FD');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.5);
+    doc.setTextColor(darkNavy[0], darkNavy[1], darkNavy[2]);
+    doc.text(isFr ? 'LIVRABLES CLÉS :' : 'KEY DELIVERABLES:', margin + 3, currentY + 4.5);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6);
+    doc.setTextColor(slateDark[0], slateDark[1], slateDark[2]);
+    const feats = opp.key_features ? opp.key_features.join(' • ') : '';
+    const splitFeats = doc.splitTextToSize(feats, contentWidth - 6);
+    doc.text(splitFeats.slice(0, 1), margin + 3, currentY + 8);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.5);
+    doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+    doc.text(isFr ? 'DIRECTION VISUELLE & ESTHÉTIQUE :' : 'VISUAL & AESTHETIC DIRECTION:', margin + 3, currentY + 12);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6);
+    doc.setTextColor(slateDark[0], slateDark[1], slateDark[2]);
+    const vibe = opp.recommended_visual_vibe || (isFr ? 'Design épuré et contemporain' : 'Clean and contemporary aesthetic');
+    doc.text(vibe.substring(0, 95), margin + 52, currentY + 12);
+
+    currentY += 18;
+  });
+
+  // ==========================================
+  // FINAL PAGE: SUMMARY & CONTRACTUAL SIGN-OFF NOTE
+  // ==========================================
+  checkPageBreak(40);
+
+  doc.setFillColor(darkNavy[0], darkNavy[1], darkNavy[2]);
+  doc.rect(margin, currentY, contentWidth, 30, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(255, 255, 255);
+  doc.text(
+    isFr ? 'PASSEZ À L\'ACTION • CRÉEZ LE CAHIER DES CHARGES (ÉTAPE 03)' : 'TAKE ACTION • CREATE PROJECT BRIEF (STEP 03)',
     margin + 6,
     currentY + 8
   );
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9.5);
-  doc.setTextColor(darkNavy[0], darkNavy[1], darkNavy[2]);
-  doc.text(
-    "Si vous êtes intéressé, Contactez le 690833412 ou nsekewangjeanthristophe@gmail.com".replace("thristophe", "christophe"),
-    margin + 6,
-    currentY + 16
-  );
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(textMuted[0], textMuted[1], textMuted[2]);
-  doc.text(
-    isFr
-      ? 'Dossier certifié édité par Certified-Market • Téléchargement et lecture plein écran optimisés.'
-      : 'Certified dossier issued by Certified-Market • Fullscreen continuous reading enabled.',
-    margin + 6,
-    currentY + 22.5
-  );
 
-  // APPLICATION DU PIED DE PAGE SUR TOUTES LES PAGES AVEC NUMÉROTATION EXACTE
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(203, 213, 225);
+  const closingText = isFr
+    ? 'Une fois votre choix arrêté sur l\'un de ces 7 concepts, cliquez sur "Choisir ce Concept & Créer le Brief" dans l\'application pour générer automatiquement le cahier des charges, les jalons de livraison et verrouiller le séquestre financier à 0% de frais.'
+    : 'Once you select one of these 7 concepts, click "Choose this Concept & Create Brief" in the application to automatically generate the project specifications, delivery milestones, and lock in the 0% commission escrow payment.';
+  const splitClosing = doc.splitTextToSize(closingText, contentWidth - 12);
+  doc.text(splitClosing, margin + 6, currentY + 15);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7);
+  doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+  doc.text('CERTIFIED MARKETPLACE ESCROW • 100% INTELLECTUAL PROPERTY PROTECTION', margin + 6, currentY + 26);
+
+  // Add footer to all generated pages
   const totalPages = doc.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {
     doc.setPage(p);
-    addFooter(p, totalPages);
+    addFooter();
   }
 
+  // Generate clean filename
   const cleanCompName = company.name.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
-  const filename = `certified_innovation_dossier_${cleanCompName}_${Date.now()}.pdf`;
-
-  // Génération du blob URL pour le mode liseuse plein écran in-app
-  const blobUrl = String(doc.output('bloburl'));
-
-  // Déclenche le téléchargement du fichier PDF
+  const filename = `certified_concepts_${cleanCompName}_${Date.now()}.pdf`;
   doc.save(filename);
-
-  return { doc, blobUrl, filename };
 }

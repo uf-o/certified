@@ -139,7 +139,74 @@ export interface Company {
   owner_email?: string;
   owner_code?: string;
   owner_title?: string;
+  // Longévité Infinie, Sécurité Infaillible & Qualité de Vie Maximale
+  longevity_bottleneck_analysis?: string; // Comment le bottleneck freine la longévité infinie, la sécurité absolue ou la qualité des vies
+  longevity_solution?: string; // Solution proposée par l'entreprise pour repousser les limites de la longévité et protéger infailliblement toutes les vies
+  mortality_cause_analysis?: string; // Alias rétrocompatible
+  defeat_death_solution?: string; // Alias rétrocompatible
+  residency_theme?: string; // Thème du cercle de réflexion et création : "Ok on a la solution théorique, appliquons-la..."
+  practical_application_roadmap?: string; // Idées pour matérialiser pratiquement la solution avec les compétences du secteur
+  target_cause?: LongevityCauseCategory;
   status: 'verified' | 'pending' | 'custom';
+  created_at: string;
+  updated_at: string;
+}
+
+export type LongevityCauseCategory =
+  | 'human_health' // Vitalité cellulaire, Régénération continue & Longévité humaine infinie
+  | 'animal_welfare' // Sanctuarisation, Bien-être & Longévité animale
+  | 'road_accidents' // Mobilité sécurisée & Zéro-accident infaillible
+  | 'food_scarcity' // Nutrition vitale, Abondance & Énergie cellulaire
+  | 'environmental_toxicity' // Biotope pur, Eau vivante & Écosystèmes régénérés
+  | 'industrial_safety' // Ergonomie & Protection infaillible des métiers
+  | 'climate_disaster' // Harmonie thermique & Habitats bioclimatiques protecteurs
+  | 'systemic_neglect'; // Veille bienveillante, Lien vital & Soutien inconditionnel
+
+export type MortalityCauseCategory = LongevityCauseCategory; // Alias de compatibilité
+
+export interface ResidencyFile {
+  id: string;
+  name: string;
+  type: 'brief' | 'concept' | '3d_model' | 'audio' | 'deliverable' | 'pdf' | 'manifesto';
+  size?: string;
+  url?: string;
+  description?: string;
+  created_at: string;
+}
+
+export interface ArtisticResidency {
+  id: string;
+  theme: string; // Thème central du cercle : "Ok on a la solution théorique [...], maintenant appliquons-la !"
+  company_id: string;
+  company_name: string;
+  sector_id: string;
+  sector_name: string;
+  country_name?: string;
+  country_iso2?: string;
+  concept_id?: string;
+  concept_name?: string;
+  opportunity?: GeneratedOpportunity;
+  brief_id?: string;
+  // Longévité Infinie & Protection Infaillible
+  target_cause: LongevityCauseCategory;
+  longevity_bottleneck_analysis?: string; // Analyse du frein à la longévité / sécurité
+  longevity_solution?: string; // Solution sectorielle concrète pour repousser les limites de la longévité
+  mortality_cause_analysis: string; // Analyse de la cause et du levier de longévité
+  defeat_death_solution: string; // Solution sectorielle pour la protection infaillible de la vie
+  theoretical_solution: string; // La solution théorique identifiée
+  practical_application_roadmap: string; // Plan de matérialisation pratique avec compétences du secteur
+  // Cercle de Réflexion & Création
+  circle_type: 'Réflexion & Création Stratégique' | 'Prototype Pratique & Matérialisation' | 'Manifeste & Déploiement Terrain';
+  creative_skills_mobilized: string[]; // Compétences ICC mobilisées
+  participants_count: number;
+  participants_list?: string[];
+  grant_allocation: {
+    amount_ctr: number;
+    amount_usd: number;
+    zero_fee: boolean;
+  };
+  files_and_deliverables: ResidencyFile[];
+  status: 'open_reflection' | 'active_creation' | 'deliverables_ready' | 'applied_in_field';
   created_at: string;
   updated_at: string;
 }
@@ -169,7 +236,6 @@ export interface GeneratedOpportunity {
   category: string;
   product_classification: OpportunityClassification;
   creative_skill_angle: string;
-  client_utility?: string; // Direct concrete utility and ROI for the client enterprise
   how_it_solves_problem: string;
   how_it_supports_mission: string;
   key_features: string[];
@@ -181,6 +247,14 @@ export interface GeneratedOpportunity {
   impact_potential: number; // 0 - 100
   recommended_visual_vibe: string;
   generation_context?: Record<string, any>;
+  // Longévité Infinie & Connexion Résidence Artistique
+  residency_id?: string;
+  residency_theme?: string;
+  longevity_bottleneck_analysis?: string;
+  longevity_solution?: string;
+  mortality_cause_analysis?: string;
+  defeat_death_solution?: string;
+  practical_application_roadmap?: string;
   created_at: string;
 }
 
@@ -211,7 +285,6 @@ export interface UserDossier {
   country_id?: string;
   sector_name?: string;
   skill_name?: string;
-  client_utility?: string;
   mission_alignment?: string;
   problem_addressed?: string;
   opportunity_payload?: any;
@@ -232,7 +305,6 @@ export interface ProjectBrief {
   creative_task?: CreativeTask;
   opportunity: GeneratedOpportunity;
   solution_statement: string;
-  client_utility?: string;
   creator_name: string;
   creator_handle: string;
   estimated_rate_per_hour?: number;
@@ -617,26 +689,3 @@ export interface AppNotification {
   icon?: string;
 }
 
-
-
-// ==========================================
-// SECTOR PRODUCT CATALOGUE
-// ==========================================
-
-export type ProductMaturityStage = 'COMMERCIAL' | 'EMERGING' | 'REGULATED' | 'DEEPTECH_PROTOTYPE';
-
-export interface SectorProduct {
-  id: string;
-  sector_id: string;
-  sub_category: string;
-  name: string;
-  industry_name_en: string;
-  description: string;
-  target_clients: ('B2B' | 'B2C' | 'B2G' | 'B2B2C')[];
-  core_touchpoints: string[];
-  regulatory_standards: string[];
-  critical_frictions: string[];
-  business_roi_levers: string[];
-  maturity: ProductMaturityStage;
-  tags: string[];
-}

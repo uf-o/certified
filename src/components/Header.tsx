@@ -98,9 +98,60 @@ export const Header: React.FC = () => {
 
   // 1. MARKET WORKFLOW STEPS (Discovery to Settlement)
   const marketSteps = [
-    { num: 1, code: '01', label: isFr ? 'Découverte' : 'Discovery', fullLabel: isFr ? '01. Découverte Entreprises' : '01. Discovery', desc: isFr ? '195 Pays & 91 Métiers Digitaux' : '195 Countries & 91 Digital Skills', unlocked: true, icon: Search },
-    { num: 2, code: '02', label: isFr ? 'Idées' : 'Ideas', fullLabel: isFr ? '02. Idées (7 Concepts)' : '02. Ideas (7 Concepts)', desc: isFr ? 'Génération de 7 concepts innovants adaptés à l’entreprise' : '7 innovative concepts tailored to client needs', unlocked: !!selectedCompany, icon: Sparkles },
-    { num: 3, code: '03', label: isFr ? 'Brief & Paiement' : 'Brief & Payment', fullLabel: isFr ? '03. Télécharger le brief puis se faire payer' : '03. Download brief, then get paid', desc: isFr ? 'Télécharger le brief créatif, puis ouvrir le lien de paiement avant de commencer la mission' : 'Download the creative brief, then open the payment link before starting the mission', unlocked: !!projectBrief, icon: ShieldCheck }
+    {
+      num: 0,
+      code: '00',
+      label: isFr ? 'Guide & Tutoriel' : 'Guide & Tutorial',
+      fullLabel: isFr ? '00. Guide & Démarrage' : '00. How to Use',
+      desc: isFr ? 'Méthodologie du protocole certifié, tutoriel pas à pas' : 'Quick start guide & certified protocol overview',
+      unlocked: true,
+      icon: BookOpen
+    },
+    {
+      num: 1,
+      code: '01',
+      label: isFr ? 'Découverte' : 'Discovery',
+      fullLabel: isFr ? '01. Découverte Entreprises' : '01. Discovery',
+      desc: isFr ? '195 Pays & 91 Métiers Digitaux' : '195 Countries & 91 Digital Skills',
+      unlocked: true,
+      icon: Search
+    },
+    {
+      num: 2,
+      code: '02',
+      label: isFr ? 'Idées' : 'Ideas',
+      fullLabel: isFr ? '02. Idées (7 Concepts)' : '02. Ideas (7 Concepts)',
+      desc: isFr ? 'Génération de 7 concepts innovants adaptés à l\'entreprise' : '7 innovative concepts tailored to client needs',
+      unlocked: !!selectedCompany,
+      icon: Sparkles
+    },
+    {
+      num: 3,
+      code: '03',
+      label: isFr ? 'Brief' : 'Project Brief',
+      fullLabel: isFr ? '03. Brief de Projet' : '03. Project Brief',
+      desc: isFr ? 'Cahier des charges structuré, livrables chiffrés et validation' : 'Structured specifications, deliverables and client terms',
+      unlocked: !!selectedOpportunity,
+      icon: FileText
+    },
+    {
+      num: 4,
+      code: '04',
+      label: isFr ? 'Post X' : 'Post Studio',
+      fullLabel: isFr ? '04. Post Studio X' : '04. Post Studio X',
+      desc: isFr ? 'Validation du rendu créatif & vitrine de partage réseaux sociaux' : 'Creative render validation & social showcase',
+      unlocked: !!projectBrief,
+      icon: Twitter
+    },
+    {
+      num: 5,
+      code: '05',
+      label: isFr ? 'Règlement' : 'Settlement',
+      fullLabel: isFr ? '05. Règlement 0% Frais' : '05. Settlement (0% Fee)',
+      desc: isFr ? 'Règlement P2P 0% frais, virement instantané dans le Pay Hub et facture scellée' : 'Zero-fee P2P settlement, instant Pay Hub transfer and sealed invoice',
+      unlocked: !!projectBrief,
+      icon: ShieldCheck
+    }
   ];
 
   // 2. PAY HUB SUB-TABS (9 requested financial services)
@@ -217,11 +268,11 @@ export const Header: React.FC = () => {
   const getProgressPercent = () => {
     if (module === 'market' && marketView === 'workflow') {
       switch (marketPhase) {
-        case 0: return 0;
-        case 1: return 33;
-        case 2: return 66;
-        case 3: return 100;
-        case 4: return 100;
+        case 0: return 16;
+        case 1: return 32;
+        case 2: return 50;
+        case 3: return 68;
+        case 4: return 84;
         case 5: return 100;
         default: return 32;
       }
@@ -350,7 +401,7 @@ export const Header: React.FC = () => {
             id="nav-tab-google-auth"
             onClick={() => setShowGoogleAuthModal(true)}
             className="flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-2.5 py-1 bg-[#2563EB] hover:bg-[#1D4ED8] text-white transition-all font-mono font-black text-[10px] sm:text-xs uppercase tracking-wider shadow-2xs cursor-pointer shrink-0"
-            title={currentUser ? (isFr ? "Mon Profil & Informations de Compte" : "My Profile & Account Info") : (isFr ? "Connexion / Inscription" : "Login / Register")}
+            title={currentUser ? (isFr ? "Mon Profil & Informations de Compte" : "My Profile & Account Info") : (isFr ? "Se Connecter via Google ou Email" : "Sign In with Google or Email")}
           >
             {/* Google 4-Color SVG Icon */}
             <div className="w-3.5 h-3.5 bg-white flex items-center justify-center p-0.5 shrink-0 rounded-2xs">
@@ -364,7 +415,7 @@ export const Header: React.FC = () => {
             <span className="whitespace-nowrap">
               {currentUser
                 ? (currentUser.display_name?.split(' ')[0] || currentUser.username || 'Profil')
-                : 'Login/Register'}
+                : 'Google Auth'}
             </span>
             {currentUser && (
               <span className="w-1.5 h-1.5 rounded-full bg-purple-400 shrink-0 animate-pulse" title="Session active" />
@@ -595,8 +646,11 @@ export const Header: React.FC = () => {
               )}
             </button>
 
-            <button id="btn-desktop-nav-market" onClick={() => { setModule('market'); setMarketView('workflow'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'market' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#2563EB] hover:text-[#2563EB]'}`}><Layers className="w-3.5 h-3.5" /><span>Jobs</span></button>
-            {/* Jobs is the only primary section; payment is handled within the Jobs workflow. */}
+            <button id="btn-desktop-nav-market" onClick={() => { setModule('market'); setMarketView('workflow'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'market' ? 'bg-[#2563EB] text-white border-[#2563EB]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#2563EB] hover:text-[#2563EB]'}`}><Layers className="w-3.5 h-3.5" /><span>Market</span></button>
+            <button id="btn-desktop-nav-pay-hub" onClick={() => { setModule('pay'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'pay' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-emerald-500 hover:text-emerald-700'}`}><CreditCard className={`w-3.5 h-3.5 shrink-0 ${module === 'pay' ? 'text-white' : 'text-emerald-600'}`} /><span>Pay Hub</span></button>
+            <button id="btn-desktop-nav-tutorials" onClick={() => { setModule('tutorial'); setIsStepsExpanded(false); }} className={`hidden sm:flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border ${module === 'tutorial' ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#0F172A]'}`} title={isFr ? "Guide d'utilisation et explications de toutes les fonctionnalités" : "Learn: App features & tutorials"}><BookOpen className="w-3.5 h-3.5" /><span>Learn</span></button>
+            <button id="btn-desktop-nav-landing-hub" onClick={() => { if (setViewMode) setViewMode('landing'); setIsStepsExpanded(false); }} className="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#2563EB] border-[#BFDBFE] transition-colors" title={isFr ? "Consulter la présentation du Hub et des partenaires" : "View Ecosystem Presentation & Partners"}><Compass className="w-3.5 h-3.5 text-[#2563EB]" /><span>{isFr ? "Hub Écosystème" : "Ecosystem Hub"}</span></button>
+            {/* The three buttons above are the only primary module navigation. Market sub-tabs live inside Market. */}
 
             <span className="text-[10px] font-mono text-[#64748B] hidden lg:inline">
               {isStepsExpanded
@@ -609,7 +663,7 @@ export const Header: React.FC = () => {
           <div className="flex items-center space-x-1.5 text-[10px] font-mono text-[#64748B]">
             <span className="hidden sm:inline">{isFr ? "Module actif :" : "Active module:"}</span>
             <span className="px-1.5 py-0.5 bg-white border border-[#CBD5E1] text-[#2563EB] font-black uppercase text-[9px]">
-              {module === 'market' ? (marketView === 'deliverables' ? (isFr ? 'JOB / COFFRE LIVRABLES' : 'JOB / DELIVERABLES VAULT') : marketView === 'mediatheque' ? 'JOB / MÉDIATHÈQUE' : 'JOB (01-03)') : module === 'pay' ? 'PAY HUB (1-9)' : 'LEARN (01-12)'}
+              {module === 'market' ? (marketView === 'deliverables' ? (isFr ? 'JOB / COFFRE LIVRABLES' : 'JOB / DELIVERABLES VAULT') : marketView === 'mediatheque' ? 'JOB / MÉDIATHÈQUE' : 'JOB (00-05)') : module === 'pay' ? 'PAY HUB (1-9)' : 'LEARN (01-12)'}
             </span>
           </div>
         </div>
@@ -630,7 +684,7 @@ export const Header: React.FC = () => {
                   <div>
                     <h3 className="font-mono font-black text-xs sm:text-sm uppercase tracking-wider text-[#0F172A]">
                       {module === 'market'
-                        ? (marketView === 'deliverables' ? (isFr ? "Coffre des Livrables de Travail (Upload & Téléchargement jusqu'à 1 Go)" : "Work Deliverables Vault (Upload & Download up to 1 GB)") : marketView === 'mediatheque' ? (isFr ? "Médiathèque Market — Taxonomie universelle" : "Market Media Library — Universal Taxonomy") : (isFr ? "Étapes Jobs (Découverte → Brief & Paiement)" : "Jobs Workflow Steps (Discovery → Brief & Payment)"))
+                        ? (marketView === 'deliverables' ? (isFr ? "Coffre des Livrables de Travail (Upload & Téléchargement jusqu'à 1 Go)" : "Work Deliverables Vault (Upload & Download up to 1 GB)") : marketView === 'mediatheque' ? (isFr ? "Médiathèque Market — Taxonomie universelle" : "Market Media Library — Universal Taxonomy") : (isFr ? "Étapes du Marché Créatif (Discovery → Settlement)" : "Market Workflow Steps (Discovery → Settlement)"))
                         : module === 'pay'
                         ? (isFr ? "Onglets Pay Hub & Services Financiers (1 → 9)" : "Pay Hub Services & Financial Tabs (1 → 9)")
                         : (isFr ? "Guide & Tutoriels Learn (1 → 12)" : "Learn Guide & Step-by-Step Tutorials (1 → 12)")}
@@ -657,7 +711,7 @@ export const Header: React.FC = () => {
                 <div className="mb-3 p-3 border border-[#2563EB] bg-[#EFF6FF] flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="text-[10px] font-mono font-black uppercase tracking-widest text-[#2563EB]">JOB WORKSPACE SUB-TABS</div>
-                    <div className="text-[11px] font-mono text-[#334155]">Étapes 01→03 • Coffre de Livrables • Équipes • Médiathèque • Audiothèque • Mondothèque • Charathèque</div>
+                    <div className="text-[11px] font-mono text-[#334155]">Étapes 01→05 • Coffre de Livrables • Équipes • Médiathèque • Audiothèque • Mondothèque • Charathèque</div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button

@@ -22,11 +22,9 @@ import {
   PaymentLink,
   ProjectBudget,
   OfframpSolutionConfig,
-  OfframpWithdrawalResult,
-  SectorProduct
+  OfframpWithdrawalResult
 } from '../types.js';
 import { SECTORS_DATA } from '../data/sectorsData.js';
-import { SECTOR_PRODUCTS_DATA } from '../data/sectorProductsData.js';
 import { COUNTRIES_DATA } from '../data/countriesData.js';
 import { CREATIVE_SKILLS_DATA, SKILL_CATEGORIES_DATA } from '../data/creativeSkillsData.js';
 import { OpportunityChainGenerator, CompleteOpportunityChain } from '../data/opportunityChainGenerator.js';
@@ -40,8 +38,7 @@ export const SUPERADMIN_NAME = 'Certified';
 export const SUPERADMIN_EMAIL = 'admin@certified.app';
 export const SUPERADMIN_CODE = 'CR-9901';
 export const SUPERADMIN_MAX_BALANCE = 999999999999999;
-// Never store the administrator password in source control. Configure MASTER_ACCESS_PASSWORD server-side.
-export const SUPERADMIN_PASSWORD = process.env.MASTER_ACCESS_PASSWORD || '';
+export const SUPERADMIN_PASSWORD = 'r3108Y1905@';
 
 // Master in-memory relational database state with full query interfaces
 class MasterDatabase {
@@ -69,17 +66,12 @@ class MasterDatabase {
   private projectBudgets: Map<string, ProjectBudget> = new Map();
   private auditLogs: AuditLog[] = [];
   private activeUserId: string = '';
-  private financialPersistenceReady = false;
 
   constructor() {
     this.seedDatabase();
     this.loadPersistedStorageSync();
     this.initCloudPersistenceAsync();
-    void this.initFinancialLedgerAsync().finally(() => {
-      this.financialPersistenceReady = true;
-      // Also establish a durable baseline on first startup, before the next payment.
-      void this.persistFinancialState();
-    });
+    this.initFinancialLedgerAsync();
   }
 
   private loadPersistedStorageSync() {
@@ -105,50 +97,16 @@ class MasterDatabase {
 
   private async initFinancialLedgerAsync() {
     try {
-      const state = await PersistedStorageManager.loadFinancialState();
-      if (state) {
-        (state.users || []).forEach((item: CertifiedUser) => this.users.set(item.id, item));
-        (state.currencies || []).forEach((item: Currency) => this.currencies.set(item.id, item));
-        (state.rates || []).forEach((item: CurrencyRate) => this.rates.set(item.id, item));
-        (state.balances || []).forEach((item: { userId: string; balances: Record<string, number> }) => {
-          this.balances.set(item.userId, new Map(Object.entries(item.balances || {}).map(([code, amount]) => [code, Number(amount)])));
-        });
-        (state.receipts || []).forEach((item: Receipt) => this.receipts.set(item.transaction_id, item));
-        (state.paymentLinks || []).forEach((item: { key: string; value: PaymentLink }) => this.paymentLinks.set(item.key, item.value));
-        (state.projectBudgets || []).forEach((item: { key: string; value: ProjectBudget }) => this.projectBudgets.set(item.key, item.value));
-        if (Array.isArray(state.auditLogs)) this.auditLogs = state.auditLogs as AuditLog[];
-        console.log('[MasterDb] Restored durable financial account state from central persistence.');
-      }
-
       const persistedTransactions = await PersistedStorageManager.loadFinancialTransactions();
       for (const transaction of persistedTransactions) {
         this.transactions.set(transaction.id, transaction);
       }
       if (persistedTransactions.length > 0) {
-        console.log(`[MasterDb] Hydrated ${persistedTransactions.length} immutable financial transactions from central persistence.`);
+        console.log(`[MasterDb] Hydrated ${persistedTransactions.length} immutable financial transactions from Cloud Firestore.`);
       }
     } catch (err) {
       console.warn('[MasterDb] Financial ledger hydration notice:', err);
     }
-  }
-
-  private async persistFinancialState(): Promise<void> {
-    if (!this.financialPersistenceReady) return;
-    const state: Record<string, any[]> = {
-      users: Array.from(this.users.values()),
-      currencies: Array.from(this.currencies.values()),
-      rates: Array.from(this.rates.values()),
-      balances: Array.from(this.balances.entries()).map(([userId, balances]) => ({
-        userId,
-        balances: Object.fromEntries(balances.entries())
-      })),
-      receipts: Array.from(this.receipts.values()),
-      paymentLinks: Array.from(this.paymentLinks.entries()).map(([key, value]) => ({ key, value })),
-      projectBudgets: Array.from(this.projectBudgets.entries()).map(([key, value]) => ({ key, value })),
-      auditLogs: this.auditLogs
-    };
-    const saved = await PersistedStorageManager.saveFinancialState(state);
-    if (!saved) console.warn('[MasterDb] Financial snapshot was not confirmed by persistent storage.');
   }
 
   private async initCloudPersistenceAsync() {
@@ -162,13 +120,13 @@ class MasterDatabase {
     // 2. ALL 38 MASTER SECTORS
     SECTORS_DATA.forEach(s => this.sectors.set(s.id, s));
 
-    // 3. ALL 12 CREATIVE CRAFT CATEGORIES
+    // 3. ALL 9 DIGITAL SKILL CATEGORIES
     SKILL_CATEGORIES_DATA.forEach(c => this.skillCategories.set(c.id, c));
 
-    // 4. ALL 91 MASTER CREATIVE CRAFTS
+    // 4. ALL 91 MASTER DIGITAL SKILLS
     CREATIVE_SKILLS_DATA.forEach(sk => this.skills.set(sk.id, sk));
 
-    // 5. CREATIVE TASKS — Seed at least ONE authentic task for EVERY creative craft (91/91 crafts)
+    // 5. DIGITAL TASKS — Seed at least ONE authentic digital task for EVERY single digital skill (91/91 skills)
     const defaultSector = SECTORS_DATA[0];
     const defaultCountry = COUNTRIES_DATA[0];
     const defaultCompany: Company = {
@@ -977,8 +935,6 @@ class MasterDatabase {
       memo: tx.memo
     };
     this.receipts.set(tx.id, receipt);
-    // The balance mutation and receipt are committed to the cloud snapshot together.
-    void this.persistFinancialState();
     return receipt;
   }
 
@@ -988,18 +944,6 @@ class MasterDatabase {
 
   public getSectors(): Sector[] {
     return Array.from(this.sectors.values()).filter(s => s.status === 'active');
-  }
-
-  public getSectorProducts(sectorId?: string): SectorProduct[] {
-    const validProducts = SECTOR_PRODUCTS_DATA.filter(Boolean);
-    const products = sectorId
-      ? validProducts.filter(product => product.sector_id === sectorId)
-      : validProducts;
-    return products;
-  }
-
-  public getSectorProductById(productId: string): SectorProduct | undefined {
-    return SECTOR_PRODUCTS_DATA.find(product => Boolean(product) && product.id === productId);
   }
 
   public getCountries(): Country[] {
@@ -1314,7 +1258,6 @@ class MasterDatabase {
       updated_at: new Date().toISOString()
     };
     this.projectBudgets.set(projectId, budget);
-    void this.persistFinancialState();
     return budget;
   }
 
@@ -1332,7 +1275,6 @@ class MasterDatabase {
     budget.updated_at = new Date().toISOString();
     this.projectBudgets.set(params.projectId, budget);
     this.logAudit('PROJECT_BUDGET_CLAIMED', params.ownerUserId, `Allocated ${amount} ${budget.currency} to project ${params.projectId}`);
-    void this.persistFinancialState();
     return { success:true, budget };
   }
 
@@ -1367,7 +1309,6 @@ class MasterDatabase {
     this.paymentLinks.set(token,link);
     this.paymentLinks.set(link.id,link);
     this.logAudit('PROJECT_BUDGET_PAYMENT_LINK_CREATED', owner.id, `Reserved ${amount} ${params.currency} from project budget ${params.projectId}`);
-    void this.persistFinancialState();
     return {success:true,link};
   }
 
@@ -1495,59 +1436,6 @@ class MasterDatabase {
 
   public getCurrencies(): Currency[] {
     return Array.from(this.currencies.values()).filter(c => c.status === 'active');
-  }
-
-  // Refresh the cached currency matrix from a live USD-base FX provider.
-  // If the provider is unavailable, keep the last known rates rather than inventing values.
-  public async refreshExchangeRatesFromProvider(): Promise<boolean> {
-    try {
-      const response = await fetch('https://open.er-api.com/v6/latest/USD', {
-        headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(5000)
-      });
-      if (!response.ok) return false;
-      const payload: any = await response.json();
-      const providerRates = payload?.result === 'success' ? payload?.rates : null;
-      if (!providerRates || typeof providerRates !== 'object') return false;
-
-      const usdBaseRates: Record<string, number> = { USD: 1, ...providerRates };
-      // These are currency aliases used by CERTIFIED; CTR retains the platform parity
-      // of 1 CTR = 1,000 FCFA/XAF/XOF.
-      const xafRate = Number(usdBaseRates.XAF || usdBaseRates.FCFA || usdBaseRates.XOF);
-      if (Number.isFinite(xafRate) && xafRate > 0) {
-        usdBaseRates.FCFA = xafRate;
-        usdBaseRates.XOF = Number(usdBaseRates.XOF) > 0 ? Number(usdBaseRates.XOF) : xafRate;
-        usdBaseRates.CTR = xafRate / 1000;
-      }
-      const updatedAt = payload.time_last_update_utc
-        ? new Date(payload.time_last_update_utc).toISOString()
-        : new Date().toISOString();
-      const activeCurrencies = this.getCurrencies();
-
-      for (const from of activeCurrencies) {
-        const fromRate = Number(usdBaseRates[from.code] ?? usdBaseRates[from.id]);
-        if (!Number.isFinite(fromRate) || fromRate <= 0) continue;
-        for (const to of activeCurrencies) {
-          if (from.code === to.code) continue;
-          const toRate = Number(usdBaseRates[to.code] ?? usdBaseRates[to.id]);
-          if (!Number.isFinite(toRate) || toRate <= 0) continue;
-          const id = `${from.code}_${to.code}`;
-          this.rates.set(id, {
-            id,
-            from_currency: from.code,
-            to_currency: to.code,
-            rate: Number((toRate / fromRate).toFixed(10)),
-            fee_percentage: 0,
-            last_updated: updatedAt
-          });
-        }
-      }
-      void this.persistFinancialState();
-      return true;
-    } catch (error) {
-      console.warn('[FX] Live rate refresh failed; retaining last known rates:', error);
-      return false;
-    }
   }
 
   public getRate(fromCurrency: string, toCurrency: string): CurrencyRate | undefined {
@@ -1720,6 +1608,7 @@ class MasterDatabase {
     };
 
     this.transactions.set(txId, tx);
+    void PersistedStorageManager.appendFinancialTransaction(tx);
     void PersistedStorageManager.appendFinancialTransaction(tx);
     const receipt = this.createReceiptFromTransaction(tx);
 
@@ -1897,14 +1786,13 @@ class MasterDatabase {
       sender_email: sender.email,
       amount,
       currency,
-      memo: memo && memo.trim() !== '' ? `${memo.trim()} — Montant : ${amount} ${currency}` : `Avoir de bienvenue de ${amount} ${currency} Certified Pay`,
+      memo: memo && memo.trim() !== '' ? memo.trim() : `Avoir de bienvenue de ${amount}$ Certified Pay`,
       status: 'active',
       created_at: new Date().toISOString()
     };
 
     this.paymentLinks.set(token, paymentLink);
     this.paymentLinks.set(linkId, paymentLink);
-    void this.persistFinancialState();
 
     this.logAudit('PAYMENT_LINK_CREATED', sender.id, `Created ${amount}$ payment link ${linkId} (token: ${token})`);
 
@@ -1949,7 +1837,7 @@ class MasterDatabase {
     if (link.status === 'claimed') {
       return {
         success: false,
-        error: `Ce lien de ${link.amount} ${link.currency} a déjà été réclamé et crédité sur le compte de ${link.claimed_by_name || 'un utilisateur'}.`
+        error: `Ce lien de ${link.amount} $ a déjà été réclamé et crédité sur le compte de ${link.claimed_by_name || 'un utilisateur'}.`
       };
     }
 
@@ -1964,30 +1852,20 @@ class MasterDatabase {
       Array.from(this.users.values()).find(u => u.email?.toLowerCase() === recipientUserId.toLowerCase() || u.id.endsWith(recipientUserId));
 
     if (!recipient) {
-      return { success: false, error: `Compte destinataire non trouvé. Veuillez vous inscrire ou vous connecter pour recevoir ${link.amount} ${link.currency}.` };
+      return { success: false, error: 'Compte destinataire non trouvé. Veuillez vous inscrire ou vous connecter pour recevoir vos 1 000 $.' };
     }
 
-    const curr = this.currencies.get(link.currency);
-    const usdCurrency = this.currencies.get('USD');
-    if (!curr || !usdCurrency) {
-      return { success: false, error: `Devise non prise en charge pour ce paiement : ${link.currency}.` };
-    }
+    const curr = this.currencies.get(link.currency) || this.currencies.get('USD') || {
+      id: 'USD',
+      decimals: 2
+    };
+    const factor = Math.pow(10, (curr as any).decimals || 2);
+    const amountMinor = Math.round(link.amount * factor);
 
-    // Convert the received amount into the account's USD reference balance using
-    // the currency matrix. The original amount/currency remain on the payment link
-    // and transaction source fields so the recipient's payment sheet stays faithful.
-    const rateToUsd = this.getRate(link.currency, 'USD');
-    if (!rateToUsd || !Number.isFinite(rateToUsd.rate) || rateToUsd.rate <= 0) {
-      return { success: false, error: `Taux de change indisponible pour ${link.currency} vers USD. Réessayez plus tard.` };
-    }
-    const usdFactor = Math.pow(10, usdCurrency.decimals || 2);
-    const amountUsd = link.amount * rateToUsd.rate;
-    const amountUsdMinor = Math.round(amountUsd * usdFactor);
-
-    // Credit the recipient's primary USD balance with the converted equivalent.
+    // Credit recipient account
     const recipientMap = this.balances.get(recipient.id) || new Map<string, number>();
-    const currentUsdBalanceMinor = recipientMap.get('USD') || 0;
-    recipientMap.set('USD', currentUsdBalanceMinor + amountUsdMinor);
+    const currentBal = recipientMap.get(link.currency) || 0;
+    recipientMap.set(link.currency, currentBal + amountMinor);
     this.balances.set(recipient.id, recipientMap);
 
     // Mark link as claimed
@@ -2011,10 +1889,10 @@ class MasterDatabase {
       recipient_code: recipient.code,
       recipient_email: recipient.email,
       source_currency: link.currency,
-      destination_currency: 'USD',
+      destination_currency: link.currency,
       source_amount: link.amount,
-      destination_amount: amountUsd,
-      exchange_rate: rateToUsd.rate,
+      destination_amount: link.amount,
+      exchange_rate: 1.0,
       fee_amount: 0.0,
       fee_currency: link.currency,
       memo: link.memo ? link.memo : `Réception de virement par lien (${link.amount} ${link.currency}) envoyé par ${link.sender_name} (${link.sender_code})`,
@@ -2023,13 +1901,7 @@ class MasterDatabase {
         payment_link_id: link.id,
         claim_token: link.token,
         type: 'LINK_CLAIM_CUSTOM',
-        original_currency: link.currency,
-        original_amount: link.amount,
-        credited_currency: 'USD',
-        credited_amount_usd: amountUsd,
-        exchange_rate_to_usd: rateToUsd.rate,
-        exchange_rate_updated_at: rateToUsd.last_updated,
-        note: 'Paiement reçu dans la devise du lien, puis converti en USD pour le solde de référence.'
+        note: 'Paiement direct inter-utilisateurs Certified'
       },
       created_at: new Date().toISOString()
     };
@@ -2038,7 +1910,7 @@ class MasterDatabase {
     void PersistedStorageManager.appendFinancialTransaction(tx);
     const receipt = this.createReceiptFromTransaction(tx);
 
-    this.logAudit('PAYMENT_LINK_CLAIMED', recipient.id, `Claimed ${link.amount} ${link.currency} (credited as ${amountUsd.toFixed(2)} USD at ${rateToUsd.rate}) from link ${link.id} sent by ${link.sender_name} (Tx: ${txId})`);
+    this.logAudit('PAYMENT_LINK_CLAIMED', recipient.id, `Claimed ${link.amount} ${link.currency} from link ${link.id} sent by ${link.sender_name} (Tx: ${txId})`);
 
     return { success: true, link, transaction: tx, receipt };
   }
