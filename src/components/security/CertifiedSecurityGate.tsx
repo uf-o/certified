@@ -23,6 +23,7 @@ export const CertifiedSecurityGate: React.FC<SecurityGateProps> = ({ onUnlocked 
   const { unlockAppWithPassword } = useApp();
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberDevice, setRememberDevice] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,7 +46,7 @@ export const CertifiedSecurityGate: React.FC<SecurityGateProps> = ({ onUnlocked 
     setErrorMessage(null);
 
     try {
-      const result = await unlockAppWithPassword(password.trim(), false);
+      const result = await unlockAppWithPassword(password.trim(), rememberDevice);
 
       if (result.success) {
         setIsSuccessUnlocked(true);
@@ -193,6 +194,20 @@ export const CertifiedSecurityGate: React.FC<SecurityGateProps> = ({ onUnlocked 
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+            </div>
+
+            {/* Remember Device Option */}
+            <div className="flex items-center justify-between text-xs font-mono pt-1">
+              <label className="flex items-center gap-2 cursor-pointer select-none text-[#475569] hover:text-[#0F172A]">
+                <input
+                  type="checkbox"
+                  checked={rememberDevice}
+                  onChange={e => setRememberDevice(e.target.checked)}
+                  className="rounded border-[#CBD5E1] text-[#2563EB] focus:ring-[#2563EB]/30 w-4 h-4 cursor-pointer"
+                />
+                <span className="text-[11px] font-bold">Mémoriser cet appareil</span>
+              </label>
+              <span className="text-[10px] text-[#94A3B8]">Session persistante</span>
             </div>
 
             {/* Error Banner */}

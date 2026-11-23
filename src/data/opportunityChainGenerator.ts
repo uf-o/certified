@@ -101,7 +101,7 @@ const TASK_TEMPLATES = [
 
 export class OpportunityChainGenerator {
   /**
-   * Generates a dynamic, novel tradecraft task specifically adapted to a digital métier,
+   * Generates a dynamic, novel tradecraft task specifically adapted to a creative métier,
    * enterprise, sector, country, and problem context.
    */
   public static generateDynamicTaskForSkill(
@@ -118,20 +118,20 @@ export class OpportunityChainGenerator {
     const taskId = `task_${skill.id}_${runNonce}_${String(rowNum).padStart(3, '0')}`;
 
     // Select capability and deliverable variation based on skill properties and runNonce
-    const cap1 = skill.capabilities[rowNum % Math.max(1, skill.capabilities.length)] || 'Architecture & Développement Spécialisé';
-    const cap2 = skill.capabilities[(rowNum + 1) % Math.max(1, skill.capabilities.length)] || skill.capabilities[0] || 'Ingénierie & Design Numérique';
-    const deliv = skill.typical_deliverables[rowNum % Math.max(1, skill.typical_deliverables.length)] || 'Livrable Digital Certifié';
-    const outputType = skill.output_types[rowNum % Math.max(1, skill.output_types.length)] || 'Code Source & Assets de Déploiement';
-    const serviceType = skill.typical_services[rowNum % Math.max(1, skill.typical_services.length)] || 'Prestation Numérique Spécialisée';
+    const cap1 = skill.capabilities[rowNum % Math.max(1, skill.capabilities.length)] || 'Direction Artistique & Création Sur-Mesure';
+    const cap2 = skill.capabilities[(rowNum + 1) % Math.max(1, skill.capabilities.length)] || skill.capabilities[0] || 'Savoir-Faire & Production Créative';
+    const deliv = skill.typical_deliverables[rowNum % Math.max(1, skill.typical_deliverables.length)] || 'Livrable Créatif Certifié';
+    const outputType = skill.output_types[rowNum % Math.max(1, skill.output_types.length)] || 'Œuvre / Master Créatif & Dossier Source';
+    const serviceType = skill.typical_services[rowNum % Math.max(1, skill.typical_services.length)] || 'Prestation Créative Spécialisée';
 
-    // Digital task title variations adapted to craft & sector
+    // Creative craft task title variations adapted to artistic discipline & sector
     const taskVerbs = [
-      'Conception & Déploiement Spécialisé',
-      'Ingénierie & Architecture Technique',
-      'Design & Prototypage Métier',
-      'Production & Mastérisation Numérique',
-      'Étude & Réalisation Haut Débit',
-      'Harmonisation & Sécurisation Système'
+      'Création & Production Artistique',
+      'Direction Artistique & Conception',
+      'Design & Prototypage Atelier',
+      'Réalisation & Mastérisation Créative',
+      'Scénographie & Exécution Sur-Mesure',
+      'Édition, Finition & Cession PI'
     ];
     const verb = taskVerbs[(rowNum + (parseInt(runNonce.slice(-2), 36) || 0)) % taskVerbs.length];
     const taskName = `${verb} : ${skill.name} pour ${company.name} (${sector.name})`;
@@ -141,7 +141,7 @@ export class OpportunityChainGenerator {
     const baseHours = 20 + ((rowNum * 7) % 55); // 20h to 75h
     const days = Math.ceil(baseHours / 8);
 
-    const description = `Mission digitale spécialisée confiée au métier de ${skill.name} pour ${company.name} (${country.name}). Mobilise les expertises en [${cap1}] et [${cap2}] afin de résoudre "${problemTitle}" et propulser l'objectif "${missionTitle}".`;
+    const description = `Mission créative spécialisée confiée au métier de ${skill.name} pour ${company.name} (${country.name}). Mobilise les savoir-faire en [${cap1}] et [${cap2}] afin de résoudre "${problemTitle}" et porter l'ambition "${missionTitle}".`;
 
     return {
       id: taskId,
@@ -165,7 +165,7 @@ export class OpportunityChainGenerator {
   }
 
   /**
-   * Generates a fully coherent chain guaranteeing that ALL digital skills (91/91)
+   * Generates a fully coherent chain guaranteeing that ALL creative crafts (91/91)
    * receive at least 10 freshly synthesized, modular tradecraft tasks across the 1000 generated rows:
    * SECTORS (38) + COUNTRIES (40+) + SKILLS (91) ->
    * COMPANIES (1000) -> PROBLEMS (1000) -> MISSIONS (1000) -> TASKS (1000) -> SERVICES (1000) -> OPPORTUNITIES (1000)
@@ -184,7 +184,7 @@ export class OpportunityChainGenerator {
     const services: ChainService[] = [];
     const opportunities: GeneratedOpportunity[] = [];
 
-    // TOTAL_ROWS defaults to 1000 (guaranteeing at least 10 distinct task iterations per digital craft)
+    // TOTAL_ROWS defaults to 1000 (guaranteeing at least 10 distinct task iterations per creative craft)
     const TOTAL_ROWS = Math.max(requestedRows, skills.length * 10);
 
     for (let i = 0; i < TOTAL_ROWS; i++) {
@@ -195,7 +195,7 @@ export class OpportunityChainGenerator {
       const sector = sectors[i % sectors.length];
       // 2. Country selection (cycles across all available countries including XOF, XAF, EUR, USD...)
       const country = countries[i % countries.length];
-      // 3. Digital skill selection (guarantees that every single skill 0..skills.length-1 gets covered at least 10 times)
+      // 3. Creative craft selection (guarantees that every single skill 0..skills.length-1 gets covered at least 10 times)
       const skill = skills[i % skills.length];
 
       // Formulate unique IDs per run
@@ -228,7 +228,7 @@ export class OpportunityChainGenerator {
         sector_id: sector.id,
         severity: (['Critical', 'High', 'Strategic', 'Moderate'] as const)[i % 4],
         business_impact: problemTheme.impact,
-        root_cause: `Obsolescence des processus et absence d'intégration du métier digital [${skill.name}]`,
+        root_cause: `Obsolescence de l'expérience et absence d'intégration du métier créatif [${skill.name}]`,
         affected_audience: `Opérateurs industriels, institutions de régulation et usagers en ${country.name}`,
         tags: [sector.tags[0] || 'Enterprise', 'Bottleneck', country.iso2, 'Chain-Gen', skill.slug],
         status: 'active',

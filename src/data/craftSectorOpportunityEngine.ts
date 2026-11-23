@@ -3,7 +3,8 @@ import {
   Company,
   GeneratedOpportunity,
   OpportunityClassification,
-  OpportunityCreativeTask
+  OpportunityCreativeTask,
+  SectorProduct
 } from '../types.js';
 
 export interface CraftOpportunityArchetype {
@@ -23,61 +24,80 @@ export interface CraftOpportunityArchetype {
 }
 
 /**
- * Digital Tradecraft Opportunity Engine:
- * Generates 7 modular, highly specialized briefs tailored to the selected digital métier,
+ * Creative Craft & Sector Opportunity Engine:
+ * Generates 7 modular, highly specialized creative briefs tailored to the selected creative craft (91 métiers créatifs),
  * the company's industry sector, its bottleneck, and strategic mission.
- * Spans TECH PRODUCT, PHYSICAL PRODUCT (IoT, hardware, stations, connected devices),
- * and SPECIALIZED SERVICE classifications.
+ * Spans TECH PRODUCT, PHYSICAL PRODUCT, and SPECIALIZED SERVICE classifications.
  */
 export class CraftSectorOpportunityEngine {
   /**
-   * Generates 7 distinct, highly tailored opportunities spanning all 3 product classifications,
-   * each containing 3 to 4 independent, modular, trade-specific tasks.
+   * Generates 7 distinct, highly tailored creative opportunities spanning all 3 product classifications,
+   * each containing 3 to 4 independent, modular, craft-specific tasks.
    */
   public static generateTailoredOpportunities(
     company: Company,
-    skill: CreativeSkill | { id: string; name: string; category_id?: string; description?: string; capabilities?: string[]; typical_deliverables?: string[] },
+    skill: CreativeSkill | { id: string; name: string; category_id?: string; description?: string; capabilities?: string[]; typical_deliverables?: string[]; creative_methods?: string[]; output_types?: string[] },
     problemText?: string,
-    missionText?: string
+    missionText?: string,
+    targetProduct?: SectorProduct | null,
+    techEnrichment?: string
   ): GeneratedOpportunity[] {
     const timestamp = new Date().toISOString();
-    const problem = problemText || company.problem_title || company.problem_key_title || 'Goulot opérationnel et défi de performance numérique';
-    const mission = missionText || company.mission_title || company.mission_key_title || 'Expansion stratégique et leadership technologique de marché';
-    const sectorName = company.sector_name || 'Secteur Entreprise';
-    const countryName = company.country_name || 'Marché International';
-    const skillName = skill.name;
-    const catId = skill.category_id || 'cat_dev_tech';
+    const problem = problemText || company?.problem_title || company?.problem_key_title || company?.problem_solved || 'Goulot opérationnel et défi de rayonnement créatif';
+    const mission = missionText || company?.mission_title || company?.mission_key_title || 'Expansion stratégique et leadership culturel et commercial';
+    const sectorName = company?.sector_name || 'Secteur Entreprise';
+    const countryName = company?.country_name || 'Marché International';
+    const skillName = skill?.name || 'Métier Créatif';
+    const catId = skill?.category_id || 'cat_visual_arts';
+
+    // Prioritize hyper-specialized generation strictly matching the selected creative craft
+    const specializedOpps = this.generateCraftSpecializedOpportunities(
+      company,
+      skill,
+      problem,
+      mission,
+      sectorName,
+      countryName
+    );
+
+    if (specializedOpps.length >= 7) {
+      return specializedOpps.slice(0, 7);
+    }
 
     const archetypes = this.getArchetypesForCategory(catId, skillName, sectorName);
 
     return archetypes.slice(0, 7).map((arch, idx) => {
       const oppId = `opp_${Date.now()}_${idx + 1}`;
-      const name = arch.titleTemplate(skillName, company.name, sectorName);
-      const tagline = arch.tagline(skillName, company.name, sectorName);
-      const creativeAngle = arch.skillAngle(skillName, problem, mission, company.name);
-      const solves = arch.solvesProblem(problem, company.name);
-      const supports = arch.supportsMission(mission, company.name);
-      const keyFeatures = arch.features(skillName, company.name, sectorName);
-      const creativeTasks = arch.tasks(skillName, company.name, sectorName, problem);
+      const name = arch.titleTemplate(skillName, company?.name || 'Entreprise Partenaire', sectorName);
+      const tagline = arch.tagline(skillName, company?.name || 'Entreprise Partenaire', sectorName);
+      const creativeAngle = arch.skillAngle(skillName, problem, mission, company?.name || 'Entreprise Partenaire');
+      const solves = arch.solvesProblem(problem, company?.name || 'Entreprise Partenaire');
+      const supports = arch.supportsMission(mission, company?.name || 'Entreprise Partenaire');
+      const keyFeatures = arch.features(skillName, company?.name || 'Entreprise Partenaire', sectorName);
+      const creativeTasks = arch.tasks(skillName, company?.name || 'Entreprise Partenaire', sectorName, problem);
+
+      const utilityMechanism = creativeTasks[0]?.deliverable || keyFeatures[0] || name;
+      const clientUtility = `${name} aide ${company?.name || "l'entreprise"} à traiter "${problem}" grâce à ${utilityMechanism.toLowerCase()}, en contribuant à "${mission}".`;
 
       const opportunity: GeneratedOpportunity = {
         id: oppId,
-        company_id: company.id,
-        sector_id: company.sector_id,
-        problem_id: company.problem_id,
-        mission_id: company.mission_id,
-        creative_skill_id: skill.id,
+        company_id: company?.id || 'comp_custom',
+        sector_id: company?.sector_id || 'sec_general',
+        problem_id: company?.problem_id || 'prob_default',
+        mission_id: company?.mission_id || 'miss_default',
+        creative_skill_id: skill?.id || 'custom',
         name,
         tagline,
         category: arch.category,
         product_classification: arch.classification,
         creative_skill_angle: creativeAngle,
+        client_utility: clientUtility,
         how_it_solves_problem: solves,
         how_it_supports_mission: supports,
         key_features: keyFeatures,
         creative_tasks: creativeTasks,
-        target_audience: `Utilisateurs finaux, partenaires d'affaires et équipes de ${company.name} (${countryName})`,
-        visual_concept_description: `${arch.visualVibe} — Architecture digitale certifiée pour ${company.name} intégrant les contraintes du secteur ${sectorName}.`,
+        target_audience: `Utilisateurs finaux, clients, partenaires et équipes de ${company?.name || "l'entreprise"} (${countryName})`,
+        visual_concept_description: `${arch.visualVibe} — Direction créative certifiée pour ${company?.name || "l'entreprise"} intégrant les codes du secteur ${sectorName}.`,
         innovation_score: arch.innovationScore,
         feasibility_score: arch.feasibilityScore,
         impact_potential: arch.impactScore,
@@ -96,7 +116,1800 @@ export class CraftSectorOpportunityEngine {
   }
 
   /**
-   * Selects archetype sets precisely matching the digital tradecraft category and specific profiles.
+   * Generates 7 opportunities strictly and exclusively specialized for each of the 91 creative crafts across all 12 ICC categories.
+   */
+  private static generateCraftSpecializedOpportunities(
+    company: Company,
+    skill: CreativeSkill | { id: string; name: string; category_id?: string; description?: string; capabilities?: string[]; typical_deliverables?: string[]; creative_methods?: string[]; output_types?: string[] },
+    problem: string,
+    mission: string,
+    sectorName: string,
+    countryName: string
+  ): GeneratedOpportunity[] {
+    const skillName = skill?.name || 'Métier Créatif';
+    const sLower = skillName.toLowerCase();
+    const catId = skill?.category_id || '';
+    const cName = company?.name || "L'Entreprise";
+    const timestamp = new Date().toISOString();
+
+    const delivs = (skill.typical_deliverables && skill.typical_deliverables.length > 0)
+      ? skill.typical_deliverables
+      : [`Œuvre / Livrable Clé ${skillName}`, `Production Signature ${skillName}`, `Dossier Créatif ${skillName}`];
+    const caps = (skill.capabilities && skill.capabilities.length > 0)
+      ? skill.capabilities
+      : [`Savoir-faire ${skillName}`, `Direction artistique`, `Production certifiée`];
+    const outputs = (skill.output_types && skill.output_types.length > 0)
+      ? skill.output_types
+      : [`Masters ${skillName}`, `Fichiers sources haute définition`];
+
+    const d1 = delivs[0] || `Création ${skillName}`;
+    const d2 = delivs[1] || delivs[0] || `Asset Signature ${skillName}`;
+    const d3 = delivs[2] || delivs[0] || `Système Créatif ${skillName}`;
+    const c1 = caps[0] || `Maîtrise ${skillName}`;
+    const c2 = caps[1] || caps[0] || `Exécution artisanale & technique`;
+    const c3 = caps[2] || caps[0] || `Curation & finition`;
+    const out1 = outputs[0] || `Fichiers Maîtres ${skillName}`;
+    const out2 = outputs[1] || outputs[0] || `Documentation Technique & Droits`;
+
+    // Prioritize exact category_id mapping across all 12 Creative Craft categories, with ordered keyword fallback for custom disciplines
+    const isAudio = catId === 'cat_music_audio' || (!catId && (sLower.includes('beatmaker') || sLower.includes('luthier') || sLower.includes('dj') || sLower.includes('singer') || sLower.includes('music') || sLower.includes('sound') || sLower.includes('acousti') || sLower.includes('compositeur') || sLower.includes('audio')));
+    const isFashion = catId === 'cat_fashion_textile' || (!catId && (sLower.includes('coutur') || sLower.includes('textil') || sLower.includes('fashion') || sLower.includes('mode') || sLower.includes('milliner') || sLower.includes('embroider') || sLower.includes('leathergoods') || sLower.includes('pattern')));
+    const isVisualArts = catId === 'cat_visual_arts' || (!catId && (sLower.includes('sculpt') || sLower.includes('painter') || sLower.includes('peintr') || sLower.includes('ceramic') || sLower.includes('stained glass') || sLower.includes('printmaker') || sLower.includes('jeweler') || sLower.includes('blacksmith') || sLower.includes('cabinetmaker') || sLower.includes('glassblower') || sLower.includes('calligraph') || sLower.includes('restorer') || sLower.includes('fine art')));
+    const isAudiovisual = catId === 'cat_audiovisual' || (!catId && (sLower.includes('film') || sLower.includes('cinema') || sLower.includes('screenwriter') || sLower.includes('cinematographer') || sLower.includes('videographer') || sLower.includes('foley') || sLower.includes('sound mixer') || sLower.includes('production designer') || sLower.includes('costume') || sLower.includes('storyboard') || sLower.includes('colorist') || sLower.includes('vfx') || sLower.includes('showrunner')));
+    const isPerforming = catId === 'cat_performing_arts' || (!catId && (sLower.includes('stage') || sLower.includes('choreograph') || sLower.includes('dramaturg') || sLower.includes('scenograph') || sLower.includes('lighting designer') || sLower.includes('actor') || sLower.includes('circus') || sLower.includes('puppet') || sLower.includes('illusionist') || sLower.includes('magic')));
+    const isPublishing = catId === 'cat_publishing' || (!catId && (sLower.includes('novelist') || sLower.includes('poet') || sLower.includes('translator') || sLower.includes('editorial') || sLower.includes('comics editor') || sLower.includes('book cover')));
+    const isGraphic = catId === 'cat_graphic_illustration' || (!catId && (sLower.includes('illustrat') || sLower.includes('comic') || sLower.includes('manga') || sLower.includes('graphic designer') || sLower.includes('concept artist') || sLower.includes('matte painter') || sLower.includes('typeface') || sLower.includes('typograph')));
+    const isGaming = catId === 'cat_videogames_digital' || (!catId && (sLower.includes('game') || sLower.includes('level designer') || sLower.includes('3d character') || sLower.includes('animator') || sLower.includes('rigging') || sLower.includes('voxel') || sLower.includes('pixel') || sLower.includes('creative technologist') || sLower.includes('creative coder')));
+    const isProductSpatial = catId === 'cat_product_spatial' || (!catId && (sLower.includes('product designer') || sLower.includes('furniture') || sLower.includes('interior architect') || sLower.includes('packaging') || sLower.includes('olfactory') || sLower.includes('perfumer') || sLower.includes('culinary') || sLower.includes('food') || sLower.includes('landscape')));
+    const isAdvertisingBrand = catId === 'cat_advertising_brand' || (!catId && (sLower.includes('copywriter') || sLower.includes('creative director') || sLower.includes('brand identity') || sLower.includes('motion graphics') || sLower.includes('ux / ui') || sLower.includes('ux/ui')));
+    const isArchHeritage = catId === 'cat_arch_heritage' || (!catId && (sLower.includes('architect') || sLower.includes('heritage') || sLower.includes('museum') || sLower.includes('curator')));
+    const isMediaJournalism = catId === 'cat_media_journalism' || (!catId && (sLower.includes('journalist') || sLower.includes('documentary') || sLower.includes('podcast') || sLower.includes('show host') || sLower.includes('cartoonist')));
+
+    type OppBlueprint = {
+      name: string;
+      tagline: string;
+      classification: OpportunityClassification;
+      category: string;
+      features: string[];
+      tasks: { name: string; deliverable: string; format: string; hours: number; rationale: string }[];
+      visualVibe: string;
+    };
+
+    let blueprints: OppBlueprint[] = [];
+
+    if (isAudio) {
+      blueprints = [
+        {
+          name: `Système d'Identité Sonore & Carillons UX (${d1}) de ${cName}`,
+          tagline: `Empreinte acoustique exclusive et micro-sons créés par ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Musique, Son & Identité Acoustique',
+          features: [
+            `Charte sonore complète : logo acoustique, ${d1.toLowerCase()} et tonalités d'état`,
+            `Production sonore calibrée pour ${c1.toLowerCase()} sur tous supports de diffusion`,
+            `Bibliothèque de déclencheurs audio synchronisés aux points de contact de ${cName}`,
+            `Fichiers master haute fidélité (${out1}) prêts pour déploiement immédiat`
+          ],
+          tasks: [
+            { name: `Composition Signature & ${c1} (${skillName})`, deliverable: d1, format: out1, hours: 22, rationale: `Assure la mémorisation acoustique immédiate de ${cName} dans le secteur ${sectorName}.` },
+            { name: `Sound Design des Micro-Interactions & ${c2}`, deliverable: d2, format: `.WAV 24-bit / .OGG / Stems`, hours: 18, rationale: `Fluidifie l'expérience usager et élimine la friction liée à "${problem}".` },
+            { name: `Guide d'Intégration & Livraison des Masters Audio`, deliverable: `Charte d'exploitation sonore & pack ${out2}`, format: `PDF Interactif & Archive Audio`, hours: 12, rationale: `Harmonise le rendu sonore sur les canaux physiques et numériques.` }
+          ],
+          visualVibe: 'Oscillogrammes bleu cobalt sur fond noir mat, précision acoustique studio'
+        },
+        {
+          name: `Bande-Son d'Immersion & Paysage Acoustique sur-Mesure de ${cName}`,
+          tagline: `Compositions et ambiances évolutives conçues par ${skillName} pour valoriser les espaces et moments clés`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Ambiance & Bien-Être Acoustique',
+          features: [
+            `Fréquences et arrangements dédiés à ${c2.toLowerCase()} pour apaiser ou dynamiser l'audience`,
+            `Pistes évolutives adaptées au rythme opérationnel du secteur ${sectorName}`,
+            `Traitement spectral éliminant la fatigue auditive et le bruit ambiant`,
+            `Diffusion multicanale calibrée pour lieux d'accueil, points de vente ou plateformes`
+          ],
+          tasks: [
+            { name: `Audit Acoustique & Direction Artistique Musicale`, deliverable: `Cartographie sonore et cahier d'intentions harmoniques`, format: `Rapport analytique PDF & maquettes audio`, hours: 16, rationale: `Identifie les fréquences irritantes et définit la palette sonore optimale.` },
+            { name: `Production Studio & Création de ${d2}`, deliverable: `Suite de pièces musicales et ambiances bouclables sans couture`, format: `Stems multipistes & Masters 48kHz/24-bit`, hours: 26, rationale: `Installe une atmosphère distinctive qui renforce l'attachement à ${cName}.` },
+            { name: `Calibrage Final & Scénarios de Diffusion`, deliverable: `Presets de diffusion horaire et normalisation loudness`, format: out2, hours: 14, rationale: `Garantit une constance sonore optimale quel que soit le système de diffusion.` }
+          ],
+          visualVibe: 'Ondes sinusoïdales douces, textures analogiques chaleureuses et cuivre brossé'
+        },
+        {
+          name: `Dispositif Acoustique Physique & Objet Sonore (${d1}) pour ${cName}`,
+          tagline: `Instrument, borne ou objet acoustique physique façonné par ${skillName} pour les sites de ${cName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Matériel Acoustique & Lutherie / Design Sonore',
+          features: [
+            `Objet acoustique tangible alliant résonance naturelle et précision de ${c1.toLowerCase()}`,
+            `Diffusion focalisée sans pollution sonore dans les zones d'accueil`,
+            `Matériaux durables sélectionnés pour leurs qualités vibratoires et esthétiques`,
+            `Intégration directe de l'identité de ${cName} dans l'architecture du lieu`
+          ],
+          tasks: [
+            { name: `Conception Acoustique & Ergonomie de l'Objet (${skillName})`, deliverable: `Plans techniques acoustiques et sélection des matériaux`, format: `Plans cotés & simulations de résonance`, hours: 28, rationale: `Optimise la clarté et la projection sonore dans l'espace réel.` },
+            { name: `Fabrication / Enregistrement Pilote & Calibrage`, deliverable: `Prototype acoustique fonctionnel & banque sonore embarquée`, format: `Prototype matériel + ${out1}`, hours: 24, rationale: `Valide la qualité sonore et la robustesse en conditions d'usage réelles.` },
+            { name: `Dossier d'Installation & Maintenance Acoustique`, deliverable: `Manuel de déploiement et calibration sur site`, format: `Dossier technique PDF`, hours: 12, rationale: `Assure une exploitation pérenne par les équipes de ${cName}.` }
+          ],
+          visualVibe: 'Bois de lutherie noble, aluminium micro-perforé et détails acoustiques minimalistes'
+        },
+        {
+          name: `Expérience Audio 3D Spatialisée & Récit Binaural de ${cName}`,
+          tagline: `Immersion sonore spatialisée créée par ${skillName} pour transformer l'engagement client`,
+          classification: 'TECH PRODUCT',
+          category: 'Audio Spatial & Immersion Binaurale',
+          features: [
+            `Mixage binaural 3D offrant une perception spatiale réaliste au casque et en salle`,
+            `Narration sonore valorisant la mission "${mission}"`,
+            `Compatible web, mobile et installations immersives sans équipement propriétaire lourd`,
+            `Déclinaison modulaire par scènes ou étapes du parcours client`
+          ],
+          tasks: [
+            { name: `Prise de Son Spatialisée & Captation Terrain`, deliverable: `Captations haute résolution adaptées à ${cName}`, format: `Audio binaural brut & monté`, hours: 22, rationale: `Capture la matière sonore authentique de l'univers ${sectorName}.` },
+            { name: `Mixage Spatial 3D & ${c3}`, deliverable: d3, format: `Master Ambisonics / Dolby Atmos & Binaural WAV`, hours: 24, rationale: `Plonge l'auditeur au cœur de la proposition de valeur de ${cName}.` },
+            { name: `Pack d'Intégration Multi-Plateforme`, deliverable: `Assets compressés + guide d'intégration applicative`, format: out2, hours: 14, rationale: `Permet un déploiement fluide sur site web, app mobile ou exposition.` }
+          ],
+          visualVibe: 'Spectres 3D immersifs, bleu nuit profond et points lumineux orbitaux'
+        },
+        {
+          name: `Collection Musicale Signature & Édition Audio Exclusive de ${cName}`,
+          tagline: `Création originale complète composée par ${skillName} pour fédérer la communauté`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Production Musicale & Supervision',
+          features: [
+            `Suite de compositions originales ancrées dans l'identité culturelle de ${cName}`,
+            `Exploitation libre de droits sur campagnes, événements, vidéos et podcasts`,
+            `Direction musicale cohérente mobilisant ${c1.toLowerCase()} et ${c2.toLowerCase()}`,
+            `Déclinaisons courtes (15s, 30s, 60s) et versions instrumentales complètes`
+          ],
+          tasks: [
+            { name: `Composition des Thèmes & Maquettes Musicales`, deliverable: `Maquettes thématiques et choix d'instrumentation`, format: `MIDI, partitions & pré-mixes`, hours: 26, rationale: `Pose l'ADN mélodique et rythmique propre à ${cName}.` },
+            { name: `Production, Arrangement & Mixage Broadcast`, deliverable: d1, format: out1, hours: 32, rationale: `Offre un niveau de finition studio compétitif à l'échelle internationale.` },
+            { name: `Mastering & Kit de Formats Sociaux/Événementiels`, deliverable: `Pack complet de cuts courts et boucles`, format: `Archive organisée WAV/MP3 + contrat de droits`, hours: 14, rationale: `Maximise la réutilisabilité sur tous les canaux de communication.` }
+          ],
+          visualVibe: 'Pochettes vinyles épurées, typographie suisse et textures argentées'
+        },
+        {
+          name: `Synthèse Audio Réactive & Générateur Sonore WebAudio pour ${cName}`,
+          tagline: `Moteur sonore léger en temps réel conçu par ${skillName} pour alerter et guider sans latence`,
+          classification: 'TECH PRODUCT',
+          category: 'Synthèse Sonore & Design Interactif',
+          features: [
+            `Synthèse procédurale légère générant des timbres agréables en temps réel`,
+            `Signaux acoustiques hiérarchisés répondant directement à "${problem}"`,
+            `Empreinte bande passante quasi nulle pour terminaux mobiles et bornes`,
+            `Calibrage psychoacoustique garantissant clarté sans agression auditive`
+          ],
+          tasks: [
+            { name: `Design des Timbres Synthétiques & Oscillateurs`, deliverable: `Banque de patches synthétiques et paramètres acoustiques`, format: `Spécifications WebAudio / JSON`, hours: 20, rationale: `Remplace les bips génériques par des signatures sonores nobles.` },
+            { name: `Prototypage du Générateur Interactif`, deliverable: `Module audio testable en navigateur avec déclencheurs`, format: `Module TypeScript / WebAudio`, hours: 22, rationale: `Valide la réactivité instantanée à chaque action utilisateur.` },
+            { name: `Tests de Latence & Ergonomie Auditive`, deliverable: `Matrice de conformité multi-terminaux`, format: `Rapport d'essai & presets finaux`, hours: 12, rationale: `Garantit une restitution fidèle sur smartphones, tablettes et bornes.` }
+          ],
+          visualVibe: 'Diagrammes d’ondes géométriques, noir technique et accents cyan'
+        },
+        {
+          name: `Audit d'Écologie Sonore & Stratégie Musicale Globale de ${cName}`,
+          tagline: `Diagnostic complet et charte sonore certifiée par ${skillName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Audit & Conseil Acoustique / Musical',
+          features: [
+            `Inventaire complet des points de contact audio existants de ${cName}`,
+            `Élimination des incohérences sonores et nuisances perceptives`,
+            `Stratégie de licensing, droits musicaux et cohérence de marque`,
+            `Atelier de sensibilisation des équipes créatives et produit`
+          ],
+          tasks: [
+            { name: `Audit Sonore & Musical des Canaux de ${cName}`, deliverable: `Diagnostic complet des frictions et opportunités acoustiques`, format: `Rapport d'audit PDF`, hours: 18, rationale: `Révèle l'impact réel du son sur la perception de marque et la conversion.` },
+            { name: `Rédaction de la Charte Acoustique & Stratégie de Contenu`, deliverable: `Référentiel normatif des usages musicaux et sonores`, format: `Bible Sonore PDF`, hours: 18, rationale: `Fournit un cadre clair pour toute future production audio.` },
+            { name: `Session de Transfert & Kit de Références`, deliverable: `Playlist de référence commentée et atelier équipe`, format: `Support de formation & guide pratique`, hours: 10, rationale: `Autonomise les équipes internes dans leurs choix musicaux.` }
+          ],
+          visualVibe: 'Minimalisme éditorial, papier mat architectural et bleus feutrés'
+        }
+      ];
+    } else if (isFashion) {
+      blueprints = [
+        {
+          name: `Ligne d'Uniformes & Vestiaire Signature (${d1}) de ${cName}`,
+          tagline: `Collection professionnelle éco-conçue et ergonomique façonnée par ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Mode, Couture & Vestiaire d’Entreprise',
+          features: [
+            `Matières respirantes et durables adaptées aux réalités terrain de ${sectorName}`,
+            `Coupes et finitions incarnant ${c1.toLowerCase()} et l'identité de ${cName}`,
+            `Patronage évolutif assurant confort, aisance et prestige visuel`,
+            `Traçabilité éthique et cahier des charges prêt pour atelier de confection`
+          ],
+          tasks: [
+            { name: `Direction Stylistique, Moodboards & Croquis (${skillName})`, deliverable: d1, format: out1, hours: 24, rationale: `Renforce la prestance des équipes et répond aux enjeux de "${problem}".` },
+            { name: `Modélisme & Patronage Haute Précision`, deliverable: `Patrons gradés toutes tailles et dossier de coupe`, format: `Fichiers patronnage CAO (.DXF) & gabarits`, hours: 28, rationale: `Garantit un tombé impeccable sur toutes les morphologies.` },
+            { name: `Prototypage Tête de Série & Fiche Technique (Tech Pack)`, deliverable: `Prototype confectionné et nomenclature matières complète`, format: out2, hours: 26, rationale: `Sécurise le passage en production sans défaut ni surcoût.` }
+          ],
+          visualVibe: 'Tissus nobles texturés, lignes architecturales nettes et bleu cobalt profond'
+        },
+        {
+          name: `Kit Textile & Accessoires Nomades (${d2}) pour Usagers de ${cName}`,
+          tagline: `Ensemble d'accessoires textiles fonctionnels conçu par ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Accessoires Textiles & Ergonomie',
+          features: [
+            `Objets textiles ergonomiques conçus autour de ${c2.toLowerCase()}`,
+            `Fibres naturelles ou recyclées certifiées sans substances toxiques`,
+            `Format compact pensé pour le transport, l'accueil VIP ou l'usage quotidien`,
+            `Personnalisation discrète aux codes identitaires de ${cName}`
+          ],
+          tasks: [
+            { name: `Sourcing Matières Durables & Tests d'Usage`, deliverable: `Gamme d'échantillons validés et fiches techniques fibres`, format: `Nuancier physique & fiches matières`, hours: 18, rationale: `Garantit durabilité au lavage et toucher premium.` },
+            { name: `Design Volumétrique & Prototypage du Kit`, deliverable: d2, format: `Prototypes textiles cousus & plans techniques`, hours: 24, rationale: `Valide l'ergonomie réelle avant duplication.` },
+            { name: `Dossier d'Industrialisation Éthique`, deliverable: `Tech pack complet et cahier de fabrication`, format: `PDF Tech Pack & BOM`, hours: 16, rationale: `Permet un lancement maîtrisé auprès des ateliers partenaires.` }
+          ],
+          visualVibe: 'Tons sable chaud, terracotta doux et tissages naturels haut de gamme'
+        },
+        {
+          name: `Habillage Textile Architectural & Acoustique des Espaces de ${cName}`,
+          tagline: `Textiles techniques muraux ou mobiliers créés par ${skillName} pour transformer les lieux`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Innovation Textile & Design d’Intérieur',
+          features: [
+            `Tissages d'art ou matériaux innovants réduisant la réverbération sonore`,
+            `Motifs exclusifs traduisant l'héritage et la mission "${mission}"`,
+            `Traitement anti-taches et conformité feu/sécurité pour espaces recevant du public`,
+            `Système de pose modulaire facilitant entretien et remplacement`
+          ],
+          tasks: [
+            { name: `Création des Motifs & Armures Textiles Exclusives`, deliverable: `Planches de motifs et fichiers de mise en carte`, format: `Fichiers vectoriels & simulations 3D textile`, hours: 26, rationale: `Dote ${cName} d'une signature matière unique et non reproductible.` },
+            { name: `Échantillonnage Matière & Tests de Conformité`, deliverable: `Échantillons tissés et rapports de tenue mécanique/UV`, format: `Tissages prototypes & certificats`, hours: 22, rationale: `Assure longévité et respect des normes sectorielles.` },
+            { name: `Plans de Pose & Gabarits de Confection`, deliverable: `Plans d'installation et patrons d'habillage`, format: out2, hours: 18, rationale: `Simplifie le déploiement sur les sites physiques de l'entreprise.` }
+          ],
+          visualVibe: 'Tramages denses, jeux d’ombres sur fibres tissées et contrastes sobres'
+        },
+        {
+          name: `Collection Capsule Haute Visibilité & Merchandising d'Art de ${cName}`,
+          tagline: `Série limitée mode et accessoires imaginée par ${skillName} pour rayonner`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Collection Capsule & Image de Marque',
+          features: [
+            `Pièces textiles de créateur (vestes, foulards, couvre-chefs, maroquinerie)`,
+            `Finitions d'artisanat d'art : broderie, teinture végétale ou étiquetage numéroté`,
+            `Storytelling culturel fort aligné sur ${sectorName}`,
+            `Packaging éco-conçu zéro plastique prêt pour cadeaux clients ou boutique`
+          ],
+          tasks: [
+            { name: `Direction Artistique & Plan de Collection Capsule`, deliverable: `Lookbook complet et croquis de 6 à 8 pièces signatures`, format: `Lookbook PDF & fiches silhouettes`, hours: 22, rationale: `Positionne ${cName} comme une référence esthétique et culturelle.` },
+            { name: `Développement des Ornements & Finitions d'Art`, deliverable: d3, format: `Échantillons finis & fichiers de marquage/broderie`, hours: 26, rationale: `Apporte la valeur tactile et l'exception artisanale.` },
+            { name: `Validation Prototypes & Guide de Lancement`, deliverable: `Prototypes approuvés et dossier éditorial de présentation`, format: `Bons à tirer & kit visuel`, hours: 16, rationale: `Prépare la mise en marché ou la dotation VIP immédiate.` }
+          ],
+          visualVibe: 'Minimalisme couture contemporain, blanc craie, encre et détails dorés'
+        },
+        {
+          name: `Lookbook Numérique Interactif & Configurateur Style 3D pour ${cName}`,
+          tagline: `Présentation 3D temps réel des pièces et matières développée avec l'expertise de ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Mode Digitale & Visualisation Textile 3D',
+          features: [
+            `Simulation réaliste des drapés, coutures et textures en 3D temps réel (CLO3D / Marvelous)`,
+            `Réduction de 70% des prototypes physiques inutiles et des déchets d'échantillonnage`,
+            `Visualisation interactive accessible aux décideurs et clients à distance`,
+            `Export direct des patrons 2D synchronisés avec le modèle 3D`
+          ],
+          tasks: [
+            { name: `Modélisation Textile 3D & Paramétrage Physique des Tissus`, deliverable: `Avatars habillés et simulations de drapés haute fidélité`, format: `Fichiers CLO3D / GLB 3D`, hours: 26, rationale: `Permet de valider coupes et matières instantanément sans couture préalable.` },
+            { name: `Rendu Photoréaliste & Séquences Vidéo Catwalk`, deliverable: `Pack de visuels studio 4K et rotations 360°`, format: `Rendus PNG/EXR & Vidéos MP4`, hours: 20, rationale: `Offre des visuels de présentation percutants avant même la production.` },
+            { name: `Intégration Vitrine Web Interactive`, deliverable: `Visionneuse web légère prête à l'emploi`, format: `Package Web 3D`, hours: 14, rationale: `Facilite la prise de décision et les précommandes en ligne.` }
+          ],
+          visualVibe: 'Rendu studio haute couture, éclairage latéral doux et textures hyper-réalistes'
+        },
+        {
+          name: `Bagagerie & Maroquinerie Technique Sur-Mesure de ${cName}`,
+          tagline: `Porte-documents, étuis et sacs fonctionnels signés ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Maroquinerie & Accessoires Techniques',
+          features: [
+            `Cuirs responsables ou alternatives végétales haute ténacité`,
+            `Compartimentage pensé pour les outils et usages propres à ${sectorName}`,
+            `Quincaillerie métallique sur-mesure et coutures renforcées`,
+            `Objet statutaire durable porteur de l'image d'excellence de ${cName}`
+          ],
+          tasks: [
+            { name: `Étude Ergonomique & Croquis de Maroquinerie`, deliverable: `Éclatés techniques et plans de compartimentage`, format: `Croquis cotés & maquettes carton`, hours: 20, rationale: `Allie fonctionnalité quotidienne irréprochable et ligne épurée.` },
+            { name: `Patronage & Confection du Prototype Sellier`, deliverable: `Pièce pilote cousue et finie avec bouclerie`, format: `Prototype physique & gabarits`, hours: 30, rationale: `Valide la prise en main, le poids et la tenue dans le temps.` },
+            { name: `Nomenclature Fournisseurs & Fiche de Production`, deliverable: `Cahier des charges complet pour fabrication en petite ou moyenne série`, format: out2, hours: 14, rationale: `Assure une reproductibilité fidèle en atelier.` }
+          ],
+          visualVibe: 'Matières nobles pleine fleur, tranches cirées et bouclerie acier brossé'
+        },
+        {
+          name: `Cahier de Tendances Prospectif & Audit Textile Circulaire de ${cName}`,
+          tagline: `Vision prospective et feuille de route matière pilotées par ${skillName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Prospective Tendances & Éco-Conception',
+          features: [
+            `Décryptage des évolutions esthétiques, socioculturelles et matières à horizon 24 mois`,
+            `Audit de circularité et upcycling des stocks textiles existants`,
+            `Recommandations coloristiques et sensorielles adaptées aux marchés de ${countryName}`,
+            `Atelier stratégique avec les équipes direction, marque et produit`
+          ],
+          tasks: [
+            { name: `Veille Culturelle & Cartographie des Tendances Sectorielles`, deliverable: `Cahier de tendances illustré spécifique à ${cName}`, format: `Dossier prospectif PDF`, hours: 20, rationale: `Anticipe les attentes esthétiques des clients avant la concurrence.` },
+            { name: `Audit Matière & Scénarios d'Upcycling Textile`, deliverable: `Plan de valorisation des chutes et matières responsables`, format: `Feuille de route RSE textile`, hours: 18, rationale: `Transforme une contrainte environnementale en avantage d'image.` },
+            { name: `Restitution Exécutive & Atelier Couleurs/Matières`, deliverable: `Séance de présentation et kit d'échantillons physiques`, format: `Présentation & coffret matières`, hours: 12, rationale: `Aligne toute l'équipe de direction sur une vision esthétique partagée.` }
+          ],
+          visualVibe: 'Planches de matières tactiles, palette chromatique raffinée et mise en page éditoriale'
+        }
+      ];
+    } else if (isVisualArts) {
+      blueprints = [
+        {
+          name: `Œuvre Monumentale & Installation Signature (${d1}) pour ${cName}`,
+          tagline: `Création physique emblématique réalisée par ${skillName} pour ancrer le prestige de ${cName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Beaux-Arts & Installation Architecturale',
+          features: [
+            `Pièce originale unique mobilisant ${c1.toLowerCase()} et ${c2.toLowerCase()}`,
+            `Intégration architecturale pensée pour le hall, siège ou site public de ${cName}`,
+            `Matériaux nobles et durables garantissant une conservation pluridécennale`,
+            `Récit visuel incarnant directement "${mission}" dans le secteur ${sectorName}`
+          ],
+          tasks: [
+            { name: `Esquisse Conceptuelle, Maquette & Choix Matières (${skillName})`, deliverable: `Dossier d'esquisses, maquette à l'échelle et échantillons`, format: out1, hours: 24, rationale: `Valide l'impact spatial et symbolique avant mise en œuvre.` },
+            { name: `Réalisation Artistique en Atelier de ${d1}`, deliverable: `Œuvre finale façonnée, patinée et certifiée`, format: `Pièce d'art originale + certificat d'authenticité`, hours: 42, rationale: `Crée un repère culturel fort qui résout l'anonymat ou la froideur des espaces.` },
+            { name: `Accrochage / Pose sur Site & Protocole de Conservation`, deliverable: `Installation sécurisée et guide d'entretien préventif`, format: out2, hours: 16, rationale: `Assure la pérennité et la sécurité de l'œuvre dans le temps.` }
+          ],
+          visualVibe: 'Matières nobles brutes, lumière zénithale de galerie et proportions sculpturales'
+        },
+        {
+          name: `Collection d'Œuvres & Objets d'Art Édités (${d2}) pour ${cName}`,
+          tagline: `Série numérotée d'art et d'artisanat conçue par ${skillName} pour VIP, partenaires et espaces`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Métiers d’Art & Édition Limitée',
+          features: [
+            `Édition limitée signée et numérotée adaptée à l'univers de ${cName}`,
+            `Savoir-faire artisanal d'exception valorisant ${c2.toLowerCase()}`,
+            `Coffret de présentation certifié prêt pour remise institutionnelle ou vente galerie`,
+            `Traçabilité complète de la fabrication et provenance des matériaux`
+          ],
+          tasks: [
+            { name: `Création du Prototype Maître & Étalonnage Artisanal`, deliverable: `Pièce étalon approuvée par la direction de ${cName}`, format: `Prototype physique numéroté #0/N`, hours: 26, rationale: `Fixe le niveau d'exigence esthétique et tactile de toute la série.` },
+            { name: `Façonnage de la Série Limitée (${d2})`, deliverable: `Lot complet de pièces finies, signées et contrôlées`, format: `Série physique & registre de numérotation`, hours: 36, rationale: `Matérialise le prestige de la marque auprès des parties prenantes clés.` },
+            { name: `Écrin sur-Mesure & Livret d'Histoire de l'Œuvre`, deliverable: `Packaging protecteur et notice bilingue signée`, format: `Coffret & livret imprimé`, hours: 14, rationale: `Sublime l'expérience de réception et renforce la valeur patrimoniale.` }
+          ],
+          visualVibe: 'Esthétique de maison d’art, papier coton épais et textures minérales ou métalliques'
+        },
+        {
+          name: `Façade / Fresque Interactive & Signalétique d'Art pour ${cName}`,
+          tagline: `Intervention visuelle grand format mariant geste artistique de ${skillName} et technologie légère`,
+          classification: 'TECH PRODUCT',
+          category: 'Art Architectural & Médiation Hybride',
+          features: [
+            `Surface artistique murale ou verrière doublée de marqueurs visuels discrets (AR/NFC)`,
+            `Permet aux visiteurs de découvrir la genèse de l'œuvre et l'histoire de ${cName}`,
+            `Optimise la visibilité du site dans ${countryName} et attire l'attention médiatique`,
+            `Résistance extérieure UV et intempéries certifiée`
+          ],
+          tasks: [
+            { name: `Design Visuel Grand Format & Préparation Technique Support`, deliverable: `Maquette HD cotée à l'échelle du bâtiment ou mur`, format: `Fichiers vectoriels/HD & fiche technique support`, hours: 22, rationale: `Adapte exactement l'œuvre aux contraintes architecturales et lumineuses.` },
+            { name: `Exécution Artistique & Intégration Balises Interactives`, deliverable: `Œuvre murale/verrière posée + couche numérique interactive`, format: `Installation physique + lien AR/NFC`, hours: 36, rationale: `Transforme un mur passif en point d'attraction mémorable.` },
+            { name: `Documentation Photo/Vidéo & Kit Presse Culturel`, deliverable: `Reportage haute définition de l'inauguration`, format: `Galerie HD & dossier de presse`, hours: 12, rationale: `Démultiplie les retombées sur les réseaux sociaux et médias locaux.` }
+          ],
+          visualVibe: 'Grand format architectural, pigments saturés et lumière naturelle'
+        },
+        {
+          name: `Trophée Statutaire, Mobilier d'Art ou Écrin Tactile (${d3}) de ${cName}`,
+          tagline: `Objet d'art fonctionnel sculpté par ${skillName} pour les cérémonies, bureaux et points de contact`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Art Fonctionnel & Prestige Corporatif',
+          features: [
+            `Alliance de fonction utilitaire et de ligne sculpturale signée ${skillName}`,
+            `Techniques traditionnelles élevées au standard contemporain (${c3.toLowerCase()})`,
+            `Personnalisation gravée ou incrustée durable sans obsolescence`,
+            `Impact émotionnel fort lors des remises de prix ou inaugurations`
+          ],
+          tasks: [
+            { name: `Dessin Technique, Ergonomie & Choix des Alliages/Essences`, deliverable: `Plans d'atelier et éprouvettes de finitions`, format: `Plans 2D/3D & échantillons matières`, hours: 20, rationale: `Assure équilibre des masses, toucher agréable et faisabilité atelier.` },
+            { name: `Fabrication Artisanale & Finitions de Précision`, deliverable: d3, format: `Objet fini + certificat d'artisanat d'art`, hours: 32, rationale: `Garantit une pièce irréprochable jusque dans les micro-détails.` },
+            { name: `Notice d'Entretien & Soclage de Présentation`, deliverable: `Socle sur-mesure et guide de conservation`, format: `Kit de présentation complet`, hours: 10, rationale: `Met l'objet en valeur dès son exposition.` }
+          ],
+          visualVibe: 'Bronze patiné, bois précieux, verre soufflé ou pierre taillée sous éclairage muséal'
+        },
+        {
+          name: `Catalogue Raisonné Numérique & Jumeau 3D d'Œuvres pour ${cName}`,
+          tagline: `Numérisation haute fidélité et mise en valeur muséale créées avec ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Patrimoine Visuel & Photogrammétrie',
+          features: [
+            `Captation ultra-HD et modélisation 3D fidèle des textures, pinceaux et reliefs`,
+            `Archivage sécurisé et partage interactif avec collectionneurs, clients et musées`,
+            `Aide à la vente, à l'assurance et à la transmission du patrimoine créatif`,
+            `Compatible visionneuse web 360° et impression catalogue d'art`
+          ],
+          tasks: [
+            { name: `Captation Photogrammétrique & Éclairage Sans Reflet`, deliverable: `Jeu complet de clichés RAW et textures PBR`, format: `Archives RAW + Textures 4K/8K`, hours: 20, rationale: `Capture fidèlement chaque nuance de matière sans déformation chromatique.` },
+            { name: `Assemblage du Jumeau 3D & Galerie Web Interactive`, deliverable: `Modèles 3D optimisés et visionneuse commentée`, format: `.GLB / .USDZ & portail web`, hours: 24, rationale: `Permet d'inspecter les œuvres à distance avec un réalisme saisissant.` },
+            { name: `Mise en Page du Dossier Patrimonial`, deliverable: `Catalogue numérique et fiches d'inventaire normalisées`, format: `PDF Haute Résolution & Métadonnées`, hours: 14, rationale: `Valorise et documente durablement l'investissement artistique de ${cName}.` }
+          ],
+          visualVibe: 'Éclairage calibré D65, fond neutre de galerie et précision micro-texturale'
+        },
+        {
+          name: `Résidence d'Artiste & Création Participative In Situ chez ${cName}`,
+          tagline: `Immersion créative de ${skillName} au cœur des équipes et publics de ${cName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Résidence Créative & Médiation Culturelle',
+          features: [
+            `Ouverture d'un atelier éphémère au sein des locaux ou événements de ${cName}`,
+            `Co-création fédératrice mobilisant collaborateurs, clients ou grand public`,
+            `Production d'œuvres inspirées directement des enjeux de "${problem}"`,
+            `Rayonnement culturel et humain authentique dans ${countryName}`
+          ],
+          tasks: [
+            { name: `Cadrage de la Résidence & Protocole de Médiation`, deliverable: `Programme d'immersion et calendrier d'ateliers`, format: `Note d'intention & planning PDF`, hours: 16, rationale: `Structure la rencontre entre l'artiste et la culture d'entreprise.` },
+            { name: `Animation des Sessions & Création In Situ`, deliverable: `Œuvre(s) produite(s) durant la résidence et ateliers réalisés`, format: `Productions physiques & journal de bord`, hours: 32, rationale: `Fédère durablement les équipes autour d'une réalisation tangible partagée.` },
+            { name: `Vernissage & Restitution Documentaire`, deliverable: `Exposition interne/externe et portfolio souvenir`, format: `Dossier de restitution & visuels`, hours: 12, rationale: `Ancre les bénéfices humains et d'image sur le long terme.` }
+          ],
+          visualVibe: 'Atelier vivant, matières en transformation et lumière naturelle chaleureuse'
+        },
+        {
+          name: `Audit Patrimonial, Conservation & Valorisation Esthétique de ${cName}`,
+          tagline: `Expertise technique et esthétique de ${skillName} pour préserver et élever les actifs visuels`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Conservation, Expertise & Conseil d’Art',
+          features: [
+            `Diagnostic état de conservation, matériaux, lumière et accrochage`,
+            `Plan de restauration préventive ou curative respectant la déontologie de l'art`,
+            `Conseil en acquisition, intégration architecturale et valorisation d'actifs`,
+            `Conformité aux standards muséaux internationaux`
+          ],
+          tasks: [
+            { name: `Constat d'État & Diagnostic Matériel Détaillé`, deliverable: `Fiches de constat visuel et relevés hygrométriques/lumière`, format: `Rapport d'expertise illustré PDF`, hours: 20, rationale: `Prévient la dégradation irréversible des œuvres et supports précieux.` },
+            { name: `Intervention / Plan de Revalorisation Esthétique`, deliverable: `Traitement conservatoire ou recommandations curatoriales`, format: `Protocole d'intervention & devis détaillé`, hours: 24, rationale: `Restitue lisibilité, éclat et valeur patrimoniale aux biens.` },
+            { name: `Dossier d'Archivage & Recommandations de Préservation`, deliverable: `Manuel de maintenance à 5 ans pour les gestionnaires`, format: out2, hours: 12, rationale: `Sécurise les collections et décors sur le long terme.` }
+          ],
+          visualVibe: 'Précision documentaire de laboratoire d’art, grilles claires et tons pierre'
+        }
+      ];
+    } else if (isAudiovisual) {
+      blueprints = [
+        {
+          name: `Film Manifeste & Campagne Cinématographique (${d1}) de ${cName}`,
+          tagline: `Production audiovisuelle haut de gamme dirigée par ${skillName} pour incarner "${mission}"`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Production Cinéma & Film de Marque',
+          features: [
+            `Narration cinématographique centrée sur la résolution concrète de "${problem}"`,
+            `Maîtrise de bout en bout intégrant ${c1.toLowerCase()} et ${c2.toLowerCase()}`,
+            `Étalonnage cinéma, sound design immersif et déclinaisons multi-écrans`,
+            `Impact émotionnel mesurable auprès des clients et investisseurs de ${sectorName}`
+          ],
+          tasks: [
+            { name: `Traitement Créatif, Découpage & Pré-Production (${skillName})`, deliverable: `Scénario, storyboard / plan de travail et feuille de route`, format: out2, hours: 24, rationale: `Verrouille la narration et optimise chaque heure de tournage ou post-prod.` },
+            { name: `Tournage / Production Principale & ${c1}`, deliverable: d1, format: out1, hours: 38, rationale: `Produit des images et séquences au plus haut standard cinématographique.` },
+            { name: `Montage, Étalonnage & Livraison Multi-Formats`, deliverable: `Master 4K ProRes + déclinaisons sociales 16:9 / 9:16`, format: `Master ProRes 422HQ & H.265`, hours: 24, rationale: `Maximise la diffusion sur grand écran, web, salons et réseaux.` }
+          ],
+          visualVibe: 'Optiques anamorphiques, étalonnage filmique contrasté et cadrages architecturaux'
+        },
+        {
+          name: `Suite de Post-Production VFX, Étalonnage & Audio (${d2}) pour ${cName}`,
+          tagline: `Sublimation technique et sensorielle des contenus existants par ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Post-Production Avancée, VFX & Son Cinéma',
+          features: [
+            `Élévation immédiate de la qualité perçue des rushs et vidéos corporate de ${cName}`,
+            `Pipeline calibré sur ${c1.toLowerCase()} et ${c3.toLowerCase()}`,
+            `Conformité stricte aux normes broadcast, cinéma et plateformes de streaming`,
+            `Livrables modulaires réutilisables (LUTs, presets mixage, templates VFX)`
+          ],
+          tasks: [
+            { name: `Ingest, Diagnostic Technique & Architecture de Pipeline`, deliverable: `Conformité colorimétrique / audio et maquette test`, format: `Rapport technique & LUTs / templates`, hours: 16, rationale: `Détecte et corrige défauts d'exposition, raccords ou mix audio.` },
+            { name: `Exécution Spécialisée : ${d2}`, deliverable: `Séquences finalisées et validées plan par plan`, format: out1, hours: 34, rationale: `Apporte la finition haut de gamme impossible à obtenir avec des outils grand public.` },
+            { name: `Contrôle Qualité Broadcast & Archivage Masters`, deliverable: `Exports normalisés + projet source archivé`, format: `Masters + Archive de projet structurée`, hours: 14, rationale: `Permet toute reprise ou localisation future en quelques heures.` }
+          ],
+          visualVibe: 'Moniteurs de référence étalonnés, scopes HDR et salle de mixage sombre'
+        },
+        {
+          name: `Série Épisodique & Format Récit Multi-Plateformes de ${cName}`,
+          tagline: `Architecture narrative en plusieurs épisodes créée par ${skillName} pour fidéliser l'audience`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Série, Showrunning & Narration Vidéo',
+          features: [
+            `Bible de série structurée en épisodes courts démontrant l'expertise de ${cName}`,
+            `Arcs narratifs mettant en scène clients, équipes et innovations dans ${sectorName}`,
+            `Rythme optimisé pour la rétention d'attention sur plateformes digitales et événements`,
+            `Système de production reproductible réduisant le coût par épisode`
+          ],
+          tasks: [
+            { name: `Bible Narrative & Architecture Saisonnière`, deliverable: `Concept de série, pitchs de 6 épisodes et tonalité`, format: `Bible de série PDF`, hours: 24, rationale: `Garantit une cohérence éditoriale sur toute la durée de diffusion.` },
+            { name: `Production & Réalisation de l'Épisode Pilote`, deliverable: `Épisode #01 complet servant d'étalon visuel et sonore`, format: out1, hours: 32, rationale: `Valide le format auprès de l'audience réelle avant déploiement complet.` },
+            { name: `Kit de Déclinaison & Workflow de Production Récurrent`, deliverable: `Gabarits de montage/habillage et guide de tournage`, format: `Templates & Guide Opérationnel`, hours: 14, rationale: `Industrialise la cadence de sortie sans perte de qualité.` }
+          ],
+          visualVibe: 'Rythme cinétique maîtrisé, titrages éditoriaux nets et lumière naturelle'
+        },
+        {
+          name: `Dispositif Décor, Costumes ou Effets Physiques (${d3}) pour Événements de ${cName}`,
+          tagline: `Matérialisation plateau, accessoires ou costumes signature conçus par ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Décoration, Accessoires & Costumes Cinéma',
+          features: [
+            `Éléments scéniques physiques construits avec le réalisme des plateaux de cinéma`,
+            `Utilisables sur tournages, stands de salons internationaux et lancements produits`,
+            `Matériaux légers, démontables et transportables facilement`,
+            `Finitions photogéniques adaptées à la prise de vue 4K/8K`
+          ],
+          tasks: [
+            { name: `Conception Visuelle, Plans & Sourcing Matières`, deliverable: `Croquis cotés, planches matériaux et devis fabrication`, format: `Dossier artistique & plans d'atelier`, hours: 22, rationale: `Assure rendu visuel saisissant à la caméra comme à l'œil nu.` },
+            { name: `Fabrication / Assemblage des Pièces Maîtresses (${d3})`, deliverable: `Éléments physiques prêts pour plateau ou exposition`, format: `Objets/costumes finis & caisses de transport`, hours: 34, rationale: `Crée une immersion tangible immédiate impossible en simple 2D.` },
+            { name: `Tests Caméra, Patines & Manuel de Montage`, deliverable: `Validation lumière/caméra et notice de montage rapide`, format: `Photos tests + manuel illustré`, hours: 12, rationale: `Permet un déploiement sans accroc par les équipes terrain.` }
+          ],
+          visualVibe: 'Patines réalistes d’atelier cinéma, éclairage studio et textures authentiques'
+        },
+        {
+          name: `Expérience Vidéo Interactive & Visite Guidée Multi-Angles de ${cName}`,
+          tagline: `Lecteur interactif à embranchements narratifs produit par ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Vidéo Interactive & Pré-Visualisation',
+          features: [
+            `Parcours vidéo cliquable permettant au client d'explorer les solutions de ${cName}`,
+            `Pré-visualisation claire des processus complexes du secteur ${sectorName}`,
+            `Intégration web fluide sans latence avec suivi des choix utilisateurs`,
+            `Idéal pour démonstrations commerciales, onboarding et formation`
+          ],
+          tasks: [
+            { name: `Arborescence Interactive & Storyboard Multi-Chemins`, deliverable: `Carte interactive des séquences et scripts associés`, format: `Storyboard interactif & diagramme UX`, hours: 20, rationale: `Transforme le spectateur passif en décideur engagé.` },
+            { name: `Tournage / Rendu des Capsules Modulaires`, deliverable: `Ensemble des séquences montées et étalonnées`, format: `Pack clips MP4/WebM optimisés`, hours: 30, rationale: `Assure des transitions invisibles et rapides entre chaque branche.` },
+            { name: `Assemblage du Lecteur Web & Tests Multi-Écrans`, deliverable: `Expérience publiable intégrable par simple lien/iframe`, format: `Package Web interactif`, hours: 16, rationale: `Prêt à être intégré sur le site ou utilisé en rendez-vous client.` }
+          ],
+          visualVibe: 'Interface vidéo bord-à-bord, transitions fluides et incrustations minimalistes'
+        },
+        {
+          name: `Kit Médiathèque Vidéo & Banque de Plans B-Roll Propriétaires de ${cName}`,
+          tagline: `Bibliothèque d'images tournées et calibrées par ${skillName} pour stopper les vidéos génériques`,
+          classification: 'TECH PRODUCT',
+          category: 'Captation & Patrimoine Audiovisuel',
+          features: [
+            `Banque de 40 à 60 plans authentiques des équipes, sites et savoir-faire de ${cName}`,
+            `Indexation claire par thème, format vertical/horizontal et ambiance`,
+            `Cession totale permettant une réutilisation illimitée en interne et agences`,
+            `Remplace définitivement les banques d'images impersonnelles`
+          ],
+          tasks: [
+            { name: `Repérage & Liste de Plans Stratégiques (Shotlist)`, deliverable: `Plan de captation optimisé sur 1 à 2 journées`, format: `Shotlist & feuille de service PDF`, hours: 14, rationale: `Couvre en un minimum de temps tous les besoins de communication de l'année.` },
+            { name: `Captation Caméra / Lumière / Bruitage Terrain`, deliverable: `Rushs 4K LOG propres, stabilisés et étiquetés`, format: `Rushs 4K RAW/ProRes + Audio synchro`, hours: 28, rationale: `Garantit des images sincères et esthétiques propres à ${cName}.` },
+            { name: `Dérushage, Étalonnage Unifié & Livraison Cloud`, deliverable: `Bibliothèque triée avec vignettes et previews prêtes à monter`, format: `Médiathèque cataloguée prête à l'emploi`, hours: 18, rationale: `Accélère par 5x toutes les productions vidéo futures de l'entreprise.` }
+          ],
+          visualVibe: 'Cinéma documentaire lumineux, faible profondeur de champ et vérité terrain'
+        },
+        {
+          name: `Audit Audiovisuel, Direction Artistique Image & Pipeline de ${cName}`,
+          tagline: `Expertise de ${skillName} pour auditer et professionnaliser les contenus filmiques`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Conseil Audiovisuel & Direction Photo',
+          features: [
+            `Analyse critique des vidéos existantes (rythme, son, cadre, lumière, narration)`,
+            `Définition d'une grammaire visuelle et sonore propriétaire pour ${cName}`,
+            `Recommandations équipements studio interne et prestataires adaptés au budget`,
+            `Formation pratique des équipes de communication interne`
+          ],
+          tasks: [
+            { name: `Audit Qualité Image, Son & Narration`, deliverable: `Grille d'évaluation détaillée des contenus actuels`, format: `Rapport d'audit vidéo PDF`, hours: 16, rationale: `Identifie immédiatement ce qui fait perdre de la crédibilité ou de l'attention.` },
+            { name: `Rédaction de la Charte Audiovisuelle Certifiée`, deliverable: `Guide complet cadrage, lumière, étalonnage et mixage`, format: `Playbook Audiovisuel PDF`, hours: 18, rationale: `Assure une cohérence immédiate entre tous les tournages et monteurs.` },
+            { name: `Atelier Pratique & Mise en Place Studio Léger`, deliverable: `Setup optimisé et séance de coaching tournage`, format: `Liste matériel & support de formation`, hours: 12, rationale: `Rend l'équipe autonome sur les formats rapides quotidiens.` }
+          ],
+          visualVibe: 'Grille de cadrage golden ratio, mires SMPTE et typographie technique claire'
+        }
+      ];
+    } else if (isPerforming) {
+      blueprints = [
+        {
+          name: `Mise en Scène & Spectacle de Marque (${d1}) pour ${cName}`,
+          tagline: `Performance vivante et scénographie événementielle signées ${skillName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Arts de la Scène & Événementiel Signature',
+          features: [
+            `Expérience scénique mémorable incarnant "${mission}" face au public`,
+            `Orchestration complète intégrant ${c1.toLowerCase()} et ${c2.toLowerCase()}`,
+            `Adaptable en keynote internationale, inauguration de site ou festival sectoriel`,
+            `Forte résonance émotionnelle et couverture médiatique organique`
+          ],
+          tasks: [
+            { name: `Concept Scénique, Dramaturgie & Fil Conducteur (${skillName})`, deliverable: `Note d'intention, conduite scénique et séquencier`, format: out2, hours: 22, rationale: `Donne une colonne vertébrale dramatique captivante à la prise de parole.` },
+            { name: `Direction Artistique, Répétitions & Création de ${d1}`, deliverable: `Spectacle / intervention scénique prête à jouer`, format: out1, hours: 34, rationale: `Transforme un message corporate en moment vivant inoubliable.` },
+            { name: `Régie Générale & Captation de Référence`, deliverable: `Feuille de route technique et archivage vidéo de la première`, format: `Dossier technique de régie & vidéo HD`, hours: 16, rationale: `Permet la reprise du dispositif sur d'autres dates ou pays.` }
+          ],
+          visualVibe: 'Clair-obscur théâtral, faisceaux lumineux sculpturaux et présence scénique intense'
+        },
+        {
+          name: `Architecture Lumière & Scénographie Cinétique (${d2}) de ${cName}`,
+          tagline: `Dispositif spatial, lumière et machinerie théâtrale conçu par ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Scénographie & Design Lumière',
+          features: [
+            `Décor physique modulable et programmation lumière DMX/Timecode de précision`,
+            `Guidage intuitif des flux de visiteurs répondant à "${problem}"`,
+            `Effets visuels physiques spectaculaires sans surcharge numérique`,
+            `Matériaux ignifugés M1 conformes aux normes d'accueil du public`
+          ],
+          tasks: [
+            { name: `Plans Scénographiques 3D & Étude d'Éclairage`, deliverable: d2, format: `Plans 2D/3D (Vectorworks/CAD) & plan de feu`, hours: 26, rationale: `Valide chaque angle de vue, circulation et implantation électrique.` },
+            { name: `Construction Décors & Programmation Consoles Lumière`, deliverable: `Éléments scéniques construits & showfile programmé`, format: `Décor physique + Showfile DMX`, hours: 32, rationale: `Crée un environnement immersif réactif au rythme de l'événement.` },
+            { name: `Montage, Étalonnage In Situ & Dossier Sécurité`, deliverable: `Installation testée et dossier technique exploitant`, format: `Cahier de montage & sécurité ERP`, hours: 14, rationale: `Garantit une mise en œuvre rapide et sûre sur chaque lieu.` }
+          ],
+          visualVibe: 'Faisceaux volumétriques cobalt et ambre, structures acier noir et velours acoustique'
+        },
+        {
+          name: `Dispositif d'Illusion, Marionnette ou Appareil Scénique (${d3}) pour ${cName}`,
+          tagline: `Objet spectaculaire sur-mesure imaginé par ${skillName} pour émerveiller lors des démonstrations`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Magie Nouvelle, Cirque & Objets Animés',
+          features: [
+            `Mécanisme physique ingénieux illustrant de manière magique les innovations de ${cName}`,
+            `Révélation produit ou concept mémorable captant instantanément l'attention`,
+            `Zéro dépendance à un écran : émerveillement tactile dans le monde réel`,
+            `Transportable en flight-case pour tournées commerciales et salons`
+          ],
+          tasks: [
+            { name: `Ingénierie de l'Effet & Prototypage Mécanique`, deliverable: `Mécanisme secret fonctionnel et maquette d'essai`, format: `Plans mécaniques & prototype`, hours: 28, rationale: `Garantit fiabilité mécanique et illusion parfaite sous tous les angles.` },
+            { name: `Habillage Esthétique & Mise en Jeu`, deliverable: d3, format: `Appareil fini prêt pour démonstration + script`, hours: 24, rationale: `Intègre les codes visuels et la marque ${cName} dans l'objet.` },
+            { name: `Formation Démonstrateur & Maintenance`, deliverable: `Notice de manipulation et check-list avant représentation`, format: `Manuel vidéo & fiche technique`, hours: 12, rationale: `Permet aux ambassadeurs de ${cName} de reproduire l'effet sans faille.` }
+          ],
+          visualVibe: 'Mécanique de précision laiton et noir mat, mystère théâtral contemporain'
+        },
+        {
+          name: `Parcours Expérientiel & Théâtre Immersif en Point de Contact pour ${cName}`,
+          tagline: `Transformation d'un espace commercial ou institutionnel en scène vivante par ${skillName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Expérience Immersive & Médiation Vivante',
+          features: [
+            `Scénarisation du parcours client comme une pièce en trois actes`,
+            `Interaction humaine et sensorielle dissipant la tension liée à "${problem}"`,
+            `Mobilisation du corps, de la voix et de l'espace pour marquer durablement les esprits`,
+            `Mesure de satisfaction et d'engagement des visiteurs avant/après`
+          ],
+          tasks: [
+            { name: `Dramaturgie du Parcours & Écriture des Séquences`, deliverable: `Script spatialisé des points de rencontre client`, format: `Dossier dramaturgique PDF`, hours: 20, rationale: `Donne du sens et du rythme à chaque minute passée avec la marque.` },
+            { name: `Direction d'Interprètes / Comédiens & Chorégraphie Flux`, deliverable: `Protocole d'accueil et performances rodées sur site`, format: `Conducteur d'animation & répétitions`, hours: 28, rationale: `Assure justesse humaine et fluidité d'accueil sans artificialité.` },
+            { name: `Évaluation Terrain & Guide de Réplication`, deliverable: `Bilan d'impact et manuel de formation interne`, format: `Rapport d'impact & guide équipe`, hours: 12, rationale: `Déploie les bonnes pratiques sur l'ensemble du réseau de ${cName}.` }
+          ],
+          visualVibe: 'Mise en espace chaleureuse, jeux d’ombres et mouvement fluide'
+        },
+        {
+          name: `Coaching Scénique, Prise de Parole & Présence Incarnée pour Dirigeants de ${cName}`,
+          tagline: `Préparation corporelle, vocale et dramaturgique assurée par ${skillName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Interprétation, Mouvement & Coaching Scénique',
+          features: [
+            `Travail approfondi de posture, souffle, voix et occupation de l'espace`,
+            `Structuration dramaturgique des keynotes, pitchs et interventions médias`,
+            `Exercices issus du théâtre, de la danse et de l'illusion pour capter l'auditoire`,
+            `Impact immédiat sur la confiance perçue et la force de conviction`
+          ],
+          tasks: [
+            { name: `Diagnostic Scénique & Réécriture Dramaturgique du Pitch`, deliverable: `Analyse vidéo de posture et script retravaillé`, format: `Grille d'analyse & texte annoté`, hours: 14, rationale: `Aligne le propos stratégique avec la présence physique de l'orateur.` },
+            { name: `Sessions Intensives Corps, Voix & Rythme`, deliverable: `4 ateliers de coaching pratique filmés`, format: `Sessions individuelles/groupe & replays`, hours: 20, rationale: `Ancre des réflexes respiratoires et gestuels naturels sous pression.` },
+            { name: `Répétition Générale en Conditions Réelles`, deliverable: `Filage complet et fiche mémo pré-scène`, format: `Protocole d'échauffement & check-list`, hours: 10, rationale: `Sécurise la performance le jour J devant clients ou investisseurs.` }
+          ],
+          visualVibe: 'Plateau nu épuré, projecteur face-contre et précision du geste'
+        },
+        {
+          name: `Simulateur Scénographique Temps Réel & Pré-Visualisation Show de ${cName}`,
+          tagline: `Maquette 3D animée de scène, lumières et mouvements créée par ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Scénographie Numérique & Pré-Visualisation',
+          features: [
+            `Visualisation fidèle des éclairages, déplacements et décors avant tout montage`,
+            `Synchronisation temps réel avec musique ou bande-son`,
+            `Réduction drastique des imprévus techniques et coûts de location salle`,
+            `Support de validation limpide pour directions générales et partenaires`
+          ],
+          tasks: [
+            { name: `Modélisation de la Salle & Implantation Scénique`, deliverable: `Jumeau 3D exact du lieu et des agrès/décors`, format: `Scène 3D interactive`, hours: 22, rationale: `Vérifie lignes de vue, sécurité et circulations dès la phase concept.` },
+            { name: `Encodage des Séquences Lumière & Mouvement`, deliverable: `Déroulé temporel complet en simulation temps réel`, format: `Vidéo pré-visu HD & fichier show`, hours: 24, rationale: `Permet d'ajuster rythmes et atmosphères au millimètre.` },
+            { name: `Export des Plans Techniques Prestataires`, deliverable: `Patchs lumière, fiches techniques et implantations`, format: `Dossier technique PDF/CAD`, hours: 12, rationale: `Fournit aux régisseurs un dossier prêt à exécuter sans ambiguïté.` }
+          ],
+          visualVibe: 'Faisceaux 3D photoréalistes dans l’obscurité, maquettes architecturales précises'
+        },
+        {
+          name: `Audit d'Expérience Live & Programmation Culturelle de ${cName}`,
+          tagline: `Conseil stratégique et curation scénique pilotés par ${skillName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Direction Artistique & Programmation',
+          features: [
+            `Évaluation complète des prises de parole, salons et événements actuels`,
+            `Programmation artistique alignée sur les valeurs de ${cName} dans ${countryName}`,
+            `Sourcing et direction d'équipes créatives pluridisciplinaires`,
+            `Maximisation de l'émotion et de la mémorisation client`
+          ],
+          tasks: [
+            { name: `Audit des Dispositifs Événementiels Actuels`, deliverable: `Bilan critique des formats, rythmes et mises en scène`, format: `Rapport stratégique PDF`, hours: 16, rationale: `Repère les temps morts et opportunités d'impact manquées.` },
+            { name: `Ligne Artistique & Calendrier de Programmation Annuel`, deliverable: `Concept directeur et fiches projets événementiels`, format: `Cahier curatorial PDF`, hours: 20, rationale: `Donne une continuité et une signature reconnaissable aux prises de parole.` },
+            { name: `Cahier des Charges Régie & Appel à Talents`, deliverable: `Grilles techniques et budgets types`, format: `Toolkit de production PDF`, hours: 12, rationale: `Facilite le pilotage financier et logistique interne.` }
+          ],
+          visualVibe: 'Cahiers de régie minimalistes, plans de scène annotés et typographie éditoriale'
+        }
+      ];
+    } else if (isPublishing) {
+      blueprints = [
+        {
+          name: `Monographie Collector & Livre-Objet Signature (${d1}) de ${cName}`,
+          tagline: `Ouvrage éditorial relié et conçu par ${skillName} pour inscrire ${cName} dans la durée`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Édition Prestige & Beaux Livres',
+          features: [
+            `Direction éditoriale et littéraire complète mobilisant ${c1.toLowerCase()}`,
+            `Fabrication physique noble : papiers texturés, reliure suisse ou jaquette sculpturale`,
+            `Récit captivant transformant l'expertise de ${sectorName} en œuvre culturelle`,
+            `Objet statutaire distribuable aux clients clés, institutions et librairies`
+          ],
+          tasks: [
+            { name: `Architecture Éditoriale, Sommaire & Entretiens (${skillName})`, deliverable: `Chemin de fer détaillé et corpus documentaire`, format: `Dossier éditorial & sommaire annoté`, hours: 22, rationale: `Structure un propos rigoureux qui répond aux enjeux de "${problem}".` },
+            { name: `Rédaction / Direction Littéraire & Design de ${d1}`, deliverable: `Manuscrit finalisé, iconographie et maquette de mise en page`, format: out1, hours: 38, rationale: `Allie qualité d'écriture irréprochable et confort de lecture exemplaire.` },
+            { name: `Prépresse, Suivi de Fabrication & Bons à Tirer`, deliverable: `Fichiers PDF/X conformes imprimeur et exemplaire pilote`, format: out2, hours: 16, rationale: `Garantit fidélité chromatique, façonnage soigné et respect des délais.` }
+          ],
+          visualVibe: 'Papier Munken crème, typographie classique contemporaine et reliure cousue apparente'
+        },
+        {
+          name: `Univers Narratif & Série de Fiction / Récits de Marque pour ${cName}`,
+          tagline: `Récits originaux imaginés par ${skillName} pour incarner humainement "${mission}"`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Fiction, Poésie & Storytelling Littéraire',
+          features: [
+            `Création d'un univers narratif propriétaire captivant et différenciant`,
+            `Récits courts, nouvelles ou manifestes poétiques adaptés aux formats lus et audio`,
+            `Humanise des sujets techniques complexes du secteur ${sectorName}`,
+            `Déclinable en newsletters, podcasts, expositions ou scripts vidéo`
+          ],
+          tasks: [
+            { name: `Bible Littéraire & Développement des Personnages / Thèmes`, deliverable: `Document fondateur de l'univers narratif`, format: `Bible littéraire PDF`, hours: 20, rationale: `Assure cohérence stylistique et profondeur symbolique sur tous les épisodes.` },
+            { name: `Écriture des Textes Originaux (${d2})`, deliverable: `Recueil complet révisé et prêt à publier`, format: out1, hours: 34, rationale: `Offre une voix littéraire singulière impossible à copier par des textes génériques.` },
+            { name: `Préparation des Déclinaisons Multi-Supports`, deliverable: `Extraits calibrés pour lectures scéniques, réseaux et print`, format: `Pack éditorial multi-formats`, hours: 12, rationale: `Multiplie les points de contact avec le lectorat et les clients.` }
+          ],
+          visualVibe: 'Pages typographiques aérées, encre profonde et lettrines minimalistes'
+        },
+        {
+          name: `Système de Traduction Littéraire & Adaptation Culturelle de ${cName}`,
+          tagline: `Transposition nuancée des récits et ouvrages par ${skillName} pour conquérir ${countryName} et l'international`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Traduction Littéraire & Localisation Culturelle',
+          features: [
+            `Traduction d'auteur restituant style, rythme, humour et subtilités idiomatiques`,
+            `Adaptation culturelle fine respectant les références locales de ${sectorName}`,
+            `Glossaire propriétaire garantissant l'homogénéité terminologique sur la durée`,
+            `Relecture critique bilingue prête pour impression ou publication numérique`
+          ],
+          tasks: [
+            { name: `Analyse Stylistique & Glossaire Terminologique`, deliverable: `Lexique de référence et note sur les choix de transposition`, format: `Glossaire bilingue structuré`, hours: 16, rationale: `Évite toute traduction littérale maladroite sur les concepts clés.` },
+            { name: `Traduction & Adaptation Littéraire Complète`, deliverable: d1, format: out1, hours: 36, rationale: `Préserve intacte la force émotionnelle et persuasive du texte source.` },
+            { name: `Édition Critique & Révision Typographique Cible`, deliverable: `Manuscrit final relu selon les normes typographiques du pays cible`, format: out2, hours: 14, rationale: `Garantit une publication irréprochable auprès des lecteurs natifs.` }
+          ],
+          visualVibe: 'Édition bilingue en regard, filets fins et rigueur philologique'
+        },
+        {
+          name: `Édition Numérique Interactive & Livre Augmenté de ${cName}`,
+          tagline: `Plateforme de lecture enrichie (EPUB3, web-roman ou revue interactive) orchestrée par ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Édition Numérique & Récit Interactif',
+          features: [
+            `Lecture fluide adaptée mobile, tablette et liseuse avec typographie soignée`,
+            `Annotations enrichies, chapitres audios ou visuels synchronisés`,
+            `Système d'abonnement ou de diffusion privée sécurisée pour clients et membres`,
+            `Mesure fine de l'engagement des lecteurs par chapitre`
+          ],
+          tasks: [
+            { name: `Architecture Éditoriale Interactive & Maquette EPUB/Web`, deliverable: `Gabarits interactifs et système de navigation chapitrée`, format: `Prototype EPUB3 / Web Reader`, hours: 22, rationale: `Offre un confort de lecture digne d'un livre papier sur tous les écrans.` },
+            { name: `Intégration des Textes, Enrichissements & Métadonnées`, deliverable: `Ouvrage numérique complet validé`, format: `EPUB3 / Web App / PDF interactif`, hours: 26, rationale: `Répond aux standards d'accessibilité et de distribution internationale.` },
+            { name: `Tests Liseuses & Kit de Diffusion Numérique`, deliverable: `Rapport de compatibilité Apple Books/Kindle/Web & extraits promo`, format: `Archive de distribution prête à publier`, hours: 12, rationale: `Élimine tout bug d'affichage dès le lancement.` }
+          ],
+          visualVibe: 'Mode liseuse papier numérique, marges généreuses et contrastes reposants'
+        },
+        {
+          name: `Collection de Couvertures, Jaquettes & Identité de Gamme (${d3}) pour ${cName}`,
+          tagline: `Architecture graphique éditoriale signée ${skillName} pour un impact immédiat en rayon et en ligne`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Design Éditorial & Couverture',
+          features: [
+            `Système de grille éditoriale reconnaissable instantanément à distance`,
+            `Allie lisibilité vignette web (thumbnail) et richesse tactile en main (vernis, gaufrage)`,
+            `Cohérence sur toute une collection d'ouvrages, rapports ou manuels`,
+            `Préparation technique complète dos, quatrièmes et finitions spéciales`
+          ],
+          tasks: [
+            { name: `Positionnement Visuel & 3 Pistes Graphiques de Collection`, deliverable: `Planches de recherche couvertures et typographies de titre`, format: `Planches PDF & mockups 3D`, hours: 20, rationale: `Trouve l'équilibre exact entre distinction culturelle et attractivité commerciale.` },
+            { name: `Exécution Finale & Déclinaison Multi-Tomes (${d3})`, deliverable: `Couvertures complètes (recto, dos, verso) avec finitions`, format: out1, hours: 26, rationale: `Dote chaque publication d'un statut d'objet désirable.` },
+            { name: `Gabarits Réutilisables & Fichiers Imprimeur`, deliverable: `Templates InDesign + PDF prêts à imprimer avec pantones`, format: `Package InDesign & PDF/X-4`, hours: 14, rationale: `Permet de publier les volumes suivants rapidement avec la même rigueur.` }
+          ],
+          visualVibe: 'Édition littéraire européenne, grandes marges, gaufrage à sec et bleus profonds'
+        },
+        {
+          name: `Revue Culturelle, Livre Blanc d'Idées ou Anthologie Curatée de ${cName}`,
+          tagline: `Publication périodique de référence dirigée par ${skillName} sur les enjeux de ${sectorName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Direction Éditoriale & Curation',
+          features: [
+            `Commissioning d'auteurs, experts et illustrateurs de premier plan`,
+            `Élève ${cName} au rang de référence intellectuelle sur "${mission}"`,
+            `Format print + digital générant autorité, presse et leads qualifiés`,
+            `Ligne éditoriale exigeante loin du contenu promotionnel banal`
+          ],
+          tasks: [
+            { name: `Ligne Éditoriale, Comité & Sélection des Contributeurs`, deliverable: `Manifeste éditorial et liste de commandes d'articles`, format: `Charte éditoriale PDF`, hours: 20, rationale: `Attire des voix légitimes et positionne la publication au plus haut niveau.` },
+            { name: `Édition Critique, Réécriture & Coordination Visuelle`, deliverable: `Corpus complet édité, vérifié et titré`, format: `Manuscrits finalisés & bon à mettre en page`, hours: 30, rationale: `Garantit unité de ton et excellence factuelle.` },
+            { name: `Lancement Éditorial & Dossier Relations Presse`, deliverable: `Numéro #1 publié + synthèse presse`, format: out2, hours: 14, rationale: `Assure une diffusion immédiate auprès des leaders d'opinion.` }
+          ],
+          visualVibe: 'Revue culturelle papier épais, colonnes rigoureuses et gravures contemporaines'
+        },
+        {
+          name: `Audit Éditorial, Clarté du Récit & Stratégie de Publication de ${cName}`,
+          tagline: `Diagnostic littéraire et éditorial complet par ${skillName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Conseil Éditorial & Stratégie Narrative',
+          features: [
+            `Évaluation sans complaisance de la qualité rédactionnelle et narrative existante`,
+            `Identification des textes obscurs ou génériques qui freinent l'adhésion`,
+            `Charte linguistique et guides stylistiques sur-mesure`,
+            `Plan de publication annuel à forte valeur culturelle et commerciale`
+          ],
+          tasks: [
+            { name: `Audit des Textes, Manifestes & Publications Actuelles`, deliverable: `Analyse stylistique et diagnostic de lisibilité`, format: `Rapport d'audit éditorial PDF`, hours: 18, rationale: `Met en évidence comment le langage affecte la crédibilité de ${cName}.` },
+            { name: `Rédaction du Stylebook & Bible Tonale`, deliverable: `Guide pratique d'écriture, ton et vocabulaire signature`, format: `Stylebook PDF`, hours: 18, rationale: `Unifie la voix de l'entreprise sur tous ses supports.` },
+            { name: `Atelier d'Écriture & Plan d'Action Éditorial`, deliverable: `Séance pratique équipe + calendrier 12 mois`, format: `Kit de formation & roadmap`, hours: 12, rationale: `Élève durablement le niveau de rédaction interne.` }
+          ],
+          visualVibe: 'Page blanche annotée au crayon bleu, rigueur typographique suisse'
+        }
+      ];
+    } else if (isGraphic) {
+      blueprints = [
+        {
+          name: `Identité Visuelle & Système Typographique Propriétaire (${d1}) de ${cName}`,
+          tagline: `Langage graphique et caractères exclusifs façonnés par ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Graphisme, Identité & Création Typographique',
+          features: [
+            `Système visuel et typographique unique libérant ${cName} des polices génériques`,
+            `Lisibilité optimale sur écrans mobiles, signalétique urbaine et supports imprimés`,
+            `Déclinaison complète : grilles, icônes, palettes et principes de composition`,
+            `Cession totale des fichiers maîtres et licences d'exploitation illimitées`
+          ],
+          tasks: [
+            { name: `Recherche Visuelle, Direction Graphique & Dessin (${skillName})`, deliverable: `Système d'esquisses, grilles et essais typographiques`, format: `Planches vectorielles PDF`, hours: 24, rationale: `Fonde une identité immédiatement reconnaissable dans ${sectorName}.` },
+            { name: `Production Finale de ${d1}`, deliverable: `Fichiers maîtres complets (fontes OTF/WOFF2 ou charte graphique)`, format: out1, hours: 34, rationale: `Livre un outil graphique professionnel utilisable partout sans frais de licence récurrents.` },
+            { name: `Manuel d'Usage & Kit de Composants Prêts à l'Emploi`, deliverable: `Charte graphique complète et templates opérationnels`, format: out2, hours: 14, rationale: `Permet aux équipes internes d'appliquer l'identité sans dérive.` }
+          ],
+          visualVibe: 'Design graphique suisse rigoureux, contrastes francs bleu cobalt et blanc pur'
+        },
+        {
+          name: `Roman Graphique, BD ou Manga Éducatif & Corporatif (${d2}) de ${cName}`,
+          tagline: `Récit séquentiel illustré créé par ${skillName} pour vulgariser et captiver`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Bande Dessinée, Manga & Illustration Séquentielle',
+          features: [
+            `Explique brillamment "${problem}" et les innovations de ${cName} en format illustré`,
+            `Narration visuelle engageante accessible à tous les âges et cultures`,
+            `Style graphique singulier : dessin, encrage, colorisation et lettrage faits main/pro`,
+            `Édition imprimée collector + version webtoon verticale pour lecture mobile`
+          ],
+          tasks: [
+            { name: `Découpage Séquentiel, Character Design & Storyboard`, deliverable: `Fiches personnages et crayonné complet des planches`, format: `Dossier storyboard PDF`, hours: 24, rationale: `Valide rythme narratif, lisibilité des bulles et force des expressions.` },
+            { name: `Dessin Final, Encrage, Couleur & Lettrage (${d2})`, deliverable: `Planches HD 300 DPI prêtes pour impression et web`, format: out1, hours: 40, rationale: `Offre une œuvre illustrée d'auteur impossible à confondre avec du clipart.` },
+            { name: `Mise en Page Album Print & Adaptation Webtoon`, deliverable: `PDF imprimeur + épisodes verticaux réseaux sociaux`, format: out2, hours: 14, rationale: `Maximise la portée à la fois en cadeau physique et en diffusion virale.` }
+          ],
+          visualVibe: 'Ligne claire nerveuse ou lavis expressif, tramage soigné et bulles aérées'
+        },
+        {
+          name: `Bible Visuelle Concept Art & Matte Painting d'Univers de ${cName}`,
+          tagline: `Visualisation de mondes, environnements et produits futurs signée ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Concept Art & Visual Development',
+          features: [
+            `Illustrations environnementales photoréalistes ou picturales des projets de ${cName}`,
+            `Clarifie la vision stratégique "${mission}" avant même de construire ou coder`,
+            `Référentiel commun précieux pour ingénieurs, architectes, réalisateurs et investisseurs`,
+            `Rendus haute résolution calibrés pour présentations, presse et expositions`
+          ],
+          tasks: [
+            { name: `Vignettes Exploratoires & Recherche Atmosphérique`, deliverable: `12 vignettes d'ambiances, éclairages et compositions`, format: `Planches concept art HD`, hours: 20, rationale: `Explore rapidement plusieurs directions spatiales et lumineuses.` },
+            { name: `Illustration Maîtresse & ${c2} (Keyframes HD)`, deliverable: d1, format: `Fichiers PSD/PSB multicalques 6K+`, hours: 36, rationale: `Rend tangible la vision de rupture avec un niveau de détail cinématographique.` },
+            { name: `Dossier de Direction Artistique & Callouts Techniques`, deliverable: `Vues détaillées matériaux, proportions et éclairages pour production`, format: out2, hours: 14, rationale: `Transmet des indications précises aux équipes 3D, déco ou industrielles.` }
+          ],
+          visualVibe: 'Échelles monumentales, lumières atmosphériques dramatiques et précision matte painting'
+        },
+        {
+          name: `Série d'Estampes, Sérigraphies & Affiches d'Art (${d3}) pour ${cName}`,
+          tagline: `Collection d'illustrations imprimées en série limitée signées ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Illustration Éditoriale & Édition Graphique',
+          features: [
+            `Visuels iconiques célébrant les réalisations et valeurs de ${cName}`,
+            `Impression d'art (sérigraphie, risographie ou giclée) sur papier archive sans acide`,
+            `Transforme bureaux, agences et salons en galeries contemporaines`,
+            `Pièces numérotées très appréciées des clients VIP et collaborateurs`
+          ],
+          tasks: [
+            { name: `Direction Thématique & Esquisses de la Série`, deliverable: `4 à 6 propositions illustrées cohérentes`, format: `Planches préparatoires PDF`, hours: 20, rationale: `Ancre chaque image dans une métaphore claire du métier de ${cName}.` },
+            { name: `Exécution Finale & Séparation des Couches d'Impression`, deliverable: `Fichiers maîtres calibrés pantone/CMJN`, format: out1, hours: 30, rationale: `Garantit des aplats vibrants et une netteté d'impression irréprochable.` },
+            { name: `Suivi de Tirage & Certificats de Numérotation`, deliverable: `Bons à tirer et série encadrable prête à offrir`, format: `Tirages signés & certificats`, hours: 14, rationale: `Assure une finition galerie haut de gamme.` }
+          ],
+          visualVibe: 'Aplats d’encre francs, grain papier coton et géométrie poétique'
+        },
+        {
+          name: `Système d'Illustration Éditoriale & Signalétique Visuelle de ${cName}`,
+          tagline: `Bibliothèque d'illustrations modulaires et icônes sur-mesure par ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Illustration Systémique & Information Design',
+          features: [
+            `Remplace les icônes et illustrations banales par un style propriétaire fort`,
+            `Clarifie les concepts techniques de ${sectorName} en un coup d'œil`,
+            `Exports SVG vectoriels ultra-légers pour web/apps + print grand format`,
+            `Règles d'assemblage permettant de créer de nouvelles scènes sans rupture de style`
+          ],
+          tasks: [
+            { name: `Définition du Style Graphique & Grille de Construction`, deliverable: `Spécifications traits, proportions et palette limitée`, format: `Style Guide Illustration PDF`, hours: 18, rationale: `Garantit une harmonie parfaite entre 30 illustrations et interfaces.` },
+            { name: `Production du Pack de 20+ Illustrations & Pictogrammes`, deliverable: d1, format: `SVG vectoriels propres & PNG/PDF`, hours: 32, rationale: `Couvre l'ensemble des parcours clés, manuels et écrans de ${cName}.` },
+            { name: `Documentation & Kit Figma / Vectoriel Éditable`, deliverable: `Bibliothèque organisée par catégories d'usage`, format: `Librairie Figma / SVG`, hours: 10, rationale: `Intégration immédiate par les équipes produit et marketing.` }
+          ],
+          visualVibe: 'Trait vectoriel sensible, palette restreinte à fort contraste et clarté immédiate'
+        },
+        {
+          name: `Habillage Graphique Packaging & Merchandising Illustré de ${cName}`,
+          tagline: `Création visuelle haute attraction appliquée aux produits physiques par ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Graphisme Packaging & Édition Matérielle',
+          features: [
+            `Transforme chaque emballage, sac ou coffret en œuvre graphique mémorable`,
+            `Valorise la qualité perçue dès le premier regard en rayon ou à la livraison`,
+            `Intégration soignée des contraintes réglementaires, codes-barres et mentions`,
+            `Prêt pour impression offset, flexographie ou découpe laser`
+          ],
+          tasks: [
+            { name: `Exploration Graphique sur Volume 3D & Gabarits`, deliverable: `3 axes créatifs appliqués sur maquettes 3D réalistes`, format: `Rendus packaging 3D & PDF`, hours: 20, rationale: `Valide la lisibilité sous tous les angles avant impression.` },
+            { name: `Mise au Net Typographique & Illustrative sur Tracés`, deliverable: `Fichiers d'exécution complets sur plans de coupe`, format: out1, hours: 28, rationale: `Supprime tout risque d'erreur de pli, fond perdu ou surimpression.` },
+            { name: `Prépresse & Contrôle Cromalin Imprimeur`, deliverable: `Fichiers PDF/X-1a vérifiés et dossier technique finitions`, format: out2, hours: 12, rationale: `Garantit un rendu conforme en usine dès le premier tirage.` }
+          ],
+          visualVibe: 'Détails typographiques soignés, dorure à chaud et illustration narrative'
+        },
+        {
+          name: `Audit Graphique, Typographique & Direction Visuelle de ${cName}`,
+          tagline: `Analyse experte et plan de refonte graphique pilotés par ${skillName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Conseil Graphique & Direction Visuelle',
+          features: [
+            `Diagnostic complet des failles typographiques, hiérarchiques et chromatiques`,
+            `Plan de mise en cohérence immédiate entre supports print et digitaux`,
+            `Recommandations de fontes, grilles et styles illustratifs adaptés à ${sectorName}`,
+            `Atelier de sensibilisation à la qualité graphique pour les équipes`
+          ],
+          tasks: [
+            { name: `Audit Visuel des Supports Existants`, deliverable: `Cartographie critique des incohérences graphiques`, format: `Dossier d'audit comparatif PDF`, hours: 16, rationale: `Identifie rapidement pourquoi les supports actuels manquent d'impact.` },
+            { name: `Manifeste Graphique & Pistes d'Évolution`, deliverable: `Recommandations illustrées et planches de direction`, format: `Recommandation stratégique PDF`, hours: 18, rationale: `Trace une voie claire sans tout jeter inutilement.` },
+            { name: `Kit de Recommandations Pratiques & Coaching`, deliverable: `Check-list qualité graphique interne`, format: `Guide pratique PDF`, hours: 10, rationale: `Élève le niveau d'exigence visuelle au quotidien.` }
+          ],
+          visualVibe: 'Mise en page critique comparative, repères de grille et bleus techniques'
+        }
+      ];
+    } else if (isGaming) {
+      blueprints = [
+        {
+          name: `Expérience Ludique Interactive & Serious Game (${d1}) de ${cName}`,
+          tagline: `Système de jeu ou simulation interactive conçu par ${skillName} pour engager et former`,
+          classification: 'TECH PRODUCT',
+          category: 'Game Design & Expériences Interactives',
+          features: [
+            `Mécaniques ludiques calibrées pour résoudre "${problem}" par l'engagement actif`,
+            `Architecture systémique mobilisant ${c1.toLowerCase()} et ${c2.toLowerCase()}`,
+            `Jouable directement sur navigateur WebGL, mobile ou borne événementielle`,
+            `Télémétrie éthique mesurant progression, rétention et maîtrise des concepts`
+          ],
+          tasks: [
+            { name: `Game Design Document (GDD) & Boucles de Gameplay (${skillName})`, deliverable: `GDD complet, courbes d'équilibrage et prototypes papier/flux`, format: out2, hours: 24, rationale: `Garantit que le jeu est immédiatement compréhensible et gratifiant.` },
+            { name: `Prototypage Interactif & Production de ${d1}`, deliverable: `Build jouable intégrant mécaniques clés, 3D/2D et UX`, format: out1, hours: 38, rationale: `Matérialise l'expérience interactive prête pour tests réels.` },
+            { name: `Playtests, Équilibrage & Packaging Multi-Plateforme`, deliverable: `Rapport de playtest et build optimisé 60 FPS`, format: `Build WebGL/Executable + Rapport QA`, hours: 16, rationale: `Élimine toute frustration joueur et assure fluidité maximale.` }
+          ],
+          visualVibe: 'UI diegétique soignée, éclairage temps réel UE5/Unity et géométrie interactive'
+        },
+        {
+          name: `Jumeau Spatial 3D Temps Réel & Level Architecture (${d2}) de ${cName}`,
+          tagline: `Environnement 3D navigable à 60 FPS conçu par ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Level Design, Environnements 3D & Temps Réel',
+          features: [
+            `Exploration libre et intuitive des installations, produits ou univers de ${cName}`,
+            `Guidage spatial naturel par l'architecture, la lumière et les lignes de vue`,
+            `Modélisation optimisée PBR compatible Unreal Engine, Unity et Web3D`,
+            `Idéal pour démonstrations commerciales immersives, salons et formation sécurité`
+          ],
+          tasks: [
+            { name: `Blockout Spatial, Métriques & Flux de Circulation`, deliverable: `Maquette jouable grise validant échelles et lisibilité`, format: `Fichier Level Blockout & diagramme flux`, hours: 22, rationale: `Valide l'ergonomie spatiale avant tout habillage artistique coûteux.` },
+            { name: `Modélisation Environnement, Shaders & Éclairage (${d2})`, deliverable: `Scène 3D complète texturée et éclairée en temps réel`, format: out1, hours: 36, rationale: `Crée un réalisme ou une direction stylisée saisissante sans chute de framerate.` },
+            { name: `Optimisation LOD/Draw-Calls & Packaging Visite`, deliverable: `Application exécutable fluide + visite guidée caméra`, format: `Build Desktop/Web + Vidéo 4K`, hours: 14, rationale: `Fonctionne sans accroc sur matériel standard client.` }
+          ],
+          visualVibe: 'Éclairage volumétrique temps réel, shaders PBR fins et cadrages immersifs'
+        },
+        {
+          name: `Personnages, Mascottes Rigguées & Pack d'Animation 2D/3D de ${cName}`,
+          tagline: `Créatures, avatars ou systèmes animés prêts pour production façonnés par ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Character Art, Rigging & Animation',
+          features: [
+            `Personnage ou avatar iconique incarnant l'esprit et les valeurs de ${cName}`,
+            `Rig modulaire propre avec contrôles faciaux et physiques prêts à animer`,
+            `Librairie d'animations bouclées réutilisables (web, vidéo, jeu, AR)`,
+            `Topologie propre respectant les standards de déformation cinéma et jeu vidéo`
+          ],
+          tasks: [
+            { name: `Modélisation / Design Personnage & Topologie`, deliverable: `Modèle sculpté, retopologisé et déplié UV avec textures PBR`, format: `FBX / GLB / Textures 4K`, hours: 28, rationale: `Assure rendu impeccable et légèreté temps réel.` },
+            { name: `Rigging Squelettique, Skinning & Contrôleurs`, deliverable: `Rig complet testé sans artefacts de déformation`, format: `Rig Maya/Blender/Engine-ready`, hours: 26, rationale: `Permet aux animateurs ou moteurs de poser le personnage instantanément.` },
+            { name: `Production du Pack d'Animations Clés`, deliverable: `6 à 10 cycles d'animation exportés et intégrés`, format: out1, hours: 22, rationale: `Donne immédiatement vie et personnalité à la mascotte ou avatar.` }
+          ],
+          visualVibe: 'Silhouette charismatique, matériaux stylisés expressifs et animation fluide'
+        },
+        {
+          name: `Installation Interactive Physique & Art Génératif (${d3}) pour ${cName}`,
+          tagline: `Sculpture lumineuse, totem voxel/pixel ou mur réactif programmé par ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Creative Coding & Installations Phygitales',
+          features: [
+            `Réagit en temps réel aux mouvements des visiteurs ou aux données de ${cName}`,
+            `Esthétique artistique avant-gardiste (matrices LED, capteurs LiDAR, projections)`,
+            `Matérialise physiquement les données ou la mission "${mission}"`,
+            `Pôle d'attraction photographié et partagé spontanément sur les réseaux`
+          ],
+          tasks: [
+            { name: `Design Génératif, Shaders & Protocole Capteurs`, deliverable: `Moteur visuel temps réel réactif (TouchDesigner/GLSL/p5)`, format: `Patch/Code source génératif`, hours: 26, rationale: `Crée un langage visuel vivant jamais répétitif.` },
+            { name: `Intégration Matérielle & Calibrage In Situ`, deliverable: `Installation connectée testée avec capteurs et éclairage`, format: `Système phygitale opérationnel`, hours: 28, rationale: `Garantit réactivité sous 20ms et robustesse en exposition publique.` },
+            { name: `Interface de Contrôle & Documentation Maintenance`, deliverable: `Panneau d'allumage/extinction automatique 1 clic`, format: out2, hours: 12, rationale: `Exploitable quotidiennement par le personnel d'accueil sans compétence code.` }
+          ],
+          visualVibe: 'Particules génératives cobalt sur matrices sombres, voxel art lumineux'
+        },
+        {
+          name: `Système de Narration Interactive & Lore Engine de ${cName}`,
+          tagline: `Architecture d'histoires à choix et dialogues dynamiques écrite par ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Narrative Design & Systèmes Interactifs',
+          features: [
+            `Transforme manuels, formations ou découvertes produits en récits à choix multiples`,
+            `Personnalisation automatique du parcours selon les décisions de l'utilisateur`,
+            `Export structuré JSON/Ink intégrable directement dans toute app ou moteur de jeu`,
+            `Augmente drastiquement la mémorisation des messages clés`
+          ],
+          tasks: [
+            { name: `Architecture Narrative & Arbre des Conséquences`, deliverable: `Graphe complet des scènes, variables et embranchements`, format: `Graphe Articy/Ink/JSON`, hours: 20, rationale: `Évite les impasses narratives et assure des choix porteurs de sens.` },
+            { name: `Écriture Interactive des Scènes & Dialogues`, deliverable: `Corpus complet de textes et réactions conditionnelles`, format: `Scripts JSON / Ink documentés`, hours: 28, rationale: `Donne rythme, justesse de ton et rejouabilité.` },
+            { name: `Prototype Web Testable & QA Narrative`, deliverable: `Lecteur interactif permettant de valider tous les chemins`, format: `Prototype jouable navigateur`, hours: 14, rationale: `Valide 100% des embranchements avant mise en production.` }
+          ],
+          visualVibe: 'Cartographies nodales nettes, typographie monospace et fiches personnages'
+        },
+        {
+          name: `Figurine Collector, Diorama Voxel/3D ou Jeu de Plateau de ${cName}`,
+          tagline: `Transposition physique tangible d'un univers créatif conçue par ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Objets Dérivés 3D, Voxel & Édition Physique',
+          features: [
+            `Modèles sculptés prêts pour impression 3D haute résolution résine/métal ou moulage`,
+            `Packaging thématique et règles de jeu ou socle NFC interactif inclus`,
+            `Crée un objet de collection fidélisant clients, jeunes talents et communauté`,
+            `Valorise le savoir-faire de ${sectorName} sous forme ludique et tactile`
+          ],
+          tasks: [
+            { name: `Design des Pièces & Préparation Technique Impression 3D`, deliverable: `Modèles étanches (watertight), découpés et clavetés`, format: `Fichiers STL / OBJ haute précision`, hours: 24, rationale: `Garantit une impression sans défaut structurel ni fragilité.` },
+            { name: `Prototype Physique Peint / Fini & Tests Assemblage`, deliverable: `Tirage pilote fini et validé en main`, format: `Objet physique prototype + photos studio`, hours: 22, rationale: `Vérifie proportions, finesse des détails et solidité.` },
+            { name: `Dossier de Série & Emballage Collector`, deliverable: `Gabarit boîte et notice accompagnante`, format: out2, hours: 12, rationale: `Prêt pour lancement boutique ou dotation VIP.` }
+          ],
+          visualVibe: 'Rendu résine mate haute définition, géométrie voxel nette ou sculpture détaillée'
+        },
+        {
+          name: `Audit Gamification, Pipeline 3D & Engagement Interactif de ${cName}`,
+          tagline: `Diagnostic technique et créatif par ${skillName} pour optimiser vos expériences immersives`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Conseil Game Design & Tech Art',
+          features: [
+            `Revue critique des boucles d'engagement, performances 3D et ergonomie ludique`,
+            `Détection des goulots GPU/CPU et points d'abandon utilisateur`,
+            `Feuille de route technique pour passer à la 3D temps réel ou gamification utile`,
+            `Ateliers pratiques de design systémique pour vos équipes`
+          ],
+          tasks: [
+            { name: `Audit Systémique, UX Ludique & Performance Tech Art`, deliverable: `Rapport détaillé d'optimisation et profilage`, format: `Rapport d'audit technique PDF`, hours: 18, rationale: `Évite de gamifier superficiellement et débloque la fluidité temps réel.` },
+            { name: `Architecture Recommandée & PoC d'Amélioration`, deliverable: `Maquette de correction sur une boucle ou scène clé`, format: `Prototype démontrable & specs`, hours: 20, rationale: `Prouve par l'exemple le gain d'engagement ou de framerate.` },
+            { name: `Restitution Équipe & Plan de Déploiement`, deliverable: `Roadmap chiffrée et bonnes pratiques pipeline`, format: `Présentation & Playbook PDF`, hours: 10, rationale: `Sécurise les futurs investissements interactifs de ${cName}.` }
+          ],
+          visualVibe: 'Graphes de framerate, wireframes 3D propres et schémas de boucles de gameplay'
+        }
+      ];
+    } else if (isProductSpatial) {
+      blueprints = [
+        {
+          name: `Produit / Objet Signature Éco-Conçu (${d1}) pour ${cName}`,
+          tagline: `Design industriel, mobilier ou sensoriel conçu par ${skillName} pour répondre à "${problem}"`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Design Produit, Mobilier & Expérience Sensorielle',
+          features: [
+            `Conception holistique alliant ergonomie, esthétique intemporelle et ${c1.toLowerCase()}`,
+            `Matériaux bio-sourcés, recyclés ou nobles choisis pour durer dans ${sectorName}`,
+            `Différenciation sensorielle et fonctionnelle immédiate face aux offres standards`,
+            `Dossier d'exécution complet prêt pour prototypage rapide ou usinage`
+          ],
+          tasks: [
+            { name: `Recherche d'Usages, Croquis & Intentions Matérielles (${skillName})`, deliverable: `Cahier de concepts, ergonomie et palette matières`, format: `Dossier d'exploration PDF & esquisses`, hours: 22, rationale: `Ancre le produit dans les gestes réels des utilisateurs de ${cName}.` },
+            { name: `Modélisation / Formulation Détaillée de ${d1}`, deliverable: `Plans / formules maîtres et prototype physique échelle 1`, format: out1, hours: 36, rationale: `Valide proportions, confort ou signature sensorielle en situation réelle.` },
+            { name: `Dossier Technique d'Industrialisation & Éco-Bilan`, deliverable: `Nomenclature complète (BOM), tolérances et fournisseurs`, format: out2, hours: 16, rationale: `Garantit coût cible maîtrisé et fabricabilité sans accroc.` }
+          ],
+          visualVibe: 'Design industriel pur, aluminium anodisé, bois clair et textures sensorielles'
+        },
+        {
+          name: `Système d'Espace, Aménagement & Pavillon Sensoriel (${d2}) de ${cName}`,
+          tagline: `Architecture intérieure, paysagère ou spatiale imaginée par ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Architecture d’Intérieur, Paysage & Espace',
+          features: [
+            `Réorganisation fluide des volumes supprimant congestion et stress liés à "${problem}"`,
+            `Intégration biophilique, acoustique, lumineuse et olfactive cohérente`,
+            `Mobilier modulaire adaptable aux usages évolutifs de ${cName}`,
+            `Plans techniques prêts pour consultation des corps d'état`
+          ],
+          tasks: [
+            { name: `Relevé Spatial, Zonage & Concept d'Ambiance`, deliverable: `Plans d'implantation 2D et planches matériaux/végétaux/lumières`, format: `Plans DWG/PDF & Moodboards`, hours: 24, rationale: `Optimise chaque mètre carré pour le confort humain et l'efficacité.` },
+            { name: `Modélisation 3D Photoréaliste & Détails sur-Mesure (${d2})`, deliverable: `Vues 3D haute définition et carnets de détails menuiserie/paysage`, format: out1, hours: 32, rationale: `Permet aux décideurs de se projeter fidèlement avant travaux.` },
+            { name: `Cahier des Clauses Techniques (CCTP) & Suivi Prescripteur`, deliverable: `Descriptif par lot et calendrier d'aménagement`, format: out2, hours: 14, rationale: `Sécurise budget et qualité d'exécution sur chantier.` }
+          ],
+          visualVibe: 'Lumière naturelle zénithale, matières minérales chaudes et végétation architecturée'
+        },
+        {
+          name: `Packaging Structurel Zéro-Déchet & Expérience d'Ouverture (${d3}) pour ${cName}`,
+          tagline: `Architecture d'emballage protectrice et mémorable dessinée par ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Packaging Structurel & Éco-Design',
+          features: [
+            `Structure monomatière recyclable ou réutilisable sans mousse plastique`,
+            `Cinématique d'ouverture théâtrale valorisant le produit dès la première seconde`,
+            `Optimisation logistique réduisant le volume transporté et la casse`,
+            `Tracés vectoriels exacts prêts pour outillage de découpe industriel`
+          ],
+          tasks: [
+            { name: `Étude Mécanique de Protection & Cinématique d'Ouverture`, deliverable: `Maquettes en carton blanc (white samples) testées aux chocs`, format: `Prototypes physiques & plans CAO découpe`, hours: 22, rationale: `Protège le contenu tout en supprimant le suremballage superflu.` },
+            { name: `Finalisation des Tracés & Finitions Tactiles (${d3})`, deliverable: `Fichiers dielines exacts avec gaufrages, fenêtres et vernis`, format: out1, hours: 26, rationale: `Prêt pour lancement direct sur chaîne de découpe et impression.` },
+            { name: `Validation Chaîne Logistique & Bilan Environnemental`, deliverable: `Tests de palettisation et fiche d'allègement carbone`, format: `Rapport d'essai & fiche RSE`, hours: 12, rationale: `Réduit coûts d'expédition et améliore le score écologique de ${cName}.` }
+          ],
+          visualVibe: 'Carton structuré brut haute densité, géométrie origami précise et lignes sobres'
+        },
+        {
+          name: `Signature Sensorielle (Parfum d'Espace ou Expérience Culinaire) de ${cName}`,
+          tagline: `Création olfactive ou gastronomique exclusive signée ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Design Olfactif & Expérience Culinaire',
+          features: [
+            `Création d'une signature sensorielle unique gravant ${cName} dans la mémoire émotionnelle`,
+            `Formulation sûre, traçable et conforme IFRA / normes alimentaires strictes`,
+            `Déployable en accueil client, coffrets VIP, événements ou rituels de marque`,
+            `Incarne sensuellement les valeurs et l'origine de ${sectorName}`
+          ],
+          tasks: [
+            { name: `Brief Sensoriel, Sourcing Ingrédients & Essais Préliminaires`, deliverable: `3 accords olfactifs ou bouchées/protocoles culinaires tests`, format: `Coffret d'essais & fiches descriptives`, hours: 22, rationale: `Traduit les valeurs immatérielles de la marque en sensations concrètes.` },
+            { name: `Formulation Maîtresse & Mise au Point Finale (${d1})`, deliverable: `Formule exclusive calibrée + protocole de diffusion/service`, format: out1, hours: 30, rationale: `Assure stabilité, finesse d'évolution et innocuité totale.` },
+            { name: `Dossier Réglementaire & Guide de Déploiement Événementiel`, deliverable: `Fiches sécurité/allergènes (FDS/IFRA) et rituel d'accueil`, format: out2, hours: 14, rationale: `Garantit déploiement irréprochable sur tous marchés.` }
+          ],
+          visualVibe: 'Flaconnage apothicaire minimaliste, matières botaniques et lumière ambrée'
+        },
+        {
+          name: `Configurateur 3D Interactif & Jumeau Produit/Espace de ${cName}`,
+          tagline: `Plateforme de personnalisation en temps réel des créations de ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Visualisation Produit & Design Paramétrique',
+          features: [
+            `Permet aux clients de ${cName} de configurer finitions, matériaux ou aménagements en ligne`,
+            `Génération automatique des côtes et devis techniques`,
+            `Accélère la prise de décision B2B et réduit les allers-retours commerciaux`,
+            `Basé directement sur les modèles CAO/3D authentiques du produit`
+          ],
+          tasks: [
+            { name: `Optimisation des Modèles CAO vers Maillages Web 3D`, deliverable: `Bibliothèque de composants et shaders matériaux réalistes`, format: `GLTF / GLB + Textures PBR`, hours: 24, rationale: `Conserve précision industrielle tout en chargeant en 2 secondes.` },
+            { name: `Prototypage de l'Interface de Configuration`, deliverable: `Application web interactive de choix variantes et vues 360°`, format: `Prototype Web 3D testable`, hours: 26, rationale: `Offre une expérience tactile fluide même sur smartphone.` },
+            { name: `Spécifications Export Devis & Fiches Produits`, deliverable: `Générateur automatique de récapitulatif PDF pour le client`, format: `Spécifications & intégration`, hours: 12, rationale: `Transforme l'exploration en commande qualifiée.` }
+          ],
+          visualVibe: 'Interface studio blanc pur, reflets matériaux haute précision et lignes cotées'
+        },
+        {
+          name: `Kit Mobilier Modulaire & Station d'Accueil Éco-Conçue pour ${cName}`,
+          tagline: `Dispositif physique réconfigurable développé par ${skillName} pour les sites de ${cName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Mobilier & Signalétique Terrain',
+          features: [
+            `Modules assemblables sans outils complexes s'adaptant à chaque point de service`,
+            `Améliore confort d'attente, lisibilité d'orientation et ergonomie du personnel`,
+            `Intégration soignée des câbles, éclairages doux et espaces d'information`,
+            `Réparable pièce par pièce pour une durée de vie supérieure à 10 ans`
+          ],
+          tasks: [
+            { name: `Étude Ergonomique & Architecture Modulaire`, deliverable: `Plans d'ensemble et schémas de configurations multiples`, format: `Plans 3D/CAD & vues d'usage`, hours: 22, rationale: `Répond avec une seule gamme à des locaux de tailles très diverses.` },
+            { name: `Prototype Fonctionnel Échelle 1:1`, deliverable: `Module complet assemblé et testé par des usagers réels`, format: `Prototype physique & dossier retours`, hours: 30, rationale: `Valide robustesse des assemblages, stabilité et facilité de nettoyage.` },
+            { name: `Cahier de Fabrication & Notice de Montage`, deliverable: `Plans d'usinage CNC/menuiserie et guide visuel`, format: out2, hours: 14, rationale: `Permet fabrication locale à moindre coût de transport.` }
+          ],
+          visualVibe: 'Chêne massif clair, acier thermolaqué bleu nuit et assemblages visibles précis'
+        },
+        {
+          name: `Audit d'Éco-Conception, Ergonomie & Expérience Sensorielle de ${cName}`,
+          tagline: `Diagnostic terrain complet mené par ${skillName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Audit Design, Matériaux & Sensoriel',
+          features: [
+            `Analyse critique des produits, emballages et espaces existants de ${cName}`,
+            `Quantification des gisements de simplification matières et réduction déchets`,
+            `Identification des frictions d'usage physique ou sensorielle`,
+            `Feuille de route priorisée avec gains économiques et écologiques chiffrés`
+          ],
+          tasks: [
+            { name: `Audit Matières, Usages & Parcours Physique`, deliverable: `Diagnostic illustré des points de rupture actuels`, format: `Rapport d'audit terrain PDF`, hours: 18, rationale: `Met à jour les coûts cachés de non-qualité et de gaspillage.` },
+            { name: `Matrice de Substitution Matériaux & Pistes Design`, deliverable: `Sélection d'alternatives durables et esquisses correctives`, format: `Cahier de solutions PDF + échantillons`, hours: 20, rationale: `Propose des améliorations concrètes applicables dès le prochain cycle.` },
+            { name: `Restitution Stratégique & Briefing Équipes`, deliverable: `Présentation direction et priorisation ROI/RSE`, format: `Support exécutif PDF`, hours: 10, rationale: `Facilite la décision d'investissement sur les chantiers les plus rentables.` }
+          ],
+          visualVibe: 'Analyse comparative matériaux, schémas ACV épurés et typographie technique'
+        }
+      ];
+    } else if (isAdvertisingBrand) {
+      blueprints = [
+        {
+          name: `Campagne de Création & Manifeste de Marque (${d1}) de ${cName}`,
+          tagline: `Concept publicitaire fédérateur imaginé par ${skillName} pour propulser "${mission}"`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Direction de Création & Campagne Publicitaire',
+          features: [
+            `Grande idée créative centrale répondant frontalement à "${problem}"`,
+            `Accroches mémorables, storytelling percutant et visuels iconiques`,
+            `Déclinaison cohérente presse, affichage OOH, vidéo, social et prise de parole`,
+            `Différenciation radicale dans le paysage concurrentiel de ${sectorName}`
+          ],
+          tasks: [
+            { name: `Plateforme Créative, Insight & Territoires (${skillName})`, deliverable: `3 concepts de campagne forts avec manifeste et accroches`, format: `Deck créatif PDF`, hours: 22, rationale: `Trouve l'angle culturel juste qui fait parler de ${cName}.` },
+            { name: `Production du Kit Maître de Campagne (${d1})`, deliverable: `Key visuals, films scripts/copies et formats principaux`, format: out1, hours: 32, rationale: `Fournit des créations immédiatement déployables sur les médias clés.` },
+            { name: `Toolkits de Déclinaison Internationale (${countryName})`, deliverable: `Gabarits adaptables et guide d'adaptation locale`, format: out2, hours: 14, rationale: `Maintient la puissance créative sur tous les canaux et marchés.` }
+          ],
+          visualVibe: 'Affiches grand format audacieuses, typographie manifeste et contraste fort'
+        },
+        {
+          name: `Design System & Produit UX/UI Haute Conversion (${d2}) pour ${cName}`,
+          tagline: `Interface claire, humaine et sans friction conçue par ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'UX/UI Design & Architecture d’Expérience',
+          features: [
+            `Parcours utilisateurs simplifiés réduisant immédiatement l'abandon lié à "${problem}"`,
+            `Système de composants modulaire documenté et accessible (WCAG AA/AAA)`,
+            `Micro-interactions signifiantes et clarté hiérarchique exemplaire`,
+            `Prototype interactif testé auprès de vrais utilisateurs avant développement`
+          ],
+          tasks: [
+            { name: `Recherche Utilisateur, Parcours & Architecture d'Information`, deliverable: `Wireframes cliquables et carte des parcours critiques`, format: `Figma Flows & Prototypes`, hours: 22, rationale: `Valide la fluidité logique avant d'investir dans le design final.` },
+            { name: `Design UI Haute Fidélité & Design Tokens (${d2})`, deliverable: `Écrans maîtres responsive + bibliothèque de composants`, format: out1, hours: 34, rationale: `Accélère le développement front-end et unifie la qualité visuelle.` },
+            { name: `Tests d'Usabilité & Handoff Développeurs`, deliverable: `Rapport de tests utilisateurs et spécifications d'intégration`, format: `Figma Specs & Rapport UX`, hours: 14, rationale: `Assure zéro écart entre maquette validée et produit en ligne.` }
+          ],
+          visualVibe: 'Interfaces épurées à grille suisse, blanc pur, ardoise et bleu royal #2563EB'
+        },
+        {
+          name: `Système Motion Graphics & Identité Cinétique (${d3}) de ${cName}`,
+          tagline: `Animation graphique 2D/3D et habillage dynamique créés par ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Motion Design & Identité Animée',
+          features: [
+            `Donne vie au logo, aux données et aux explications produits en mouvement fluide`,
+            `Paquet de templates réutilisables (After Effects / Lottie / Rive) pour équipes internes`,
+            `Rend intelligibles en 30 secondes les mécanismes techniques de ${sectorName}`,
+            `Compatible web ultra-léger, écrans d'accueil et réseaux sociaux`
+          ],
+          tasks: [
+            { name: `Principes de Mouvement & Storyboard Cinétique`, deliverable: `Charte de mouvement (courbes, rythmes) et animatique`, format: `Animatique vidéo & Motion Guide`, hours: 20, rationale: `Crée une signature gestuelle propre à la marque même sans logo visible.` },
+            { name: `Production du Film Motion & Pack Lottie/Broadcast (${d3})`, deliverable: `Animations maîtresses 4K + icônes/transitions web vectorielles`, format: out1, hours: 32, rationale: `Combine prestige visuel 4K et légèreté web native.` },
+            { name: `Livraison Templates Éditables & Documentation`, deliverable: `Projets After Effects/Rive propres et guide d'export`, format: out2, hours: 12, rationale: `Autonomise les équipes sur les besoins vidéo hebdomadaires.` }
+          ],
+          visualVibe: 'Cinétique géométrique fluide, aplats vectoriels nets et 3D abstraite élégante'
+        },
+        {
+          name: `Souveraineté de Marque : Plateforme Stratégique & Brand Book de ${cName}`,
+          tagline: `Refondation identitaire complète dirigée par ${skillName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Stratégie de Marque & Design Identity',
+          features: [
+            `Positionnement clair, promesse différenciante et architecture de gamme`,
+            `Système visuel complet et voix rédactionnelle harmonisés`,
+            `Dote ${cName} d'une stature institutionnelle capable de convaincre grands comptes`,
+            `Bible de marque claire utilisable par tout prestataire dans le monde`
+          ],
+          tasks: [
+            { name: `Entretiens Direction, Audit Concurrentiel & Positionnement`, deliverable: `Plateforme de marque et territoire de valeur`, format: `Deck stratégique PDF`, hours: 20, rationale: `Distingue nettement ${cName} de ses concurrents directs.` },
+            { name: `Création du Système Identitaire Visuel & Verbal`, deliverable: d1, format: out1, hours: 34, rationale: `Aligne chaque signe visuel et chaque mot sur l'ambition "${mission}".` },
+            { name: `Rédaction du Brand Book & Kit de Déploiement`, deliverable: `Manuel complet de gouvernance de marque + assets sources`, format: out2, hours: 16, rationale: `Assure l'unité de marque sur le long terme.` }
+          ],
+          visualVibe: 'Architecture identitaire institutionnelle, grille rigoureuse et matières nobles'
+        },
+        {
+          name: `Dispositif d'Affichage Phygital & Vitrine Événementielle OOH pour ${cName}`,
+          tagline: `Installation urbaine, salon ou pop-up publicitaire imaginée par ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Publicité Expérientielle & Affichage',
+          features: [
+            `Structure physique ou totem urbain à très fort impact visuel dans l'espace public`,
+            `Interaction tactile, QR/NFC ou effet optique captant les passants`,
+            `Transforme une campagne média en rencontre physique mémorable`,
+            `Adapté aux lieux stratégiques et salons majeurs de ${countryName}`
+          ],
+          tasks: [
+            { name: `Concept Expérientiel OOH & Maquettes d'Implantation`, deliverable: `Rendus 3D en situation urbaine/salon et mécanique d'interaction`, format: `Dossier créatif & rendus 3D`, hours: 22, rationale: `Garantit l'effet "arrêt du regard" et la viralité organique.` },
+            { name: `Direction Artistique d'Exécution & Plans Techniques`, deliverable: `Fichiers d'impression grand format et spécifications structure`, format: `PDF grand format & plans techniques`, hours: 26, rationale: `Assure sécurité, lisibilité à 20 mètres et finition irréprochable.` },
+            { name: `Protocole d'Activation & Mesure de Trafic`, deliverable: `Kit de déploiement terrain et suivi des interactions`, format: `Playbook d'activation PDF`, hours: 12, rationale: `Relie l'impact physique aux conversions concrètes.` }
+          ],
+          visualVibe: 'Impact urbain monumental, typographie géante lisible et lumière intégrée'
+        },
+        {
+          name: `Kit Conception-Rédaction & Page Expérience Produit à Fort Impact de ${cName}`,
+          tagline: `Storytelling commercial, UX writing et démonstrateur créatif signés ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Copywriting Stratégique & Expérience Digitale',
+          features: [
+            `Messages limpides transformant des bénéfices complexes en évidence client`,
+            `Page interactive ou micro-site vitrine conçu pour convertir les décideurs`,
+            `Micro-copies d'interface rassurantes levant chaque objection d'achat`,
+            `Structure narrative optimisée pour la lecture rapide et le référencement`
+          ],
+          tasks: [
+            { name: `Audit Sémantique, Angles d'Attaque & Structure Narrative`, deliverable: `Wireframe narratif complet et propositions de titres clés`, format: `Prototype rédactionnel & flux`, hours: 18, rationale: `Met le problème client au cœur dès les 5 premières secondes.` },
+            { name: `Rédaction Complète, UX Writing & Direction Visuelle`, deliverable: `Textes définitifs + maquettes de présentation haute fidélité`, format: out1, hours: 26, rationale: `Allie précision des mots et élégance de mise en scène.` },
+            { name: `Variantes A/B & Kit Annonces Associées`, deliverable: `Déclinaisons accroches pour campagnes et présentations ventes`, format: out2, hours: 12, rationale: `Permet d'optimiser immédiatement le taux de transformation.` }
+          ],
+          visualVibe: 'Éditorial digital épuré, hiérarchie typographique radicale et espace blanc'
+        },
+        {
+          name: `Audit de Perception de Marque, UX & Direction de Création de ${cName}`,
+          tagline: `Revue experte et plan d'action créatif par ${skillName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Audit Créatif & Stratégie Marque',
+          features: [
+            `Diagnostic 360° de la cohérence marque, publicité et ergonomie digitale`,
+            `Repérage des messages confus, interfaces datées et opportunités créatives`,
+            `Plan de priorisation rapide (quick wins à 30 jours + refonte structurante)`,
+            `Accompagnement de direction artistique auprès des équipes internes`
+          ],
+          tasks: [
+            { name: `Audit Marque, Campagnes & Parcours Numériques`, deliverable: `Scorecard créative et diagnostic sans concession`, format: `Rapport d'audit exécutif PDF`, hours: 18, rationale: `Révèle exactement où la valeur perçue de ${cName} est diluée.` },
+            { name: `Feuille de Route Créative & Recommandations`, deliverable: `Plan d'évolution créative sur 6 mois illustré`, format: `Roadmap stratégique PDF`, hours: 18, rationale: `Aligne budget marketing et résultats mesurables.` },
+            { name: `Atelier Direction Artistique & Briefs Modèles`, deliverable: `Séance de travail équipe et canevas de briefs créatifs`, format: `Toolkit direction créative PDF`, hours: 10, rationale: `Élève durablement la qualité des futures commandes créatives.` }
+          ],
+          visualVibe: 'Matrice de positionnement claire, captures annotées et synthèse exécutive'
+        }
+      ];
+    } else if (isArchHeritage) {
+      blueprints = [
+        {
+          name: `Pavillon Bioclimatique & Architecture Modulaire (${d1}) pour ${cName}`,
+          tagline: `Projet architectural bas-carbone conçu par ${skillName} en réponse à "${problem}"`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Architecture Structurelle & Bioclimatique',
+          features: [
+            `Enveloppe passive optimisant ventilation naturelle, lumière et confort thermique`,
+            `Matériaux géo-sourcés ou bois d'ingénierie réduisant massivement l'empreinte carbone`,
+            `Circulation spatiale fluide conçue autour des usages réels de ${cName}`,
+            `Modélisation BIM complète prête pour études d'exécution et permis`
+          ],
+          tasks: [
+            { name: `Esquisse Architecturale, Programme & Étude Climatique (${skillName})`, deliverable: `Esquisses spatiales, coupes solaires et programme fonctionnel`, format: `Dossier d'esquisse PDF & diagrammes`, hours: 26, rationale: `Intègre climat local de ${countryName} et besoins opérationnels dès le trait initial.` },
+            { name: `Modélisation BIM & Plans Architecturaux (${d1})`, deliverable: `Maquette BIM 3D et jeu complet de plans cotés`, format: out1, hours: 40, rationale: `Coordonne structure, fluides et architecture sans conflit sur chantier.` },
+            { name: `Dossier Technique Matériaux & Faisabilité Réglementaire`, deliverable: `Notices descriptives, bilan carbone et pièces permis`, format: out2, hours: 18, rationale: `Sécurise autorisations administratives et budget construction.` }
+          ],
+          visualVibe: 'Architecture contemporaine bois-pierre, ombres portées nettes et végétation intégrée'
+        },
+        {
+          name: `Scénographie d'Exposition & Parcours Muséal (${d2}) de ${cName}`,
+          tagline: `Mise en espace narrative et muséographique orchestrée par ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Muséographie & Scénographie d’Exposition',
+          features: [
+            `Chorégraphie des flux visiteurs évitant toute congestion autour des pièces phares`,
+            `Vitrines, socles et éclairages conservatoires protégeant œuvres et prototypes`,
+            `Graphisme didactique bilingue et dispositifs de médiation accessibles à tous`,
+            `Modularité permettant l'itinérance ou la reconversion éco-responsable du décor`
+          ],
+          tasks: [
+            { name: `Synopsis Muséographique & Plan des Flux`, deliverable: `Parcours séquencé, élévations et étude de lisibilité`, format: `Plan masse & synopsis PDF`, hours: 24, rationale: `Transforme une simple salle d'exposition en récit captivant.` },
+            { name: `Plans de Mobilier, Vitrines & Graphisme Spatial (${d2})`, deliverable: `Dossier complet de fabrication scénographique`, format: out1, hours: 36, rationale: `Assure dialogue parfait entre œuvres exposées, lumière et sécurité.` },
+            { name: `Cahier de Régie d'Exposition & Démontage`, deliverable: `Manuel d'installation, entretien et réemploi des matériaux`, format: out2, hours: 14, rationale: `Réduit déchets d'exposition et temps de montage sur site.` }
+          ],
+          visualVibe: 'Espaces muséaux sobres, éclairage fibre optique précis et cimaises architecturales'
+        },
+        {
+          name: `Diagnostic Patrimonial, Relevé 3D & Réhabilitation de ${cName}`,
+          tagline: `Sauvegarde et reconversion contemporaine de sites ou édifices conduites par ${skillName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Patrimoine, Restauration & Réemploi Adaptatif',
+          features: [
+            `Relevé non destructif haute précision et analyse des pathologies constructives`,
+            `Techniques respectueuses du bâti ancien (chaux, pierre, bois) alliées aux besoins actuels`,
+            `Reconversion d'actifs patrimoniaux en lieux vivants générateurs de valeur`,
+            `Conformité aux exigences des monuments historiques et standards UNESCO`
+          ],
+          tasks: [
+            { name: `Relevé Sanitaire & Pathologie des Structures`, deliverable: `Cartographie des désordres, humidité et déformations`, format: out2, hours: 24, rationale: `Cible précisément les travaux urgents sans intervention invasive inutile.` },
+            { name: `Projet de Restauration & Réaffectation (${d1})`, deliverable: `Plans d'intervention comparatifs existant/projet`, format: out1, hours: 36, rationale: `Réconcilie authenticité historique, accessibilité et performance énergétique.` },
+            { name: `Cahier des Matériaux Traditionnels & Phasage`, deliverable: `Prescriptions techniques et estimation budgétaire phasée`, format: `Dossier patrimonial PDF`, hours: 16, rationale: `Permet aux artisans qualifiés d'intervenir selon les règles de l'art.` }
+          ],
+          visualVibe: 'Relevés pierre par pierre, dessins à l’encre de Chine et nuages de points 3D'
+        },
+        {
+          name: `Vitrines Conservatoires & Dispositifs de Présentation (${d3}) pour ${cName}`,
+          tagline: `Architecture de micro-espaces et présentoirs techniques dessinés par ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Design Muséal & Conservation Préventive',
+          features: [
+            `Contrôle passif ou actif de l'hygrométrie, des UV et de la sécurité anti-effraction`,
+            `Transparence optique maximale mettant l'objet au centre sans reflet parasite`,
+            `Éclairage muséal IRC > 95 à zéro dégagement thermique`,
+            `Adapté aux halls d'entreprise, musées, galeries et maisons de luxe`
+          ],
+          tasks: [
+            { name: `Cahier de Conservation & Étude Optique/Mécanique`, deliverable: `Spécifications verre feuilleté, joints et éclairage`, format: `Note d'ingénierie muséale PDF`, hours: 18, rationale: `Protège pièces uniques contre vol, poussière et vieillissement lumineux.` },
+            { name: `Plans de Détail & Prototypage de la Vitrine`, deliverable: `Plans d'exécution serrurerie/ébénisterie + unité pilote`, format: `Plans CAD + Prototype`, hours: 30, rationale: `Vérifie accès maintenance discret et rendu esthétique épuré.` },
+            { name: `Protocole d'Accrochage & Maintenance`, deliverable: `Notice de réglage et suivi microclimatique`, format: `Manuel technique PDF`, hours: 10, rationale: `Garantit autonomie des équipes de conservation ou d'accueil.` }
+          ],
+          visualVibe: 'Verre extra-clair sans reflets, acier noir micro-texturé et halo de lumière exact'
+        },
+        {
+          name: `Jumeau Numérique Spatial, Visite Virtuelle & Médiation 3D de ${cName}`,
+          tagline: `Exploration architecturale et culturelle immersive dirigée par ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'BIM Culturel & Architecture Virtuelle',
+          features: [
+            `Visite interactive haute fidélité de sites patrimoniaux, bâtiments ou expositions`,
+            `Superposition de couches historiques, techniques ou curatoriales explicatives`,
+            `Ouvre l'accès au public distant, aux chercheurs et aux partenaires internationaux`,
+            `Archivage pérenne du patrimoine bâti ou scénographique`
+          ],
+          tasks: [
+            { name: `Structuration Spatiale 3D & Nettoyage Géométrique`, deliverable: `Modèle architectural léger optimisé pour temps réel`, format: `IFC / GLB / USDZ`, hours: 24, rationale: `Concilie fidélité métrique et fluidité de navigation sur navigateur.` },
+            { name: `Mise en Lumière & Scénarisation des Points d'Intérêt`, deliverable: `Parcours interactif commenté bilingue`, format: `Visite Web 3D interactive`, hours: 26, rationale: `Rends compréhensibles les choix architecturaux ou historiques.` },
+            { name: `Rendus Éditoriaux & Kit de Diffusion`, deliverable: `Vues haute définition 4K et film d'architecture`, format: `Images 4K + Film MP4`, hours: 14, rationale: `Sert aussi bien la communication presse que la recherche.` }
+          ],
+          visualVibe: 'Maquette blanche architecturale lumineuse et annotations spatiales nettes'
+        },
+        {
+          name: `Commissariat d'Exposition & Programme Culturel (${d1}) de ${cName}`,
+          tagline: `Direction curatoriale, prêts d'œuvres et discours intellectuel portés par ${skillName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Commissariat d’Exposition & Curation',
+          features: [
+            `Thématique curatoriale originale reliant l'ADN de ${cName} aux grands enjeux contemporains`,
+            `Sélection exigeante d'artistes, artefacts et pièces documentaires`,
+            `Négociation de prêts, gestion de provenance et textes scientifiques du catalogue`,
+            `Positionne ${cName} comme mécène et acteur culturel de référence`
+          ],
+          tasks: [
+            { name: `Concept Curatorial & Liste d'Œuvres Pressenties`, deliverable: `Manifeste d'exposition et checklist commentée`, format: out1, hours: 22, rationale: `Donne une thèse intellectuelle forte et cohérente à l'événement.` },
+            { name: `Coordination des Prêts, Assurance & Textes de Salle`, deliverable: `Dossiers de provenance, cartels et essai curatorial`, format: out2, hours: 30, rationale: `Respecte rigoureusement éthique muséale et cadre juridique des prêts.` },
+            { name: `Médiation Presse, Visites VIP & Colloque d'Ouverture`, deliverable: `Dossier de presse curatorial et programme culturel`, format: `Kit médiation & presse PDF`, hours: 14, rationale: `Assure rayonnement critique et fréquentation qualifiée.` }
+          ],
+          visualVibe: 'Catalogue relié sobre, cartels typographiques précis et silence de galerie'
+        },
+        {
+          name: `Audit Architectural, Réglementaire & Faisabilité Culturelle de ${cName}`,
+          tagline: `Expertise amont de ${skillName} pour dérisquer vos projets bâtis ou d'exposition`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Conseil Architectural & Ingénierie Culturelle',
+          features: [
+            `Analyse de constructibilité, accessibilité PMR, sécurité incendie et performance carbone`,
+            `Identification des goulots fonciers, budgétaires ou patrimoniaux avant conception`,
+            `Scénarios d'aménagement comparés coût / impact / calendrier`,
+            `Aide à la décision claire pour maîtres d'ouvrage et directions immobilières`
+          ],
+          tasks: [
+            { name: `Étude de Site, Contraintes & Programme Urbain`, deliverable: `Synthèse réglementaire et diagnostic du bâti ou terrain`, format: `Dossier de faisabilité PDF`, hours: 20, rationale: `Évite blocages administratifs et surcoûts imprévus en cours d'étude.` },
+            { name: `3 Scénarios Architecturaux Comparés`, deliverable: `Schémas de masses, surfaces utiles et enveloppes financières`, format: `Planches comparatives PDF`, hours: 22, rationale: `Permet un arbitrage éclairé basé sur des données spatiales fiables.` },
+            { name: `Calendrier Directeur & Cahier de Consultation`, deliverable: `Planning opérationnel et profils d'équipes requises`, format: `Feuille de route maîtrise d'ouvrage`, hours: 12, rationale: `Accélère le lancement propre du projet architectural.` }
+          ],
+          visualVibe: 'Plans masse graphiques, coupes diagrammatiques bleu et gris ardoise'
+        }
+      ];
+    } else if (isMediaJournalism) {
+      blueprints = [
+        {
+          name: `Série Mini-Documentaire & Enquête Visuelle (${d1}) pour ${cName}`,
+          tagline: `Production journalistique et documentaire rigoureuse réalisée par ${skillName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Documentaire & Journalisme Vidéo',
+          features: [
+            `Donne une voix humaine, vérifiée et crédible aux réalités de ${sectorName}`,
+            `Récit d'investigation ou de terrain répondant avec preuve à "${problem}"`,
+            `Qualité image/son documentaire prête pour diffusion TV, festivals et plateformes`,
+            `Renforce massivement la confiance du public grâce à la transparence éditoriale`
+          ],
+          tasks: [
+            { name: `Enquête Préparatoire, Repérages & Carnet d'Entretiens (${skillName})`, deliverable: `Dossier d'angles journalistiques, témoins et conducteur`, format: out2, hours: 22, rationale: `Garantit rigueur factuelle et accès aux protagonistes clés.` },
+            { name: `Tournage Terrain & Captation Documentaire (${d1})`, deliverable: `Séquences d'entretiens, plans d'illustration et prise de son`, format: out1, hours: 36, rationale: `Capture le réel sans artifice publicitaire ni mise en scène forcée.` },
+            { name: `Montage Narratif, Fact-Checking & Masters Diffusion`, deliverable: `Film monté, mixé, sous-titré + coupures sociales`, format: `Masters 4K + fichiers SRT multilingues`, hours: 24, rationale: `Prêt pour diffusion internationale accessible à tous publics.` }
+          ],
+          visualVibe: 'Image documentaire organique, sous-titres éditoriaux nets et lumière authentique'
+        },
+        {
+          name: `Podcast Narratif & Studio de Récits Audio (${d2}) de ${cName}`,
+          tagline: `Série audio journalistique produite par ${skillName} pour installer l'autorité sectorielle`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Podcast & Audio Storytelling',
+          features: [
+            `Format éditorial immersif mêlant interviews d'experts, reportages sonores et narration`,
+            `Identité sonore complète (générique, virgules, habillage) et mixage broadcast`,
+            `Distribution optimisée Apple Podcasts, Spotify, RSS privé et flux vidéo court`,
+            `Crée un rendez-vous fidèle auprès des décideurs et passionnés de ${sectorName}`
+          ],
+          tasks: [
+            { name: `Concept Éditorial, Pilote & Habillage Sonore`, deliverable: `Note d'intention, générique et épisode zéro validé`, format: `Episode pilote WAV/MP3 & Bible audio`, hours: 22, rationale: `Valide ton, rythme et originalité avant d'enregistrer toute la saison.` },
+            { name: `Enregistrement, Montage Éditorial & Mixage (${d2})`, deliverable: `Saison de 4 à 6 épisodes montés, dé-bruités et normalisés -16 LUFS`, format: out1, hours: 34, rationale: `Offre une clarté d'écoute digne des plus grandes radios publiques.` },
+            { name: `Syndication RSS, Transcriptions & Audiogrammes`, deliverable: `Pack publication complet avec extraits vidéo courts`, format: out2, hours: 14, rationale: `Assure découvrabilité SEO et partage fluide sur LinkedIn/X.` }
+          ],
+          visualVibe: 'Studio radio intimiste, formes d’ondes épurées et vignette carrée éditoriale'
+        },
+        {
+          name: `Émission Vidéo Phare & Format Show Digital (${d3}) de ${cName}`,
+          tagline: `Concept d'émission récurrent incarné et structuré par ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Création Vidéo & Animation d’Émissions',
+          features: [
+            `Format dynamique pensé nativement pour la rétention YouTube, LinkedIn et X`,
+            `Décor, conducteur, séquences graphiques et rythme calibrés au millimètre`,
+            `Transforme les sujets techniques liés à "${mission}" en rendez-vous captivant`,
+            `Système modulaire permettant de découper chaque émission en 8+ formats courts`
+          ],
+          tasks: [
+            { name: `Architecture du Show, Pilote & Design Studio`, deliverable: `Conducteur d'émission, script pilote et plan lumière/cadre`, format: `Bible de format PDF`, hours: 20, rationale: `Pose les marqueurs visuels et éditoriaux identifiables dès 3 secondes.` },
+            { name: `Tournage, Montage Rythmé & Habillage (${d3})`, deliverable: `Épisodes pilotes complets + kit d'incrustations graphiques`, format: out1, hours: 32, rationale: `Maximise l'attention moyenne et la mémorisation des messages.` },
+            { name: `Déclinaison Micro-Formats & Playbook Rédac Chef`, deliverable: `Pack shorts verticaux et checklist de tournage interne`, format: out2, hours: 14, rationale: `Garantit régularité de diffusion sans épuisement créatif.` }
+          ],
+          visualVibe: 'Plateau talk contemporain, deux caméras nettes et titrages cinétiques'
+        },
+        {
+          name: `Chronique Dessinée & Illustration Satirique / Presse pour ${cName}`,
+          tagline: `Série de dessins éditoriaux signés ${skillName} pour décrypter l'actualité de ${sectorName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Dessin de Presse & Commentaire Visuel',
+          features: [
+            `Synthétise en une image percutante un enjeu complexe comme "${problem}"`,
+            `Trait mordant, intelligent et immédiatement partageable par les décideurs`,
+            `Illustre rapports annuels, réseaux sociaux, conférences et tribunes`,
+            `Apporte fraîcheur, esprit critique positif et humanité à la communication`
+          ],
+          tasks: [
+            { name: `Veille Thématique & Recherche d'Angles Satiriques`, deliverable: `15 crayonnés d'idées commentés autour des enjeux clients`, format: `Planches d'esquisses PDF`, hours: 18, rationale: `Identifie les métaphores visuelles les plus justes sans tomber dans la facilité.` },
+            { name: `Mise au Net Encrée/Colorisée de la Série`, deliverable: `8 à 12 dessins de presse finaux haute résolution`, format: out1, hours: 28, rationale: `Fournit un stock visuel d'auteur immédiatement viral et publiable.` },
+            { name: `Pack Éditorial Print & Réseaux + Livret`, deliverable: `Formats recadrés presse/social + recueil PDF`, format: out2, hours: 10, rationale: `Exploitable autant en rapport imprimé qu'en post quotidien.` }
+          ],
+          visualVibe: 'Trait d’encre incisif sur papier grain fin, lavis aquarelle et pointe d’humour'
+        },
+        {
+          name: `Zine Papier Collector & Dossier de Presse Tactile de ${cName}`,
+          tagline: `Journal ou fanzine journalistique imprimé conçu par ${skillName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: 'Média Imprimé & Édition Indépendante',
+          features: [
+            `Publication papier agrafée ou pliée au format journal à distribuer sur événements`,
+            `Mêle reportages terrain, interviews, infographies et dessins de presse`,
+            `Crée un contraste rafraîchissant face à la saturation des écrans`,
+            `Coût unitaire maîtrisé permettant une diffusion large en salons et agences`
+          ],
+          tasks: [
+            { name: `Rédaction en Chef, Reportages & Iconographie`, deliverable: `Textes vérifiés et reportages photo/dessin finalisés`, format: `Dossier rédactionnel complet`, hours: 22, rationale: `Garantit densité informative et plaisir de lecture de la une à la dernière page.` },
+            { name: `Maquette Journal / Zine & Infographies`, deliverable: `Chemin de fer mis en page prêt pour rotative ou riso`, format: `PDF Imprimeur CMJN/2 couleurs`, hours: 24, rationale: `Allie esthétique presse vibrante et lisibilité exemplaire.` },
+            { name: `Suivi d'Impression & Version Liseuse Web`, deliverable: `Tirage papier validé + édition web consultable`, format: out2, hours: 12, rationale: `Allie impact physique en main et partage numérique instantané.` }
+          ],
+          visualVibe: 'Papier journal texturé, grilles éditoriales nerveuses et bicouleur encre vive'
+        },
+        {
+          name: `Portail Multimédia Long-Format (Webdoc) de ${cName}`,
+          tagline: `Récit journalistique interactif mêlant vidéo, audio, cartes et textes par ${skillName}`,
+          classification: 'TECH PRODUCT',
+          category: 'Journalisme Multimédia & Webdocumentaire',
+          features: [
+            `Plonge le lecteur au cœur des réalisations et impacts humains de ${cName}`,
+            `Mélange chapitres immersifs vidéo, capsules sonores et infographies scrollées`,
+            `Architecture légère et rapide accessible sans application à installer`,
+            `Outil prestigieux pour convaincre institutions, régulateurs et médias`
+          ],
+          tasks: [
+            { name: `Scénarisation Multimédia & Collecte Matière`, deliverable: `Plan interactif par chapitres et sélection médias`, format: `Storyboard webdoc PDF`, hours: 22, rationale: `Donne à chaque média (texte, son, vidéo) son rôle exact sans redondance.` },
+            { name: `Production des Capsules Audio/Vidéo & Écrits`, deliverable: `Ensemble des modules journalistiques montés et corrigés`, format: out1, hours: 32, rationale: `Garantit rigueur documentaire et émotion sur chaque écran.` },
+            { name: `Assemblage & Mise en Ligne du Webdoc`, deliverable: `Expérience web responsive déployable immédiatement`, format: `Package Web interactif`, hours: 18, rationale: `Offre une navigation fluide sur mobile comme sur grand écran.` }
+          ],
+          visualVibe: 'Scrollytelling plein écran, noir éditorial profond et typographie presse'
+        },
+        {
+          name: `Audit Éditorial Média, Stratégie Contenu & Media Training de ${cName}`,
+          tagline: `Accompagnement journalistique expert piloté par ${skillName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: 'Stratégie Média & Crédibilité Éditoriale',
+          features: [
+            `Évaluation honnête de la crédibilité journalistique des prises de parole actuelles`,
+            `Préparation des porte-parole aux interviews exigeantes et plateaux médias`,
+            `Stratégie de formats médias propriétaires (podcast, docu, chronique)`,
+            `Boîte à outils anti-langue de bois ancrée dans les preuves terrain`
+          ],
+          tasks: [
+            { name: `Audit des Prises de Parole & Potentiel Médiatique`, deliverable: `Diagnostic critique et repérage des sujets à forte valeur d'actualité`, format: `Rapport stratégique PDF`, hours: 16, rationale: `Identifie les histoires vraies qui intéressent réellement les journalistes et clients.` },
+            { name: `Media Training Pratique Face Caméra & Micro`, deliverable: `Sessions simulées d'interviews avec débriefing détaillé`, format: `Enregistrements & fiches réflexes`, hours: 18, rationale: `Renforce calme, clarté et précision factuelle des dirigeants.` },
+            { name: `Calendrier Rédactionnel & Ligne Média Propriétaire`, deliverable: `Plan de lancement média sur 6 mois`, format: `Playbook média PDF`, hours: 12, rationale: `Transforme l'entreprise en média crédible de son secteur.` }
+          ],
+          visualVibe: 'Studio d’interview sobre, grilles de conduite éditoriale et contraste bleu/blanc'
+        }
+      ];
+    } else {
+      // Custom discipline fallback (when user enters an unlisted discipline name in Phase 2)
+      blueprints = [
+        {
+          name: `${d1} & Création Signature (${skillName}) pour ${cName}`,
+          tagline: `Solution créative spécialisée conçue par ${skillName} pour transformer l'impact de ${cName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: `Création & Savoir-Faire : ${skillName}`,
+          features: [
+            `Déploiement complet centré sur ${c1.toLowerCase()}`,
+            `Direction créative calibrée aux enjeux culturels et économiques de ${sectorName}`,
+            `Intégration directe dans les points de contact de ${cName}`,
+            `Garantie de qualité artistique et cession claire des droits de propriété`
+          ],
+          tasks: [
+            { name: `Cadrage Artistique & Note d'Intention (${skillName})`, deliverable: `Dossier de direction créative et croquis/maquettes`, format: out2, hours: 18, rationale: `Aligne exactement le geste créatif avec la réalité de ${cName}.` },
+            { name: `Création & Production de ${d1}`, deliverable: `Œuvre ou système créatif finalisé avec fichiers sources`, format: out1, hours: 32, rationale: `Délivre le cœur de valeur artistique au plus haut niveau d'exigence.` },
+            { name: `Livraison, Mise en Place & Guide d'Exploitation`, deliverable: `Documentation d'usage et protocole de déploiement`, format: `Guide d'exploitation PDF`, hours: 12, rationale: `Assure une valorisation durable par les équipes de ${cName}.` }
+          ],
+          visualVibe: 'Rigueur de studio créatif contemporain, matières nobles et contrastes nets'
+        },
+        {
+          name: `Dispositif Créatif Résolvant "${problem}" par ${skillName}`,
+          tagline: `Réponse créative sur-mesure imaginée par ${skillName} pour lever un blocage clé de ${cName}`,
+          classification: 'TECH PRODUCT',
+          category: `Innovation Créative & Résolution de Friction`,
+          features: [
+            `Attaque créative ciblée du point de friction "${problem}"`,
+            `Combinaison originale de ${c1.toLowerCase()} et d'outils interactifs accessibles`,
+            `Amélioration tangible de la compréhension, de l'adhésion et de l'expérience`,
+            `Prototype modulaire déployable rapidement en conditions réelles`
+          ],
+          tasks: [
+            { name: `Immersion Terrain & Diagnostic Créatif du Goulot`, deliverable: `Cartographie des points de blocage et pistes créatives`, format: `Rapport créatif PDF`, hours: 16, rationale: `Découvre comment l'approche ${skillName} débloque ce que l'approche standard ignore.` },
+            { name: `Prototypage & Réalisation de la Solution ${skillName}`, deliverable: `Prototype fonctionnel ou pièce pilote testable`, format: out1, hours: 28, rationale: `Matérialise la réponse concrète auprès des utilisateurs de ${cName}.` },
+            { name: `Calibrage avec Public Cible & Livraison Finale`, deliverable: `Itérations post-test et version finale certifiée`, format: out2, hours: 14, rationale: `Vérifie l'impact réel avant passage à grande échelle.` }
+          ],
+          visualVibe: 'Précision analytique et sensibilité d’atelier, bleu cobalt et papier mat'
+        },
+        {
+          name: `Actif Culturel Propriétaire & Collection ${d2} de ${cName}`,
+          tagline: `Création d'un patrimoine créatif exclusif consolidant "${mission}"`,
+          classification: 'TECH PRODUCT',
+          category: `Patrimoine Créatif & Actifs Propriétaires`,
+          features: [
+            `Bibliothèque de créations originales exclusives à ${cName}`,
+            `Cession intégrale des droits patrimoniaux et traçabilité d'auteur`,
+            `Autonomie durable face aux tendances éphémères et banques génériques`,
+            `Adaptable à la croissance de ${cName} dans ${countryName} et à l'international`
+          ],
+          tasks: [
+            { name: `Architecture de la Collection & Choix Stylistiques`, deliverable: `Charte créative et nomenclature des pièces à produire`, format: `Charte PDF`, hours: 20, rationale: `Garantit unité esthétique et longévité de l'actif.` },
+            { name: `Production des Pièces & Assets Maîtres (${d2})`, deliverable: `Ensemble des créations finales organisées et documentées`, format: out1, hours: 34, rationale: `Constitue un capital artistique propriétaire valorisable au bilan.` },
+            { name: `Indexation & Certificat de Propriété Intellectuelle`, deliverable: `Registre complet des droits et empreintes d'antériorité`, format: out2, hours: 10, rationale: `Sécurise juridiquement toute exploitation commerciale future.` }
+          ],
+          visualVibe: 'Élégance intemporelle, fonds sombres profonds et typographie statutaire'
+        },
+        {
+          name: `Objet / Matérialisation Physique Tangible de ${skillName} pour ${cName}`,
+          tagline: `Réalisation physique d'art ou de design déployable dans les lieux et événements de ${cName}`,
+          classification: 'PHYSICAL PRODUCT',
+          category: `Matérialisation Physique & Savoir-Faire`,
+          features: [
+            `Pièce physique durable conçue pour marquer les esprits en main ou sur site`,
+            `Matériaux responsables valorisant les filières locales et la qualité tactile`,
+            `Ergonomie et présentation étudiées pour une expérience mémorable`,
+            `Intégration subtile de la signature de ${cName}`
+          ],
+          tasks: [
+            { name: `Conception Formelle, Matériaux & Plans d'Atelier`, deliverable: `Croquis cotés, éprouvettes et cahier de fabrication`, format: `Plans & échantillons matières`, hours: 24, rationale: `Garantit faisabilité artisanale ou semi-industrielle sans surprise.` },
+            { name: `Exécution / Prototypage Physique Échelle 1:1`, deliverable: `Objet ou installation finie et contrôlée`, format: `Prototype physique certifié`, hours: 32, rationale: `Valide toucher, poids, lumière et résistance à l'usage.` },
+            { name: `Guide d'Entretien & Reproduction en Série`, deliverable: `Notice de conservation et spécifications de série`, format: out2, hours: 14, rationale: `Prépare la duplication fidèle si déployée sur plusieurs sites.` }
+          ],
+          visualVibe: 'Matières nobles travaillées à la main, éclairage doux et soclage épuré'
+        },
+        {
+          name: `Direction Artistique & Audit d'Excellence Créative par ${skillName}`,
+          tagline: `Conseil de haut niveau par ${skillName} pour élever les réalisations de ${cName}`,
+          classification: 'SPECIALIZED SERVICE',
+          category: `Direction Artistique & Conseil Expert`,
+          features: [
+            `Regard expert à 360° sur l'image, les créations et les supports de ${cName}`,
+            `Détection immédiate des opportunités esthétiques et culturelles inexploitées`,
+            `Transmission des meilleures pratiques du métier ${skillName}`,
+            `Feuille de route claire et activable immédiatement`
+          ],
+          tasks: [
+            { name: `Audit d'Immersion & Analyse Esthétique`, deliverable: `Rapport d'audit détaillant forces et points de rupture`, format: `Rapport d'audit PDF`, hours: 18, rationale: `Offre un diagnostic franc et constructif orienté impact.` },
+            { name: `Co-Conception de la Feuille de Route Créative`, deliverable: `Directives artistiques et priorisation des chantiers`, format: `Charte directrice PDF`, hours: 18, rationale: `Donne un cap artistique limpide aux équipes internes et prestataires.` },
+            { name: `Atelier Pratique & Transfert de Savoir-Faire`, deliverable: `Session d'équipe et boîte à outils de références`, format: `Supports & fiches pratiques`, hours: 12, rationale: `Installe une culture d'exigence créative durable.` }
+          ],
+          visualVibe: 'Clarté éditoriale suisse, papier mat noble et contrastes sobres'
+        },
+        {
+          name: `Expérience Interactive & Parcours ${d3} Dédié à ${cName}`,
+          tagline: `Dispositif engageant créé par ${skillName} pour relier ${cName} à son public`,
+          classification: 'TECH PRODUCT',
+          category: `Expérience Public & Interaction Créative`,
+          features: [
+            `Parcours sensoriel ou interactif valorisant les capacités de ${skillName}`,
+            `Interactions mémorables incitant au partage et à la découverte`,
+            `Accessibilité soignée pour toucher un public large et diversifié`,
+            `Déployable en ligne, en exposition ou en boutique`
+          ],
+          tasks: [
+            { name: `Scénarisation du Parcours & Maquettes d'Interaction`, deliverable: `Storyboard d'expérience et prototypes testables`, format: `Prototype interactif & flux`, hours: 22, rationale: `S'assure que le public comprend et ressent la proposition en quelques secondes.` },
+            { name: `Création des Assets Finaux Haute Définition`, deliverable: `Ensemble des médias, visuels et éléments produits`, format: out1, hours: 28, rationale: `Sublime chaque détail de l'expérience.` },
+            { name: `Tests Public & Ajustements d'Ergonomie`, deliverable: `Compte-rendu de tests utilisateurs et version finalisée`, format: out2, hours: 12, rationale: `Garantit adoption immédiate dès l'ouverture ou la mise en ligne.` }
+          ],
+          visualVibe: 'Mise en scène aérienne, rythme fluide et contrastes lumineux équilibrés'
+        },
+        {
+          name: `Laboratoire d'Avant-Garde & Pièce Expérimentale en ${skillName}`,
+          tagline: `Projet pionnier propulsant ${cName} à la pointe culturelle de ${sectorName}`,
+          classification: 'TECH PRODUCT',
+          category: `Recherche Créative & Avant-Garde`,
+          features: [
+            `Exploration des frontières contemporaines du métier ${skillName}`,
+            `Création d'une œuvre ou démonstrateur phare générateur de prestige médiatique`,
+            `Allie savoir-faire créatif pur et technologies émergentes maîtrisées`,
+            `Différenciation incomparable difficile à imiter par les concurrents`
+          ],
+          tasks: [
+            { name: `Recherche Exploratoire & Expérimentations Matières/Médias`, deliverable: `Carnet de recherche et essais conceptuels documentés`, format: `Dossier R&D créative PDF`, hours: 20, rationale: `Défriche un territoire esthétique et technique inédit dans ${sectorName}.` },
+            { name: `Production du Démonstrateur / Pièce Phare`, deliverable: `Réalisation pilote complète prête à être exposée ou présentée`, format: out1, hours: 36, rationale: `Prouve la vision par un résultat spectaculaire tangible.` },
+            { name: `Dossier de Valorisation Culturelle & Presse`, deliverable: `Récit de genèse, visuels HD et note d'intention publique`, format: out2, hours: 14, rationale: `Maximise les retombées presse, institutionnelles et commerciales.` }
+          ],
+          visualVibe: 'Esthétique avant-gardiste maîtrisée, noir sidéral et accents lumineux cobalt'
+        }
+      ];
+    }
+
+    return blueprints.slice(0, 7).map((bp, idx) => {
+      const oppId = `opp_${Date.now()}_${idx + 1}`;
+      const creativeAngle = `Spécialement développé par le métier créatif ${skillName} pour débloquer "${problem}" chez ${cName} dans le secteur ${sectorName}.`;
+      const solves = `Attaque directement le point de friction "${problem}" par le savoir-faire et les techniques propres à ${skillName}.`;
+      const supports = `Contribue de manière mesurable à "${mission}" en dotant ${cName} d'une création certifiée.`;
+      const firstDeliverable = bp.tasks[0]?.deliverable || bp.features[0] || bp.name;
+      const clientUtility = `${bp.name} aide ${cName} à résoudre "${problem}" grâce à ${firstDeliverable.toLowerCase()}, en accélérant "${mission}".`;
+
+      const creativeTasks: OpportunityCreativeTask[] = bp.tasks.map(t => ({
+        task_name: t.name,
+        deliverable: t.deliverable,
+        format: t.format,
+        estimated_hours: t.hours,
+        estimated_scope: `${t.hours}h de travail expert`,
+        trade_rationale: t.rationale
+      }));
+
+      return {
+        id: oppId,
+        company_id: company?.id || 'comp_custom',
+        sector_id: company?.sector_id || 'sec_general',
+        problem_id: company?.problem_id || 'prob_default',
+        mission_id: company?.mission_id || 'miss_default',
+        creative_skill_id: skill?.id || 'custom',
+        name: bp.name,
+        tagline: bp.tagline,
+        category: bp.category,
+        product_classification: bp.classification,
+        creative_skill_angle: creativeAngle,
+        client_utility: clientUtility,
+        how_it_solves_problem: solves,
+        how_it_supports_mission: supports,
+        key_features: bp.features,
+        creative_tasks: creativeTasks,
+        target_audience: `Clients, publics, partenaires et équipes de ${cName} (${countryName})`,
+        visual_concept_description: `${bp.visualVibe} — Création sur-mesure pour ${cName} intégrant les spécificités du secteur ${sectorName}.`,
+        innovation_score: 88 + (idx % 8),
+        feasibility_score: 85 + (idx % 10),
+        impact_potential: 90 + (idx % 7),
+        recommended_visual_vibe: bp.visualVibe,
+        generation_context: {
+          craft_applied: skillName,
+          category_id: skill?.category_id || 'cat_visual_arts',
+          sector: sectorName,
+          country: countryName
+        },
+        created_at: timestamp
+      };
+    });
+  }
+
+  /**
+   * Selects archetype sets matching the 12 creative craft categories when fallback routing is invoked.
    */
   private static getArchetypesForCategory(
     catId: string,
@@ -105,58 +1918,27 @@ export class CraftSectorOpportunityEngine {
   ): CraftOpportunityArchetype[] {
     const sLower = skillName.toLowerCase();
 
-    // SPECIAL PROFILE 1: Product Designer IoT (Design visuel + Codage firmware/fonctionnalités)
-    if (sLower.includes('product designer iot')) {
-      return this.getProductDesignerIoTArchetypes();
-    }
-
-    // SPECIAL PROFILE 2: Product Maker IoT (Matérialisation physique, boîtiers, assemblage, BOM)
-    if (sLower.includes('product maker iot')) {
-      return this.getProductMakerIoTArchetypes();
-    }
-
-    // CATEGORY 1: DÉVELOPPEMENT & TECH
-    if (catId === 'cat_dev_tech' || sLower.includes('dév') || sLower.includes('dev') || sLower.includes('cloud') || sLower.includes('architect') || sLower.includes('qa') || sLower.includes('cto') || sLower.includes('dba') || sLower.includes('finops') || sLower.includes('green it')) {
+    if (catId === 'cat_videogames_digital' || sLower.includes('game') || sLower.includes('3d') || sLower.includes('creative coder')) {
       return this.getDevTechArchetypes(skillName);
     }
 
-    // CATEGORY 2: DESIGN & EXPÉRIENCE UTILISATEUR (UX/UI)
-    if (catId === 'cat_design_ux' || sLower.includes('design') || sLower.includes('ux') || sLower.includes('ui') || sLower.includes('motion') || sLower.includes('illustrat') || sLower.includes('brand')) {
+    if (catId === 'cat_visual_arts' || catId === 'cat_graphic_illustration' || catId === 'cat_fashion_textile' || catId === 'cat_product_spatial') {
       return this.getDesignUxArchetypes(skillName);
     }
 
-    // CATEGORY 3: MARKETING DIGITAL & GROWTH
-    if (catId === 'cat_marketing_growth' || sLower.includes('market') || sLower.includes('seo') || sLower.includes('sea') || sLower.includes('ads') || sLower.includes('growth') || sLower.includes('lead') || sLower.includes('crm') || sLower.includes('rédact') || sLower.includes('affiliat') || sLower.includes('cmo')) {
+    if (catId === 'cat_advertising_brand' || catId === 'cat_media_journalism') {
       return this.getMarketingGrowthArchetypes(skillName);
     }
 
-    // CATEGORY 4: RÉSEAUX SOCIAUX & COMMUNAUTÉ
-    if (catId === 'cat_social_community' || sLower.includes('social') || sLower.includes('communit') || sLower.includes('influence') || sLower.includes('advocate') || sLower.includes('listening') || sLower.includes('vidéaste')) {
+    if (catId === 'cat_performing_arts' || catId === 'cat_audiovisual' || catId === 'cat_music_audio') {
       return this.getSocialCommunityArchetypes(skillName);
     }
 
-    // CATEGORY 5: DATA & INTELLIGENCE ARTIFICIELLE (IA)
-    if (catId === 'cat_data_ai' || sLower.includes('data') || sLower.includes('scient') || sLower.includes('learn') || sLower.includes('nlp') || sLower.includes('ia') || sLower.includes('prompt') || sLower.includes('analyst') || sLower.includes('cdo')) {
-      return this.getDataAiArchetypes(skillName);
-    }
-
-    // CATEGORY 6: GESTION DE PROJET & PRODUIT (PRODUCT MANAGEMENT)
-    if (catId === 'cat_product_project' || sLower.includes('product manager') || sLower.includes('product owner') || sLower.includes('scrum') || sLower.includes('agile') || sLower.includes('prodops') || sLower.includes('projet') || sLower.includes('rte')) {
-      return this.getProductProjectArchetypes(skillName);
-    }
-
-    // CATEGORY 7: CYBERSÉCURITÉ & RÉSEAUX
-    if (catId === 'cat_cyber_security' || sLower.includes('sécurit') || sLower.includes('pentest') || sLower.includes('soc') || sLower.includes('crypto') || sLower.includes('rssi') || sLower.includes('ciso') || sLower.includes('réseau') || sLower.includes('dpo') || sLower.includes('forensic')) {
-      return this.getCyberSecurityArchetypes(skillName);
-    }
-
-    // CATEGORY 8: STRATÉGIE, BUSINESS & DIRECTION
-    if (catId === 'cat_strategy_business' || sLower.includes('bizdev') || sLower.includes('account') || sLower.includes('customer success') || sLower.includes('sales ops') || sLower.includes('transfo') || sLower.includes('ecommerce') || sLower.includes('coo')) {
+    if (catId === 'cat_arch_heritage' || catId === 'cat_publishing') {
       return this.getStrategyBusinessArchetypes(skillName);
     }
 
-    // CATEGORY 9: AUTRES MÉTIERS TRANSVERSES (HR, LEGAL, WELLBEING)
-    return this.getTransverseArchetypes(skillName);
+    return this.getDesignUxArchetypes(skillName);
   }
 
   // =========================================================================

@@ -110,7 +110,7 @@ export const Phase1CompanySearch: React.FC = () => {
       const matchesSector = selectedSector === 'ALL' || c.sector_id === selectedSector;
       const matchesCountry = selectedCountry === 'ALL' || c.country_id === selectedCountry;
 
-      // 3rd criterion: 91 Digital Skills
+      // 3rd criterion: 91 Creative Crafts
       let matchesSkill = true;
       if (selectedSkill !== 'ALL' && activeSkillObj) {
         const skillName = activeSkillObj.name.toLowerCase();
@@ -264,9 +264,9 @@ export const Phase1CompanySearch: React.FC = () => {
             </h1>
             <p className="text-xs font-mono text-[#64748B] mt-2 max-w-3xl leading-relaxed">
               {isFr ? (
-                <>Consultez le catalogue mondial certifié. Filtrez parmi <strong className="text-[#0F172A]">{countries.length} pays</strong>, <strong className="text-[#0F172A]">{sectors.length} secteurs</strong> et les <strong className="text-[#2563EB]">91 métiers digitaux</strong> pour identifier les opportunités stratégiques.</>
+                <>Consultez le catalogue mondial certifié. Filtrez parmi <strong className="text-[#0F172A]">{countries.length} pays</strong>, <strong className="text-[#0F172A]">{sectors.length} secteurs</strong> et les <strong className="text-[#2563EB]">91 métiers créatifs</strong> pour identifier les opportunités stratégiques.</>
               ) : (
-                <>Explore the certified global catalog. Filter across <strong className="text-[#0F172A]">{countries.length} countries</strong>, <strong className="text-[#0F172A]">{sectors.length} sectors</strong>, and <strong className="text-[#2563EB]">91 digital crafts</strong> to identify strategic opportunities.</>
+                <>Explore the certified global catalog. Filter across <strong className="text-[#0F172A]">{countries.length} countries</strong>, <strong className="text-[#0F172A]">{sectors.length} sectors</strong>, and <strong className="text-[#2563EB]">91 creative crafts</strong> to identify strategic opportunities.</>
               )}
             </p>
 
@@ -545,14 +545,14 @@ export const Phase1CompanySearch: React.FC = () => {
                 </select>
               </div>
 
-              {/* 3rd Criterion: 91 Digital Skills Dropdown */}
+              {/* 3rd Criterion: 91 Creative Crafts Dropdown */}
               <div className="md:col-span-3">
                 <select
                   value={selectedSkill}
                   onChange={e => handleFilterChange(setSelectedSkill, e.target.value)}
                   className="w-full py-2.5 px-3 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-xs font-mono uppercase focus:outline-none focus:border-[#2563EB] focus:bg-white font-bold cursor-pointer"
                 >
-                  <option value="ALL">{t('p1_all_skills', 'TOUS LES 91 MÉTIERS DIGITAUX')} ({CREATIVE_SKILLS_DATA.length})</option>
+                  <option value="ALL">{t('p1_all_skills', 'TOUS LES 91 MÉTIERS CRÉATIFS')} ({CREATIVE_SKILLS_DATA.length})</option>
                   {Array.from(skillsByCategory.entries()).map(([catName, skillsInCat]) => (
                     <optgroup key={catName} label={`--- ${catName.toUpperCase()} ---`}>
                       {skillsInCat.map(skill => (
@@ -888,8 +888,8 @@ export const Phase1CompanySearch: React.FC = () => {
                       </div>
                       <p className="text-[11px] text-[#334155] mt-1 leading-relaxed">
                         {isFr
-                          ? 'Analyse le goulot d’étranglement de cette entreprise et prépare un brief exploitable pour chacun des 91 métiers digitaux actifs.'
-                          : 'Analyze this company bottleneck and prepare a brief-ready mission for every active digital craft.'}
+                          ? 'Analyse le goulot d’étranglement de cette entreprise et prépare un brief exploitable pour chacun des 91 métiers créatifs actifs.'
+                          : 'Analyze this company bottleneck and prepare a brief-ready mission for every active creative craft.'}
                       </p>
                     </div>
                     <span className="shrink-0 text-[10px] font-mono font-black bg-white border border-[#BFDBFE] text-[#2563EB] px-2 py-1">
@@ -1023,7 +1023,7 @@ export const Phase1CompanySearch: React.FC = () => {
                   type="text"
                   value={formData.problem_title}
                   onChange={e => setFormData({ ...formData, problem_title: e.target.value })}
-                  placeholder="ex: Déficit de notoriété de marque et conversion digitale"
+                  placeholder="ex: Déficit d'identité créative et d'expérience culturelle différenciante"
                   className="w-full p-2.5 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
                 />
               </div>
@@ -1034,7 +1034,7 @@ export const Phase1CompanySearch: React.FC = () => {
                   type="text"
                   value={formData.mission_title}
                   onChange={e => setFormData({ ...formData, mission_title: e.target.value })}
-                  placeholder="ex: Accélérer l'acquisition digitale et la conversion"
+                  placeholder="ex: Sublimer l'offre par le design, le son et la narration"
                   className="w-full p-2.5 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
                 />
               </div>

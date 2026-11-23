@@ -448,7 +448,7 @@ const AppFooter: React.FC = () => {
             <span className="text-[#CBD5E1] hidden xs:inline">•</span>
             <a href="https://www.meta.ai/" target="_blank" rel="noopener noreferrer" className="text-[#2563EB] font-black hover:underline">META.AI — PARTNER</a>
             <span className="text-[#CBD5E1] hidden xs:inline">•</span>
-            <span className="text-[#475569] font-bold">195 PAYS & 91 SKILLS</span>
+            <span className="text-[#475569] font-bold">195 PAYS & 91 MÉTIERS CRÉATIFS</span>
             <span className="text-[#CBD5E1] hidden xs:inline">•</span>
             <span className="text-[#94A3B8]">SYS.VER 3.0.0</span>
           </div>

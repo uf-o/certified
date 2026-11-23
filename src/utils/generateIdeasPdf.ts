@@ -15,7 +15,7 @@ export function exportIdeasToPdf({
   customDiscipline,
   opportunities,
   language = 'fr'
-}: ExportIdeasPdfOptions): void {
+}: ExportIdeasPdfOptions): { blobUrl: string; filename: string } {
   const isFr = language === 'fr';
   const doc = new jsPDF({
     orientation: 'portrait',
@@ -558,8 +558,11 @@ export function exportIdeasToPdf({
     addFooter();
   }
 
-  // Generate clean filename
+  // Generate clean filename and object URL for both download and reader preview
   const cleanCompName = company.name.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
   const filename = `certified_concepts_${cleanCompName}_${Date.now()}.pdf`;
+  const pdfBlob = doc.output('blob');
+  const blobUrl = URL.createObjectURL(pdfBlob);
   doc.save(filename);
+  return { blobUrl, filename };
 }

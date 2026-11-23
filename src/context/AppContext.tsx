@@ -16,6 +16,7 @@ import {
   LanguageCode,
   Company,
   Sector,
+  SectorProduct,
   Country,
   CreativeSkillCategory,
   CreativeSkill,
@@ -106,8 +107,9 @@ interface AppContextType {
   allUsers: CertifiedUser[];
   currentUser: CertifiedUser | null;
   sessionToken: string;
-  loginWithGoogle: (email?: string, name?: string, avatarUrl?: string, adminPassword?: string) => Promise<boolean>;
+  loginWithGoogle: (email?: string, name?: string, avatarUrl?: string, adminPassword?: string, firebaseIdToken?: string) => Promise<boolean>;
   loginWithEmailPassword: (email: string, password: string, displayName?: string, mode?: 'login' | 'signup') => Promise<boolean>;
+  loginWithPin: (pin: string, mode?: 'login' | 'signup' | 'setup_secret', displayName?: string, secretQuestionId?: string, secretAnswer?: string) => Promise<boolean>;
   switchUser: (userId: string, adminPassword?: string) => Promise<boolean>;
   createCustomUser: (userData: { display_name: string; email: string; code?: string; avatar_url?: string; role?: string }) => Promise<boolean>;
   logout: () => Promise<void>;
@@ -127,8 +129,13 @@ interface AppContextType {
   missions: Mission[];
   selectedCompany: Company | null;
   setSelectedCompany: (c: Company | null) => void;
+  selectedSectorProduct: SectorProduct | null;
+  setSelectedSectorProduct: (product: SectorProduct | null) => void;
   selectedSkill: CreativeSkill | null;
   setSelectedSkill: (s: CreativeSkill | null) => void;
+  selectedSkills: CreativeSkill[];
+  setSelectedSkills: (skills: CreativeSkill[]) => void;
+  toggleSkillSelection: (skill: CreativeSkill) => void;
   customDiscipline: string;
   setCustomDiscipline: (d: string) => void;
   generatedOpportunities: GeneratedOpportunity[];
@@ -140,7 +147,7 @@ interface AppContextType {
   postStudioAsset: PostStudioAsset | null;
   setPostStudioAsset: (asset: PostStudioAsset | null) => void;
   isGeneratingOpps: boolean;
-  generateOpportunities: () => Promise<void>;
+  generateOpportunities: (overrideSkill?: CreativeSkill | null, overrideSkills?: CreativeSkill[]) => Promise<void>;
   createCustomCompany: (data: any) => Promise<Company | null>;
   clearAllCompanies: () => Promise<boolean>;
   loadProjectBrief: (opp: GeneratedOpportunity) => Promise<void>;
@@ -344,11 +351,19 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   }, []);
   const [chainResult, setChainResult] = useState<any | null>(null);
 
+  // Remove legacy persistent auth keys. Sessions are now isolated to this tab.
+  try {
+    if (typeof window !== 'undefined') {
+      sessionStorage.removeItem(SESSION_USER_ID_KEY);
+      sessionStorage.removeItem(SESSION_TOKEN_KEY);
+    }
+  } catch (_) {}
+
   // Active Session State (Per-Client Isolation)
   const [activeUserId, setActiveUserId] = useState<string>(() => {
     try {
       if (typeof window !== 'undefined') {
-        const stored = localStorage.getItem(SESSION_USER_ID_KEY);
+        const stored = sessionStorage.getItem(SESSION_USER_ID_KEY);
         if (stored && stored.trim() !== '') return stored.trim();
       }
     } catch (_) {}
@@ -358,7 +373,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [sessionToken, setSessionToken] = useState<string>(() => {
     try {
       if (typeof window !== 'undefined') {
-        const stored = localStorage.getItem(SESSION_TOKEN_KEY);
+        const stored = sessionStorage.getItem(SESSION_TOKEN_KEY);
         if (stored) return stored;
       }
     } catch (_) {}
@@ -391,7 +406,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [marketPhase, setMarketPhase] = useState<MarketPhase>(1);
   const [marketView, setMarketView] = useState<MarketView>('workflow');
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
+  const [selectedSectorProduct, setSelectedSectorProduct] = useState<SectorProduct | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<CreativeSkill | null>(null);
+  const [selectedSkills, setSelectedSkills] = useState<CreativeSkill[]>([]);
   const [customDiscipline, setCustomDiscipline] = useState<string>('');
   const [generatedOpportunities, setGeneratedOpportunities] = useState<GeneratedOpportunity[]>([]);
   const [selectedOpportunity, setSelectedOpportunity] = useState<GeneratedOpportunity | null>(null);
@@ -592,20 +609,26 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     return () => clearInterval(interval);
   }, [language]);
 
-  // Persist referral state & backup to Firestore
+  // Firestore backups are disabled by default because this project's daily free write quota is exhausted.
+  // Referral state remains persisted locally; enable cloud backups explicitly only after quota is available.
+  const firestoreBackupsEnabled = import.meta.env.VITE_ENABLE_FIRESTORE_BACKUPS === 'true';
+
+  // Persist referral state locally; cloud backup is opt-in.
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem('certified_referral_state', JSON.stringify(referralState));
       } catch (_) {}
     }
-    if (currentUser?.id) {
+    if (firestoreBackupsEnabled && currentUser?.id) {
       void setDoc(doc(db, 'certified_referrals', currentUser.id), {
         ...referralState,
         updated_at: new Date().toISOString()
-      }, { merge: true }).catch(() => {});
+      }, { merge: true }).catch((error) => {
+        console.warn('[FirestoreBackup] Referral cloud backup unavailable; local state is preserved.', error);
+      });
     }
-  }, [referralState, currentUser?.id]);
+  }, [referralState, currentUser?.id, firestoreBackupsEnabled]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -679,12 +702,33 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const authFetch = useCallback(async (url: string, options?: RequestInit): Promise<Response> => {
     const uid = activeUserIdRef.current;
     const token = sessionTokenRef.current;
+    const masterSecurityToken = typeof window !== 'undefined'
+      ? (sessionStorage.getItem(SECURITY_SESSION_TOKEN_KEY) || localStorage.getItem(SECURITY_SESSION_TOKEN_KEY) || '')
+      : '';
     const customHeaders: Record<string, string> = {
       'x-certified-user-id': uid,
+      ...(masterSecurityToken ? { 'x-certified-security-token': masterSecurityToken } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...((options?.headers as Record<string, string>) || {})
     };
-    return fetch(url, { ...options, headers: customHeaders });
+    const res = await fetch(url, { ...options, headers: customHeaders });
+    if (res.status === 401) {
+      try {
+        const clone = res.clone();
+        const data = await clone.json();
+        if (data?.error && typeof data.error === 'string' && data.error.includes('session de sécurité CERTIFIED valide')) {
+          if (typeof window !== 'undefined') {
+            sessionStorage.removeItem(SECURITY_SESSION_TOKEN_KEY);
+            sessionStorage.removeItem(SECURITY_UNLOCKED_STORAGE_KEY);
+            localStorage.removeItem(SECURITY_SESSION_TOKEN_KEY);
+            localStorage.removeItem(SECURITY_REMEMBER_DEVICE_KEY);
+          }
+          setIsAppUnlocked(false);
+          addToast('error', 'Session de Sécurité Requise', 'Veuillez entrer le mot de passe pour ouvrir une session sécurisée.');
+        }
+      } catch (_) {}
+    }
+    return res;
   }, []);
 
   // Translations dictionary
@@ -714,24 +758,15 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   // Master Security Gate Protocol Constants & Persistence
   const SECURITY_UNLOCKED_STORAGE_KEY = 'certified_sec_unlocked_v3';
   const SECURITY_REMEMBER_DEVICE_KEY = 'certified_sec_remember_device_v3';
-  const SECURITY_SAVED_MASTER_KEY = 'certified_sec_master_pwd_v3';
   const SECURITY_SESSION_TOKEN_KEY = 'certified_sec_token_v3';
   const MASTER_SECURITY_PASSWORD = 'r3108Y1905@';
   const MASTER_NOTIFY_EMAIL = 'nsekewangjeanchristophe@gmail.com';
 
   const [isAppUnlocked, setIsAppUnlocked] = useState<boolean>(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        const isUnlocked = localStorage.getItem(SECURITY_UNLOCKED_STORAGE_KEY);
-        const rememberDevice = localStorage.getItem(SECURITY_REMEMBER_DEVICE_KEY);
-        const savedKey = localStorage.getItem(SECURITY_SAVED_MASTER_KEY);
-        // If remembered on mobile, desktop, or downloaded PWA, auto-unlock
-        if (isUnlocked === 'true' && (rememberDevice === 'true' || savedKey === MASTER_SECURITY_PASSWORD)) {
-          return true;
-        }
-      }
-    } catch (_) {}
-    return false;
+    if (typeof window === 'undefined') return false;
+    const token = sessionStorage.getItem(SECURITY_SESSION_TOKEN_KEY) || localStorage.getItem(SECURITY_SESSION_TOKEN_KEY);
+    const isUnlocked = sessionStorage.getItem(SECURITY_UNLOCKED_STORAGE_KEY) === 'true' || localStorage.getItem(SECURITY_REMEMBER_DEVICE_KEY) === 'true';
+    return Boolean(isUnlocked && token);
   });
   const [isVerifyingSecurity, setIsVerifyingSecurity] = useState(false);
   const [securityUnlockInfo, setSecurityUnlockInfo] = useState<{ unlockedAt: string; notifyEmail: string } | null>(null);
@@ -779,22 +814,25 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         console.warn('[Security Gate] Network alert warning (offline/standalone mode):', networkErr);
       }
 
-      // Persist unlock state across mobile, desktop, and downloaded PWA
+      // Keep the unlock state and security token for this browser tab/session (and persisted device if selected).
       if (typeof window !== 'undefined') {
-        localStorage.setItem(SECURITY_UNLOCKED_STORAGE_KEY, 'true');
+        localStorage.removeItem('certified_sec_master_pwd_v3');
+        sessionStorage.setItem(SECURITY_UNLOCKED_STORAGE_KEY, 'true');
         if (sessionToken) {
-          localStorage.setItem(SECURITY_SESSION_TOKEN_KEY, sessionToken);
+          sessionStorage.setItem(SECURITY_SESSION_TOKEN_KEY, sessionToken);
+          if (rememberDevice) {
+            localStorage.setItem(SECURITY_SESSION_TOKEN_KEY, sessionToken);
+          }
         }
         if (rememberDevice) {
           localStorage.setItem(SECURITY_REMEMBER_DEVICE_KEY, 'true');
-          localStorage.setItem(SECURITY_SAVED_MASTER_KEY, cleanPassword);
         } else {
           localStorage.removeItem(SECURITY_REMEMBER_DEVICE_KEY);
-          localStorage.removeItem(SECURITY_SAVED_MASTER_KEY);
         }
       }
 
       setIsAppUnlocked(true);
+      void fetchUserDossiers(activeUserId);
       setSecurityUnlockInfo({
         unlockedAt: new Date().toISOString(),
         notifyEmail: MASTER_NOTIFY_EMAIL
@@ -827,8 +865,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const lockApp = async () => {
     if (typeof window !== 'undefined') {
-      const token = localStorage.getItem(SECURITY_SESSION_TOKEN_KEY);
-      localStorage.removeItem(SECURITY_UNLOCKED_STORAGE_KEY);
+      const token = sessionStorage.getItem(SECURITY_SESSION_TOKEN_KEY) || localStorage.getItem(SECURITY_SESSION_TOKEN_KEY);
+      sessionStorage.removeItem(SECURITY_UNLOCKED_STORAGE_KEY);
+      localStorage.removeItem(SECURITY_REMEMBER_DEVICE_KEY);
+      localStorage.removeItem('certified_sec_master_pwd_v3');
+      sessionStorage.removeItem(SECURITY_SESSION_TOKEN_KEY);
       localStorage.removeItem(SECURITY_SESSION_TOKEN_KEY);
       try {
         if (token) {
@@ -903,7 +944,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       // Cloud session writes are opt-in. Firestore free-tier exhaustion must never
       // prevent the application from loading or create a write request on every UI change.
       // Enable explicitly with VITE_ENABLE_FIRESTORE_SESSION_BACKUP=true.
-      if (import.meta.env.VITE_ENABLE_FIRESTORE_SESSION_BACKUP === 'true' && currentUser?.id) {
+      if (firestoreBackupsEnabled && import.meta.env.VITE_ENABLE_FIRESTORE_SESSION_BACKUP === 'true' && currentUser?.id) {
         const userDocRef = doc(db, 'certified_user_sessions', currentUser.id);
         setDoc(
           userDocRef,
@@ -925,10 +966,19 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   useEffect(() => {
     fetchMarketData();
     fetchPayDataForSession(activeUserId);
-    fetchUserDossiers(activeUserId);
+    if (isAppUnlocked) {
+      fetchUserDossiers(activeUserId);
+    }
     loadUserWorkspace(activeUserId);
     handleDeepUrlParams();
   }, []);
+
+  // Fetch dossiers when security gate unlocks
+  useEffect(() => {
+    if (isAppUnlocked) {
+      fetchUserDossiers(activeUserId);
+    }
+  }, [isAppUnlocked, activeUserId]);
 
   // Deep Link and URL Parameter Handler
   const handleDeepUrlParams = () => {
@@ -1028,7 +1078,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         authFetch('/api/pay/me').then(r => r.json()),
         fetch('/api/pay/currencies').then(r => r.json()),
         authFetch(`/api/pay/history?user_id=${targetUserId}`).then(r => r.json()),
-        fetch('/api/pay/users').then(r => r.json())
+        authFetch('/api/pay/users').then(r => r.json())
       ]);
 
       if (meRes.user) {
@@ -1037,7 +1087,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         if (meRes.token && !sessionTokenRef.current) {
           setSessionToken(meRes.token);
           try {
-            localStorage.setItem(SESSION_TOKEN_KEY, meRes.token);
+            sessionStorage.setItem(SESSION_TOKEN_KEY, meRes.token);
           } catch (_) {}
         }
       } else {
@@ -1088,7 +1138,31 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const setSelectedSkillAndPersist = (s: CreativeSkill | null) => {
     setSelectedSkill(s);
-    if (s) persistUserWorkspace({ selectedSkill: s });
+    if (s) {
+      setSelectedSkills([s]);
+      persistUserWorkspace({ selectedSkill: s, selectedSkills: [s] });
+    } else {
+      setSelectedSkills([]);
+      persistUserWorkspace({ selectedSkill: null, selectedSkills: [] });
+    }
+  };
+
+  const setSelectedSkillsAndPersist = (skillsList: CreativeSkill[]) => {
+    setSelectedSkills(skillsList);
+    const primary = skillsList[0] || null;
+    setSelectedSkill(primary);
+    persistUserWorkspace({ selectedSkills: skillsList, selectedSkill: primary });
+  };
+
+  const toggleSkillSelection = (skill: CreativeSkill) => {
+    setSelectedSkills(prev => {
+      const exists = prev.some(s => s.id === skill.id);
+      const next = exists ? prev.filter(s => s.id !== skill.id) : [...prev, skill];
+      const primary = next[0] || null;
+      setSelectedSkill(primary);
+      persistUserWorkspace({ selectedSkills: next, selectedSkill: primary });
+      return next;
+    });
   };
 
   const setSelectedOpportunityAndPersist = (opp: GeneratedOpportunity | null) => {
@@ -1101,7 +1175,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     email: string = 'admin@certified.app',
     name: string = 'Certified',
     avatarUrl?: string,
-    adminPassword?: string
+    adminPassword?: string,
+    firebaseIdToken?: string
   ) => {
     try {
       const res = await fetch('/api/auth/google-login', {
@@ -1111,7 +1186,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           email,
           name,
           avatar_url: avatarUrl,
-          admin_password: adminPassword
+          admin_password: adminPassword,
+          id_token: firebaseIdToken
         })
       });
       const data = await res.json();
@@ -1125,8 +1201,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
 
         try {
-          localStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
-          if (data.token) localStorage.setItem(SESSION_TOKEN_KEY, data.token);
+          sessionStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
+          if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         } catch (_) {}
 
         setCurrentUser(data.user);
@@ -1154,6 +1230,56 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       }
     } catch (err: any) {
       addToast('error', 'Erreur d’authentification', err.message);
+      return false;
+    }
+  };
+
+  // Private four-digit PIN login/signup. The server returns the same user, balance,
+  // and workspace payload used by existing account sessions.
+  const loginWithPin = async (
+    pin: string,
+    mode: 'login' | 'signup' | 'setup_secret' = 'login',
+    displayName?: string,
+    secretQuestionId?: string,
+    secretAnswer?: string
+  ): Promise<boolean> => {
+    try {
+      const res = await fetch('/api/auth/pin-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin, mode, display_name: displayName, secret_question_id: secretQuestionId, secret_answer: secretAnswer })
+      });
+      const data = await res.json();
+      if (data.success && data.user) {
+        setActiveUserId(data.user.id);
+        activeUserIdRef.current = data.user.id;
+        if (data.token) {
+          setSessionToken(data.token);
+          sessionTokenRef.current = data.token;
+        }
+        try {
+          sessionStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
+          if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
+        } catch (_) {}
+        setCurrentUser(data.user);
+        setBalances(data.balances || []);
+        loadUserWorkspace(data.user.id);
+        await fetchPayDataForSession(data.user.id);
+        await fetchUserDossiers(data.user.id);
+        try { confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } }); } catch (_) {}
+        addToast(
+          'success',
+          mode === 'signup' ? 'Compte créé' : 'Connexion réussie',
+          mode === 'signup'
+            ? 'Votre compte et vos données sont associés à votre code secret.'
+            : `Bienvenue ${data.user.display_name}. Vos soldes et progressions ont été restaurés.`
+        );
+        return true;
+      }
+      addToast('error', mode === 'signup' ? 'Inscription impossible' : 'Connexion impossible', data.error || 'Vérifiez votre code secret.');
+      return false;
+    } catch (err: any) {
+      addToast('error', 'Erreur serveur', err?.message || 'Impossible de joindre le service de connexion.');
       return false;
     }
   };
@@ -1186,8 +1312,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
 
         try {
-          localStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
-          if (data.token) localStorage.setItem(SESSION_TOKEN_KEY, data.token);
+          sessionStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
+          if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         } catch (_) {}
 
         setCurrentUser(data.user);
@@ -1237,8 +1363,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
 
         try {
-          localStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
-          if (data.token) localStorage.setItem(SESSION_TOKEN_KEY, data.token);
+          sessionStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
+          if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         } catch (_) {}
 
         setCurrentUser(data.user);
@@ -1287,8 +1413,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
 
         try {
-          localStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
-          if (data.token) localStorage.setItem(SESSION_TOKEN_KEY, data.token);
+          sessionStorage.setItem(SESSION_USER_ID_KEY, data.user.id);
+          if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         } catch (_) {}
 
         setCurrentUser(data.user);
@@ -1312,12 +1438,12 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   // Logout cleanly to guest session
   const logout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await fetch('/api/auth/logout', { method: 'POST', headers: sessionTokenRef.current ? { Authorization: `Bearer ${sessionTokenRef.current}` } : {} });
     } catch (_) {}
 
     try {
-      localStorage.removeItem(SESSION_USER_ID_KEY);
-      localStorage.removeItem(SESSION_TOKEN_KEY);
+      sessionStorage.removeItem(SESSION_USER_ID_KEY);
+      sessionStorage.removeItem(SESSION_TOKEN_KEY);
     } catch (_) {}
 
     setActiveUserId('');
@@ -1366,7 +1492,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     }
   };
 
-  // Generate Fresh Digital Tasks for All 91 Digital Skills
+  // Generate Fresh Creative Tasks for All 91 Creative Crafts
   const generateAllSkillsTasks = async (companyId?: string) => {
     try {
       const res = await authFetch('/api/market/generate-all-skills-tasks', {
@@ -1378,7 +1504,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       if (data.success && data.tasks) {
         setTasks(data.tasks);
         await fetchMarketData();
-        addToast('success', 'Tâches Digitales Générées', `${data.tasks.length || 91} nouvelles tâches digitales générées pour l’ensemble des métiers.`);
+        addToast('success', 'Tâches Créatives Générées', `${data.tasks.length || 91} nouvelles tâches créatives générées pour l’ensemble des 91 métiers créatifs.`);
         return data.tasks;
       } else {
         addToast('error', 'Erreur de Génération', data.error || 'Impossible de générer les tâches pour tous les métiers.');
@@ -1402,11 +1528,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   // Generate 7 Specialized Opportunities (Isolated to current session)
-  const generateOpportunities = async () => {
+  const generateOpportunities = async (overrideSkill?: CreativeSkill | null, overrideSkills?: CreativeSkill[]) => {
     if (!selectedCompany) {
       addToast('error', 'Sélectionnez une Entreprise', 'Veuillez sélectionner une entreprise avant de générer des opportunités.');
       return;
     }
+
+    const targetSkills = overrideSkills || (selectedSkills.length > 0 ? selectedSkills : (overrideSkill || selectedSkill ? [overrideSkill || selectedSkill!] : []));
+    const primarySkill = overrideSkill || selectedSkill || targetSkills[0] || null;
 
     setIsGeneratingOpps(true);
     try {
@@ -1415,15 +1544,26 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           company_id: selectedCompany.id,
-          creative_skill_id: selectedSkill?.id,
-          custom_discipline: customDiscipline
+          company: selectedCompany,
+          creative_skill_id: primarySkill?.id,
+          creative_skill_ids: targetSkills.map(s => s.id),
+          selected_skills: targetSkills.map(s => ({
+            id: s.id,
+            name: s.name,
+            category_id: s.category_id,
+            capabilities: s.capabilities,
+            typical_deliverables: s.typical_deliverables
+          })),
+          custom_discipline: customDiscipline,
+          ui_language: language
         })
       });
       const data = await res.json();
       if (data.success && data.opportunities) {
         setGeneratedOpportunities(data.opportunities);
         persistUserWorkspace({ generatedOpportunities: data.opportunities });
-        addToast('success', 'Opportunités Générées', `7 opportunités métier structurées pour ${selectedCompany.name}.`);
+        const skillsLabel = targetSkills.map(s => s.name).join(', ') || customDiscipline || 'Métier Spécialisé';
+        addToast('success', 'Concepts Métier Spécialisés', `7 concepts exclusifs générés pour : ${skillsLabel}.`);
       } else {
         addToast('error', 'Erreur de Génération', data.error || 'Échec de la génération des opportunités.');
       }
@@ -1457,6 +1597,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         // Update immediately, then reconcile with the authoritative server catalog.
         setCompanies(prev => [data.company, ...prev.filter(company => company.id !== data.company.id)]);
         setSelectedCompany(data.company);
+        setSelectedSectorProduct(null);
 
         try {
           const companiesRes = await authFetch('/api/market/companies');
@@ -1469,12 +1610,14 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           console.warn('Company catalog reconciliation notice:', syncErr);
         }
 
-        // Firestore company registration
-        try {
-          const compDocRef = doc(db, SHARED_COMPANIES_COLLECTION, data.company.id);
-          await setDoc(compDocRef, { ...data.company, synced_at: new Date().toISOString() });
-        } catch (fErr) {
-          console.warn('Firestore company sync notice:', fErr);
+        // Company creation is already persisted by the backend/local storage. Cloud mirroring is opt-in.
+        if (firestoreBackupsEnabled) {
+          try {
+            const compDocRef = doc(db, SHARED_COMPANIES_COLLECTION, data.company.id);
+            await setDoc(compDocRef, { ...data.company, synced_at: new Date().toISOString() });
+          } catch (fErr) {
+            console.warn('Firestore company sync notice:', fErr);
+          }
         }
 
         persistUserWorkspace({ selectedCompany: data.company });
@@ -1932,20 +2075,24 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           setBalances(data.updated_balances);
         }
 
-        // Cross-environment cloud storage backup in Firestore if available
-        try {
-          await setDoc(doc(db, 'certified_payment_links', data.link.token), {
-            ...data.link,
-            syncedAt: new Date().toISOString()
-          });
-        } catch (_) {}
+        // Payment link state is already handled by the backend. Cross-environment Firestore backup is opt-in.
+        if (firestoreBackupsEnabled) {
+          try {
+            await setDoc(doc(db, 'certified_payment_links', data.link.token), {
+              ...data.link,
+              syncedAt: new Date().toISOString()
+            });
+          } catch (error) {
+            console.warn('[FirestoreBackup] Payment-link cloud backup unavailable.', error);
+          }
+        }
 
         addToast(
           'success',
-          language === 'fr' ? `Lien de ${targetAmount} $ Généré !` : `$${targetAmount} Payment Link Generated!`,
+          language === 'fr' ? `Lien de ${targetAmount} ${currency} généré !` : `${targetAmount} ${currency} Payment Link Generated!`,
           language === 'fr'
-            ? `Copiez le lien et envoyez-le à n'importe qui. Les fonds seront crédités dès l'inscription ou la connexion !`
-            : `Copy the link and send it to anyone. The funds will be credited upon sign-up or login!`
+            ? `Copiez le lien et envoyez-le à n'importe qui. Les fonds seront crédités après conversion en USD au taux disponible, tout en conservant la devise ${currency} sur la fiche de paiement.`
+            : `Copy the link and send it to anyone. The amount will be converted to USD for the recipient's primary balance while the payment details retain ${currency}.`
         );
         return data.link;
       } else {
@@ -2286,6 +2433,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         sessionToken,
         loginWithGoogle,
         loginWithEmailPassword,
+    loginWithPin,
         switchUser,
         createCustomUser,
         logout,
@@ -2303,8 +2451,13 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         missions,
         selectedCompany,
         setSelectedCompany: setSelectedCompanyAndPersist,
+        selectedSectorProduct,
+        setSelectedSectorProduct,
         selectedSkill,
         setSelectedSkill: setSelectedSkillAndPersist,
+        selectedSkills,
+        setSelectedSkills: setSelectedSkillsAndPersist,
+        toggleSkillSelection,
         customDiscipline,
         setCustomDiscipline,
         generatedOpportunities,

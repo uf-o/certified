@@ -115,8 +115,8 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
   const keyMetrics = [
     {
       value: '91',
-      label: isFr ? 'Métiers Digitaux Répertoriés' : 'Digital Disciplines',
-      sub: isFr ? 'Tech, UX/UI, IoT, Data & IA, Cybersécurité, Marketing' : 'Tech, UX/UI, IoT, Data & AI, Cybersecurity, Marketing'
+      label: isFr ? 'Métiers Créatifs Répertoriés' : 'Creative Crafts',
+      sub: isFr ? 'Arts Visuels, Cinéma, Musique, Mode, Design, Jeu Vidéo' : 'Visual Arts, Cinema, Music, Fashion, Design, Gaming'
     },
     {
       value: '195',
@@ -367,8 +367,8 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
         ? "Communauté mondiale de créatifs et plateforme internationale de cours pratiques animés par des professionnels réputés : illustration, design graphique, artisanat, animation 3D, typographie, photographie et projets d'atelier concrets."
         : "Leading international creative community and online courses taught by world-class professionals: illustration, graphic design, craft, 3D animation, typography, photography, and creative project development.",
       roleInEcosystem: isFr
-        ? "Renforce le savoir-faire technique et méthodologique des professionnels sur les 91 métiers digitaux de l'écosystème CERTIFIED. Les cours et projets guidés permettent d'élever la qualité des livrables pour satisfaire aux exigences des entreprises clientes."
-        : "Expands the technical and methodological skill set of talent across the 91 digital crafts on CERTIFIED. Guided courses and projects elevate deliverable quality for demanding international clients.",
+        ? "Renforce le savoir-faire technique et artistique des créateurs sur les 91 métiers créatifs de l'écosystème CERTIFIED. Les cours et projets guidés permettent d'élever la qualité des livrables pour satisfaire aux exigences des entreprises clientes."
+        : "Expands the technical and artistic skill set of talent across the 91 creative crafts on CERTIFIED. Guided courses and projects elevate deliverable quality for demanding international clients.",
       ecosystemSynergy: isFr
         ? "Suivez des cours de spécialisation sur Domestika pour maîtriser de nouvelles techniques créatives, puis mettez directement votre savoir-faire en pratique en décrochant des briefs rémunérés sur CERTIFIED."
         : "Master creative techniques and new tools on Domestika, then immediately apply your craft by delivering paid enterprise briefs on CERTIFIED.",
@@ -413,8 +413,8 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
       step: '02',
       title: isFr ? 'Génération d’Opportunités' : 'Opportunity Ideation',
       desc: isFr
-        ? "Croisez le besoin de l'entreprise avec votre métier digital (parmi les 91 métiers) pour concevoir une solution produit/service innovante."
-        : "Match enterprise needs with your digital craft (among the 91 professions) to engineer tailored products and actionable service solutions."
+        ? "Croisez le besoin de l'entreprise avec votre métier créatif (parmi les 91 métiers) pour concevoir une solution produit/service innovante."
+        : "Match enterprise needs with your creative craft (among the 91 professions) to engineer tailored products and actionable service solutions."
     },
     {
       step: '03',
@@ -514,7 +514,7 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
             </span>
           </div>
           <div className="flex items-center space-x-3 text-[10px]">
-            <span className="text-[#CBD5E1] hidden md:inline">195 PAYS • 91 MÉTIERS DIGITAUX</span>
+            <span className="text-[#CBD5E1] hidden md:inline">195 PAYS • 91 MÉTIERS CRÉATIFS</span>
             <div className="flex items-center space-x-1 bg-[#1E293B] px-2 py-0.5 border border-[#334155]">
               <button
                 type="button"
@@ -1605,7 +1605,7 @@ export const CertifiedLandingPage: React.FC<CertifiedLandingPageProps> = ({
                 META.AI — PARTNER
               </a>
               <span className="text-[#CBD5E1] hidden xs:inline">•</span>
-              <span className="text-[#475569] font-bold">195 PAYS & 91 DIGITAL SKILLS</span>
+              <span className="text-[#475569] font-bold">195 PAYS & 91 CREATIVE CRAFTS</span>
             </div>
           </div>
 

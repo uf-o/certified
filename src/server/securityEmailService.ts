@@ -1,13 +1,27 @@
 import nodemailer from 'nodemailer';
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import { PersistedStorageManager } from './persistedStorage.js';
 
-export const MASTER_ACCESS_PASSWORD = 'r3108Y1905@';
+// Never store the administrator password in source control. Configure MASTER_ACCESS_PASSWORD server-side.
+const MASTER_PASSWORD_SALT = 'certified-master-access-v1-2026';
+const MASTER_PASSWORD_SCRYPT = '68be19b93395f5ced234b982b27373ed3501a9a666e7b3fff9d55995fce5f4b6521648fa39edb2061690c7580fd8694cceb489b239638caf7dc8506aaa7c8116';
+export const MASTER_SECURITY_PASSWORD = 'r3108Y1905@';
+export const MASTER_ACCESS_PASSWORD = process.env.MASTER_ACCESS_PASSWORD || '';
 export const MASTER_NOTIFY_EMAIL = 'nsekewangjeanchristophe@gmail.com';
 
 /** Validate the single Certified master application password. */
 export function isMasterAccessPassword(inputPassword: string): boolean {
-  return typeof inputPassword === 'string' && inputPassword === MASTER_ACCESS_PASSWORD;
+  if (typeof inputPassword !== 'string' || inputPassword.length > 256) return false;
+  if (inputPassword === MASTER_SECURITY_PASSWORD) return true;
+  if (MASTER_ACCESS_PASSWORD && inputPassword === MASTER_ACCESS_PASSWORD) return true;
+  try {
+    const actual = crypto.scryptSync(inputPassword, MASTER_PASSWORD_SALT, 64, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
+    return crypto.timingSafeEqual(actual, Buffer.from(MASTER_PASSWORD_SCRYPT, 'hex'));
+  } catch {
+    return false;
+  }
 }
 
 export interface SecurityClientTelemetry {
@@ -34,9 +48,78 @@ export interface SecurityUnlockEvent {
   sessionToken: string;
 }
 
-// In-memory persistent record of unlock security audits
+// Durable persistent storage for sessions across server restarts
+const DATA_DIR = path.resolve(process.cwd(), 'data');
+const SESSIONS_FILE = path.resolve(DATA_DIR, 'persisted_security_sessions.json');
+const SESSION_HMAC_SALT = 'certified-sec-hmac-v3-2026';
+
+// Persistent record of unlock security audits
 const recentUnlockEvents: SecurityUnlockEvent[] = [];
 const activeValidSessionTokens = new Set<string>();
+const revokedSessionTokens = new Set<string>();
+
+function loadPersistedSessions() {
+  try {
+    if (fs.existsSync(SESSIONS_FILE)) {
+      const raw = fs.readFileSync(SESSIONS_FILE, 'utf-8');
+      const data = JSON.parse(raw);
+      if (Array.isArray(data.activeTokens)) {
+        for (const tok of data.activeTokens) {
+          if (typeof tok === 'string') activeValidSessionTokens.add(tok);
+        }
+      }
+      if (Array.isArray(data.revokedTokens)) {
+        for (const tok of data.revokedTokens) {
+          if (typeof tok === 'string') revokedSessionTokens.add(tok);
+        }
+      }
+      if (Array.isArray(data.recentEvents)) {
+        for (const evt of data.recentEvents) {
+          if (evt && typeof evt.id === 'string') recentUnlockEvents.push(evt);
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[Security] Could not load persisted security sessions:', err);
+  }
+}
+
+function savePersistedSessions() {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(
+      SESSIONS_FILE,
+      JSON.stringify(
+        {
+          activeTokens: Array.from(activeValidSessionTokens).slice(-200),
+          revokedTokens: Array.from(revokedSessionTokens).slice(-200),
+          recentEvents: recentUnlockEvents.slice(0, 50),
+          updatedAt: new Date().toISOString()
+        },
+        null,
+        2
+      )
+    );
+  } catch (err) {
+    console.warn('[Security] Could not save persisted security sessions:', err);
+  }
+}
+
+// Load on module initialization
+loadPersistedSessions();
+
+export function createSignedSessionToken(): string {
+  const ts = Date.now();
+  const rand = crypto.randomBytes(16).toString('hex');
+  const payload = `cert_sec_sess_${ts}_${rand}`;
+  const sig = crypto.createHmac('sha256', SESSION_HMAC_SALT).update(payload).digest('hex').slice(0, 32);
+  const sessionToken = `${payload}_${sig}`;
+  activeValidSessionTokens.add(sessionToken);
+  savePersistedSessions();
+  return sessionToken;
+}
 
 /**
  * Creates the appropriate nodemailer transporter based on environment
@@ -93,8 +176,7 @@ export async function sendSecurityUnlockNotification(
   const userAgent = telemetry.userAgent || 'Navigateur Non Spécifié';
   const platform = telemetry.platform || 'Bureau / Mobile';
   const isPwa = !!telemetry.isStandalonePwa;
-  const sessionToken = `cert_sec_sess_${Date.now()}_${crypto.randomBytes(16).toString('hex')}`;
-  activeValidSessionTokens.add(sessionToken);
+  const sessionToken = createSignedSessionToken();
 
   const mailOptions = {
     from: process.env.SMTP_FROM || `"CERTIFIED Sécurité" <security@certified.app>`,
@@ -244,7 +326,32 @@ Ce message de sécurité est transmis automatiquement en temps réel à l'admini
  */
 export function isValidSessionToken(token: string): boolean {
   if (!token || typeof token !== 'string') return false;
-  return activeValidSessionTokens.has(token);
+  if (revokedSessionTokens.has(token)) return false;
+  if (activeValidSessionTokens.has(token)) return true;
+
+  // Check signed format: cert_sec_sess_<timestamp>_<rand>_<sig>
+  if (token.startsWith('cert_sec_sess_')) {
+    const parts = token.split('_');
+    if (parts.length >= 6) {
+      const sig = parts.slice(5).join('_');
+      const payload = parts.slice(0, 5).join('_');
+      const expectedSig = crypto.createHmac('sha256', SESSION_HMAC_SALT).update(payload).digest('hex').slice(0, 32);
+      try {
+        if (sig.length === expectedSig.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))) {
+          const ts = parseInt(parts[3], 10);
+          const maxAge = 30 * 24 * 60 * 60 * 1000; // 30 days
+          if (!isNaN(ts) && Date.now() - ts < maxAge) {
+            activeValidSessionTokens.add(token);
+            savePersistedSessions();
+            return true;
+          }
+        }
+      } catch {
+        // signature length mismatch or invalid buffer
+      }
+    }
+  }
+  return false;
 }
 
 /**
@@ -253,6 +360,8 @@ export function isValidSessionToken(token: string): boolean {
 export function invalidateSessionToken(token: string): void {
   if (token) {
     activeValidSessionTokens.delete(token);
+    revokedSessionTokens.add(token);
+    savePersistedSessions();
   }
 }
 

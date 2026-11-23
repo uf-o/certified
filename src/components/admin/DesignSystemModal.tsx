@@ -379,7 +379,7 @@ export const DesignSystemModal: React.FC<DesignSystemModalProps> = ({ isOpen, on
                     <span>Phase 02 : 7 Idées</span>
                   </span>
                   <span className="chip-light">
-                    <span>91 Métiers Digitaux</span>
+                    <span>91 Métiers Créatifs</span>
                   </span>
                   <span className="chip-light">
                     <span>1 008 Entreprises</span>

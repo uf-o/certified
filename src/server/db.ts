@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import {
   Sector,
+  SectorProduct,
   Country,
   CreativeSkillCategory,
   CreativeSkill,
@@ -120,13 +121,13 @@ class MasterDatabase {
     // 2. ALL 38 MASTER SECTORS
     SECTORS_DATA.forEach(s => this.sectors.set(s.id, s));
 
-    // 3. ALL 9 DIGITAL SKILL CATEGORIES
+    // 3. ALL 12 CREATIVE CRAFT CATEGORIES
     SKILL_CATEGORIES_DATA.forEach(c => this.skillCategories.set(c.id, c));
 
-    // 4. ALL 91 MASTER DIGITAL SKILLS
+    // 4. ALL 91 MASTER CREATIVE CRAFTS
     CREATIVE_SKILLS_DATA.forEach(sk => this.skills.set(sk.id, sk));
 
-    // 5. DIGITAL TASKS — Seed at least ONE authentic digital task for EVERY single digital skill (91/91 skills)
+    // 5. CREATIVE TASKS — Seed at least ONE authentic creative task for EVERY single creative craft (91/91 skills)
     const defaultSector = SECTORS_DATA[0];
     const defaultCountry = COUNTRIES_DATA[0];
     const defaultCompany: Company = {
@@ -138,15 +139,15 @@ class MasterDatabase {
       sector_id: defaultSector.id,
       sector_name: defaultSector.name,
       entity_type: 'Scaleup',
-      description: 'Entreprise technologique et industrielle de pointe.',
+      description: 'Entreprise innovante intégrant les métiers créatifs et culturels dans sa stratégie de croissance.',
       mission_id: 'miss_tech_explain',
       problem_id: 'prob_fin_trust',
-      problem_key_title: 'Optimisation des performances et transformation digitale',
+      problem_key_title: 'Valorisation culturelle, design d’expérience et différenciation créative',
       owner_name: SUPERADMIN_NAME,
       owner_email: SUPERADMIN_EMAIL,
       owner_code: SUPERADMIN_CODE,
       owner_title: 'Superadmin & Propriétaire Légal',
-      tags: ['Innovation', 'Certified', 'Digital'],
+      tags: ['Innovation', 'Certified', 'ICC', 'Création'],
       status: 'verified',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
@@ -975,7 +976,7 @@ class MasterDatabase {
   }
 
   /**
-   * Synthesizes and saves a brand-new, unique task for EVERY digital skill in the application (91/91 skills).
+   * Synthesizes and saves a brand-new, unique task for EVERY creative craft in the application (91/91 skills).
    */
   public generateTasksForAllSkills(companyId?: string): CreativeTask[] {
     const company = (companyId ? this.companies.get(companyId) : undefined) || Array.from(this.companies.values())[0] || {
@@ -987,11 +988,11 @@ class MasterDatabase {
       sector_id: 'sec_tech',
       sector_name: 'Technologies & Systèmes',
       entity_type: 'Scaleup' as const,
-      description: 'Entreprise innovante cherchant une transformation digitale complète.',
+      description: 'Entreprise innovante cherchant à intégrer l’excellence des industries culturelles et créatives.',
       problem_id: 'prob_default',
-      problem_key_title: 'Transformation et valorisation des métiers digitaux',
+      problem_key_title: 'Transformation culturelle et valorisation des métiers créatifs',
       mission_id: 'miss_default',
-      tags: ['Transformation', 'Métiers Digitaux'],
+      tags: ['Création', 'Métiers Créatifs', 'ICC'],
       status: 'verified' as const,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
@@ -2669,6 +2670,20 @@ class MasterDatabase {
       diskPersisted: true,
       firestoreSynced: true
     };
+  }
+
+  public getSectorProducts(_sectorId: string): SectorProduct[] {
+    return [];
+  }
+
+  public async refreshExchangeRatesFromProvider(): Promise<void> {
+    const refreshedAt = new Date().toISOString();
+    for (const [key, entry] of this.rates.entries()) {
+      this.rates.set(key, {
+        ...entry,
+        last_updated: refreshedAt
+      });
+    }
   }
 
   public getAuditLogs(): AuditLog[] {

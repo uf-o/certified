@@ -284,7 +284,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
               <span className="text-white font-bold text-sm">38</span>
             </div>
             <div className="bg-[#1E293B] p-2 rounded border border-[#334155]">
-              <span className="text-[#94A3B8] block">DIGITAL SKILLS</span>
+              <span className="text-[#94A3B8] block">CREATIVE CRAFTS</span>
               <span className="text-white font-bold text-sm">91</span>
             </div>
           </div>
@@ -411,24 +411,24 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
       phaseCode: 'PHASE 02',
       phaseLabel: 'Ideas Generator',
       phaseRoman: 'ii',
-      title: '6. Select Your Digital Skill',
-      shortLabel: 'Select Skill',
-      subtitle: 'Pick your craft from the 91 Digital Industry disciplines',
+      title: '6. Select Your Creative Craft',
+      shortLabel: 'Select Craft',
+      subtitle: 'Pick your discipline from the 91 Creative Industry crafts',
       description:
-        'In Phase 2, open the Digital Skill Selection Matrix. Select your domain (e.g. Développement & Tech, Design & UX, Data & IA, Marketing Digital) and choose your specific profession (e.g. Product Designer IoT, Développeur Front-End, Ingénieur MLOps, Data Scientist, etc.).',
+        'In Phase 2, open the Creative Craft Selection Matrix. Select your domain (e.g. Music & Audio Production, Visual Arts & Craft, Film & Audiovisual, Fashion & Textile) and choose your specific craft (e.g. Beatmaker / Music Producer, Film / Creative Director, Visual / Fine Artist, Sculptor, etc.).',
       detailedPoints: [
-        'Browse 91 standardized Digital Industry professions.',
-        'Select your domain tab: e.g. "DÉVELOPPEMENT & TECH", "DATA & IA" or "DESIGN, CRÉATION & UX".',
-        'Click on your specific specialty card: e.g. [PRODUCT DESIGNER IOT] or [INGÉNIEUR MLOPS].'
+        'Browse 91 standardized Creative Industry disciplines.',
+        'Select your domain tab: e.g. "MUSIC & AUDIO PRODUCTION", "FILM & AUDIOVISUAL" or "VISUAL ARTS & CRAFT".',
+        'Click on your specific specialty card: e.g. [BEATMAKER / MUSIC PRODUCER] or [FILM / CREATIVE DIRECTOR].'
       ],
-      screenshotLabel: 'Step 6: Digital Skill Selection Matrix — Product Designer IoT Selected',
+      screenshotLabel: 'Step 6: Creative Craft Selection Matrix — Beatmaker / Music Producer Selected',
       renderMockup: () => (
         <div className="bg-[#F8FAFC] p-4 rounded-lg border border-[#CBD5E1] shadow-sm font-sans space-y-3">
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
             <span className="text-[10px] font-mono font-bold text-[#2563EB] uppercase">
-              PHASE 02 // DIGITAL MATRIX (91 SKILLS)
+              PHASE 02 // CREATIVE MATRIX (91 CRAFTS)
             </span>
-            <span className="text-[10px] font-mono text-[#64748B]">Domain: Design, Création & UX</span>
+            <span className="text-[10px] font-mono text-[#64748B]">Domain: Music & Audio Production</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -441,11 +441,11 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
               <div className="ring-2 ring-red-500 ring-offset-2 ring-offset-[#F8FAFC] rounded">
                 <div className="bg-white p-3 border-2 border-[#2563EB] shadow space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs text-[#0F172A]">PRODUCT DESIGNER IOT</span>
+                    <span className="font-bold text-xs text-[#0F172A]">BEATMAKER / MUSIC PRODUCER</span>
                     <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />
                   </div>
                   <p className="text-[11px] text-[#64748B]">
-                    Définit l'apparence visuelle des objets, robots et animaux connectés tout en codant leurs fonctionnalités techniques.
+                    Composes beats, sonic identities, interactive soundtracks, and immersive multi-format audio productions.
                   </p>
                 </div>
               </div>
@@ -453,9 +453,9 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
 
             {/* Skill Option 2 */}
             <div className="bg-white p-3 border border-[#E2E8F0] opacity-75 space-y-1">
-              <span className="font-bold text-xs text-[#475569]">DÉVELOPPEUR FRONT-END</span>
+              <span className="font-bold text-xs text-[#475569]">FILM / CREATIVE DIRECTOR</span>
               <p className="text-[11px] text-[#94A3B8]">
-                Interfaces réactives ultra-fluides, micro-interactions et intégration web moderne.
+                Artistic vision, narrative direction, visual storytelling, and multi-channel creative supervision.
               </p>
             </div>
           </div>
@@ -474,7 +474,7 @@ export const CertifiedTutorialPage: React.FC<{ isModal?: boolean; onClose?: () =
       description:
         'Click the [🔄 REGENERATE 7 CONCEPTS] button. The Certified AI Opportunity Engine performs real-time strategic synthesis crossing the selected enterprise bottleneck with your specific creative craft, formulating 7 distinct, high-value commercial offers.',
       detailedPoints: [
-        'Click [🔄 REGENERATE 7 CONCEPTS] or [⚡ GENERATE FOR ALL 91 DIGITAL SKILLS].',
+        'Click [🔄 REGENERATE 7 CONCEPTS] or [⚡ GENERATE FOR ALL 91 CREATIVE CRAFTS].',
         'Watch the synthesis engine align the company bottleneck with your creative deliverables.',
         'You can also export all 7 concepts as an official PDF report using [⬇ DOWNLOAD IDEAS (PDF)].'
       ],

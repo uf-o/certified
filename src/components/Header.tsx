@@ -112,7 +112,7 @@ export const Header: React.FC = () => {
       code: '01',
       label: isFr ? 'Découverte' : 'Discovery',
       fullLabel: isFr ? '01. Découverte Entreprises' : '01. Discovery',
-      desc: isFr ? '195 Pays & 91 Métiers Digitaux' : '195 Countries & 91 Digital Skills',
+      desc: isFr ? '195 Pays & 91 Métiers Créatifs' : '195 Countries & 91 Creative Crafts',
       unlocked: true,
       icon: Search
     },
@@ -251,13 +251,13 @@ export const Header: React.FC = () => {
   // 3. TUTORIAL WORKFLOW STEPS (12 requested tutorial steps)
   const tutorialSteps = [
     { id: 1, code: 'T-01', label: 'Google Auth', desc: isFr ? 'Authentification Google & Profil Sécurisé' : 'Google Authentication & Secure Profile' },
-    { id: 2, code: 'T-02', label: 'Market View', desc: isFr ? 'Vue Générale du Marché & 91 Métiers Digitaux' : 'Market Overview & 91 Digital Skills' },
+    { id: 2, code: 'T-02', label: 'Market View', desc: isFr ? 'Vue Générale du Marché & 91 Métiers Créatifs' : 'Market Overview & 91 Creative Crafts' },
     { id: 3, code: 'T-03', label: 'Load 1000 Rows', desc: isFr ? 'Chargement de la Base Complète des Entreprises' : 'Complete 1,000-Company Catalog Load' },
     { id: 4, code: 'T-04', label: 'Select Sector', desc: isFr ? 'Sélection du Secteur d\'Activité' : 'Industry Sector Selection' },
     { id: 5, code: 'T-05', label: 'Choose Companies', desc: isFr ? 'Choix de l\'Entreprise Cible parmi 195 Pays' : 'Target Enterprise Selection across 195 Nations' },
-    { id: 6, code: 'T-06', label: 'Select Skill', desc: isFr ? 'Sélection du Métier & Compétence Digitale' : 'Discipline & Digital Skill Designation' },
+    { id: 6, code: 'T-06', label: 'Select Skill', desc: isFr ? 'Sélection du Métier & Savoir-Faire Créatif' : 'Discipline & Creative Craft Designation' },
     { id: 7, code: 'T-07', label: 'Load the 7 Concepts', desc: isFr ? 'Génération IA des 7 Concepts Stratégiques' : 'AI Generation of the 7 Strategic Concepts' },
-    { id: 8, code: 'T-08', label: 'Choose a Concept', desc: isFr ? 'Sélection du Concept Digital Idéal' : 'Optimal Digital Concept Selection' },
+    { id: 8, code: 'T-08', label: 'Choose a Concept', desc: isFr ? 'Sélection du Concept Créatif Idéal' : 'Optimal Creative Concept Selection' },
     { id: 9, code: 'T-09', label: 'Confirm Brief', desc: isFr ? 'Établissement du Cahier des Charges & Devis' : 'Structured Scope of Work & Pricing Brief' },
     { id: 10, code: 'T-10', label: 'Validate Recap', desc: isFr ? 'Validation du Récapitulatif du Projet' : 'Project Summary & Deliverable Validation' },
     { id: 11, code: 'T-11', label: 'Claim Payment', desc: isFr ? 'Règlement P2P 0% Frais & Virement Immédiat' : 'Zero-Fee P2P Settlement & Direct Credit' },

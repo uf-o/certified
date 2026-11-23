@@ -22,6 +22,17 @@ export interface Sector {
   updated_at: string;
 }
 
+export interface SectorProduct {
+  id: string;
+  sector_id: string;
+  name: string;
+  description?: string;
+  category?: string;
+  tagline?: string;
+  key_deliverables?: string[];
+  [key: string]: any;
+}
+
 export interface Country {
   id: string;
   name: string;
